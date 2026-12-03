@@ -2407,3 +2407,187 @@ def test_country_scope_on_a_fresh_builder():
         TestAmendmentsAssemblerEnrollmentScope.enrollment({"countries": ["France"]})
     )
     assert enrollment.forGeographicScope.code.standardCode.code == "FRA"
+
+
+# ---------------------------------------------------------------------------
+# Prior amendments (M11 12.3, GitHub 112)
+
+
+def prior(identifier, date="", enrollment=None, changes=None):
+    return {
+        "identifier": identifier,
+        "approval_date": date,
+        "enrollment": enrollment,
+        "changes": changes or [],
+    }
+
+
+def current_with(prior_amendments):
+    return {
+        "identifier": "Amendment 4",
+        "summary": "Current",
+        "reasons": {"primary": "Change In Strategy", "secondary": ""},
+        "impact": make_impact(),
+        "enrollment": None,
+        "scope": {"global": True},
+        "changes": [
+            {"section": "4.1 Overall Design", "description": "a", "rationale": "b"}
+        ],
+        "prior_amendments": prior_amendments,
+    }
+
+
+class TestPriorAmendments:
+    def test_chain_most_recent_first(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(
+            current_with(
+                [prior("Amendment 3"), prior("Amendment 2"), prior("Amendment 1")]
+            ),
+            document_assembler,
+        )
+        result = amendments_assembler.amendments
+        assert [a.number for a in result] == [
+            "Amendment 4",
+            "Amendment 3",
+            "Amendment 2",
+            "Amendment 1",
+        ]
+        assert [a.previousId for a in result] == [
+            result[1].id,
+            result[2].id,
+            result[3].id,
+            None,
+        ]
+        assert amendments_assembler.amendment is result[0]
+
+    def test_reason_scope_and_no_impacts(
+        self, amendments_assembler, document_assembler
+    ):
+        amendments_assembler.execute(
+            current_with([prior("Amendment 1")]), document_assembler
+        )
+        amendment = amendments_assembler.amendments[1]
+        assert amendment.primaryReason.code.code == "C17649"
+        assert amendment.primaryReason.otherReason == "Not in source document"
+        assert [s.type.code for s in amendment.geographicScopes] == ["C68846"]
+        assert amendment.secondaryReasons == []
+        assert amendment.impacts == []
+        assert amendment.summary == ""
+
+    def test_approval_date(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(
+            current_with([prior("Amendment 1", "13 SEP 2022")]), document_assembler
+        )
+        date = amendments_assembler.amendments[1].dateValues[0]
+        assert date.type.code == "C71476"
+        assert str(date.dateValue) == "2022-09-13"
+        assert [s.type.code for s in date.geographicScopes] == ["C68846"]
+
+    def test_unparsed_date_left_out(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(
+            current_with([prior("Amendment 1", "Not stated")]), document_assembler
+        )
+        assert amendments_assembler.amendments[1].dateValues == []
+
+    def test_enrollment_number(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(
+            current_with(
+                [
+                    prior("Amendment 2", enrollment={"value": "250", "unit": ""}),
+                    prior("Amendment 1", enrollment={"value": 10, "unit": "%"}),
+                ]
+            ),
+            document_assembler,
+        )
+        first, second = amendments_assembler.amendments[1:]
+        assert first.enrollments[0].quantity.value == 250
+        assert second.enrollments[0].quantity.unit.standardCode.code == "C25613"
+
+    def test_enrollment_text_left_out(
+        self, amendments_assembler, document_assembler, errors
+    ):
+        amendments_assembler.execute(
+            current_with(
+                [
+                    prior(
+                        "Amendment 1",
+                        enrollment={"value": "Data available upon request", "unit": ""},
+                    )
+                ]
+            ),
+            document_assembler,
+        )
+        assert amendments_assembler.amendments[1].enrollments == []
+        assert "is not a number" in errors.dump(0)
+
+    def test_changes_named_apart(self, amendments_assembler, document_assembler):
+        change = {
+            "section": "5.2 Inclusion Criteria",
+            "description": "c",
+            "rationale": "d",
+        }
+        amendments_assembler.execute(
+            current_with([prior("Amendment 1", changes=[change])]), document_assembler
+        )
+        current, previous = amendments_assembler.amendments
+        assert [c.name for c in current.changes] == ["CHANGE_1"]
+        assert [c.name for c in previous.changes] == ["PRIOR_1_CHANGE_1"]
+        assert previous.changes[0].summary == "c"
+
+    def test_no_identifier_left_out(
+        self, amendments_assembler, document_assembler, errors
+    ):
+        amendments_assembler.execute(
+            current_with([prior(" "), prior("Amendment 1")]), document_assembler
+        )
+        assert [a.number for a in amendments_assembler.amendments] == [
+            "Amendment 4",
+            "Amendment 1",
+        ]
+        assert "no identifier" in errors.dump(0)
+
+    def test_none_given(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(current_with([]), document_assembler)
+        assert len(amendments_assembler.amendments) == 1
+        assert amendments_assembler.amendment.previousId is None
+
+    def test_failed_prior_amendment_skipped(
+        self, amendments_assembler, document_assembler
+    ):
+        original = amendments_assembler._create_prior_amendment
+        amendments_assembler._create_prior_amendment = lambda item, index, previous: (
+            None
+            if item["identifier"] == "Amendment 2"
+            else original(item, index, previous)
+        )
+        amendments_assembler.execute(
+            current_with(
+                [prior("Amendment 3"), prior("Amendment 2"), prior("Amendment 1")]
+            ),
+            document_assembler,
+        )
+        result = amendments_assembler.amendments
+        assert [a.number for a in result] == [
+            "Amendment 4",
+            "Amendment 3",
+            "Amendment 1",
+        ]
+        assert result[1].previousId == result[2].id
+
+    def test_exception_logged(self, amendments_assembler, document_assembler, errors):
+        def fail(results):
+            raise ValueError("boom")
+
+        amendments_assembler._global_scope = fail
+        assert (
+            amendments_assembler._create_prior_amendment(prior("Amendment 1"), 0, None)
+            is None
+        )
+        assert "Failed during creation of prior amendment" in errors.dump(0)
+
+    def test_clear(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(
+            current_with([prior("Amendment 1")]), document_assembler
+        )
+        amendments_assembler.clear()
+        assert amendments_assembler.amendments == []

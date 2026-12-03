@@ -65,6 +65,19 @@ class AmendmentChange(BaseModel):
     rationale: str = ""
 
 
+class PriorAmendmentInput(BaseModel):
+    """A prior amendment as M11 section 12.3 lists it (GitHub 112): its
+    identifier, sponsor approval date, optional enrollment and its Overview
+    of Changes rows. 12.3 states no reason, impact or scope for it."""
+
+    model_config = ConfigDict(strict=False)
+
+    identifier: str = ""
+    approval_date: str = ""
+    enrollment: AmendmentEnrollment | None = None
+    changes: list[AmendmentChange] = []
+
+
 class AmendmentsInput(BaseModel):
     model_config = ConfigDict(strict=False)
 
@@ -75,3 +88,5 @@ class AmendmentsInput(BaseModel):
     enrollment: AmendmentEnrollment | None = None
     scope: AmendmentScope | None = None
     changes: list[AmendmentChange] = []
+    # The prior amendments, most recent first (M11 12.3, GitHub 112).
+    prior_amendments: list[PriorAmendmentInput] = []

@@ -427,6 +427,14 @@ Study amendment information. Can be `null` or empty to skip amendment processing
       "description": "string",
       "rationale": "string"
     }
+  ],
+  "prior_amendments": [
+    {
+      "identifier": "string",
+      "approval_date": "string",
+      "enrollment": { "value": "integer | string", "unit": "string" },
+      "changes": [ { "section": "string", "description": "string", "rationale": "string" } ]
+    }
   ]
 }
 ```
@@ -437,6 +445,7 @@ Study amendment information. Can be `null` or empty to skip amendment processing
 - Reason terms: Regulatory Agency Request To Amend, New Regulatory Guidance, IRB/IEC Feedback, New Safety Information Available, Manufacturing Change, IMP Addition, Change In Strategy, Change In Standard Of Care, New Data Available (Other Than Safety Data), Investigator/Site Feedback, Recruitment Difficulty, Inconsistency And/Or Error In The Protocol, Protocol Design Error, Other, Not Applicable.
 - `enrollment` is optional. The `value` is converted to integer internally.
 - `scope` is optional. Items in `unknown` are resolved to country or region codes via ISO 3166 lookup. Empty strings in `unknown` are skipped.
+- `prior_amendments` (M11 12.3) are the amendments before the current one, most recent first. Each becomes a StudyAmendment chained by `previousId` (the current amendment points at the first). 12.3 states no reason, impact or scope, so each takes primary reason Other ("Not in source document"), a Global scope and no impacts. `approval_date` becomes a Global Approval Date; a date that does not parse, or an enrollment value that is not a number, is left out with a warning.
 - `changes` section references use `"NUMBER, TITLE"` format (e.g. `"1.5, Safety Considerations"`), which are matched against document sections.
 
 ---

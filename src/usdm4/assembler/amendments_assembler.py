@@ -22,6 +22,7 @@ from usdm4.api.study_change import StudyChange
 from usdm4.api.document_content_reference import DocumentContentReference
 from usdm4.api.code import Code
 from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.governance_date import GovernanceDate
 
 
 class AmendmentsAssembler(BaseAssembler):
@@ -48,8 +49,9 @@ class AmendmentsAssembler(BaseAssembler):
         self.clear()
 
     def clear(self):
-        """Reset the assembler state by clearing the current amendment."""
+        """Reset the assembler state by clearing the amendments."""
         self._amendment = None
+        self._prior_amendments = []
         self._section_titles = None
 
     def execute(self, data: dict, document_assembler: DocumentAssembler) -> None:
@@ -66,7 +68,11 @@ class AmendmentsAssembler(BaseAssembler):
         try:
             self._document_assembler = document_assembler
             if data:
-                self._amendment = self._create_amendment(data)
+                self._prior_amendments = self._create_prior_amendments(data)
+                previous = self._prior_amendments[0] if self._prior_amendments else None
+                self._amendment = self._create_amendment(
+                    data, previous.id if previous else None
+                )
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception("Failed during creation of amendments", e, location)
@@ -82,7 +88,16 @@ class AmendmentsAssembler(BaseAssembler):
         """
         return self._amendment
 
-    def _create_amendment(self, data: dict) -> StudyAmendment:
+    @property
+    def amendments(self) -> list[StudyAmendment]:
+        """The current amendment then the prior amendments, most recent first
+        (GitHub 112); the current amendment's previousId is the most recent
+        prior one, each prior one's the next older."""
+        return ([self._amendment] if self._amendment else []) + self._prior_amendments
+
+    def _create_amendment(
+        self, data: dict, previous_id: str | None = None
+    ) -> StudyAmendment:
         """
         Create a StudyAmendment from the provided data.
 
@@ -117,12 +132,114 @@ class AmendmentsAssembler(BaseAssembler):
                 "geographicScopes": geo_scopes,
                 "changes": self._create_changes(data),
                 "extensionAttributes": [site_scopes] if site_scopes else [],
+                "previousId": previous_id,
             }
             return self._builder.create(StudyAmendment, params)
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception("Failed during creation of amendments", e, location)
             return None
+
+    # M11 12.3 states no reason or scope for a prior amendment; USDM requires
+    # both (Dave, 2026-12-03, GitHub 112).
+    PRIOR_REASON = "Other: Not in source document"
+
+    def _create_prior_amendments(self, data: dict) -> list[StudyAmendment]:
+        """One StudyAmendment per prior amendment (M11 12.3, GitHub 112), most
+        recent first, each pointing at the next older one by previousId. An
+        item with no identifier is left out with a warning."""
+        items = [
+            item
+            for item in data.get("prior_amendments") or []
+            if self._has_identifier(item)
+        ]
+        results = []
+        previous = None
+        for index, item in reversed(list(enumerate(items))):
+            amendment = self._create_prior_amendment(
+                item, index, previous.id if previous else None
+            )
+            if amendment is None:
+                continue
+            results.insert(0, amendment)
+            previous = amendment
+        return results
+
+    def _has_identifier(self, item: dict) -> bool:
+        if (item.get("identifier") or "").strip():
+            return True
+        self._errors.warning(
+            f"Prior amendment with no identifier left out: {item}",
+            KlassMethodLocation(self.MODULE, "_create_prior_amendments"),
+        )
+        return False
+
+    def _create_prior_amendment(
+        self, item: dict, index: int, previous_id: str | None
+    ) -> StudyAmendment | None:
+        try:
+            scopes: list[GeographicScope] = []
+            self._global_scope(scopes)
+            enrollment = self._prior_enrollment(item, index)
+            date = self._prior_approval_date(item, index)
+            params = {
+                "name": f"PRIOR AMENDMENT {index + 1}",
+                "number": item["identifier"].strip(),
+                "summary": "",
+                "primaryReason": self._create_reason(self.PRIOR_REASON),
+                "secondaryReasons": [],
+                "impacts": [],
+                "enrollments": [enrollment] if enrollment else [],
+                "geographicScopes": scopes,
+                "dateValues": [date] if date else [],
+                "changes": self._create_changes(item, f"PRIOR_{index + 1}_"),
+                "previousId": previous_id,
+            }
+            return self._builder.create(StudyAmendment, params)
+        except Exception as e:
+            self._errors.exception(
+                f"Failed during creation of prior amendment '{item.get('identifier')}'",
+                e,
+                KlassMethodLocation(self.MODULE, "_create_prior_amendment"),
+            )
+            return None
+
+    def _prior_enrollment(self, item: dict, index: int) -> SubjectEnrollment | None:
+        """The stated enrollment, global; none when not given or not a whole
+        number, with a warning, never defaulted (GitHub 105)."""
+        enrollment = item.get("enrollment")
+        if not enrollment:
+            return None
+        value = enrollment.get("value")
+        if isinstance(value, str) and not value.strip().isdigit():
+            self._errors.warning(
+                f"Prior amendment '{item['identifier']}' enrollment '{value}' is not "
+                "a number; no enrollment recorded",
+                KlassMethodLocation(self.MODULE, "_prior_enrollment"),
+            )
+            return None
+        return self._create_enrollment(
+            {"enrollment": enrollment, "scope": None}, f"PRIOR-{index + 1}-ENROLLMENT"
+        )
+
+    def _prior_approval_date(self, item: dict, index: int) -> GovernanceDate | None:
+        """The sponsor approval date as a GovernanceDate, type Approval Date,
+        global, as the version's sponsor approval date; none when it does not
+        parse (the encoder warns)."""
+        value = self._encoder.to_date(item.get("approval_date") or "")
+        if value is None:
+            return None
+        scopes: list[GeographicScope] = []
+        self._global_scope(scopes)
+        return self._builder.create(
+            GovernanceDate,
+            {
+                "name": f"PRIOR-AMENDMENT-{index + 1}-APPROVAL-DATE",
+                "type": self._builder.cdisc_code("C71476", "Approval Date"),
+                "dateValue": value,
+                "geographicScopes": scopes,
+            },
+        )
 
     def _create_reason(self, text: str) -> StudyAmendmentReason | None:
         a_reason = self._encoder.amendment_reason(text)
@@ -146,12 +263,12 @@ class AmendmentsAssembler(BaseAssembler):
                 reasons[k] = self._create_reason(item)
         return reasons
 
-    def _create_changes(self, data: dict) -> list[StudyChange]:
+    def _create_changes(self, data: dict, prefix: str = "") -> list[StudyChange]:
         results = []
         for index, item in enumerate(data["changes"]):
             refs = self._extract_section_number_and_title(item["section"])
             params = {
-                "name": f"CHANGE_{index + 1}",
+                "name": f"{prefix}CHANGE_{index + 1}",
                 "summary": item["description"].strip(),
                 "rationale": item["rationale"].strip(),
                 "changedSections": refs,
@@ -336,7 +453,9 @@ class AmendmentsAssembler(BaseAssembler):
         if item:
             results.append(item)
 
-    def _create_enrollment(self, data: dict) -> SubjectEnrollment | None:
+    def _create_enrollment(
+        self, data: dict, name: str = "ENROLLMENT"
+    ) -> SubjectEnrollment | None:
         """
         Create a SubjectEnrollment object from the provided data.
 
@@ -374,7 +493,7 @@ class AmendmentsAssembler(BaseAssembler):
                 },
             )
             params = {
-                "name": "ENROLLMENT",
+                "name": name,
                 "forGeographicScope": geo_scope,
                 "quantity": quantity,
             }

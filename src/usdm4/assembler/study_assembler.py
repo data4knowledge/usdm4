@@ -212,9 +212,7 @@ class StudyAssembler(BaseAssembler):
                     lambda d: d.population.criteria_items
                 ),
                 "narrativeContentItems": document_assembler.contents,
-                "amendments": [amendments_assembler.amendment]
-                if amendments_assembler.amendment
-                else [],
+                "amendments": amendments_assembler.amendments,
                 "conditions": gather(lambda d: d.timeline.conditions),
                 "biomedicalConcepts": gather(lambda d: d.timeline.biomedical_concepts),
                 "bcSurrogates": gather(

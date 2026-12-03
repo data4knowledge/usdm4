@@ -17,6 +17,8 @@ GitHub 108 (several study designs in one assembly: `study_designs`, criteria sha
 
 GitHub 111 (a profile attached at the timepoints it runs from: `attaches_at`, `ScheduledActivityInstance.timelineId`) is built on `111-attach-profiles-at-timepoints`; Dave's full pytest passed; protocol_corpus builds against it.
 
+GitHub 112 (prior protocol amendments from M11 12.3: `prior_amendments`, chained by `previousId`, primary reason Other "Not in source document", Global scope) is built on `112-assemble-prior-protocol-amendments`; Dave's pytest passed; usdm4_protocol reads 12.3 into it next, then usdm4_fhir sends and reads it (mapping 04.01 rows 314 to 321).
+
 GitHub 110 (`RefResolver` replaced by `referencing`) is built on `110-replace-deprecated-jsonschema-refresolver`; Dave's full pytest passes with no warnings.
 
 Latest figures (NCT05676931, d4k, GitHub 106 fixer before the URI-safe pass): 3,259 → 1,538 findings; DDF00083 2,338 → 3; DDF00035 25 → 667, unmasked by unique ids (N30), now equal to CORE-000427's 667.

@@ -68,3 +68,23 @@ class TestAmendmentImpact:
         """Test data with flat structure (as in existing test fixtures) doesn't crash."""
         i = AmendmentImpact.model_validate({"safety": False, "reliability": False})
         assert i.safety_and_rights.safety.substantial is False
+
+    def test_prior_amendments(self):  # GitHub 112
+        result = AmendmentsInput.model_validate(
+            {
+                "identifier": "Amendment 2",
+                "prior_amendments": [
+                    {
+                        "identifier": "Amendment 1",
+                        "approval_date": "15 Aug 2025",
+                        "enrollment": {"value": "0", "unit": ""},
+                        "changes": [
+                            {"section": "5.2", "description": "d", "rationale": "r"}
+                        ],
+                    }
+                ],
+            }
+        )
+        assert result.prior_amendments[0].identifier == "Amendment 1"
+        assert result.prior_amendments[0].changes[0].section == "5.2"
+        assert AmendmentsInput().prior_amendments == []

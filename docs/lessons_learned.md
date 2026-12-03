@@ -1800,3 +1800,7 @@ The suite imports the package under two names, so a class from `src.usdm4.api` i
 ## Warnings are fixed, never filtered (2026-11-25)
 
 Dave's rule: a warning is fixed where it is caused, never hidden with a `filterwarnings` entry. A test that calls deprecated code on purpose checks the warning with `pytest.warns`, so the test fails if the warning goes. With `referencing`, enter a component by `$ref` into the registered file: handing the bare component to a validator reads its `#/components/...` references against the component. Found by GitHub 110.
+
+## A second object of the same kind needs its own name (2026-12-03)
+
+The builder's cross reference refuses an object whose name it already holds, and `builder.create` then logs the failure and returns None, so the object silently goes missing. GitHub 112 built prior amendments with the same names as the current one ("CHANGE_1", "ENROLLMENT") and the same date name twice: the second date and every prior change were dropped. Anything built once per item in a list, beside one built once per study, needs a name that carries the item (`PRIOR_1_CHANGE_1`). Check by building two and counting what comes back.
