@@ -60,3 +60,22 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** M11's Sponsor Signatory concept (C222014) as the role code: it defines the text block, not the person (Dave). Putting the code in the M11 tool by hand, then a hand-kept `d4k_ct.yaml` with a loader change: the existing missing-CT mechanism is used, fed from one extra-codes file (Dave). The sponsor organisation on the role (DDF00190). Treating Sponsor Signatory Location as a document facet with no USDM home: it is the same shape as the other two locations (Dave).
 
 **Found, not this work.** N31.
+
+## 2026-12-06 — GitHub 114: prior amendments details location held on the study version
+
+**Repos.** usdm4 (this entry), branch `114-prior-amendments-details-location`. With usdm4_protocol GitHub 170 and usdm4_fhir GitHub 75 (their entries, 2026-12-06); checked in udp_prism.
+
+**What it was.** M11 12.3 ends its standard sentence with a choice: the Overview of Changes from each prior amendment is provided below, or at an alternative location ("specify alternative location"; sheet 04.01 row 317, `detailsLocation`). usdm4 held the prior amendments (GitHub 112) but had nowhere for the location; USDM 4.0 and 4.1 have no attribute. Dave: an extension, as for the other locations.
+
+**What changed.**
+- `src/usdm4/api/extensions_d4k.py` — `PADL_EXT_URL` 035, prior amendments details location.
+- `src/usdm4/assembler/schema/amendments_schema.py` — `AmendmentsInput.prior_amendments_location` (text, default "").
+- `src/usdm4/assembler/amendments_assembler.py` — holds the trimmed location (blank is None); `prior_amendments_location` property.
+- `src/usdm4/assembler/study_assembler.py` — writes extension 035 on the study version.
+- `src/usdm4/api/study_version.py` — `prior_amendments_location()`.
+- `README.md` — the input.
+- Tests: amendments assembler, amendments schema, study assembler, StudyVersion.
+
+**Figures.** Dave's pytest passed. udp_prism run 2026-12-06: nothing moved (no document states a location). Version not changed.
+
+**Rejected.** Leaving the sentence in the 12.3 narrative (Dave: an extension, annoying but right). One per amendment: M11 has one per section.

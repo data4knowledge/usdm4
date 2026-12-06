@@ -21,6 +21,8 @@ GitHub 112 (prior protocol amendments from M11 12.3: `prior_amendments`, chained
 
 GitHub 113 (the M11 Sponsor Signatory as a person under an NCIt "Signed By" study role, its location in extension 034; extra codes from `tools/extra_ct.yaml`) is built on `113-sponsor-signatory-as-person`; Dave's pytest passed; goes with usdm4_protocol 169 and usdm4_fhir 75; udp_prism run 2026-12-06 clean. Drop the Signed By extra code when CDISC publishes a signatory role term.
 
+GitHub 114 (the M11 12.3 alternative location, extension 035 on the study version) is built on `114-prior-amendments-details-location`; Dave's pytest passed; goes with usdm4_protocol 170 and usdm4_fhir 75; udp_prism run 2026-12-06 clean.
+
 GitHub 110 (`RefResolver` replaced by `referencing`) is built on `110-replace-deprecated-jsonschema-refresolver`; Dave's full pytest passes with no warnings.
 
 Latest figures (NCT05676931, d4k, GitHub 106 fixer before the URI-safe pass): 3,259 → 1,538 findings; DDF00083 2,338 → 3; DDF00035 25 → 667, unmasked by unique ids (N30), now equal to CORE-000427's 667.
