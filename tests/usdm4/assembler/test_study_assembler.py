@@ -1347,6 +1347,8 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
             }
         )
         aa.execute(None, da)
+        # The prior amendments details location (GitHub 114)
+        aa._prior_amendments_location = "In the Clinical Study Report"
 
         data = {
             "name": {"acronym": "TST"},
@@ -1365,6 +1367,11 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
         assert "www.d4k.dk/usdm/extensions/034" in ext_urls
         assert study_version.sponsor_signatory_location() == "See the signature page"
         assert study_version.sponsor_signatory() is None
+        # PADL_EXT_URL — prior amendments details location (GitHub 114)
+        assert "www.d4k.dk/usdm/extensions/035" in ext_urls
+        assert (
+            study_version.prior_amendments_location() == "In the Clinical Study Report"
+        )
 
 
 class TestStudyAssemblerCreateExtensionException:

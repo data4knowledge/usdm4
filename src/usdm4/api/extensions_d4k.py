@@ -105,3 +105,8 @@ SER_TEXT_URLS = {
 # information can be found, held when the entry names no signatory. Never
 # held with a signatory person. Mirrors MECDL_EXT_URL and SAL_EXT_URL.
 SSL_EXT_URL = "www.d4k.dk/usdm/extensions/034"  # Sponsor signatory location
+
+# M11 12.3 "specify alternative location" (GitHub 114): where the Overview of
+# Changes from each prior amendment can be found, when the protocol does not
+# give it in 12.3. One per section, so held once on the study version.
+PADL_EXT_URL = "www.d4k.dk/usdm/extensions/035"  # Prior amendments details location

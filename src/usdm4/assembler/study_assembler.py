@@ -22,6 +22,7 @@ from usdm4.api.study_version import (
     MECDL_EXT_URL,
     SSL_EXT_URL,
     SAL_EXT_URL,
+    PADL_EXT_URL,
 )
 from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.governance_date import GovernanceDate
@@ -185,6 +186,13 @@ class StudyAssembler(BaseAssembler):
                     extensions,
                     MECDL_EXT_URL,
                     identification_assembler.medical_expert_contact_details_location,
+                )
+            if amendments_assembler.prior_amendments_location:
+                # Prior amendments details location (GitHub 114)
+                self._create_extension(
+                    extensions,
+                    PADL_EXT_URL,
+                    amendments_assembler.prior_amendments_location,
                 )
             extensions += self._safety_event_reporting_extensions(
                 data.get("safety_event_reporting")

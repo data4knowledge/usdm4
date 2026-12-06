@@ -52,6 +52,7 @@ class AmendmentsAssembler(BaseAssembler):
         """Reset the assembler state by clearing the amendments."""
         self._amendment = None
         self._prior_amendments = []
+        self._prior_amendments_location = None
         self._section_titles = None
 
     def execute(self, data: dict, document_assembler: DocumentAssembler) -> None:
@@ -68,6 +69,8 @@ class AmendmentsAssembler(BaseAssembler):
         try:
             self._document_assembler = document_assembler
             if data:
+                location = (data.get("prior_amendments_location") or "").strip()
+                self._prior_amendments_location = location or None
                 self._prior_amendments = self._create_prior_amendments(data)
                 previous = self._prior_amendments[0] if self._prior_amendments else None
                 self._amendment = self._create_amendment(
@@ -87,6 +90,12 @@ class AmendmentsAssembler(BaseAssembler):
             or None if no amendment was created.
         """
         return self._amendment
+
+    @property
+    def prior_amendments_location(self) -> str | None:
+        """Where the prior amendments' Overview of Changes can be found, or
+        None (M11 12.3 "specify alternative location", GitHub 114)."""
+        return self._prior_amendments_location
 
     @property
     def amendments(self) -> list[StudyAmendment]:

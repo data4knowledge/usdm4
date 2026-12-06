@@ -443,7 +443,8 @@ Study amendment information. Can be `null` or empty to skip amendment processing
       "enrollment": { "value": "integer | string", "unit": "string" },
       "changes": [ { "section": "string", "description": "string", "rationale": "string" } ]
     }
-  ]
+  ],
+  "prior_amendments_location": "string"
 }
 ```
 
@@ -454,6 +455,7 @@ Study amendment information. Can be `null` or empty to skip amendment processing
 - `enrollment` is optional. The `value` is converted to integer internally.
 - `scope` is optional. Items in `unknown` are resolved to country or region codes via ISO 3166 lookup. Empty strings in `unknown` are skipped.
 - `prior_amendments` (M11 12.3) are the amendments before the current one, most recent first. Each becomes a StudyAmendment chained by `previousId` (the current amendment points at the first). 12.3 states no reason, impact or scope, so each takes primary reason Other ("Not in source document"), a Global scope and no impacts. `approval_date` becomes a Global Approval Date; a date that does not parse, or an enrollment value that is not a number, is left out with a warning.
+- `prior_amendments_location` (M11 12.3 "specify alternative location") is where the Overview of Changes from each prior amendment can be found, when the protocol gives a location in place of the tables. Optional; held once as an extension attribute on the study version, read with `StudyVersion.prior_amendments_location()`.
 - `changes` section references use `"NUMBER, TITLE"` format (e.g. `"1.5, Safety Considerations"`), which are matched against document sections.
 
 ---

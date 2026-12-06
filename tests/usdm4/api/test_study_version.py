@@ -2902,6 +2902,27 @@ class TestStudyVersion:
         """sponsor_signatory_location returns None when no extension."""
         assert self.study_version.sponsor_signatory_location() is None
 
+    def test_prior_amendments_location(self):
+        """GitHub 114: the prior amendments details location extension."""
+        sv = StudyVersion(
+            id="sv_padl",
+            versionIdentifier="v1.0",
+            rationale="Test",
+            studyIdentifiers=[self.sponsor_identifier],
+            titles=[self.official_title],
+            extensionAttributes=[
+                ExtensionAttribute(
+                    id="ext_padl",
+                    url="www.d4k.dk/usdm/extensions/035",
+                    valueString="In the Clinical Study Report",
+                    instanceType="ExtensionAttribute",
+                )
+            ],
+            instanceType="StudyVersion",
+        )
+        assert sv.prior_amendments_location() == "In the Clinical Study Report"
+        assert self.study_version.prior_amendments_location() is None
+
     # =====================================================
     # Tests for to_html (lines 351-357)
     # =====================================================

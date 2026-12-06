@@ -2591,3 +2591,26 @@ class TestPriorAmendments:
         )
         amendments_assembler.clear()
         assert amendments_assembler.amendments == []
+
+
+class TestPriorAmendmentsLocation:
+    """GitHub 114: M11 12.3 "specify alternative location"."""
+
+    def test_location_held(self, amendments_assembler, document_assembler):
+        data = current_with([])
+        data["prior_amendments_location"] = "  In the Clinical Study Report  "
+        amendments_assembler.execute(data, document_assembler)
+        assert (
+            amendments_assembler.prior_amendments_location
+            == "In the Clinical Study Report"
+        )
+
+    def test_blank_location_is_none(self, amendments_assembler, document_assembler):
+        data = current_with([])
+        data["prior_amendments_location"] = "   "
+        amendments_assembler.execute(data, document_assembler)
+        assert amendments_assembler.prior_amendments_location is None
+
+    def test_no_data_is_none(self, amendments_assembler, document_assembler):
+        amendments_assembler.execute(None, document_assembler)
+        assert amendments_assembler.prior_amendments_location is None

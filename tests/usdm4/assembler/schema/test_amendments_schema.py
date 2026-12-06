@@ -88,3 +88,10 @@ class TestAmendmentImpact:
         assert result.prior_amendments[0].identifier == "Amendment 1"
         assert result.prior_amendments[0].changes[0].section == "5.2"
         assert AmendmentsInput().prior_amendments == []
+
+    def test_prior_amendments_location(self):  # GitHub 114
+        result = AmendmentsInput.model_validate(
+            {"prior_amendments_location": "In the Clinical Study Report"}
+        )
+        assert result.prior_amendments_location == "In the Clinical Study Report"
+        assert AmendmentsInput().prior_amendments_location == ""

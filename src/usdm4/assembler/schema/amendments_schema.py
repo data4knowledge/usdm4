@@ -90,3 +90,6 @@ class AmendmentsInput(BaseModel):
     changes: list[AmendmentChange] = []
     # The prior amendments, most recent first (M11 12.3, GitHub 112).
     prior_amendments: list[PriorAmendmentInput] = []
+    # Where the prior amendments' Overview of Changes can be found, when 12.3
+    # gives a location in place of the tables (GitHub 114).
+    prior_amendments_location: str = ""

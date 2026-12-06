@@ -41,6 +41,7 @@ from .extensions_d4k import (
     MECDL_EXT_URL,
     SSL_EXT_URL,
     SAL_EXT_URL,
+    PADL_EXT_URL,
     SER_EXT_URL,
     SERT_EXT_URL,
     SER_TEXT_URLS,
@@ -477,6 +478,12 @@ class StudyVersion(ApiBaseModelWithId):
         """The M11 Sponsor Signatory Location: where the signatory information
         can be found, held when the entry names no signatory (GitHub 113)."""
         ext: ExtensionAttribute = self.get_extension(SSL_EXT_URL)
+        return ext.valueString if ext else None
+
+    def prior_amendments_location(self) -> str | None:
+        """Where the prior amendments' Overview of Changes can be found, or
+        None (M11 12.3 "specify alternative location", GitHub 114)."""
+        ext: ExtensionAttribute = self.get_extension(PADL_EXT_URL)
         return ext.valueString if ext else None
 
     def safety_event_reporting(self) -> list[dict[str, BaseCode | str | None]]:
