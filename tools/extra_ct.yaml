@@ -1,0 +1,19 @@
+# Extra codes for extensible CDISC codelists (USDM or SDTM), read by
+# tools/m11_ct.py and written into src/usdm4/ct/cdisc/missing/missing_ct.yaml
+# with source NCIt-extra.
+#
+# Current NCIt concepts used until CDISC publishes a term for the meaning. The
+# aim is that this list is empty: the tool leaves a code out once its codelist
+# holds it, and the code should then be removed here.
+#
+# Each entry: extends (the codelist conceptId) and terms (conceptId,
+# preferredTerm, definition).
+
+# Study Role Code: the role of the M11 Title Page Sponsor Signatory, a person
+# in the sponsor organisation (GitHub 113).
+- extends: C215480
+  terms:
+  - conceptId: C125891
+    preferredTerm: Signed By
+    definition: Indicates the person who has signed a document, physically or
+      electronically (digital signature).

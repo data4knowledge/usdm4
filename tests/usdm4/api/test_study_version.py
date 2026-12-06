@@ -2831,16 +2831,34 @@ class TestStudyVersion:
         assert self.study_version.medical_expert_contact_details_location() is None
 
     # =====================================================
-    # Tests for sponsor_signatory (lines 372-373)
+    # Tests for sponsor_signatory and sponsor_signatory_location (GitHub 113)
     # =====================================================
 
-    def test_sponsor_signatory_with_extension(self):
-        """Test sponsor_signatory returns value when extension exists."""
-        ss_extension = ExtensionAttribute(
-            id="ext_ss",
-            url="www.d4k.dk/usdm/extensions/007",
-            valueString="John Doe, VP Clinical",
-            instanceType="ExtensionAttribute",
+    def test_sponsor_signatory_person(self):
+        """sponsor_signatory returns the person under the signatory role."""
+        person = AssignedPerson(
+            id="ap_ss",
+            name="John Doe",
+            personName=PersonName(
+                id="pn_ss", text="John Doe", instanceType="PersonName"
+            ),
+            jobTitle="VP Clinical",
+            organizationId=self.sponsor_org.id,
+            instanceType="AssignedPerson",
+        )
+        role = StudyRole(
+            id="role_ss",
+            name="ROLE_1",
+            code=Code(
+                id="code_ss",
+                code="C125891",
+                codeSystem="http://www.cdisc.org",
+                codeSystemVersion="2025-12-19",
+                decode="Signed By",
+                instanceType="Code",
+            ),
+            assignedPersons=[person],
+            instanceType="StudyRole",
         )
         sv = StudyVersion(
             id="sv_ss1",
@@ -2848,14 +2866,41 @@ class TestStudyVersion:
             rationale="Test",
             studyIdentifiers=[self.sponsor_identifier],
             titles=[self.official_title],
-            extensionAttributes=[ss_extension],
+            organizations=[self.sponsor_org],
+            roles=[role],
             instanceType="StudyVersion",
         )
-        assert sv.sponsor_signatory() == "John Doe, VP Clinical"
+        assert sv.sponsor_signatory().personName.text == "John Doe"
+        assert sv.sponsor_signatory().jobTitle == "VP Clinical"
+        assert sv.sponsor_signatory_location() is None
 
-    def test_sponsor_signatory_no_extension(self):
-        """Test sponsor_signatory returns empty string when no extension."""
-        assert self.study_version.sponsor_signatory() == ""
+    def test_sponsor_signatory_none(self):
+        """sponsor_signatory returns None when there is no signatory role."""
+        assert self.study_version.sponsor_signatory() is None
+
+    def test_sponsor_signatory_location_with_extension(self):
+        """sponsor_signatory_location returns the location extension's text."""
+        ssl_extension = ExtensionAttribute(
+            id="ext_ssl",
+            url="www.d4k.dk/usdm/extensions/034",
+            valueString="See the signature page",
+            instanceType="ExtensionAttribute",
+        )
+        sv = StudyVersion(
+            id="sv_ssl1",
+            versionIdentifier="v1.0",
+            rationale="Test",
+            studyIdentifiers=[self.sponsor_identifier],
+            titles=[self.official_title],
+            extensionAttributes=[ssl_extension],
+            instanceType="StudyVersion",
+        )
+        assert sv.sponsor_signatory_location() == "See the signature page"
+        assert sv.sponsor_signatory() is None
+
+    def test_sponsor_signatory_location_no_extension(self):
+        """sponsor_signatory_location returns None when no extension."""
+        assert self.study_version.sponsor_signatory_location() is None
 
     # =====================================================
     # Tests for to_html (lines 351-357)

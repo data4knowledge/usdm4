@@ -313,8 +313,15 @@ Study identification, titles, identifiers, organizations, and roles.
     "device_manufacturer": { }
   },
   "other": {
-    "sponsor_signatory": "string | null",
-    "medical_expert": "string | null",
+    "sponsor_signatory": {
+      "name": "string | null",
+      "job_title": "string | null",
+      "reference": ["string"]
+    },
+    "medical_expert": {
+      "name": "string | null",
+      "reference": ["string"]
+    },
     "compound_names": "string | null",
     "compound_codes": "string | null"
   }
@@ -330,6 +337,7 @@ Study identification, titles, identifiers, organizations, and roles.
 - Valid `role` values: `co-sponsor`, `manufacturer`, `investigator`, `pharmacovigilance`, `project manager`, `local sponsor`, `laboratory`, `study subject`, `medical expert`, `statistician`, `idmc`, `care provider`, `principal investigator`, `outcomes assessor`, `dec`, `clinical trial physician`, `sponsor`, `adjudication committee`, `study site`, `dsmb`, `regulatory agency`, `contract research`.
 - `roles` is optional (defaults to empty). Each role key (`co_sponsor`, `local_sponsor`, `device_manufacturer`) can be `null` to skip. The `address` field within each role is optional.
 - `other` is optional. When present, all four sub-fields are read directly.
+- `other.sponsor_signatory` is the M11 Title Page Sponsor Signatory entry, decoded by the caller: a signatory, or the location where the signatory information can be found, never both. With a `name`, a signatory role is created holding one assigned person with that name, the `job_title` (empty when not given) and the sponsor organisation as its organisation. The role names no organisation, as a role references persons or organisations, not both (DDF00190). The role code is NCIt "Signed By", an extra code added to the extensible study role codelist through `tools/extra_ct.yaml` until a signatory role term is published. With no `name`, the `reference` lines are the Sponsor Signatory Location, an extension attribute on the study version. Read with `StudyVersion.sponsor_signatory()` and `StudyVersion.sponsor_signatory_location()`.
 
 ---
 
@@ -619,7 +627,7 @@ Core study information and metadata.
 - `description`, `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
 - `original_protocol` is converted to boolean: `"true"`, `"1"`, `"yes"`, `"y"` map to `true` (case-insensitive).
 - `sponsor_approval_date` should be in ISO format (e.g. `2024-01-15`).
-- When present, `confidentiality`, `original_protocol`, `compound_codes`, `compound_names`, `sponsor_signatory`, and `medical_expert` are stored as extension attributes on the study version.
+- When present, `confidentiality`, `original_protocol`, `compound_codes` and `compound_names` are stored as extension attributes on the study version, as are the medical expert and sponsor signatory locations when no person is named.
 - `safety_event_reporting` is optional: the rows of the M11 9.2 reporting table. Only `event_type` is required in a row. It is text: a C217287 term, matched ignoring case and a trailing full stop, takes its code; any other text becomes Other with the text kept as the other event type. `other_event_type` is kept only when `event_type` is Other. A row with a blank `event_type` is left out with a warning. Each row is held as an extension attribute on the study version whose value is an extension class, read with `StudyVersion.safety_event_reporting()`.
 
 ---

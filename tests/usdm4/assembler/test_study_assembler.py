@@ -1205,7 +1205,10 @@ class TestStudyAssemblerExtensions:
                     {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
                 ],
                 "other": {
-                    "sponsor_signatory": "Dr. Smith",
+                    "sponsor_signatory": {
+                        "name": "Dr. Smith",
+                        "job_title": "VP Clinical",
+                    },
                     "medical_expert": {"name": "Dr. Jones"},
                     "compound_names": "CompoundA",
                     "compound_codes": "CODE-123",
@@ -1259,12 +1262,20 @@ class TestStudyAssemblerExtensions:
         assert sa.study is not None
         study_version = sa.study.versions[0]
         ext_urls = [e.url for e in study_version.extensionAttributes]
-        # Should have compound_codes, compound_names, sponsor_signatory extensions
+        # Should have compound_codes, compound_names extensions
         assert "www.d4k.dk/usdm/extensions/004" in ext_urls  # compound_codes
         assert "www.d4k.dk/usdm/extensions/005" in ext_urls  # compound_names
-        assert "www.d4k.dk/usdm/extensions/007" in ext_urls  # sponsor_signatory
-        # medical_expert with a name creates a role, not an extension
+        # medical_expert and sponsor_signatory with a name create roles, not
+        # extensions (GitHub 113 for the signatory)
         assert "www.d4k.dk/usdm/extensions/006" not in ext_urls
+        assert "www.d4k.dk/usdm/extensions/007" not in ext_urls
+        assert "www.d4k.dk/usdm/extensions/034" not in ext_urls
+        signatory = study_version.sponsor_signatory()
+        assert signatory.personName.text == "Dr. Smith"
+        assert signatory.jobTitle == "VP Clinical"
+        role = next(x for x in study_version.roles if x.code.code == "C125891")
+        assert role.appliesToIds == [study_version.id]
+        assert study_version.sponsor_signatory_location() is None
 
 
 class TestStudyAssemblerMedicalExpertContactDetailsLocation:
@@ -1291,7 +1302,9 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
                     {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
                 ],
                 "other": {
-                    "sponsor_signatory": "Dr. Smith",
+                    # reference (not name) — the Sponsor Signatory Location
+                    # (GitHub 113)
+                    "sponsor_signatory": {"reference": ["See the signature page"]},
                     # reference (not name) — triggers the contact details
                     # location path
                     "medical_expert": {
@@ -1348,6 +1361,10 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
         ext_urls = [e.url for e in study_version.extensionAttributes]
         # MECDL_EXT_URL — medical expert contact details location extension
         assert "www.d4k.dk/usdm/extensions/006" in ext_urls
+        # SSL_EXT_URL — sponsor signatory location extension, no signatory role
+        assert "www.d4k.dk/usdm/extensions/034" in ext_urls
+        assert study_version.sponsor_signatory_location() == "See the signature page"
+        assert study_version.sponsor_signatory() is None
 
 
 class TestStudyAssemblerCreateExtensionException:

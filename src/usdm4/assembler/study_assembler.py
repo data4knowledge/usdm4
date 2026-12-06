@@ -20,7 +20,7 @@ from usdm4.api.study_version import (
     CC_EXT_URL,
     CN_EXT_URL,
     MECDL_EXT_URL,
-    SS_EXT_URL,
+    SSL_EXT_URL,
     SAL_EXT_URL,
 )
 from usdm4.api.geographic_scope import GeographicScope
@@ -172,10 +172,12 @@ class StudyAssembler(BaseAssembler):
                 self._create_extension(
                     extensions, CN_EXT_URL, identification_assembler.compound_names
                 )
-            if identification_assembler.sponsor_signatory:
-                # Sponsor signatory
+            if identification_assembler.sponsor_signatory_location:
+                # Sponsor signatory location (GitHub 113)
                 self._create_extension(
-                    extensions, SS_EXT_URL, identification_assembler.sponsor_signatory
+                    extensions,
+                    SSL_EXT_URL,
+                    identification_assembler.sponsor_signatory_location,
                 )
             if identification_assembler.medical_expert_contact_details_location:
                 # Medical expert contact details location

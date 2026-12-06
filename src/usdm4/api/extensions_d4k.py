@@ -10,7 +10,8 @@ CN_EXT_URL = "www.d4k.dk/usdm/extensions/005"  # Compund names
 MECDL_EXT_URL = (
     "www.d4k.dk/usdm/extensions/006"  # Medical expert contact details location
 )
-SS_EXT_URL = "www.d4k.dk/usdm/extensions/007"  # Sponsor signatory
+# 007, Sponsor signatory text, retired (GitHub 113): the signatory is an
+# AssignedPerson under the signatory role. Never reuse 007.
 SAL_EXT_URL = "www.d4k.dk/usdm/extensions/008"  # Sponsor approval info location
 SIT_EXT_URL = "www.d4k.dk/usdm/extensions/009"  # Study identifier type
 APCD_EXT_URL = "www.d4k.dk/usdm/extensions/010"  # Assigned person contact details
@@ -99,3 +100,8 @@ SER_TEXT_URLS = {
     "reporting_method": SERM_EXT_URL,
     "backup_reporting_method": SERB_EXT_URL,
 }
+
+# M11 Title Page Sponsor Signatory Location (GitHub 113): where the signatory
+# information can be found, held when the entry names no signatory. Never
+# held with a signatory person. Mirrors MECDL_EXT_URL and SAL_EXT_URL.
+SSL_EXT_URL = "www.d4k.dk/usdm/extensions/034"  # Sponsor signatory location

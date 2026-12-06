@@ -2283,7 +2283,7 @@ class TestIdentificationAssemblerOtherData:
         """Test execute with 'other' data sets sponsor_signatory etc."""
         data = {
             "other": {
-                "sponsor_signatory": "Dr. Jane Smith",
+                "sponsor_signatory": None,
                 "medical_expert": {"name": "Dr. John Doe"},
                 "compound_names": "Compound A, Compound B",
                 "compound_codes": "ABC-123, DEF-456",
@@ -2292,7 +2292,7 @@ class TestIdentificationAssemblerOtherData:
 
         identification_assembler.execute(data)
 
-        assert identification_assembler.sponsor_signatory == "Dr. Jane Smith"
+        assert identification_assembler.sponsor_signatory_location is None
         assert identification_assembler.compound_names == "Compound A, Compound B"
         assert identification_assembler.compound_codes == "ABC-123, DEF-456"
         # medical_expert with a name creates a role and assigned person
@@ -2309,7 +2309,7 @@ class TestIdentificationAssemblerOtherData:
 
         identification_assembler.execute(data)
 
-        assert identification_assembler.sponsor_signatory is None
+        assert identification_assembler.sponsor_signatory_location is None
         assert identification_assembler.medical_expert_contact_details_location is None
         assert identification_assembler.compound_names is None
         assert identification_assembler.compound_codes is None
@@ -2542,8 +2542,16 @@ class TestIdentificationAssemblerCoverageGaps:
         builder.clear()
         initial_error_count = errors.error_count()
 
-        # Pass data that will cause an exception (missing required 'name' key)
-        result = assembler._create_assigned_person({})
+        # The builder raising takes the exception path
+        def raise_error(*args, **kwargs):
+            raise ValueError("builder failed")
+
+        original = builder.create
+        builder.create = raise_error
+        try:
+            result = assembler._create_assigned_person("Dr A", "")
+        finally:
+            builder.create = original
 
         assert result is None
         assert errors.error_count() > initial_error_count
@@ -2817,3 +2825,124 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
         assert [x.label for x in identification_assembler.organizations] == [
             "Good Corp"
         ]
+
+
+SPONSOR_IDENTIFIER = {
+    "identifier": "SPONSOR-001",
+    "scope": {
+        "non_standard": {
+            "type": "pharma",
+            "role": "sponsor",
+            "name": "Test Pharma",
+            "label": "Test Pharmaceutical Inc",
+            "identifier": "TEST-PHARMA-123",
+            "identifierScheme": "DUNS",
+        }
+    },
+}
+
+
+class TestSponsorSignatory:
+    """M11 Title Page Sponsor Signatory: a person under the signatory
+    role, or the Sponsor Signatory Location, never both (GitHub 113)."""
+
+    def _signatory_role(self, assembler):
+        return next((x for x in assembler.roles if x.code.code == "C125891"), None)
+
+    def _sponsor_role(self, assembler):
+        return next((x for x in assembler.roles if x.code.code == "C70793"), None)
+
+    def test_name_creates_role_and_person_in_sponsor_org(
+        self, identification_assembler
+    ):
+        identification_assembler.execute(
+            {
+                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                "other": {
+                    "sponsor_signatory": {
+                        "name": "Dr Jane Smith",
+                        "job_title": "Chief Medical Officer",
+                    }
+                },
+            }
+        )
+        sponsor_org_id = self._sponsor_role(identification_assembler).organizationIds[0]
+        role = self._signatory_role(identification_assembler)
+        assert role.code.decode == "Signed By"
+        # Persons or organisations, not both (DDF00190)
+        assert role.organizationIds == []
+        assert len(role.assignedPersons) == 1
+        person = role.assignedPersons[0]
+        assert person.personName.text == "Dr Jane Smith"
+        assert person.jobTitle == "Chief Medical Officer"
+        assert person.organizationId == sponsor_org_id
+        assert identification_assembler.sponsor_signatory_location is None
+        # The Sponsor role is unchanged: the organisation, no persons
+        assert self._sponsor_role(identification_assembler).assignedPersons == []
+
+    def test_name_without_job_title(self, identification_assembler):
+        identification_assembler.execute(
+            {
+                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                "other": {"sponsor_signatory": {"name": "Dr Jane Smith"}},
+            }
+        )
+        person = self._signatory_role(identification_assembler).assignedPersons[0]
+        assert person.jobTitle == ""
+
+    def test_name_and_reference_keeps_the_person_only(self, identification_assembler):
+        identification_assembler.execute(
+            {
+                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                "other": {
+                    "sponsor_signatory": {
+                        "name": "Dr Jane Smith",
+                        "reference": ["See the signature page"],
+                    }
+                },
+            }
+        )
+        assert self._signatory_role(identification_assembler) is not None
+        assert identification_assembler.sponsor_signatory_location is None
+
+    def test_name_without_sponsor_warns(self, identification_assembler, errors):
+        identification_assembler.execute(
+            {"other": {"sponsor_signatory": {"name": "Dr Jane Smith"}}}
+        )
+        role = self._signatory_role(identification_assembler)
+        assert role.assignedPersons[0].organizationId is None
+        assert "No sponsor organization for the sponsor signatory" in errors.dump(
+            Errors.WARNING
+        )
+
+    def test_reference_is_the_location(self, identification_assembler):
+        identification_assembler.execute(
+            {
+                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                "other": {
+                    "sponsor_signatory": {
+                        "reference": [
+                            "Refer to electronic signature and date stamp",
+                            "on the final page of this document.",
+                        ]
+                    }
+                },
+            }
+        )
+        assert self._signatory_role(identification_assembler) is None
+        assert identification_assembler.sponsor_signatory_location == (
+            "Refer to electronic signature and date stamp\n"
+            "on the final page of this document."
+        )
+
+    def test_empty_entry_creates_nothing(self, identification_assembler):
+        identification_assembler.execute(
+            {"other": {"sponsor_signatory": {"name": "", "reference": []}}}
+        )
+        assert self._signatory_role(identification_assembler) is None
+        assert identification_assembler.sponsor_signatory_location is None
+
+    def test_none_creates_nothing(self, identification_assembler):
+        identification_assembler.execute({"other": {"sponsor_signatory": None}})
+        assert self._signatory_role(identification_assembler) is None
+        assert identification_assembler.sponsor_signatory_location is None

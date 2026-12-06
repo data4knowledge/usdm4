@@ -135,7 +135,7 @@ class TestIdentificationInput:
             "roles": {"co_sponsor": {"name": "Acme Corp"}},
             "other": {
                 "medical_expert": {"name": "Dr. Smith"},
-                "sponsor_signatory": "J. Doe",
+                "sponsor_signatory": {"name": "J. Doe", "job_title": "VP"},
                 "compound_names": "CompA",
                 "compound_codes": "C001",
             },
@@ -143,7 +143,24 @@ class TestIdentificationInput:
         result = IdentificationInput.model_validate(data)
         assert result.titles.brief == "Test"
         assert len(result.identifiers) == 1
-        assert result.other.sponsor_signatory == "J. Doe"
+        assert result.other.sponsor_signatory.name == "J. Doe"
+        assert result.other.sponsor_signatory.job_title == "VP"
+        assert result.other.sponsor_signatory.reference is None
+
+    def test_sponsor_signatory_location(self):
+        """GitHub 113: the location form of the Sponsor Signatory entry."""
+        result = IdentificationInput.model_validate(
+            {"other": {"sponsor_signatory": {"reference": ["See the signature page"]}}}
+        )
+        assert result.other.sponsor_signatory.name is None
+        assert result.other.sponsor_signatory.reference == ["See the signature page"]
+
+    def test_sponsor_signatory_text_refused(self):
+        """GitHub 113: the entry is decoded by the caller, not passed as text."""
+        with pytest.raises(ValidationError):
+            IdentificationInput.model_validate(
+                {"other": {"sponsor_signatory": "J. Doe"}}
+            )
 
     def test_extra_keys_in_nested_dict_ignored(self):
         data = {

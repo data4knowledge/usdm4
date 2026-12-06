@@ -7,7 +7,8 @@ from two files in ``src/usdm4/ct/cdisc/missing/``:
      shape, loaded by ``Library._add_whole_codelist``).
   2. ``missing_ct.yaml`` — M11-only codes added to extensible CDISC codelists
      (the ``extends:`` shape, loaded by ``Library._merge_extension``), found by
-     diffing an M11 codelist against its SDTM counterpart (``M11_TO_SDTM``).
+     diffing an M11 codelist against its SDTM counterpart (``M11_TO_SDTM``),
+     plus the extra codes in ``tools/extra_ct.yaml``.
 
 The source is the ICH M11 Terminology file published by NCI EVS
 (https://evs.nci.nih.gov/ftp1/ICH/M11), an ``.xls`` with one row per codelist
@@ -47,6 +48,10 @@ M11_TO_SDTM: dict[str, str] = {
     "C217045": "C66737",  # Trial Phase
 }
 
+# Extra codes for extensible CDISC codelists, not from the M11 terminology,
+# written into missing_ct.yaml with this source tag (GitHub 113).
+EXTRA_SOURCE_TAG = "NCIt-extra"
+
 M11_SPEC_VERSION = "2025-11-16"
 NCIT_M11_SOURCE_TAG = "NCIt-M11"
 SECTION_CODELIST_PREFIX = "ICH M11 Section "
@@ -76,6 +81,10 @@ def _repo_root() -> pathlib.Path:
 
 def _missing_dir() -> pathlib.Path:
     return _repo_root() / "src" / "usdm4" / "ct" / "cdisc" / "missing"
+
+
+def _extra_path() -> pathlib.Path:
+    return _repo_root() / "tools" / "extra_ct.yaml"
 
 
 def _sdtm_cache_path() -> pathlib.Path:
@@ -218,6 +227,67 @@ def compute_extensions(
     return extensions
 
 
+def read_extra(path: pathlib.Path) -> list[dict]:
+    """The extra codes in ``path`` (``tools/extra_ct.yaml``): a list of
+    ``{extends, terms: [{conceptId, preferredTerm, definition}]}``. An absent
+    or empty file gives none. A malformed entry raises ``ValueError``."""
+    if not path.exists():
+        return []
+    with open(path) as f:
+        extra = yaml.safe_load(f) or []
+    if not isinstance(extra, list):
+        raise ValueError(f"{path}: expected a list of entries")
+    for entry in extra:
+        if not isinstance(entry, dict) or not entry.get("extends"):
+            raise ValueError(f"{path}: entry without 'extends': {entry!r}")
+        for term in entry.get("terms") or []:
+            missing = [
+                k
+                for k in ("conceptId", "preferredTerm", "definition")
+                if not isinstance(term, dict) or not term.get(k)
+            ]
+            if missing:
+                raise ValueError(
+                    f"{path}: term in {entry['extends']} without {missing}: {term!r}"
+                )
+    return extra
+
+
+def compute_extra_extensions(
+    sdtm_cache: dict[str, dict], extra: list[dict]
+) -> list[dict]:
+    """The extra codes as ``extends:`` entries. A code its codelist already
+    holds is left out, as is a codelist not in the cache."""
+    extensions: list[dict] = []
+    for entry in extra:
+        target = sdtm_cache.get(entry["extends"])
+        if not target:
+            continue
+        present = {
+            t.get("conceptId") for t in target.get("terms") or [] if isinstance(t, dict)
+        }
+        terms = [
+            {
+                "conceptId": t["conceptId"],
+                "preferredTerm": t["preferredTerm"],
+                "definition": t["definition"],
+                "submissionValue": "",
+                "synonyms": [],
+            }
+            for t in entry.get("terms") or []
+            if t["conceptId"] not in present
+        ]
+        if terms:
+            extensions.append(
+                {
+                    "extends": entry["extends"],
+                    "source": EXTRA_SOURCE_TAG,
+                    "terms": terms,
+                }
+            )
+    return extensions
+
+
 # --------------------------------------------------------------------------
 # Output
 # --------------------------------------------------------------------------
@@ -260,7 +330,9 @@ def render_codelists(codelists: dict[str, dict], source: str, release: str) -> s
 def render_extensions(extensions: list[dict], source: str, release: str) -> str:
     header = _header(
         "ICH M11 codes missing from extensible CDISC codelists, added as\n"
-        "# extensions (M11_TO_SDTM in the tool); loaded by Library._merge_extension.",
+        "# extensions (M11_TO_SDTM in the tool), plus the tool's extra codes\n"
+        "# (tools/extra_ct.yaml, source NCIt-extra); loaded by\n"
+        "# Library._merge_extension.",
         source,
         release,
     )
@@ -279,12 +351,16 @@ def run(
     sdtm_cache_path: pathlib.Path,
     out_dir: pathlib.Path,
     dry_run: bool = False,
+    extra_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     release, rows = read_rows(terminology)
     codelists = collect_codelists(rows, release)
     with open(sdtm_cache_path) as f:
         sdtm_cache = yaml.safe_load(f) or {}
     extensions = compute_extensions(codelists, sdtm_cache)
+    extensions += compute_extra_extensions(
+        sdtm_cache, read_extra(extra_path or _extra_path())
+    )
     _write(
         out_dir / "m11_codelists.yaml",
         render_codelists(codelists, terminology.name, release),
@@ -315,13 +391,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--sdtm-cache", type=pathlib.Path, default=_sdtm_cache_path())
     parser.add_argument("--out-dir", type=pathlib.Path, default=_missing_dir())
+    parser.add_argument(
+        "--extra",
+        type=pathlib.Path,
+        default=_extra_path(),
+        help="Extra codes file (default tools/extra_ct.yaml).",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     terminology = args.terminology or default_terminology_path()
     if terminology is None or not terminology.exists():
         print("No ICH M11 Terminology file found; pass --terminology", file=sys.stderr)
         return 1
-    summary = run(terminology, args.sdtm_cache, args.out_dir, args.dry_run)
+    summary = run(terminology, args.sdtm_cache, args.out_dir, args.dry_run, args.extra)
     print(
         f"{terminology.name} (release {summary['release']}): {summary['codelists']} codelists, "
         f"{summary['terms']} terms, {summary['extension_terms']} extension terms"

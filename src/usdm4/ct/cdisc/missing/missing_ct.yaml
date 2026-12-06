@@ -1,5 +1,7 @@
 # ICH M11 codes missing from extensible CDISC codelists, added as
-# extensions (M11_TO_SDTM in the tool); loaded by Library._merge_extension.
+# extensions (M11_TO_SDTM in the tool), plus the tool's extra codes
+# (tools/extra_ct.yaml, source NCIt-extra); loaded by
+# Library._merge_extension.
 #
 # Generated from the ICH M11 Terminology published by NCI EVS
 # (ICH M11 Terminology_2026-07-12.xls, release 2025-12-19) by usdm4/tools/m11_ct.py.
@@ -19,5 +21,14 @@
     definition: A single clinical trial that combines elements of Phase 3 and Phase
       4 trials, which may begin as a Phase 3 trial and transition into Phase 4 based
       upon predetermined criteria.
+    submissionValue: ''
+    synonyms: []
+- extends: C215480
+  source: NCIt-extra
+  terms:
+  - conceptId: C125891
+    preferredTerm: Signed By
+    definition: Indicates the person who has signed a document, physically or electronically
+      (digital signature).
     submissionValue: ''
     synonyms: []

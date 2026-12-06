@@ -193,6 +193,118 @@ class TestComputeExtensions:
         assert m11_ct.compute_extensions(m11_ct.collect_codelists(_rows()), {}) == []
 
 
+EXTRA = [
+    {
+        "extends": "C215480",
+        "terms": [
+            {"conceptId": "C125891", "preferredTerm": "Signed By", "definition": "Def."}
+        ],
+    }
+]
+
+
+class TestComputeExtraExtensions:
+    """GitHub 113: extra codes, not from M11, written with the M11 ones."""
+
+    def test_extra_code_added(self):
+        cache = {"C215480": {"terms": [{"conceptId": "C51876"}]}}
+        assert m11_ct.compute_extra_extensions(cache, EXTRA) == [
+            {
+                "extends": "C215480",
+                "source": "NCIt-extra",
+                "terms": [
+                    {
+                        "conceptId": "C125891",
+                        "preferredTerm": "Signed By",
+                        "definition": "Def.",
+                        "submissionValue": "",
+                        "synonyms": [],
+                    }
+                ],
+            }
+        ]
+
+    def test_dropped_once_codelist_holds_it(self):
+        cache = {"C215480": {"terms": [{"conceptId": "C125891"}]}}
+        assert m11_ct.compute_extra_extensions(cache, EXTRA) == []
+
+    def test_codelist_missing_from_cache(self):
+        assert m11_ct.compute_extra_extensions({}, EXTRA) == []
+
+    def test_entry_without_terms(self):
+        cache = {"C215480": {"terms": []}}
+        assert m11_ct.compute_extra_extensions(cache, [{"extends": "C215480"}]) == []
+
+    def test_run_writes_extra_codes(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(m11_ct, "read_rows", lambda path: ("2025-12-19", _rows()))
+        extra = tmp_path / "extra.yaml"
+        extra.write_text(yaml.safe_dump(EXTRA))
+        sdtm = tmp_path / "sdtm.yaml"
+        sdtm.write_text(
+            yaml.safe_dump(
+                {
+                    "C66737": {"terms": [{"conceptId": "C15600"}]},
+                    "C215480": {"terms": []},
+                }
+            )
+        )
+        summary = m11_ct.run(tmp_path / "t.xls", sdtm, tmp_path, extra_path=extra)
+        assert summary["extension_terms"] == 2
+        loaded = yaml.safe_load((tmp_path / "missing_ct.yaml").read_text())
+        assert [(x["extends"], x["source"]) for x in loaded] == [
+            ("C66737", "NCIt-M11"),
+            ("C215480", "NCIt-extra"),
+        ]
+
+
+class TestReadExtra:
+    """GitHub 113: the extra codes file, tools/extra_ct.yaml."""
+
+    def test_reads_entries(self, tmp_path):
+        path = tmp_path / "extra.yaml"
+        path.write_text(yaml.safe_dump(EXTRA))
+        assert m11_ct.read_extra(path) == EXTRA
+
+    def test_absent_file_is_empty(self, tmp_path):
+        assert m11_ct.read_extra(tmp_path / "none.yaml") == []
+
+    def test_empty_file_is_empty(self, tmp_path):
+        path = tmp_path / "extra.yaml"
+        path.write_text("# no extra codes\n")
+        assert m11_ct.read_extra(path) == []
+
+    def test_not_a_list_raises(self, tmp_path):
+        path = tmp_path / "extra.yaml"
+        path.write_text("extends: C215480\n")
+        with pytest.raises(ValueError, match="expected a list"):
+            m11_ct.read_extra(path)
+
+    def test_entry_without_extends_raises(self, tmp_path):
+        path = tmp_path / "extra.yaml"
+        path.write_text(yaml.safe_dump([{"terms": []}]))
+        with pytest.raises(ValueError, match="without 'extends'"):
+            m11_ct.read_extra(path)
+
+    def test_term_without_definition_raises(self, tmp_path):
+        path = tmp_path / "extra.yaml"
+        path.write_text(
+            yaml.safe_dump(
+                [
+                    {
+                        "extends": "C215480",
+                        "terms": [{"conceptId": "C1", "preferredTerm": "X"}],
+                    }
+                ]
+            )
+        )
+        with pytest.raises(ValueError, match="definition"):
+            m11_ct.read_extra(path)
+
+    def test_repository_file_is_valid(self):
+        """The committed tools/extra_ct.yaml reads without error."""
+        assert isinstance(m11_ct.read_extra(m11_ct._extra_path()), list)
+
+
 class TestRender:
     def test_codelists_yaml_drops_nci_pt(self):
         codelists = m11_ct.collect_codelists(_rows(), "2025-12-19")

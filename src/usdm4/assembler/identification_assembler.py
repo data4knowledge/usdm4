@@ -50,6 +50,10 @@ class IdentificationAssembler(BaseAssembler):
         "laboratory": {"code": "C37984", "decode": "Laboratory"},
         "study subject": {"code": "C41189", "decode": "Study Subject"},
         "medical expert": {"code": "C51876", "decode": "Medical Expert"},
+        # An extra code in the extensible study role codelist, NCIt "Signed
+        # By" (tools/extra_ct.yaml), until a signatory role term is
+        # published (GitHub 113).
+        "sponsor signatory": {"code": "C125891", "decode": "Signed By"},
         "statistician": {"code": "C51877", "decode": "Statistician"},
         "idmc": {"code": "C142578", "decode": "Independent Data Monitoring Committee"},
         "care provider": {"code": "C17445", "decode": "Care Provider"},
@@ -302,7 +306,7 @@ class IdentificationAssembler(BaseAssembler):
         self._identifiers = []
         self._roles = []
         self._study_name = ""
-        self._sponsor_signatory = None
+        self._sponsor_signatory_location = None
         self._compound_names = None
         self._compound_codes = None
         self._medical_expert_contact_details_location = None
@@ -535,7 +539,9 @@ class IdentificationAssembler(BaseAssembler):
         me = other.get("medical_expert")
         if me:
             if me.get("name"):
-                ap: AssignedPerson = self._create_assigned_person(me)
+                ap: AssignedPerson = self._create_assigned_person(
+                    me["name"], "Medical Expert"
+                )
                 if ap:
                     role: StudyRole = self._create_role("medical expert")
                     if role:
@@ -549,7 +555,7 @@ class IdentificationAssembler(BaseAssembler):
                     "No medical expert contact information detected",
                     KlassMethodLocation(self.MODULE, "execute"),
                 )
-        self._sponsor_signatory = other.get("sponsor_signatory")
+        self._sponsor_signatory(other.get("sponsor_signatory"))
         self._compound_names = other.get("compound_names")
         self._compound_codes = other.get("compound_codes")
 
@@ -570,8 +576,8 @@ class IdentificationAssembler(BaseAssembler):
         return self._roles
 
     @property
-    def sponsor_signatory(self) -> str:
-        return self._sponsor_signatory
+    def sponsor_signatory_location(self) -> str | None:
+        return self._sponsor_signatory_location
 
     @property
     def compound_names(self) -> str:
@@ -745,23 +751,65 @@ class IdentificationAssembler(BaseAssembler):
             )
             return None
 
-    def _create_assigned_person(self, data: dict) -> AssignedPerson | None:
-        try:
-            person_name: PersonName = self._builder.create(
-                PersonName, {"text": data["name"]}
+    def _sponsor_signatory(self, data: dict | None) -> None:
+        """M11 Title Page Sponsor Signatory (GitHub 113). A name: a Sponsor
+        Signatory role holding one AssignedPerson whose organisation is the
+        sponsor. The role names no organisation: a role references persons or
+        organisations, not both (DDF00190). Otherwise the reference lines: the
+        Sponsor Signatory Location. Never both."""
+        if not data:
+            return
+        if data.get("name"):
+            sponsor_id = self._sponsor_organization_id()
+            if sponsor_id is None:
+                self._errors.warning(
+                    "No sponsor organization for the sponsor signatory",
+                    KlassMethodLocation(self.MODULE, "_sponsor_signatory"),
+                )
+            ap: AssignedPerson = self._create_assigned_person(
+                data["name"], data.get("job_title") or "", sponsor_id
             )
+            if ap:
+                role: StudyRole = self._create_role("sponsor signatory")
+                if role:
+                    role.assignedPersons = [ap]
+        elif data.get("reference"):
+            self._sponsor_signatory_location = "\n".join(data["reference"])
+        else:
+            self._errors.warning(
+                "No sponsor signatory information detected",
+                KlassMethodLocation(self.MODULE, "_sponsor_signatory"),
+            )
+
+    def _sponsor_organization_id(self) -> str | None:
+        role = next(
+            (
+                x
+                for x in self._roles
+                if x.code.code == self.ROLE_CODES["sponsor"]["code"]
+            ),
+            None,
+        )
+        return role.organizationIds[0] if role and role.organizationIds else None
+
+    def _create_assigned_person(
+        self, name: str, job_title: str, organization_id: str | None = None
+    ) -> AssignedPerson | None:
+        try:
+            person_name: PersonName = self._builder.create(PersonName, {"text": name})
             ap: AssignedPerson = self._builder.create(
                 AssignedPerson,
                 {
-                    "name": data["name"],
+                    "name": name,
                     "personName": person_name,
-                    "jobTitle": "Medical Expert",
+                    "jobTitle": job_title,
+                    "organizationId": organization_id,
                 },
             )
             return ap
         except Exception as e:
             self._errors.exception(
-                f"Failed during creation of assigned person from {data}",
+                f"Failed during creation of assigned person '{name}'",
                 e,
                 KlassMethodLocation(self.MODULE, "_create_assigned_person"),
             )

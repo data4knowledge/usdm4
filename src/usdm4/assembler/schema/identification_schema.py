@@ -63,11 +63,23 @@ class MedicalExpert(BaseModel):
     reference: list[str] | None = None
 
 
+class SponsorSignatory(BaseModel):
+    """The M11 Title Page Sponsor Signatory entry, decoded: a signatory (name,
+    optional job title) or the location where the signatory information can be
+    found (GitHub 113). Never both."""
+
+    model_config = ConfigDict(strict=False)
+
+    name: str | None = None
+    job_title: str | None = None
+    reference: list[str] | None = None
+
+
 class OtherIdentification(BaseModel):
     model_config = ConfigDict(strict=False)
 
     medical_expert: MedicalExpert | None = None
-    sponsor_signatory: str | None = None
+    sponsor_signatory: SponsorSignatory | None = None
     compound_names: str | None = None
     compound_codes: str | None = None
 

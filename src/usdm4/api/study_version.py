@@ -39,7 +39,7 @@ from .extensions_d4k import (
     CC_EXT_URL,
     CN_EXT_URL,
     MECDL_EXT_URL,
-    SS_EXT_URL,
+    SSL_EXT_URL,
     SAL_EXT_URL,
     SER_EXT_URL,
     SERT_EXT_URL,
@@ -467,9 +467,17 @@ class StudyVersion(ApiBaseModelWithId):
         ext: ExtensionAttribute = self.get_extension(MECDL_EXT_URL)
         return ext.valueString if ext else None
 
-    def sponsor_signatory(self) -> str:
-        ext: ExtensionAttribute = self.get_extension(SS_EXT_URL)
-        return ext.valueString if ext else ""
+    def sponsor_signatory(self) -> AssignedPerson | None:
+        """The M11 Sponsor Signatory: the person under the signatory role,
+        NCIt "Signed By" (GitHub 113), or None."""
+        aps = self._find_assigned_persons("C125891")
+        return aps[0] if len(aps) > 0 else None
+
+    def sponsor_signatory_location(self) -> str | None:
+        """The M11 Sponsor Signatory Location: where the signatory information
+        can be found, held when the entry names no signatory (GitHub 113)."""
+        ext: ExtensionAttribute = self.get_extension(SSL_EXT_URL)
+        return ext.valueString if ext else None
 
     def safety_event_reporting(self) -> list[dict[str, BaseCode | str | None]]:
         """The M11 9.2 reporting table rows, in order (GitHub 109). Each row is
