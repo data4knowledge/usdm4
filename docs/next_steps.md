@@ -19,6 +19,8 @@ GitHub 111 (a profile attached at the timepoints it runs from: `attaches_at`, `S
 
 GitHub 112 (prior protocol amendments from M11 12.3: `prior_amendments`, chained by `previousId`, primary reason Other "Not in source document", Global scope) is built on `112-assemble-prior-protocol-amendments`; Dave's pytest passed; usdm4_protocol reads 12.3 into it next, then usdm4_fhir sends and reads it (mapping 04.01 rows 314 to 321).
 
+GitHub 113 (the M11 Sponsor Signatory as a person under an NCIt "Signed By" study role, its location in extension 034; extra codes from `tools/extra_ct.yaml`) is built on `113-sponsor-signatory-as-person`; Dave's pytest passed; goes with usdm4_protocol 169 and usdm4_fhir 75; udp_prism run 2026-12-06 clean. Drop the Signed By extra code when CDISC publishes a signatory role term.
+
 GitHub 110 (`RefResolver` replaced by `referencing`) is built on `110-replace-deprecated-jsonschema-refresolver`; Dave's full pytest passes with no warnings.
 
 Latest figures (NCT05676931, d4k, GitHub 106 fixer before the URI-safe pass): 3,259 → 1,538 findings; DDF00083 2,338 → 3; DDF00035 25 → 667, unmasked by unique ids (N30), now equal to CORE-000427's 667.
@@ -29,7 +31,7 @@ Normal development: one issue at a time, gate is tests and pins. Test inputs are
 1. N24.1 — one import path for the package in tests. First: every later fix needs tests that
    test what they appear to.
 2. N22, N23 — the validators must not report a clean result when rules did not run.
-3. The small bugs: N14–N21, then N1.
+3. The small bugs: N14–N21 and N31, then N1.
 4. N24.2–N24.11 in number order, one at a time; N24.4 and N24.5 together, N24.6 and N24.7
    together.
 5. Then N2 (from CORE-000938), N11, N3.

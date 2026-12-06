@@ -50,6 +50,7 @@ row.
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
 | N28 | `StudyAmendment.primaryReason` holds one reason; M11 lets Primary Reason for Amendment repeat | model |
 | N30 | d4k rules miss findings when ids are duplicated | rules / data_store |
+| N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
 
 ---
 
@@ -496,3 +497,7 @@ Found 2026-11-04 with the M11 to FHIR mapping sheet 03.13 (usdm4_fhir M-42). M11
 ## N30 — d4k rules miss findings when ids are duplicated
 
 Found 2026-11-20 with GitHub 106. `DataStore._ids` keeps one object per id, so rules that walk `instances_by_klass` see one of each duplicated object. On NCT05676931, fixing the ids moved DDF00035 from 25 to 667 (CORE-000427: 667) and DDF00260 from 11 to 35. d4k counts on a file with duplicate ids are a floor. DDF00083 walks the raw JSON and is not affected.
+
+## N31 — Medical expert decode loses text
+
+Found 2026-12-06 with GitHub 113. `identification_assembler.py` joins the medical expert reference lines with the literal text `/n`, not a line break, so a multi-line location is stored as one line with `/n` in it. When a name is found, the lines after it (address, phone, email) are not stored: the AssignedPerson holds the name only, though `AssignedPerson.contact_details()` reads an extension (010) the assembler never writes. udp_prism: both IG Example documents lose "Mobile … eMail …" after "Dr Exemplar Consultant". The signatory decode (GitHub 113) joins with a line break.

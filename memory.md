@@ -37,3 +37,26 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Storing the Amendment Details statement as printed: the fault is that the prior amendments are not read (Dave). Leaving reason and scope empty: not valid USDM 4.0.
 
 **Found, not this work.** None.
+
+## 2026-12-06 — GitHub 113: sponsor signatory held as a person, its location apart
+
+**Repos.** usdm4 (this entry), branch `113-sponsor-signatory-as-person`. With usdm4_protocol GitHub 169 and usdm4_fhir GitHub 75 (their entries, 2026-12-06); checked in udp_prism (its entry). Started from usdm4_fhir's rows not sent (sheet 04.01 row 46, `signatureMethod`).
+
+**What it was.** The M11 Title Page Sponsor Signatory entry holds either the signatory (name, title) or the location of the signatory information: two M11 elements, Sponsor Signatory and Sponsor Signatory Location. usdm4 stored the whole entry as text in d4k extension 007, so a location statement was the signatory and the location was never held. The two matching pairs were already apart: Sponsor Approval Date (GovernanceDate, location in 008) and Medical Expert Contact (AssignedPerson under the Medical Expert role, location in 006). USDM 4.0 and the 4.1 release branch have no signatory attribute and the study role code list (C215480) has no signatory term. Dave: the signatory is a person in the sponsor organisation with a signatory role; a current NCIt code as a temporary measure.
+
+**What changed.**
+- `src/usdm4/assembler/schema/identification_schema.py` — `SponsorSignatory` (name, job_title, reference); `other.sponsor_signatory` takes it in place of a string.
+- `src/usdm4/assembler/identification_assembler.py` — `_sponsor_signatory`: a name gives a StudyRole coded NCIt C125891 "Signed By" holding one AssignedPerson (job title as given, else empty; organisation the sponsor's); otherwise the reference lines (joined with a line break) are the location. Never both. The role names no organisation: DDF00190 refuses a role with persons and organisations. `_create_assigned_person` takes name, job title and organisation; `sponsor_signatory_location` property replaces `sponsor_signatory`.
+- `src/usdm4/assembler/study_assembler.py` — writes the location as extension 034.
+- `src/usdm4/api/extensions_d4k.py` — `SSL_EXT_URL` 034 (Sponsor signatory location); 007 retired, never reused.
+- `src/usdm4/api/study_version.py` — `sponsor_signatory()` returns the person under C125891; `sponsor_signatory_location()`.
+- `tools/m11_ct.py` and `tools/extra_ct.yaml` (new) — the tool also reads extra codes for any extensible CDISC codelist from `tools/extra_ct.yaml` and writes them into `missing_ct.yaml` with source `NCIt-extra`; a code is left out once its codelist holds it. The aim is an empty file (Dave). Holds C125891 in C215480.
+- `src/usdm4/ct/cdisc/missing/missing_ct.yaml` — regenerated with the tool.
+- `README.md`, `CLAUDE.md` — the input, the role code and `tools/extra_ct.yaml`.
+- Tests: identification assembler, study assembler, identification schema, StudyVersion, `tests/tools/test_m11_ct.py`.
+
+**Figures.** Dave's pytest passed (one exception test reworked first: the builder now catches a bad name itself). By script: the role builds with C125891 and no errors; a corpus USDM with the role added gives no new d4k rule failure. udp_prism run 2026-12-06: the location carried round trip on the 7 documents that state one; title page 0 unexplained. Version not changed.
+
+**Rejected.** M11's Sponsor Signatory concept (C222014) as the role code: it defines the text block, not the person (Dave). Putting the code in the M11 tool by hand, then a hand-kept `d4k_ct.yaml` with a loader change: the existing missing-CT mechanism is used, fed from one extra-codes file (Dave). The sponsor organisation on the role (DDF00190). Treating Sponsor Signatory Location as a document facet with no USDM home: it is the same shape as the other two locations (Dave).
+
+**Found, not this work.** N31.
