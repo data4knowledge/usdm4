@@ -96,4 +96,4 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 
 **Rejected.** None.
 
-**Found, not this work.** usdm4_protocol N225 (non-AI reader and title page view cut the decimal); usdm4_fhir P-24 (export and import cut the decimal).
+**Found, not this work.** usdm4_protocol N225 (non-AI reader and title page view cut the decimal); usdm4_fhir P-24 (export and import cut the decimal). Both fixed the same day (usdm4_protocol GitHub 192, usdm4_fhir GitHub 80), so the decimal survives the whole chain..
