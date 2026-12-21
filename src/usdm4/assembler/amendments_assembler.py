@@ -214,18 +214,10 @@ class AmendmentsAssembler(BaseAssembler):
             return None
 
     def _prior_enrollment(self, item: dict, index: int) -> SubjectEnrollment | None:
-        """The stated enrollment, global; none when not given or not a whole
-        number, with a warning, never defaulted (GitHub 105)."""
+        """The stated enrollment, global; none when not given or not a
+        number, with a warning, never defaulted (GitHub 105, 115)."""
         enrollment = item.get("enrollment")
         if not enrollment:
-            return None
-        value = enrollment.get("value")
-        if isinstance(value, str) and not value.strip().isdigit():
-            self._errors.warning(
-                f"Prior amendment '{item['identifier']}' enrollment '{value}' is not "
-                "a number; no enrollment recorded",
-                KlassMethodLocation(self.MODULE, "_prior_enrollment"),
-            )
             return None
         return self._create_enrollment(
             {"enrollment": enrollment, "scope": None}, f"PRIOR-{index + 1}-ENROLLMENT"
@@ -469,9 +461,9 @@ class AmendmentsAssembler(BaseAssembler):
         Create a SubjectEnrollment object from the provided data.
 
         If enrollment data is present, creates a quantity with the specified value
-        and unit (percentage if '%'). With no enrollment data there is no
-        enrollment: None, never a quantity of 0 the protocol did not state
-        (GitHub 105).
+        and unit (percentage if '%'). With no enrollment data, or a value that
+        is not a number, there is no enrollment: None, never a quantity of 0
+        the protocol did not state (GitHub 105, 115).
 
         Args:
             data: Dictionary that may contain an 'enrollment' key with 'value' and 'unit'.
@@ -483,6 +475,19 @@ class AmendmentsAssembler(BaseAssembler):
         if not data.get("enrollment"):
             return None
         try:
+            percentage = data["enrollment"].get("unit") in (
+                "%",
+                "percent",
+                "percentage",
+            )
+            value = self._enrollment_value(data["enrollment"].get("value"), percentage)
+            if value is None:
+                self._errors.warning(
+                    f"{name} '{data['enrollment'].get('value')}' is not a number; "
+                    "no enrollment recorded",
+                    KlassMethodLocation(self.MODULE, "_create_enrollment"),
+                )
+                return None
             # Derive the enrollment geographic scope from the amendment scope
             # (the Amendment Scope title-page field, carried in data["scope"])
             # rather than defaulting to global. Per ICH M11 the enrollment
@@ -491,15 +496,12 @@ class AmendmentsAssembler(BaseAssembler):
             # "Globally"; a country/regional amendment enrolls "Locally".
             geo_scope = self._enrollment_geographic_scope(data)
             unit_alias = None
-            if data["enrollment"]["unit"] in ("%", "percent", "percentage"):
+            if percentage:
                 unit_code = self._builder.cdisc_code("C25613", "Percentage")
                 unit_alias = self._builder.alias_code(unit_code) if unit_code else None
             quantity = self._builder.create(
                 Quantity,
-                {
-                    "value": self._to_int(data["enrollment"]["value"]),
-                    "unit": unit_alias,
-                },
+                {"value": value, "unit": unit_alias},
             )
             params = {
                 "name": name,
@@ -573,16 +575,21 @@ class AmendmentsAssembler(BaseAssembler):
             self._global_scope(results)
         return results[0] if results else None
 
-    def _to_int(self, item: str | int) -> int:
+    @staticmethod
+    def _enrollment_value(item, percentage: bool) -> int | float | None:
+        """The enrollment as a number (GitHub 115): M11 gives an integer for a
+        number and one decimal place for a percentage. A whole number is an
+        int; a percentage keeps its decimal. None for no value, text that is
+        not a number, or a count with a fraction."""
+        if isinstance(item, bool):
+            return None
         try:
-            return item if isinstance(item, int) else int(str(item))
-        except Exception as e:
-            self._errors.exception(
-                f"Failed to convert '{item}' to integer value",
-                e,
-                KlassMethodLocation(self.MODULE, "_to_int"),
-            )
-            return 0
+            value = float(str(item).strip())
+        except ValueError:
+            return None
+        if value.is_integer():
+            return int(value)
+        return value if percentage else None
 
     def _create_scopes(
         self, data: dict

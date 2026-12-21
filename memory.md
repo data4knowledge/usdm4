@@ -79,3 +79,21 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Figures.** Dave's pytest passed. udp_prism run 2026-12-06: nothing moved (no document states a location). Version not changed.
 
 **Rejected.** Leaving the sentence in the 12.3 narrative (Dave: an extension, annoying but right). One per amendment: M11 has one per section.
+
+## 2026-12-21 — GitHub 115: decimal enrolment percentage kept
+
+**Repos.** usdm4 (this entry), branch `115-decimal-enrolment-percentage-lost`. Checked in udp_prism (Dave's run; nothing changed there). Registered, not changed: usdm4_protocol N225, usdm4_fhir P-24.
+
+**What it was.** M11 (C218478) gives an integer for a number and one decimal place for a percentage. The input schema typed the enrolment value `int | str`, so a decimal number from the prompt (12.5) failed validation and `Assembler.execute` built no study at all. A decimal as text went through `_to_int`, which logged an exception and stored 0; a prior amendment's "12.5" was dropped by a digits-only check; a missing or unreadable value also became 0, never stated by the protocol.
+
+**What changed.**
+- `src/usdm4/assembler/schema/amendments_schema.py` — `AmendmentEnrollment.value` is `int | float | str`.
+- `src/usdm4/assembler/amendments_assembler.py` — `_enrollment_value` replaces `_to_int`: a whole number is an int, a percentage keeps its decimal; no value, text that is not a number, or a count with a fraction is None, and `_create_enrollment` warns and builds no enrolment. `_prior_enrollment` uses the same path (its own digits check removed).
+- Tests: `tests/usdm4/assembler/test_amendments_assembler.py` (the `_to_int` tests replaced by `_enrollment_value` and decimal / not-a-number enrolment tests; a prior amendment's "12.5"), `tests/usdm4/assembler/schema/test_amendments_schema.py` (decimal accepted).
+- `docs/next_steps.md` — GitHub 115 ready.
+
+**Figures.** Dave's pytest passed. By script, 12.5 and "12.5" hold 12.5 for the current and prior amendments. udp_prism run 2026-12-21: nothing moved, as predicted (no decimal enrolment in the 27); round trip 0 unexplained, 27 / 27.
+
+**Rejected.** None.
+
+**Found, not this work.** usdm4_protocol N225 (non-AI reader and title page view cut the decimal); usdm4_fhir P-24 (export and import cut the decimal).

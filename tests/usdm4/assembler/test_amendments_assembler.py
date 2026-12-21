@@ -1946,43 +1946,44 @@ class TestAmendmentsAssemblerGeographicScopeFailure:
             amendments_assembler._builder.create = original_create
 
 
-class TestAmendmentsAssemblerToInt:
-    """Test _to_int method (covers lines 296-302)."""
+class TestAmendmentsAssemblerEnrollmentValue:
+    """_enrollment_value (GitHub 115): an integer for a number, one decimal
+    place for a percentage; never 0 for a value that is not a number."""
 
-    def test_to_int_with_integer_input(self, amendments_assembler):
-        """Test _to_int with integer input returns it directly."""
-        assert amendments_assembler._to_int(42) == 42
+    def test_integer_and_integer_text(self, amendments_assembler):
+        assert amendments_assembler._enrollment_value(42, False) == 42
+        assert amendments_assembler._enrollment_value("123", False) == 123
 
-    def test_to_int_with_string_integer(self, amendments_assembler):
-        """Test _to_int with string integer parses correctly."""
-        assert amendments_assembler._to_int("123") == 123
+    def test_whole_float_is_int(self, amendments_assembler):
+        value = amendments_assembler._enrollment_value(66.0, True)
+        assert value == 66 and isinstance(value, int)
 
-    def test_to_int_with_non_numeric_string(self, amendments_assembler, errors):
-        """Test _to_int with non-numeric string logs error and returns 0 (covers lines 296-302)."""
-        initial_error_count = errors.error_count()
+    def test_percentage_keeps_decimal(self, amendments_assembler):
+        assert amendments_assembler._enrollment_value(12.5, True) == 12.5
+        assert amendments_assembler._enrollment_value(" 12.5 ", True) == 12.5
 
-        result = amendments_assembler._to_int("not_a_number")
+    def test_count_with_fraction_is_none(self, amendments_assembler):
+        assert amendments_assembler._enrollment_value(12.5, False) is None
 
-        assert result == 0
-        assert errors.error_count() > initial_error_count
+    def test_not_a_number_is_none(self, amendments_assembler):
+        assert amendments_assembler._enrollment_value("not_a_number", False) is None
+        assert amendments_assembler._enrollment_value("", True) is None
+        assert amendments_assembler._enrollment_value(None, True) is None
+        assert amendments_assembler._enrollment_value(True, False) is None
 
-    def test_to_int_with_float_string(self, amendments_assembler, errors):
-        """Test _to_int with float string logs error and returns 0."""
-        initial_error_count = errors.error_count()
+    def test_decimal_percentage_enrollment(self, amendments_assembler):
+        enrollment = amendments_assembler._create_enrollment(
+            {"enrollment": {"value": 12.5, "unit": "%"}}
+        )
+        assert enrollment.quantity.value == 12.5
+        assert enrollment.quantity.unit.standardCode.code == "C25613"
 
-        result = amendments_assembler._to_int("3.14")
-
-        assert result == 0
-        assert errors.error_count() > initial_error_count
-
-    def test_to_int_with_empty_string(self, amendments_assembler, errors):
-        """Test _to_int with empty string logs error and returns 0."""
-        initial_error_count = errors.error_count()
-
-        result = amendments_assembler._to_int("")
-
-        assert result == 0
-        assert errors.error_count() > initial_error_count
+    def test_not_a_number_no_enrollment(self, amendments_assembler, errors):
+        enrollment = amendments_assembler._create_enrollment(
+            {"enrollment": {"value": "invalid_number", "unit": "%"}}
+        )
+        assert enrollment is None
+        assert "ENROLLMENT 'invalid_number' is not a number" in errors.dump(0)
 
 
 class TestAmendmentsAssemblerUnknownScopeResolution:
@@ -2502,6 +2503,17 @@ class TestPriorAmendments:
         first, second = amendments_assembler.amendments[1:]
         assert first.enrollments[0].quantity.value == 250
         assert second.enrollments[0].quantity.unit.standardCode.code == "C25613"
+
+    def test_enrollment_decimal_percentage(
+        self, amendments_assembler, document_assembler
+    ):
+        amendments_assembler.execute(
+            current_with(
+                [prior("Amendment 1", enrollment={"value": "12.5", "unit": "%"})]
+            ),
+            document_assembler,
+        )
+        assert amendments_assembler.amendments[1].enrollments[0].quantity.value == 12.5
 
     def test_enrollment_text_left_out(
         self, amendments_assembler, document_assembler, errors

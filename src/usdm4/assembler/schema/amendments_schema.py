@@ -40,7 +40,7 @@ class AmendmentImpact(BaseModel):
 class AmendmentEnrollment(BaseModel):
     model_config = ConfigDict(strict=False)
 
-    value: int | str = ""
+    value: int | float | str = ""  # one decimal place for a percentage (GitHub 115)
     unit: str = ""
 
 

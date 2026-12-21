@@ -2,6 +2,7 @@ from src.usdm4.assembler.schema.amendments_schema import (
     AmendmentsInput,
     AmendmentScope,
     AmendmentImpact,
+    AmendmentEnrollment,
 )
 
 
@@ -95,3 +96,14 @@ class TestAmendmentImpact:
         )
         assert result.prior_amendments_location == "In the Clinical Study Report"
         assert AmendmentsInput().prior_amendments_location == ""
+
+
+class TestAmendmentEnrollment:
+    """GitHub 115: a percentage may have one decimal place."""
+
+    def test_decimal_value(self):
+        assert AmendmentEnrollment(value=12.5, unit="%").value == 12.5
+
+    def test_whole_and_text_values(self):
+        assert AmendmentEnrollment(value=250).value == 250
+        assert AmendmentEnrollment(value="12.5").value == "12.5"
