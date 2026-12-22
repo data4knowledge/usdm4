@@ -142,15 +142,15 @@ class StudyAssembler(BaseAssembler):
 
             # Extensions
             extensions = []
-            if not valid_date and "sponsor_approval_date" in data:
+            if not valid_date and data.get("sponsor_approval_date"):
                 # Create where approval infomration is extension
                 self._create_extension(
                     extensions, SAL_EXT_URL, data["sponsor_approval_date"]
                 )
-            if "confidentiality" in data:
+            if data.get("confidentiality"):
                 # Create confidentiality extension
                 self._create_extension(extensions, CS_EXT_URL, data["confidentiality"])
-            if "original_protocol" in data:
+            if data.get("original_protocol"):
                 # Create original protocol
                 extensions.append(
                     self._builder.create(
@@ -395,7 +395,7 @@ class StudyAssembler(BaseAssembler):
                 approval_date = self._builder.create(
                     GovernanceDate,
                     {
-                        "name": "SPONSOR-APPORVAL-DATE",  # Human-readable name
+                        "name": "SPONSOR-APPROVAL-DATE",  # Human-readable name
                         "type": sponsor_approval_date_code,  # CDISC code for date type
                         "dateValue": actual_date,
                         "geographicScopes": [global_scope],  # Global scope application

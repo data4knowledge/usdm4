@@ -2,8 +2,8 @@
 
 The plan only: what is worked next, in what order. Finished items are deleted; the record is `memory.md`.
 
-1. Release 0.31.0 (GitHub 102 to 118), together with usdm4_protocol and usdm4_fhir. Full pytest first.
-2. Small bugs: N14 to N18 and N31, then N1.
+1. Release 0.31.0 (GitHub 102 to 119), together with usdm4_protocol and usdm4_fhir. Full pytest first.
+2. Small bugs: N15 and N16 together, N14, then N1.
 3. N24.2 to N24.11 in order, with N24.4 and N24.5 together, and N24.6 and N24.7 together.
 4. N2, N11, N3.
 

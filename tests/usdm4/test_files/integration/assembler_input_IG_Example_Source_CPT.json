@@ -1,0 +1,1192 @@
+{
+  "identification": {
+    "titles": {
+      "official": "A Phase 3 Study of Inhaled Exoticillin compared to Intramuscular Exoticillin for Treatment of Bronchtis in Japanese Patients with Iatrogenic Diabetes Mellitus",
+      "acronym": "Inhaled vs IM Exoticillin",
+      "brief": "A Phase 3 Study of Inhaled versus Intramuscular Exoticillin for Bronchtis in Diabetic Japanese Patients|"
+    },
+    "identifiers": [
+      {
+        "identifier": "ABC-Exemplar",
+        "scope": {
+          "non_standard": {
+            "type": "pharma",
+            "role": "sponsor",
+            "description": "The sponsor organization",
+            "label": "[Sponsor Name] Exemplar Pharmaceuticals Co.",
+            "identifier": "Not known",
+            "identifierScheme": "Not known",
+            "legalAddress": {
+              "lines": [
+                "Exemplar Road"
+              ],
+              "city": "Exemplarton",
+              "district": "",
+              "state": "",
+              "postalCode": "EX99 2AB",
+              "country": "GB"
+            }
+          }
+        }
+      },
+      {
+        "identifier": "EU-1234",
+        "scope": {
+          "standard": "other"
+        }
+      },
+      {
+        "identifier": "ERA1234",
+        "scope": {
+          "standard": "other"
+        }
+      }
+    ],
+    "roles": {
+      "co_sponsor": null,
+      "local_sponsor": null,
+      "device_manufacturer": {
+        "name": "Exemplar Devices Ltd.",
+        "address": {
+          "lines": [
+            "Exemplar Road"
+          ],
+          "city": "Exemplarton",
+          "district": "",
+          "state": "",
+          "postalCode": "EX99 2AB",
+          "country": "GB"
+        }
+      }
+    },
+    "other": {
+      "sponsor_signatory": {
+        "name": null,
+        "job_title": null,
+        "reference": [
+          "[Name]",
+          "[Title] 2017-10-05"
+        ]
+      },
+      "medical_expert": {
+        "name": "Dr Exemplar Consultant",
+        "reference": [
+          "Mobile: +44 7999 999 999",
+          "eMail: Ex.Consultant@ExemplarHospital.nhs.uk"
+        ]
+      },
+      "compound_codes": "https://exemplarSponsor.com/sponsor-identifier | EX2015/03",
+      "compound_names": "exoticillin 100micrograms/dose dry powder inhaler | Exotex 100 Inhaler"
+    }
+  },
+  "amendments_summary": {
+    "identifier": "ABC-Exemplar(a)",
+    "scope": "Not Global | Germany | New South Wales | exemplarSite-14"
+  },
+  "study_design": {
+    "label": "Study Design 1",
+    "rationale": "Not set",
+    "trial_phase": "Phase III Trial",
+    "interventions": [],
+    "arms": [],
+    "products": []
+  },
+  "study": {
+    "sponsor_approval_date": "",
+    "version_date": "2017-10-01",
+    "version": "(a)",
+    "rationale": "Not set",
+    "name": {
+      "acronym": "Inhaled vs IM Exoticillin",
+      "identifier": "ABC-Exemplar",
+      "compound_code": "https://exemplarSponsor.com/sponsor-identifier | EX2015/03"
+    },
+    "confidentiality": "All data is confidential",
+    "original_protocol": "No",
+    "safety_event_reporting": [
+      {
+        "event_type": "AEs",
+        "situational_scope": "Any if related to mandated protocol procedure.",
+        "reporting_period_start": "After signing of Informed Consent.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "With trial data.",
+        "reporting_method": "CRF",
+        "backup_reporting_method": "Patient medical record"
+      },
+      {
+        "event_type": "AEs",
+        "situational_scope": "All applicable regardless of causality to trial drug(s.)",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "With trial data.",
+        "reporting_method": "CRF",
+        "backup_reporting_method": "Patient medical record"
+      },
+      {
+        "event_type": "SAEs",
+        "situational_scope": "Any if related to mandated protocol procedure.",
+        "reporting_period_start": "After signing of Informed Consent.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      },
+      {
+        "event_type": "SAEs",
+        "situational_scope": "All applicable regardless of causality to trial drug(s).",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      },
+      {
+        "event_type": "Pregnancy in a female participant or female partner of a study participant",
+        "situational_scope": "All applicable regardless of causality to trial drug(s).",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      }
+    ]
+  },
+  "population": {
+    "label": "Default population",
+    "inclusion_exclusion": {
+      "inclusion": [
+        {
+          "identifier": "1",
+          "text": "Participant must be [18] [or the legal age of consent in the jurisdiction in which the trial is taking place] to [X] years of age inclusive, at the time of signing the informed consent."
+        },
+        {
+          "identifier": "2",
+          "text": "Participants who are overtly healthy as determined by medical evaluation including [medical history, physical examination, laboratory tests, and cardiac monitoring]."
+        },
+        {
+          "identifier": "3",
+          "text": "Body weight within [insert range including units] and BMI within the range [X – X] kg/m<sup>2</sup> (inclusive)"
+        },
+        {
+          "identifier": "4",
+          "text": "[male and/or female] assigned at birth, inclusive of all gender identities."
+        },
+        {
+          "identifier": "5",
+          "text": "Signed informed consent as described in Section 11.3 which includes compliance with the requirements and restrictions listed in the informed consent form (ICF) and in this protocol."
+        }
+      ],
+      "exclusion": [
+        {
+          "identifier": "1",
+          "text": "Hic textus tantummodo locum tenens est."
+        },
+        {
+          "identifier": "2",
+          "text": "Hic textus tantummodo locum tenens est."
+        },
+        {
+          "identifier": "3",
+          "text": "Hic textus tantummodo locum tenens est."
+        },
+        {
+          "identifier": "4",
+          "text": "Hic textus tantummodo locum tenens est."
+        },
+        {
+          "identifier": "5",
+          "text": "Hic textus tantummodo locum tenens est."
+        },
+        {
+          "identifier": "6",
+          "text": "Hic textus tantummodo locum tenens est."
+        }
+      ]
+    },
+    "demographics": {
+      "age_min": 18.0,
+      "age_max": null,
+      "age_unit": "Years",
+      "sex": "ALL",
+      "healthy_volunteers": true
+    },
+    "planned_enrollment": null,
+    "cohorts": []
+  },
+  "objectives": {
+    "objectives": [
+      {
+        "name": "OBJ-1",
+        "text": "Primary objective: The primary objective is to demonstrate the efficacy of intervention [X] in [patients with [condition/disease]] on [”broad disease outcome”]. This is done by showing that intervention [X] is superior to intervention [Y] with respect to [endpoint].",
+        "level": "Primary",
+        "endpoints": [
+          {
+            "name": "END-1",
+            "text": "Change from baseline to [timepoint] in [health measurement/outcome]",
+            "level": "Primary"
+          }
+        ]
+      },
+      {
+        "name": "OBJ-2",
+        "text": "Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.",
+        "level": "Secondary",
+        "endpoints": []
+      },
+      {
+        "name": "OBJ-3",
+        "text": "Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.",
+        "level": "Exploratory",
+        "endpoints": []
+      }
+    ],
+    "estimands": [
+      {
+        "name": "ESTIMAND-1",
+        "summary_measure": "Difference in mean changes between treatment conditions",
+        "description": "Intervention [X] vs. intervention [Y] both with or without rescue medication and regardless of discontinuation of investigational trial intervention for any reason or change in background medication",
+        "population_text": "[Patients with [condition/disease]]",
+        "treatment_names": [],
+        "endpoint_name": "END-1",
+        "intercurrent_events": [
+          {
+            "text": "Discontinuation of investigational trial intervention for any reason",
+            "description": "Discontinuation of investigational trial intervention for any reason",
+            "strategy": "Treatment policy (addressed in treatment conditions attribute)"
+          },
+          {
+            "text": "Initiation of rescue medication or change in background medication (dose and product)",
+            "description": "Initiation of rescue medication or change in background medication (dose and product)",
+            "strategy": "Treatment policy (addressed in treatment conditions attribute)"
+          }
+        ]
+      }
+    ]
+  },
+  "amendments": {
+    "amendment_details": "<p><b>Amendment Details</b></p>\n<p>Protocol Previously Amended See Summary of Changes Before the Table of Contents</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>",
+    "identifier": "ABC-Exemplar(a)",
+    "scope": {
+      "global": false,
+      "countries": [],
+      "regions": [],
+      "sites": [],
+      "unknown": [
+        "Germany",
+        "New South Wales",
+        "exemplarSite-14"
+      ]
+    },
+    "enrollment": {
+      "keyword": "Locally",
+      "value": 234,
+      "unit": "absolute",
+      "regions": []
+    },
+    "reasons": {
+      "primary": "Regulatory Agency Request to Amend Amendment Reason",
+      "secondary": "Manufacturing Change Amendment Reason"
+    },
+    "summary": "Manufacturing change to enable packaging change to recyclable materials.",
+    "impact": {
+      "safety_and_rights": {
+        "safety": {
+          "substantial": true,
+          "reason": "Specifically implemented to decrease safety risks."
+        },
+        "rights": {
+          "substantial": true,
+          "reason": "Specifically implemented to decrease safety risks."
+        }
+      },
+      "reliability_and_robustness": {
+        "reliability": {
+          "substantial": false,
+          "reason": ""
+        },
+        "robustness": {
+          "substantial": false,
+          "reason": ""
+        }
+      }
+    },
+    "changes": [
+      {
+        "description": "Clarification",
+        "rationale": "Clarification of synopsis at request of regulator",
+        "section": "1.1\nICH M11 Protocol Section 1.1 Protocol Synopsis"
+      }
+    ]
+  },
+  "document": {
+    "document": {
+      "label": "Protocol Document",
+      "version": "",
+      "status": "Final",
+      "template": "M11",
+      "version_date": "2017-10-01"
+    },
+    "sections": [
+      {
+        "section_number": "",
+        "section_title": "",
+        "text": ""
+      },
+      {
+        "section_number": "",
+        "section_title": "Title Page",
+        "text": "<p>[Sponsor Confidentiality Statement]: All data is confidential</p>\n<p><b>Full Title:</b></p>\n<p>A Phase 3 Study of Inhaled Exoticillin compared to Intramuscular Exoticillin for Treatment of Bronchtis in Japanese Patients with Iatrogenic Diabetes Mellitus </p>\n<p><b>[Trial Acronym]</b>:<b> </b><b>Inhaled vs IM Exoticillin</b></p>\n<p><b>Sponsor Protocol Identifier:</b> ABC-Exemplar</p>\n<p><b>Original Protocol: </b>yes</p>\n<p>[Version Number]: (a)</p>\n<p>[Version Date]: 2017-10-01</p>\n<p><b>[Amendment Identifier]: </b>ABC-Exemplar(a)</p>\n<p><b>[Amendment Scope]: </b>Not Global | Germany | New South Wales | exemplarSite-14</p>\n<p><b>[Sponsor’s Investigational Product Code(s)]:</b><b> </b><u>https://exemplarSponsor.com/sponsor-identifier</u> | EX2015/03</p>\n<p><b>[Investigational Product Name(s)]:</b><b> </b>exoticillin 100micrograms/dose dry powder inhaler | Exotex 100 Inhaler</p>\n<p><b>Trial Phase: </b>Phase III Trial</p>\n<p><b>[Short Title]: </b></p>\n<p>A Phase 3 Study of Inhaled versus Intramuscular Exoticillin for Bronchtis in Diabetic Japanese Patients|</p>\n<p><b>Sponsor Name and Address: </b></p>\n<p>[Sponsor Name] Exemplar Pharmaceuticals Co.</p>\n<p>[Sponsor Name (person)] Dr Exemplar Practitioner</p>\n<p>[Co-sponsor Name] Exemplar Pharmazeutika GmBH.</p>\n<p>[Co-sponsor Name (person)] Dr Exemplar von Practitioner</p>\n<p>[Sponsor Legal Address] Exemplar Road, Exemplarton, EX99 2AB, United Kingdom   </p>\n<p>[Sponsor Legal Address (person)] Exemplar Road, Exemplarton, EX99 2AB, United Kingdom   </p>\n<p>[Co-sponsor Legal Address] Exemplar Strasse, Exemplarburg, 75172, Germany</p>\n<p>[Co-sponsor Legal Address (person)] Exemplar Strasse, Exemplarburg, 75172, Germany</p>\n<p>[Local Sponsor Name] Fictive Pharmaceuticals (Australia) Pty</p>\n<p>[Local Sponsor Name (person)] Bruce Exemplar</p>\n<p>[Local Sponsor Legal Address] Fictive High Road, Fictive Docks, New South Wales, Australia</p>\n<p>[Local Sponsor Legal Address (person)] Fictive High Road, Fictive Docks, New South Wales, Australia</p>\n<p><b>[Device Manufacturer Name and Legal Address]:</b><b> </b>Exemplar Devices Ltd.</p>\n<p>Exemplar Road, Exemplarton, EX99 2AB, United Kingdom   </p>\n<p>Regulatory or Clinical Trial Identifier(s):</p>\n<p></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Label</b></p>\n</td>\n<td>\n<p><b>ID</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>EU Clinical Trial Register Number</p>\n</td>\n<td>\n<p>https://exemplarEMA.org/registry-identifier  EU-1234</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Other Regulatory or Clinical Trial Identifier</p>\n</td>\n<td>\n<p>https://exemplarRegulator.org/registry-identifier ERA1234</p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><b>Sponsor Approval:</b></p>\n<p><b>Sponsor Signatory:</b></p>\n<p></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>[Name]</b></p>\n<p><b>[Title]</b></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>2017-10-05</p>\n</td>\n</tr>\n</table>\n<p>[Medical Expert Contact:] Dr Exemplar Consultant: Mobile: +44 7999 999 999 eMail: Ex.Consultant@ExemplarHospital.nhs.uk</p>\n<p></p>\n<p><b>Amendment Details</b></p>\n<p>Protocol Previously Amended See Summary of Changes Before the Table of Contents</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>[Approximate &lt;#/%&gt; Enrolled at Time of Sponsor Approval]:</b></p>\n</td>\n<td colspan=\"3\">\n<p>234 Locally</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Reason(s) for Amendment:</b></p>\n</td>\n<td colspan=\"2\">\n<p>Primary: Regulatory Agency Request to Amend Amendment Reason</p>\n</td>\n<td>\n<p>Secondary: Manufacturing Change Amendment Reason</p>\n</td>\n</tr>\n<tr>\n<td>\n<p></p>\n</td>\n<td colspan=\"2\">\n<p>Packaging revision</p>\n</td>\n<td>\n<p>Packaging revision</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Amendment Summary:</p>\n</td>\n<td colspan=\"3\">\n<p>Manufacturing change to enable packaging change to recyclable materials.</p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p>Is this amendment likely to have a substantial impact on the safety or rights of the participants?</p>\n</td>\n<td colspan=\"2\">\n<p>Yes</p>\n<p>Specifically implemented to decrease safety risks.</p>\n<p></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p>Is this amendment likely to have a substantial impact on the reliability and robustness of the data generated in the clinical trial?</p>\n</td>\n<td colspan=\"2\">\n<p>No</p>\n<p>Specifically implemented to increase reliability</p>\n<p></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><b>Overview of Changes in the Current Amendment</b></p>\n<p></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Description of Change</b></p>\n</td>\n<td>\n<p><b>Brief Rationale for Change</b></p>\n</td>\n<td>\n<p><b>Section # and Name</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Clarification</p>\n</td>\n<td>\n<p>Clarification of synopsis at request of regulator</p>\n</td>\n<td>\n<p>1.1</p>\n<p>ICH M11 Protocol Section 1.1 Protocol Synopsis</p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><b>Table of Contents</b></p>"
+      },
+      {
+        "section_number": "1",
+        "section_title": "Protocol Summary",
+        "text": ""
+      },
+      {
+        "section_number": "1.1",
+        "section_title": "Protocol Synopsis",
+        "text": ""
+      },
+      {
+        "section_number": "1.1.1",
+        "section_title": "Primary and Secondary Objectives and Estimands",
+        "text": "<p><i>The primary objective[#] is to demonstrate the efficacy of intervention X in [patients with [condition/disease]] on [”broad disease outcome”]. This is done by showing that intervention X is superior to intervention Y with respect to [endpoint].</i></p>\n<p><i>The primary estimand (treatment effect) </i><i>[for primary objective [#]]</i><i> is the </i><i>[population-level summary]</i><i> in </i><i>[endpoint]</i><i> in </i><i>[patients with [condition/disease]]</i><i> treated with intervention X vs. intervention Y including the potential effect of discontinuation of investigational trial intervention for any reason and including the potential effects of initiating rescue medication or changing background medication.</i></p>\n<p></p>\n<p><i>The secondary objective [#] is…</i></p>\n<p><i>The main estimand (treatment effect) defined for secondary objective [#] is…</i></p>\n<p><i>Further details can be found in Section 3.</i></p>\n<p></p>"
+      },
+      {
+        "section_number": "1.1.2",
+        "section_title": "Overall Design",
+        "text": ""
+      },
+      {
+        "section_number": "1.2",
+        "section_title": "Trial Schema",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "1.3",
+        "section_title": "Schedule of Activities",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>\n<p></p>"
+      },
+      {
+        "section_number": "2",
+        "section_title": "Introduction",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "2.1",
+        "section_title": "Purpose of Trial",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "2.1.1",
+        "section_title": "Trial Rationale",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "2.1.2",
+        "section_title": "Background",
+        "text": "<p><i>Antibiotic resistance has been widely publicized and poses a serious threat to public health worldwide. Research efforts in recent years have become increasingly geared towards discovering and developing new classes of antibiotics with modes of action distinct from those of established agents and activity against resistant strains.</i></p>\n<p><i>[Investigational intervention name] </i><i>belongs to a novel structural class of antibiotics: bacterial type II topoisomerase inhibitors (BTIs). The BTIs selectively inhibit bacterial DNA gyrase and topoisomerase IV (homologous type II topoisomerases), which are clinically validated antibacterial targets inhibited by the quinolone family of antibiotics. The BTIs and quinolones bind to a similar region of the same target proteins; however, they recognize distinctly different amino acids. Therefore, they inhibit different stages of the catalytic cycle of the target proteins.</i></p>\n<p><i>A detailed description of the chemistry, pharmacology, efficacy, and safety of </i><i>[investigational intervention name]</i><i> is provided in the</i><i> [investigator’s brochure/IDFU/package insert]</i><i>.</i></p>\n<p></p>"
+      },
+      {
+        "section_number": "2.2",
+        "section_title": "Assessment of Risks and Benefits",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "2.2.1",
+        "section_title": "Risk Summary and Mitigation Strategy",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "2.2.2",
+        "section_title": "Benefit Summary",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "2.2.3",
+        "section_title": "Overall Risk-Benefit Assessment",
+        "text": "<p><i>More detailed information about the known and expected benefits and risks and reasonably expected adverse events (AEs) of </i><i>[investigational intervention name]</i><i> may be found in the </i><i>[investigator’s brochure (IB), participant information leaflet, package insert, development safety update report (DSUR), summary of product characteristics, and/or investigational directions for use (IDFU) for a device product]</i><i>.</i></p>\n<p><i>Taking into account the measures taken to minimize risk to participants participating in this trial, the potential risks identified in association with </i><i>[investigational intervention]</i><i> are justified by the anticipated benefits that may be afforded to participants with </i><i>[indication]</i><i>.</i></p>"
+      },
+      {
+        "section_number": "3",
+        "section_title": "Trial Objectives and Associated Estimands",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "3.1",
+        "section_title": "Primary Objective(s) and Associated Estimand(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "3.1.1",
+        "section_title": "Primary Objective",
+        "text": "<p><i>Primary objective: The primary objective is to demonstrate the efficacy of intervention </i><i>[X]</i><i> in </i><i>[patients with [condition/disease]]</i><i> on </i><i>[”broad disease outcome”]</i><i>. This is done by showing that intervention </i><i>[X]</i><i> is superior to intervention </i><i>[Y]</i><i> with respect to </i><i>[endpoint]</i><i>.</i></p>\n<p><i>The primary clinical question of interest is: </i></p>\n<p><i>What is the </i><i>[population-level summary]</i><i> in </i><i>[endpoint]</i><i> in </i><i>[patients with [condition/disease]]</i><i> treated with intervention </i><i>[X]</i><i> vs. intervention </i><i>[Y]</i><i> including the potential effect of discontinuation of investigational trial intervention for any reason and including the potential effects of initiating rescue medication or changing background medication (dose and product)?</i></p>\n<p><i>The estimand is described by the following attributes in the table below:</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Estimand Characteristic</i></b></p>\n</td>\n<td>\n<p><b><i>Description</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Population</i></p>\n</td>\n<td>\n<p><i>[Patients with</i><i> </i><i>[condition/disease]]</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Treatment</i></p>\n</td>\n<td>\n<p><i>Intervention </i><i>[X]</i><i> vs. intervention </i><i>[Y]</i><i> both with or without rescue medication and regardless of discontinuation of investigational trial intervention for any reason or change in background medication</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Endpoint</i></p>\n</td>\n<td>\n<p><i>Change from baseline to </i><i>[timepoint]</i><i> in </i><i>[health measurement/outcome]</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Population-level summary</i></p>\n</td>\n<td>\n<p><i>Difference in mean changes between treatment conditions</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b><i>Other Intercurrent Events</i></b></p>\n</td>\n<td>\n<p><b><i>Strategy</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Discontinuation of investigational trial intervention for any reason</i></p>\n</td>\n<td>\n<p><i>Treatment policy (addressed in treatment conditions attribute) </i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Initiation of rescue medication or change in background medication (dose and product)</i></p>\n</td>\n<td>\n<p><i>Treatment policy (addressed in treatment conditions attribute)</i></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><i>The rationale for the estimand is provided in Section 4.2.1.</i></p>"
+      },
+      {
+        "section_number": "3.2",
+        "section_title": "Secondary Objective(s) and Associated Estimand(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "3.2.1",
+        "section_title": "Secondary Objective [#]",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "3.3",
+        "section_title": "Exploratory Objective(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "3.3.1",
+        "section_title": "Exploratory Objective [#]",
+        "text": "<p>Hic textus tantummodo locum tenens est. Nullum verum sensum habet praeter spatium in pagina vel velo implere. Utile tamen est ad rem illustrandam. Huiusmodi ineptiae plerumque cum \"lorem ipsum\" incipiunt, sed ita translatae non sunt textus laetus.</p>"
+      },
+      {
+        "section_number": "4",
+        "section_title": "Trial Design",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.1",
+        "section_title": "Description of Trial Design",
+        "text": "<p><i>The decision to proceed to the next dose level of </i><i>[X]</i><i> (either an increase or a decrease) will be made by the trial team</i><i> [and the investigator] </i><i>based on safety, tolerability, and preliminary </i><i>[PK and/or pharmacodynamic]</i><i> data obtained in at least </i><i>[X]</i><i> participants at the prior dose level.</i></p>\n<p><i>OR</i></p>\n<p><i>The dosing schedule may be adjusted to expand a dosing cohort to further evaluate </i><i>[safety, PK, and/or pharmacodynamic]</i><i> findings at a given dose level or to add cohorts to evaluate </i><i>[up to X]</i><i> additional dose levels. The trial procedures for these additional participant(s)/cohort(s) will be the same as those described for other trial participants/cohorts.</i></p>"
+      },
+      {
+        "section_number": "4.1.1",
+        "section_title": "Stakeholder Input into Design",
+        "text": "<p><i>4.1.1.1 Obtaining Trial Participant Feedback (Voluntary):</i><b><i>​</i></b></p>\n<p><i>This trial will include an option for patients to complete a questionnaire, the ‘Trial Participant Feedback Questionnaire’, which will give participants the opportunity to provide feedback on their clinical trial experience. Participants may be asked to complete a survey, at one or more time points, to collect feedback on their experience with participation in the clinical trial. Individual participant level responses will be anonymous to the investigator and site staff and so will not be reviewed by investigators. Coded responses would be used by the sponsor to understand where improvements can be made in the clinical trial process. We may combine responses across trials and with data collected as part of the trial, such as demographics, to investigate correlations with the participant experience. We may share aggregated data, maintaining individuals’ anonymity, with site staff so they can take steps to understand and improve the participant experience at their site. This questionnaire does not collect data about the participant’s disease, symptoms, treatment effect or adverse events and therefore would not be trial data. Consequently, this data does not contribute to any endpoints on the trial and will be analyzed and reported separately from the clinical trial data. The results of this participant experience analysis may be published or presented at scientific meetings, with the Sponsor complying with the requirements for publication. Should any spontaneous information be collected about AEs, this would be reported and transferred to the safety database.</i></p>"
+      },
+      {
+        "section_number": "4.2",
+        "section_title": "Rationale for Trial Design",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.1",
+        "section_title": "Rationale for Estimand(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.2",
+        "section_title": "Rationale for Intervention Model",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.3",
+        "section_title": "Rationale for Control Type",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.4",
+        "section_title": "Rationale for Trial Duration",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.5",
+        "section_title": "Rationale for Adaptive or Novel Trial Design",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.6",
+        "section_title": "Rationale for Interim Analysis",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.2.7",
+        "section_title": "Rationale for Other Trial Design Aspects",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "4.3",
+        "section_title": "Trial Stopping Rules",
+        "text": "<p><i>If the same SAE occurs in more than </i><i>[X]</i><i> participants in a cohort, then dose escalation will be temporarily halted and no further participants will be dosed until a full safety review of the data has taken place. Relevant reporting and discussion with the medical monitor, relevant </i><i>[X]</i><i> personnel, and the IRB/IEC will take place before resumption of dosing.</i></p>\n<p><i>The above criteria will apply even if measured PK parameters are below the prespecified PK stopping criteria, and every effort will be made to take a blood sample at the time of the AE for PK analysis.</i></p>"
+      },
+      {
+        "section_number": "4.4",
+        "section_title": "Start of Trial and End of Trial",
+        "text": "<p></p>\n<p><b>Start of Trial</b></p>\n<p><i>The trial start date is the date on which the clinical trial will be open for recruitment of participants and is defined as the </i><i>[first site open]</i><i> OR </i><i>[insert other].</i><i> </i></p>\n<p><b>End of Trial</b></p>\n<p>The end of the trial is defined as the date of [the last visit of the last participant in the trial or last scheduled procedure shown in the SoA for the last participant in the trial globally]. </p>\n<p>A participant is considered to have completed the trial if the participant has completed all periods of the trial including [the last visit] or [the last scheduled procedure shown in the SoA].</p>\n<p></p>"
+      },
+      {
+        "section_number": "4.5",
+        "section_title": "Access to Trial Intervention After End of Trial",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "5",
+        "section_title": "Trial Population",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "5.1",
+        "section_title": "Description of Trial Population and Rationale",
+        "text": "<p>Prospective approval of protocol deviations to recruitment and enrollment criteria, also known as protocol waivers or exemptions, is not permitted.</p>"
+      },
+      {
+        "section_number": "5.2",
+        "section_title": "Inclusion Criteria",
+        "text": "<p>To be eligible to participate in this trial, an individual must meet all the following criteria:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p>Age</p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"1.\" data-level=\"0\">Participant must be [18] [or the legal age of consent in the jurisdiction in which the trial is taking place] to [X] years of age inclusive, at the time of signing the informed consent.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p>Type of Participant and Disease Characteristics</p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"2.\" data-level=\"0\">Participants who are overtly healthy as determined by medical evaluation including [medical history, physical examination, laboratory tests, and cardiac monitoring].</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p>Weight</p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"3.\" data-level=\"0\">Body weight within [insert range including units] and BMI within the range [X – X] kg/m<sup>2</sup> (inclusive)</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p>Sex and Contraceptive/Barrier Requirements</p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"4.\" data-level=\"0\">[male and/or female] assigned at birth, inclusive of all gender identities.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p>Informed Consent</p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"5.\" data-level=\"0\">Signed informed consent as described in Section 11.3 which includes compliance with the requirements and restrictions listed in the informed consent form (ICF) and in this protocol.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p>Other Inclusion Criteria</p>\n</td>\n</tr>\n<tr>\n<td>\n</td>\n</tr>\n</table>\n<p></p>"
+      },
+      {
+        "section_number": "5.3",
+        "section_title": "Exclusion Criteria",
+        "text": "<p>An individual who meets any of the following criteria will be excluded from participation in this trial:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Medical Conditions</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"1.\" data-level=\"0\">Hic textus tantummodo locum tenens est.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Liver Safety</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"2.\" data-level=\"0\">Hic textus tantummodo locum tenens est.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Prior/Concomitant Therapy</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"3.\" data-level=\"0\">Hic textus tantummodo locum tenens est.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Prior/Concurrent Clinical Trial Experience</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"4.\" data-level=\"0\">Hic textus tantummodo locum tenens est. </li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Diagnostic Assessments</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"5.\" data-level=\"0\">Hic textus tantummodo locum tenens est.</li>\n</ol>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Other Exclusion Criteria</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<ol>\n<li data-label=\"6.\" data-level=\"0\">Hic textus tantummodo locum tenens est.</li>\n</ol>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "5.4",
+        "section_title": "Contraception",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "5.4.1",
+        "section_title": "Definitions Related to Childbearing Potential",
+        "text": ""
+      },
+      {
+        "section_number": "5.4.2",
+        "section_title": "Contraception Requirements",
+        "text": ""
+      },
+      {
+        "section_number": "5.5",
+        "section_title": "Lifestyle Restrictions",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "5.5.1",
+        "section_title": "Meals and Dietary Restrictions",
+        "text": "<ul>\n<li data-level=\"0\"><i>Refrain from consumption of red wine, Seville oranges, grapefruit or grapefruit juice, </i><i>[pomelos, exotic citrus fruits, grapefruit hybrids, or fruit juices]</i><i> from </i><i>[X days]</i><i> before the start of trial intervention until after the final dose.</i></li>\n<li data-level=\"0\"><i>No water is allowed until </i><i>[x]</i><i> hours after dosing, after which time water is allowed ad libitum.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "5.5.2",
+        "section_title": "Caffeine, Alcohol, Tobacco, and Other Restrictions",
+        "text": "<ul>\n<li data-level=\"0\"><i>During each dosing session, participants will abstain from ingesting caffeine- or xanthine-containing products (eg, coffee, tea, cola drinks, and chocolate) for </i><i>[X hours]</i><i> before the start of dosing until after collection of the final pharmacokinetic (PK) and/or pharmacodynamic sample.</i></li>\n<li data-level=\"0\"><i>During each dosing session, participants will abstain from alcohol for 24 hours before the start of dosing until after collection of the final PK and/or pharmacodynamic sample.</i></li>\n<li data-level=\"0\"><i>Participants who use tobacco products will be instructed that use of nicotine-containing products (including nicotine patches) will not be permitted while they are in the clinical unit. </i><i>[OR]</i><i> Use of tobacco products will not be allowed from </i><i>[screening/the start of dosing]</i><i> until after the final follow-up visit.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "5.5.3",
+        "section_title": "Physical Activity Restrictions",
+        "text": "<ol>\n<li data-label=\"1.\" data-level=\"0\"><i>Participants will abstain from strenuous exercise for </i><i>[X hours]</i><i> before each blood collection for clinical laboratory tests. Participants may participate in light recreational activities during studies (eg, watching television, reading).</i></li>\n</ol>"
+      },
+      {
+        "section_number": "5.5.4",
+        "section_title": "Other Activity Restrictions",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "5.6",
+        "section_title": "Screen Failure and Rescreening",
+        "text": "<p>Individuals who do not meet the criteria for participation in this trial (screen failure) [may/may not] be rescreened. [Rescreened participants should be assigned a new participant number for every screening/rescreening event.]</p>\n<p></p>"
+      },
+      {
+        "section_number": "6",
+        "section_title": "Trial Intervention And Concomitant Therapy",
+        "text": "<p>Trial interventions are all pre-specified, investigational and noninvestigational medicinal products, medical devices and other interventions (eg, surgical and behavioral) intended to be administered to the trial participants during the trial conduct.</p>\n<p>Table of Trial Interventions</p>\n<p></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Arm Name</b></p>\n</td>\n<td>\n<p><b>Arm Type</b></p>\n</td>\n<td>\n<p><b>Intervention Name</b></p>\n</td>\n<td>\n<p><b>Intervention Type</b></p>\n</td>\n<td>\n<p><b>Pharmaceutical Dose Form</b></p>\n</td>\n<td>\n<p><b>Dosage Strength(s)</b></p>\n</td>\n<td>\n<p><b>Dosage Level(s)</b></p>\n</td>\n<td>\n<p><b>Route of Administration</b></p>\n</td>\n<td>\n<p><b>Regimen/Treatment Period/Vaccination Regimen</b></p>\n</td>\n<td>\n<p><b>Use</b></p>\n</td>\n<td>\n<p><b>IMP/ NIMP</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>[Arm Name]</p>\n</td>\n<td>\n<p>[See ICH M11 Valid Values]</p>\n</td>\n<td>\n<p>[Generic (or trade name if required) as per CMC, if applicable, or sponsor number]</p>\n</td>\n<td>\n<p>[See ICH M11 Valid Values]</p>\n</td>\n<td>\n<p>[See ICH M11 Valid Values]</p>\n</td>\n<td>\n<p>[Dose strength of the product ie, each unit]</p>\n</td>\n<td>\n<p>[Dose amount and frequency]</p>\n</td>\n<td>\n<p>[See ICH M11 Valid Values]</p>\n</td>\n<td>\n<p>[Frequency/schedule]</p>\n</td>\n<td>\n<p>[See ICH M11 Valid Values]</p>\n</td>\n<td>\n<p>[IMP or NIMP]</p>\n</td>\n</tr>\n</table>\n<p>\tIMP=Investigational Medicinal Product; NIMP=Noninvestigational Medicinal Product.</p>\n<p><i>&lt;End of suggested text&gt;</i></p>\n<p></p>"
+      },
+      {
+        "section_number": "6.1",
+        "section_title": "Description of Investigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.1.1",
+        "section_title": "Medical Devices",
+        "text": "<ul>\n<li data-level=\"0\"><i>The </i><i>[sponsor]</i><i> manufactured medical devices (or devices manufactured for </i><i>[sponsor]</i><i> by a third party) provided for use in this trial are </i><i>[list here]</i><i>.</i></li>\n<li data-level=\"0\"><i>Other medical devices (not manufactured by or for </i><i>[sponsor]</i><i>) provided for use in this trial are </i><i>[list here]</i><i>.</i></li>\n<li data-level=\"0\"><i>Instructions for medical device use are provided </i><i>[cross reference the location of such information]</i><i>.</i></li>\n<li data-level=\"0\"><i>All device deficiencies (including malfunction, use error and inadequate labelling) shall be documented and reported by the investigator throughout the clinical investigation (see Section 9.1.3.1) and appropriately managed by the sponsor.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "6.2",
+        "section_title": "Rationale for Investigational Trial Intervention Dose and Regimen",
+        "text": "<p><i>For this device, the term dose refers to </i><i>[insert as appropriate]</i><i>.</i></p>\n<p><i>&lt;End of example text&gt;</i></p>\n<p><i>&lt;Start of example text that can be used with trial designs that incorporate dose adjustment decisions&gt;</i></p>\n<p><i>This protocol allows some alteration from the currently outlined dosing schedule, but </i><i>the [maximum daily dose and/or (predicted) maximum/cumulative exposure]</i><i> will not exceed </i><i>[X]</i><i>.</i></p>\n<p><i>&lt;End of example text that can be used with trial designs that incorporate dose adjustment decisions&gt;</i></p>"
+      },
+      {
+        "section_number": "6.3",
+        "section_title": "Investigational Trial Intervention Administration",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.3.1",
+        "section_title": "Retreatment Criteria",
+        "text": "<p><i>All participants entered into the trial will be treated at </i><i>[Day X]</i><i>. A participant may receive additional trial interventions if the participant meets retreatment criteria as determined by the investigator and agrees to be retreated. Throughout the trial, trial intervention will be </i><i>[blinded/unblinded]</i><i>.</i></p>\n<p><i>After </i><i>[Day X]</i><i>, the participant must meet all of the following criteria to be eligible for retreatment:</i></p>\n<ul>\n<li data-level=\"0\"><i>[Criterion 1]</i></li>\n<li data-level=\"0\"><i>[Criterion 2]</i></li>\n</ul>"
+      },
+      {
+        "section_number": "6.4",
+        "section_title": "Investigational Trial Intervention Dose Modification",
+        "text": "<p><i>If a dose reduction is necessary, the trial intervention will be administered as follows: </i><i>[insert text or a table describing changes]</i><i>.</i></p>"
+      },
+      {
+        "section_number": "6.5",
+        "section_title": "Management of Investigational Trial Intervention Overdose",
+        "text": "<p><i>For this trial, any dose of </i><i>[trial intervention]</i><i> greater than </i><i>[insert daily dose of trial intervention]</i><i> within a </i><i>[24-hour]</i><i> time period </i><i>[± X hours]</i><i> will be considered an overdose.</i></p>\n<p><i>[Sponsor does not recommend specific treatment for an overdose.]</i><i> </i><i>OR</i><i> </i><i>[The antidote to trial intervention is [X] and may be used in case of an overdose]</i><i>.</i></p>\n<p>In the event of an overdose, the [investigator/treating physician] should:</p>\n<ul>\n<li data-level=\"0\">Evaluate the participant to determine, in consultation with the medical monitor, if possible, whether trial intervention should be interrupted or whether the dose should be reduced.</li>\n<li data-level=\"0\">Closely monitor the participant for any AE/SAE and laboratory abnormalities [as medically appropriate and at least until the next scheduled follow-up].</li>\n<li data-level=\"0\">[Obtain a plasma sample for PK analysis within [X] days from the date of the last dose of trial intervention if requested by the medical monitor (determined on a case-by-case basis)].</li>\n<li data-level=\"0\">[Document the quantity of the excess dose as well as the duration of the overdose.]</li>\n</ul>"
+      },
+      {
+        "section_number": "6.6",
+        "section_title": "Preparation, Storage, Handling and Accountability of Investigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.6.1",
+        "section_title": "Preparation of Investigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.6.2",
+        "section_title": "Storage and Handling of Investigational Trial Intervention",
+        "text": "<ol>\n<li data-label=\"1.\" data-level=\"0\">The investigator or designee must confirm appropriate conditions (eg, temperature) have been maintained during transit for all trial intervention received, and any discrepancies are reported and resolved before use of the trial intervention.</li>\n<li data-label=\"2.\" data-level=\"0\">All trial intervention must be stored in a secure, environmentally controlled, and monitored (manual or automated) area in accordance with the labeled storage conditions with access limited to the investigator and authorized site staff.</li>\n</ol>"
+      },
+      {
+        "section_number": "6.6.3",
+        "section_title": "Accountability of Investigational Trial Intervention",
+        "text": "<ol>\n<li data-label=\"1.\" data-level=\"0\">Only participants [randomized/assigned] to trial intervention may receive trial intervention, and only authorized site staff may supply, prepare, or administer trial intervention.</li>\n<li data-label=\"2.\" data-level=\"0\">The investigator, [institution, the head of the medical institution (where applicable), or authorized site staff] is responsible for trial intervention accountability, reconciliation, and record maintenance (ie, receipt, reconciliation, and final disposition records).</li>\n<li data-label=\"3.\" data-level=\"0\">Further guidance and information for the final disposition of unused trial interventions are provided in the [trial reference manual or other specified location]. </li>\n</ol>"
+      },
+      {
+        "section_number": "6.6.4",
+        "section_title": "Participant Assignment to Investigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.6.5",
+        "section_title": "Randomization",
+        "text": "<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Type of Trial</i></b></p>\n</td>\n<td>\n<p><i>Example text to use</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b><i>Trial using IVRS/IWRS</i></b></p>\n</td>\n<td>\n<p><i>All participants will be centrally assigned to randomized trial intervention using an interactive voice/web response system (IVRS/IWRS). Before the trial is initiated, the telephone number and call-in directions for the IVRS and/or the log-in information and directions for the IWRS will be provided to each site.</i></p>\n<p><i>Trial intervention will be dispensed at the trial visits as summarized in the SoA. </i></p>\n<p><i>Returned trial intervention should not be redispensed to the participants.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b><i>Trial using precoded randomization provided to site</i></b></p>\n</td>\n<td>\n<p><i>On Day </i><i>[X],</i><i> participants will be assigned a unique number (randomization number) in ascending numerical order at each trial site. The randomization number encodes the participant’s assignment to one of the </i><i>[X]</i><i> arms of the trial, according to the randomization schedule generated prior to the trial by the statistics department at </i><i>[sponsor/designee]</i><i>. Each participant will be dispensed blinded trial intervention, labeled with the participant’s unique randomization number, throughout the trial.</i></p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "6.6.6",
+        "section_title": "Measures to Maintain Blinding",
+        "text": "<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Open-label using central randomization via IVRS/IWRS</i></b></p>\n</td>\n<td>\n<p><i>This is an open-label trial; however, the specific intervention to be taken by a participant will be assigned using an IVRS/IWRS. The site will contact the IVRS/IWRS prior to the start of trial intervention administration for each participant. The site will record the intervention assignment on the applicable case report form, if required. Potential bias will be reduced by the following steps: </i><i>[central randomization, adjudications]</i><i>.</i></p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "6.6.7",
+        "section_title": "Emergency Unblinding at the Site",
+        "text": "<p><i>&lt;Start of example text&gt;</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Blind break (IVRS/IWRS)</i></b></p>\n</td>\n<td>\n<p><i>This is a double-blind trial in which </i><i>[participants/care providers/investigators/outcomes assessors, etc]</i><i> are blinded to trial intervention. The IVRS/IWRS will be programmed with blind-breaking instructions. In case of an emergency, the investigator has the sole responsibility for determining if unblinding of a participants’ intervention assignment is warranted. Participant safety must always be the first consideration in making such a determination. If the investigator decides that unblinding is warranted, the investigator may, at the investigator’s discretion, contact the sponsor to discuss the situation prior to unblinding a participant’s intervention assignment unless this could delay emergency treatment for the participant. If a participant’s intervention assignment is unblinded, the sponsor must be notified within 24 hours of this occurrence. The date and reason for the unblinding must be recorded.</i></p>\n</td>\n</tr>\n</table>\n<p><i>Sponsor safety staff may unblind the intervention assignment for any participant with an SAE. If the SAE requires that an expedited regulatory report be sent to one or more regulatory agencies, a copy of the report, identifying the participant’s intervention assignment, may be sent to investigators in accordance with local regulations and/or sponsor policy. </i></p>"
+      },
+      {
+        "section_number": "6.7",
+        "section_title": "Investigational Trial Intervention Adherence",
+        "text": "<p><i>When participants are dosed at the site, they will receive trial intervention directly from the investigator or designee, under medical supervision. The date and time of each dose administered in the clinic will be recorded in the source documents. The dose of trial intervention and trial participant identification will be confirmed at the time of dosing by a member of the trial site staff other than the person administering the trial intervention. </i><i>[Trial site staff will examine each participant’s mouth to ensure that the trial intervention was ingested.]</i></p>"
+      },
+      {
+        "section_number": "6.8",
+        "section_title": "Description of Noninvestigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.8.1",
+        "section_title": "Background Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.8.2",
+        "section_title": "Rescue Therapy",
+        "text": "<p><i>The trial site </i><i>[will/will not]</i><i> supply </i><i>[specify type]</i><i> rescue medication that will be </i><i>[provided by the sponsor/obtained locally]</i><i>. The following rescue medications may be used:</i></p>\n<ul>\n<li data-level=\"0\"><i>[X]</i></li>\n<li data-level=\"0\"><i>[X]</i></li>\n</ul>\n<p><i>Although the use of rescue medications is allowable </i><i>[at any time during the trial]</i><i>, the use of rescue medications should be delayed, if possible, for at least </i><i>[insert timeframe]</i><i> following the administration of trial intervention. The date and time of rescue medication administration as well as the name and dosage regimen of the rescue medication must be recorded.</i></p>"
+      },
+      {
+        "section_number": "6.8.3",
+        "section_title": "Other Noninvestigational Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "6.9",
+        "section_title": "Concomitant Therapy",
+        "text": "<p><i>Any </i><i>[medication or vaccine (including over-the-counter or prescription medicines, recreational drugs, vitamins, and/or herbal supplements) or other specific categories of interest] </i><i>that the participant is receiving at the time of enrollment or receives during the trial must be recorded along with:</i></p>\n<ul>\n<li data-level=\"0\"><i>[Reason for use</i></li>\n<li data-level=\"0\"><i>Dates of administration including start and end dates</i></li>\n<li data-level=\"0\"><i>Dosage information including dose and frequency]</i></li>\n</ul>\n<p><i>The medical monitor should be contacted if there are any questions regarding concomitant or prior therapy.</i></p>"
+      },
+      {
+        "section_number": "6.9.1",
+        "section_title": "Prohibited Concomitant Therapy",
+        "text": "<p><i>Participants must abstain from taking prescription or nonprescription drugs (including vitamins, recreational drugs, and dietary or herbal supplements) within 7 days (or 14 days if the drug is a potential enzyme inducer) or 5 half-lives (whichever is longer) before the start of trial intervention until completion of the follow-up visit, unless, in the opinion of the investigator and sponsor, the medication will not interfere with the trial.</i></p>"
+      },
+      {
+        "section_number": "6.9.2",
+        "section_title": "Permitted Concomitant Therapy",
+        "text": "<p><i>[Paracetamol/Acetaminophen]</i><i>, at doses of </i><i>[≤ 2 grams/day]</i><i>, is permitted for use </i><i>[any time during the trial, only during the screening period, etc]</i><i>. Other concomitant medications may be considered on a case-by-case basis by the </i><i>[investigator in consultation with the]</i><i> medical monitor </i><i>[if required]</i><i>.</i></p>"
+      },
+      {
+        "section_number": "7",
+        "section_title": "Participant Discontinuation of Trial Intervention and Discontinuation or Withdrawal From trial",
+        "text": ""
+      },
+      {
+        "section_number": "7.1",
+        "section_title": "Discontinuation of Trial Intervention for Individual Participants",
+        "text": ""
+      },
+      {
+        "section_number": "7.1.1",
+        "section_title": "Permanent Discontinuation of Trial Intervention",
+        "text": "<p><i>In rare instances, it may be necessary for a participant to permanently discontinue trial intervention. If trial intervention is permanently discontinued, the participant should, if at all possible, remain in the trial to be evaluated for [X]. See the SoA for data to be collected at the time of discontinuation of trial intervention and follow-up and for any further evaluations that need to be completed.</i></p>"
+      },
+      {
+        "section_number": "7.1.1.1",
+        "section_title": "Liver Event Stopping Criteria",
+        "text": "<p>Discontinuation of trial intervention for abnormal liver tests is required by the investigator when a participant meets one of the conditions outlined [in the algorithm] or in the presence of abnormal liver chemistries not meeting protocol-specified stopping rules if the investigator believes that it is in best interest of the participant.</p>"
+      },
+      {
+        "section_number": "7.1.1.2",
+        "section_title": "QTc Stopping Criteria",
+        "text": "<p>If a clinically significant finding is identified (including, but not limited to, changes from baseline in QT interval corrected using [Bazett’s formula [QTcB] or Fridericia’s formula [QTcF]]) after enrollment, the investigator or qualified designee will determine if the participant can continue on the trial intervention and if any change in participant management is needed. This review of the ECG printed at the time of collection must be documented. Any new clinically relevant finding should be reported as an AE.</p>"
+      },
+      {
+        "section_number": "7.1.2",
+        "section_title": "Temporary Discontinuation of Trial Intervention",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "7.1.3",
+        "section_title": "Rechallenge",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "7.1.3.1",
+        "section_title": "Trial Intervention Restart or Rechallenge After Liver Stopping Criteria Are Met",
+        "text": "<p>Trial intervention [restart/rechallenge] after liver chemistry stopping criteria are met is allowed in this trial. If the participant meets liver chemistry stopping criteria, do not [restart/rechallenge] the participant with trial intervention unless:</p>\n<ul>\n<li data-level=\"0\">[Sponsor board] approval <b>is granted</b></li>\n<li data-level=\"0\">Ethics and/or IRB approval is obtained, if required, and</li>\n<li data-level=\"0\">Separate consent for intervention [restart/rechallenge] is signed by the participant</li>\n</ul>\n<p>NOTE: If trial intervention was interrupted for suspected intervention-induced liver injury, the participant should be informed of the risk of death, liver transplantation, hospitalization, and jaundice and reconsented before resumption of dosing.</p>\n<p>Refer to Appendix 12, Section 12.4 Liver Safety: Suggestions and Guidelines for Liver Events for details on the [restart/rechallenge] process. </p>\n<p>If [sponsor board] approval to restart/rechallenge the participant with trial intervention is <b>not granted</b>, then the participant must permanently discontinue trial intervention and may continue in the trial for protocol-specified follow-up assessments.</p>"
+      },
+      {
+        "section_number": "7.2",
+        "section_title": "Participant Discontinuation or Withdrawal from the Trial",
+        "text": "<ul>\n<li data-level=\"0\">A participant may withdraw from the trial at any time at the participant’s own request for any reason (or without providing any reason) without any negative consequences.</li>\n<li data-level=\"0\">A participant may be withdrawn at any time at the discretion of the investigator for safety, [behavioral, or compliance] reasons. </li>\n<li data-level=\"0\">At the time of discontinuing from the trial, if possible, an early discontinuation visit should be conducted, as shown in the SoA. See SoA for data to be collected at the time of trial discontinuation and follow-up and for any further evaluations that need to be completed.</li>\n<li data-level=\"0\">The participant will be permanently discontinued from the trial intervention and the trial at that time.</li>\n<li data-level=\"0\">If the participant withdraws consent for disclosure of future information, the sponsor may retain and continue to use any data collected before such a withdrawal of consent.</li>\n<li data-level=\"0\">If a participant withdraws from the trial, the participant may request destruction of any samples taken and not tested, and the investigator must document this in the site trial records.</li>\n</ul>"
+      },
+      {
+        "section_number": "7.3",
+        "section_title": "Management of Loss to Follow-Up",
+        "text": "<p>A participant will be considered lost to follow-up if the participant repeatedly fails to return for scheduled visits and is unable to be contacted by the trial site.</p>\n<p>The following actions must be taken if a participant fails to return to the clinic for a required trial visit:</p>\n<ul>\n<li data-level=\"0\">The site must attempt to contact the participant and reschedule the missed visit as soon as possible, counsel the participant on the importance of maintaining the assigned visit schedule, and ascertain whether the participant wishes to and/or should continue in the trial.</li>\n<li data-level=\"0\">Before a participant is deemed lost to follow-up, the investigator or designee must make every effort to regain contact with the participant (where possible, [3] telephone calls, and if necessary, a certified letter to the participant’s last known mailing address or local equivalent methods). These contact attempts should be documented in the participant’s medical record.</li>\n<li data-level=\"0\">Should the participant continue to be unreachable, the participant will be considered to have withdrawn from the trial. </li>\n<li data-level=\"0\">[Site personnel, or an independent third party, will attempt to collect the vital status of the participant within legal and ethical boundaries for all participants randomized, including those who did not get trial intervention. Public sources may be searched for vital status information. If vital status is determined as deceased, this will be documented and the participant will not be considered lost to follow-up. Sponsor personnel will not be involved in any attempts to collect vital status information.]</li>\n</ul>"
+      },
+      {
+        "section_number": "8",
+        "section_title": "Trial Assessments and Procedures",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.1",
+        "section_title": "Trial Assessments and Procedures Considerations",
+        "text": "<ul>\n<li data-level=\"0\">Trial procedures and their timing are summarized in the SoA. Protocol waivers or exemptions are not allowed.</li>\n<li data-level=\"0\">Adherence to the trial design requirements, including those specified in the SoA, is essential and required for trial conduct.</li>\n<li data-level=\"0\">In the event of a significant trial-continuity issue (eg, caused by a pandemic), alternate strategies for participant visits, assessments, medication distribution and monitoring may be implemented by the sponsor or the investigator, as per local health authority/ethics requirements.  </li>\n<li data-level=\"0\">[Safety/laboratory/analyte results] that could unblind the trial will not be reported to investigative sites or other blinded personnel [until the trial has been unblinded].</li>\n</ul>"
+      },
+      {
+        "section_number": "8.2",
+        "section_title": "Screening/Baseline Assessments and Procedures",
+        "text": "<ul>\n<li data-level=\"0\">All screening evaluations must be completed and reviewed to confirm that potential participants meet all eligibility criteria. The investigator will maintain a screening log to record details of all participants screened and to confirm eligibility or record reasons for screening failure, as applicable.</li>\n<li data-level=\"0\">Procedures conducted as part of the participant’s routine clinical management [(eg, blood count)] and obtained before signing of the ICF may be utilized for screening or baseline purposes provided the procedures met the protocol-specified criteria and were performed within the timeframe defined in the SoA.</li>\n</ul>"
+      },
+      {
+        "section_number": "8.3",
+        "section_title": "Efficacy Assessments and Procedures",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.4",
+        "section_title": "Safety Assessments and Procedures",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.4.1",
+        "section_title": "Physical Examination",
+        "text": "<ul>\n<li data-level=\"0\"><i>A complete physical examination will include, at a minimum, assessments of the </i><i>[cardiovascular, respiratory, gastrointestinal, and neurological]</i><i> systems. Height and weight will also be measured and recorded.</i></li>\n<li data-level=\"0\"><i>A brief physical examination will include, at a minimum, assessments of the </i><i>[skin, lungs, cardiovascular system, and abdomen (liver and spleen)]</i><i>.</i></li>\n<li data-level=\"0\"><i>Investigators should pay special attention to clinical signs related to previous serious illnesses.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.4.2",
+        "section_title": "Vital Signs",
+        "text": "<ul>\n<li data-level=\"0\">[Oral] [Tympanic] [Rectal] [Axillary] [Skin] [Temporal artery] temperature<i>, pulse rate, respiratory rate, and blood pressure will be recorded (before blood collection for laboratory tests).</i></li>\n<li data-level=\"0\"><i>Blood pressure and pulse measurements will be assessed </i><i>[specify participant’s position, if applicable]</i><i> with a completely automated device. Manual techniques will be used only if an automated device is not available.</i></li>\n<li data-level=\"0\"><i>Blood pressure and pulse measurements should be preceded by at least 5 minutes of rest for the participant in a quiet setting without distractions (eg, television, cell phones).</i></li>\n<li data-level=\"0\"><i>For blood pressure measurements, 3 consecutive blood pressure readings will be recorded at intervals of at least 1 minute. The average of the 3 blood pressure readings will be recorded.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.4.3",
+        "section_title": "Electrocardiograms",
+        "text": "<ul>\n<li data-level=\"0\"><i>[Triplicate OR Single]</i><i> 12-lead ECG(s) will be obtained using an ECG machine that automatically calculates the heart rate and measures PR, QRS, QT, and </i><i>[QTc] </i><i>intervals. Refer to Section 7.1.2 for </i><i>[QTc]</i><i> withdrawal criteria and any additional </i><i>[QTc]</i><i> readings that may be necessary.</i></li>\n<li data-level=\"0\"><i>[At each timepoint at which triplicate ECGs are required, 3 individual ECG tracings should be obtained as closely as possible in succession, but no more than 2 minutes apart.]</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.4.4",
+        "section_title": "Clinical Laboratory Assessments",
+        "text": "<ul>\n<li data-level=\"0\">See Section 12.1 for the list of clinical laboratory tests to be performed.</li>\n<li data-level=\"0\">The investigator must review the laboratory results, document this review, and record any clinically significant changes occurring during the trial as an AE. The laboratory results must be retained with source documents. </li>\n<li data-level=\"0\">[Abnormal laboratory findings associated with the underlying disease are not considered clinically significant unless judged by the investigator to be more severe than expected for the participant’s condition].</li>\n<li data-level=\"0\">All laboratory tests with values considered clinically significantly abnormal during participation in the trial or within [insert timeframe] after the last dose of trial intervention should be repeated until the values return to normal or baseline or are no longer considered clinically significant by the investigator or medical monitor.\n<ul>\n<li data-level=\"1\">[If clinically significant/any] values do not return to normal/baseline within a period of time judged reasonable by the investigator, the etiology should be identified, and the sponsor notified.</li>\n<li data-level=\"1\">All protocol-required laboratory tests, as defined in Section 12.1, must be conducted in accordance with the laboratory manual.</li>\n<li data-level=\"1\">If laboratory values from non-protocol-specified laboratory tests performed at the institution’s local laboratory require a change in participant management or are considered clinically significant by the investigator (eg, SAE or AE or dose modification), then the results must be recorded.</li>\n</ul>\n</li>\n</ul>"
+      },
+      {
+        "section_number": "8.4.5",
+        "section_title": "Pregnancy Testing",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.4.6",
+        "section_title": "Suicidal Ideation and Behavior Risk Monitoring",
+        "text": "<p><i>[TRIAL INTERVENTION]</i><i> is related to products with an increased risk of suicidal ideation or behavior. </i></p>\n<p><i>Patients with </i><i>[CONDITION]</i><i> may occasionally develop suicidal ideation or behavior.</i></p>\n<p>Participants being treated with [trial intervention X] should be monitored appropriately and observed closely for suicidal ideation and behavior (SIB) or any other unusual changes in behavior, especially at the beginning and end of the course of intervention, or at the time of dose changes, either increases or decreases. Participants who experience signs of SIB should undergo a risk assessment. All factors contributing to SIB should be evaluated and consideration should be given to discontinuation of the trial intervention. </p>\n<p>When informed consent or assent has been given, families and caregivers of participants being treated with [trial intervention X] should be alerted about the need to monitor participants for the emergence of unusual changes in behavior, as well as the emergence of suicidal ideation and behavior and to report such symptoms immediately to the trial investigator.</p>\n<p>[Baseline assessment of suicidal ideation and behavior/intervention-emergent suicidal ideation and behavior] will be monitored during [trial identifier] using [name of scale].</p>"
+      },
+      {
+        "section_number": "8.5",
+        "section_title": "Pharmacokinetics",
+        "text": "<ul>\n<li data-level=\"0\"><i>[Plasma/serum/whole blood/urine]</i><i> samples of approximately </i><i>[X]</i><i> mL will be collected for measurement of </i><i>[plasma/serum/whole blood/urine]</i><i> concentrations of </i><i>[trial intervention/other] [specify timepoints only if not obvious from the SoA]</i><i>. </i></li>\n<li data-level=\"0\"><i>A maximum of </i><i>[X]</i><i> samples may be collected at additional timepoints during the trial if warranted and agreed upon between the investigator and the sponsor. The timing of sampling may be altered during the course of the trial based on newly available data (eg, to obtain data closer to the time of peak plasma concentrations) to ensure appropriate monitoring. </i></li>\n<li data-level=\"0\"><i>Instructions for the collection and handling of biological samples will be provided by the sponsor. The actual date and time (24-hour clock time) of each sample will be recorded.</i></li>\n<li data-level=\"0\"><i>Samples will be used to evaluate the PK of </i><i>[trial intervention]</i><i>. Each </i><i>[plasma/serum/whole blood]</i><i> </i><i>sample will be divided into </i><i>[X]</i><i> aliquots (1 each for </i><i>[PK, other analyses, and a backup]</i><i>). Samples collected for analyses of </i><i>[trial intervention (plasma/serum/whole blood)]</i><i> concentration may also be used to evaluate safety or efficacy aspects related to concerns arising during or after the trial.</i></li>\n<li data-level=\"0\"><i>Genetic analyses will not be performed on these </i><i>[plasma/serum/whole blood]</i><i> samples </i><i>[unless consent for this was included in the informed consent]</i><i>. Participant confidentiality will be maintained. At visits during which </i><i>[plasma/serum/whole blood/etc]</i><i> samples for the determination of </i><i>[multiple aspects]</i><i> of </i><i>[trial intervention]</i><i> will be taken, one sample of sufficient volume can be used.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.6",
+        "section_title": "Biomarkers",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.6.1",
+        "section_title": "Genetics, Genomics, Pharmacogenetics and Pharmacogenomics",
+        "text": "<p><i>A </i><i>[X]</i><i> mL </i><i>[blood OR saliva]</i><i> sample for DNA isolation will be collected from participants who have consented to participate in the genetic analysis component of the trial. Participation is optional. Participants who do not wish to participate in the genetic research may still participate in the trial.</i></p>\n<p><i>In the event of DNA extraction failure, a replacement genetic blood sample may be requested from the participant. Signed informed consent will be required to obtain a replacement sample unless it was included in the original consent.</i></p>\n<p><i>Details on processes for collection and shipment and destruction of these samples can be found in </i><i>[specify location]</i><i>.</i></p>\n<p><i>Use/Analysis of DNA</i></p>\n<ul>\n<li data-level=\"0\"><i>Genetic variation may impact a participant’s response to trial intervention, susceptibility to, and severity and progression of disease. Variable response to trial intervention may be due to genetic determinants that impact drug absorption, distribution, metabolism, and excretion; mechanism of action of the drug; disease etiology; and/or molecular subtype of the disease being treated. Therefore, where local regulations and IRB/IEC allow, a </i><i>[blood/saliva]</i><i> sample will be collected for DNA analysis from consenting participants.</i></li>\n<li data-level=\"0\"><i>DNA samples will be used for research related to </i><i>[trial intervention]</i><i> or </i><i>[indication]</i><i> and related diseases. They may also be used to develop tests/assays, including diagnostic tests related to</i><i> </i><i>[trial intervention and/or interventions of this drug class]</i><i> </i><i>and </i><i>[indication]</i><i>. Genetic research may consist of the analysis of one or more candidate genes or the analysis of genetic markers throughout the genome </i><i>[or analysis of the entire genome]</i><i> (as appropriate).</i></li>\n<li data-level=\"0\"><i>[DNA samples will be analyzed for [describe planned analyses]. [Additional] analyses may be conducted if it is hypothesized that this may help further understand the clinical data.]</i></li>\n<li data-level=\"0\"><i>The samples may be analyzed as part of a multi-trial assessment of genetic factors involved in the response to </i><i>[trial intervention]</i><i> </i><i>or trial interventions of this class to understand the trial disease or related conditions.</i></li>\n<li data-level=\"0\"><i>The results of genetic analyses may be reported in the clinical trial report (CSR) or in a separate trial summary.</i></li>\n<li data-level=\"0\"><i>The sponsor will store the DNA samples in a secure storage space with adequate measures to protect confidentiality.</i></li>\n<li data-level=\"0\"><i>The samples will be retained while research on </i><i>[trial intervention or trial interventions of this class or indication]</i><i> continues but no longer than </i><i>[X]</i><i> years or other period as per local requirements.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.6.2",
+        "section_title": "Pharmacodynamic Biomarkers",
+        "text": "<ul>\n<li data-level=\"0\"><i>[Specify type of sample, eg, plasma]</i><i> samples will be collected to </i><i>[protocol-specific objective]</i><i>. Biomarkers will include </i><i>[biomarker names]</i><i>. Details are provided in </i><i>[laboratory manual provided separately to sites]</i><i>. </i></li>\n<li data-level=\"0\"><i>[Specify type of sample, eg, blood]</i><i> samples will be collected to </i><i>[protocol-specific objective]</i><i>. Biomarkers will include </i><i>[biomarker names]</i><i>. Details are provided in </i><i>[laboratory manual provided separately to sites]</i><i>.</i></li>\n<li data-level=\"0\"><i>[Sponsor]</i><i> may store samples for up to </i><i>[X]</i><i> years after the end of the trial to achieve trial objectives. Additionally, with participants’ consent, samples may be used for further research by </i><i>[sponsor]</i><i> or others such as universities or other companies to contribute to the understanding of </i><i>[specify disease targeted in protocol]</i><i> </i><i>or other diseases, the development of related or new treatments, or research methods.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "8.6.3",
+        "section_title": "Other Biomarkers",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "8.7",
+        "section_title": "Immunogenicity Assessments",
+        "text": "<p><i>Antibodies to </i><i>[trial intervention]</i><i> will be evaluated in </i><i>[plasma/serum]</i><i> samples collected from all participants. Additionally, </i><i>[plasma/serum]</i><i> samples should also be collected at the final visit from participants who discontinued trial intervention or were withdrawn from the trial. These samples will be tested by the sponsor or sponsor’s designee.</i></p>\n<p><i>[Plasma/Serum]</i><i> samples will be screened for antibodies binding to </i><i>[trial intervention]</i><i> and the titer of confirmed positive samples will be reported. Other analyses may be performed to verify the stability of antibodies to </i><i>[trial intervention]</i><i> and/or further characterize the immunogenicity of </i><i>[trial intervention]</i><i>.</i></p>\n<p><i>The detection and characterization of antibodies to</i><i> </i><i>[trial intervention]</i><i> will be performed using a validated assay method by or under the supervision of the sponsor. </i><i>[All samples collected for detection of antibodies to trial intervention]</i><i> will also be evaluated for</i><i> </i><i>[trial intervention]</i><i> </i><i>serum concentration to enable interpretation of the antibody data. Antibodies may be further characterized and/or evaluated for their ability to neutralize the activity of the trial intervention(s). Samples may be stored for a maximum of </i><i>[X]</i><i> years (or according to local regulations) following the last participant’s last visit for the trial at a facility selected by the sponsor to enable further analysis of immune responses to </i><i>[trial intervention]</i><i>.</i></p>"
+      },
+      {
+        "section_number": "8.8",
+        "section_title": "Medical Resource Utilization and Health Economics",
+        "text": "<p><i>For all participants throughout the trial, the investigator and trial site personnel will collect data about health care resource utilization associated with medical encounters.</i></p>\n<p><i>The data collected will</i></p>\n<ul>\n<li data-level=\"0\"><i>Include the reasons and duration of hospitalizations and emergency room visits and </i></li>\n<li data-level=\"0\"><i>Exclude procedures, tests, and encounters mandated by the protocol.</i></li>\n</ul>\n<p><i>The sponsor may use the collected data to conduct economic analyses.  </i></p>"
+      },
+      {
+        "section_number": "9",
+        "section_title": "Adverse Events, Serious Adverse Events, Product Complaints, Pregnancy and Postpartum Information, And Special Safety Situations",
+        "text": ""
+      },
+      {
+        "section_number": "9.1",
+        "section_title": "Definitions",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "9.1.1",
+        "section_title": "9.1.1 Definitions of Adverse Events",
+        "text": "<p><b>AE Definition</b></p>\n<ul>\n<li data-level=\"0\">An AE is any untoward medical occurrence in a clinical trial participant, temporally associated with the use of trial intervention, whether or not considered related to the trial intervention.</li>\n<li data-level=\"0\">NOTE: An AE can therefore be any unfavorable and unintended sign (including an abnormal laboratory finding), symptom, or disease (new or exacerbated) temporally associated with the use of trial intervention.</li>\n</ul>\n<p><b>Definition of Unsolicited and Solicited AE</b></p>\n<ul>\n<li data-level=\"0\">An unsolicited AE is an AE that was not solicited using a participant diary and that is communicated by a [participant/participant’s parent(s)/legally authorized representative (LAR)(s)] who has signed the informed consent. Unsolicited AEs include serious and nonserious AEs.</li>\n<li data-level=\"0\">Potential unsolicited AEs may be medically attended (ie, symptoms or illnesses requiring a hospitalization, emergency room visit, or visit to/by a healthcare provider). The [participants/participant’s parent(s)/LAR(s)] will be instructed to contact the site as soon as possible to report medically attended event(s), as well as any events that, though not medically attended, are of [participant/participant’s parent(s)/LAR(s)] concern. Detailed information about reported unsolicited AEs will be collected by qualified site personnel and documented in the participant’s records.</li>\n<li data-level=\"0\">Unsolicited AEs that are not medically attended nor perceived as a concern by the [participant/participant’s parent(s)/LAR(s)] will be collected during an interview with the [participants/participant’s parent(s)/LAR(s)] and by review of available medical records at the next visit.</li>\n<li data-level=\"0\">Solicited AEs are predefined local [at the injection site] and systemic events for which the participant is specifically questioned, and which are noted by the participant in their diary.</li>\n</ul>\n<p><b>Events Meeting the AE Definition</b></p>\n<ul>\n<li data-level=\"0\">Any abnormal laboratory test results (hematology, clinical chemistry, or urinalysis) or other safety assessments (eg, ECG, radiological scans, vital signs measurements), including those that worsen from baseline, considered clinically significant in the medical and scientific judgment of the investigator (ie, not related to progression of underlying disease, or more severe than expected for the participant’s condition)</li>\n<li data-level=\"0\">Exacerbation of a chronic or intermittent pre-existing condition including either an increase in frequency and/or intensity of the condition</li>\n<li data-level=\"0\">New condition detected or diagnosed after trial intervention administration even though it may have been present before the start of the trial.</li>\n<li data-level=\"0\">Signs, symptoms, or the clinical sequelae of a suspected drug-drug interaction</li>\n<li data-level=\"0\">Signs, symptoms, or the clinical sequelae of a suspected overdose of either trial intervention or a concomitant medication. Overdose per se will not be reported as an AE/SAE unless it is an intentional overdose taken with possible suicidal/self-harming intent. Such overdoses should be reported regardless of sequelae.</li>\n</ul>\n<p><b>Events </b><b><u>not</u></b><b> Meeting the AE Definition</b></p>\n<ul>\n<li data-level=\"0\">Any abnormal laboratory findings or other abnormal safety assessments that are associated with the underlying disease, unless judged by the investigator to be more severe than expected for the participant’s condition.</li>\n<li data-level=\"0\">The disease/disorder being studied or expected progression, signs, or symptoms of the disease/disorder being studied, unless more severe than expected for the participant’s condition.</li>\n<li data-level=\"0\">Medical or surgical procedure (eg, endoscopy, appendectomy): the condition that leads to the procedure is the AE.</li>\n<li data-level=\"0\">Situations in which an untoward medical occurrence did not occur (social and/or convenience admission to a hospital).</li>\n<li data-level=\"0\">Anticipated day-to-day fluctuations of pre-existing disease(s) or condition(s) present or detected at the start of the trial that do not worsen.</li>\n</ul>"
+      },
+      {
+        "section_number": "9.1.2",
+        "section_title": "Definitions of Serious Adverse Events",
+        "text": "<p>An SAE is defined as any untoward medical occurrence that, at any dose, meets one or more of the criteria listed:</p>\n<ol>\n<li data-label=\"a.\" data-level=\"0\"><b>Results in death</b></li>\n<li data-label=\"b.\" data-level=\"0\"><b>Is life threatening</b></li>\n</ol>\n<p>The term <i>life threatening</i> in the definition of <i>serious</i> refers to an event in which the participant was at risk of death at the time of the event. It does not refer to an event, which hypothetically might have caused death, if it were more severe.</p>\n<ol>\n<li data-label=\"c.\" data-level=\"0\"><b>Requires inpatient hospitalization or prolongation of existing hospitalization</b>\n<ul>\n<li data-level=\"1\">In general, hospitalization signifies that the participant has been admitted (usually involving at least an overnight stay) at the hospital or emergency ward for observation and/or treatment that would not have been appropriate in the physician’s office or outpatient setting. Complications that occur during hospitalization are AEs. If a complication prolongs hospitalization or fulfills any other serious criteria, the event is serious. When in doubt as to whether hospitalization occurred or was necessary, the AE should be considered serious.</li>\n<li data-level=\"1\">Hospitalization for elective treatment of a pre-existing condition that did not worsen from baseline is not considered an AE.</li>\n</ul>\n</li>\n<li data-label=\"d.\" data-level=\"0\"><b>Results in persistent or significant disability/incapacity</b>\n<ul>\n<li data-level=\"1\">The term disability means a substantial disruption of a person’s ability to conduct normal life functions.</li>\n<li data-level=\"1\">This definition is not intended to include experiences of relatively minor medical significance such as uncomplicated headache, nausea, vomiting, diarrhea, influenza, and accidental trauma (eg, sprained ankle) that may interfere with or prevent everyday life functions but do not constitute a substantial disruption.</li>\n</ul>\n</li>\n<li data-label=\"e.\" data-level=\"0\"><b>Is a congenital anomaly/birth defect</b></li>\n<li data-label=\"f.\" data-level=\"0\"><b>[Is a suspected transmission of any infectious agent via an authorized medicinal product]</b></li>\n<li data-label=\"g.\" data-level=\"0\"><b>Other situations:</b>\n<ul>\n<li data-level=\"1\">Medical or scientific judgment should be exercised by the investigator in deciding whether SAE reporting is appropriate in other situations such as important medical events that that may not be immediately life-threatening or result in death or hospitalization but may jeopardize the participant or may require medical or surgical intervention to prevent one of the other outcomes listed in the above definition. These events should usually be considered serious.\n<ul>\n<li data-level=\"2\">Examples of such events include invasive or malignant cancers, intensive treatment in an emergency room or at home for allergic bronchospasm, blood dyscrasias, convulsions not resulting in hospitalization, or development of intervention dependency or intervention abuse.</li>\n</ul>\n</li>\n</ul>\n</li>\n</ol>"
+      },
+      {
+        "section_number": "9.1.3",
+        "section_title": "Definitions of Product Complaints",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "9.1.4",
+        "section_title": "Definitions of Medical Device Product Complaints",
+        "text": "<p>Medical devices are being provided for use in this trial as part of the trial intervention. To fulfill regulatory reporting obligations worldwide, the investigator is responsible for the detection and documentation of events meeting the definitions of device deficiency that occur during the trial with such devices.</p>\n<p>NOTE: Deficiencies fulfilling the definition of an AE/SAE will follow the processes outlined in Section 9.2 of the protocol.</p>\n<ul>\n<li data-level=\"0\">The definitions and procedures detailed in this section are in accordance with ISO 14155 and the European Medical Device Regulation (MDR) 2017/745 for clinical device research (if applicable). </li>\n<li data-level=\"0\">Both the investigator and the sponsor will comply with all local reporting requirements for medical devices.</li>\n<li data-level=\"0\">The detection and documentation procedures described in this protocol apply to all sponsor medical devices provided for use in the trial. See Section 6.1.1 for the list of sponsor medical devices.</li>\n</ul>\n<p>Definition of Medical Device AE and ADE</p>\n<ul>\n<li data-level=\"0\">A medical device AE is any untoward medical occurrence in a clinical trial participant, users, or other persons, temporally associated with the use of trial intervention, whether or not considered related to the investigational medical device. An AE can therefore be any unfavorable and unintended sign (including an abnormal laboratory finding), symptom, or disease (new or exacerbated) temporally associated with the use of an investigational medical device. This definition includes events related to the investigational medical device or comparator and events related to the procedures involved except for events in users or other persons, which only include events related to investigational devices.</li>\n<li data-level=\"0\">An adverse device effect (ADE) is defined as an AE related to the use of an investigational medical device. This definition includes any AE resulting from insufficient or inadequate instructions for use, deployment, implantation, installation, or operation, or any malfunction of the investigational medical device as well as any event resulting from use error or from intentional misuse of the investigational medical device.</li>\n</ul>\n<p>Definition of Medical Device SAE, SADE and USADE</p>\n<p>A <b>Medical Device SAE</b> is any serious adverse event that:</p>\n<ol>\n<li data-label=\"a.\" data-level=\"0\">Led to death </li>\n<li data-label=\"b.\" data-level=\"0\">Led to serious deterioration in the health of the participant, that either resulted in:\n<ul>\n<li data-level=\"1\">A life-threatening illness or injury. The term “life-threatening” in the definition of “serious” refers to an event in which the participant was at risk of death at the time of the event. It does not refer to an event, which hypothetically might have caused death if it were more severe.</li>\n<li data-level=\"1\">A permanent impairment of a body structure or a body function.</li>\n<li data-level=\"1\">Inpatient or prolonged hospitalization. Planned hospitalization for a pre-existing condition, or a procedure required by the protocol, without serious deterioration in health, is not considered an SAE.</li>\n<li data-level=\"1\">Medical or surgical intervention to prevent life-threatening illness or injury or permanent impairment to a body structure or a body function.</li>\n<li data-level=\"1\">Chronic disease (MDR 2017/745).</li>\n</ul>\n</li>\n<li data-label=\"c.\" data-level=\"0\">Led to fetal distress, fetal death, or a congenital abnormality or birth defect</li>\n<li data-label=\"d.\" data-level=\"0\">[Is a suspected transmission of any infectious agent via a medicinal product]</li>\n</ol>\n<p>A<b> Medical Device SADE</b> definition:</p>\n<ul>\n<li data-level=\"0\">An SADE is defined as an adverse device effect that has resulted in any of the consequences characteristic of an SAE.</li>\n<li data-level=\"0\">Any device deficiency that might have led to an SAE if appropriate action had not been taken, intervention had not occurred, or circumstances had been less fortunate.</li>\n</ul>\n<p>An<b> Unanticipated SADE (USADE)</b> definition:</p>\n<ul>\n<li data-level=\"0\">An USADE (also identified as UADE in US Regulations 21 CFR 813.3), is defined as a serious adverse device effect that by its nature, incidence, severity, or outcome has not been identified in the current version of the risk analysis report (see Section 2.3).</li>\n</ul>\n<p>Definition of Device Deficiency</p>\n<ul>\n<li data-level=\"0\">A device deficiency is an inadequacy of a medical device with respect to its identity, quality, durability, reliability, safety, or performance. Device deficiencies include malfunctions, use errors, and inadequacy of the information supplied by the manufacturer.</li>\n</ul>"
+      },
+      {
+        "section_number": "9.2",
+        "section_title": "Timing and Procedures for Collection and Reporting",
+        "text": "<p><i>This table describes the timing and procedures for collecting events.</i></p>"
+      },
+      {
+        "section_number": "9.2.1",
+        "section_title": "Timing",
+        "text": "<p>All SAEs will be collected from the [signing of the informed consent form (ICF)]  [start of trial intervention] until [the follow-up visit] at the timepoints specified in the SoA (Section 1.3).</p>\n<p>All AEs will be collected from the [signing of the ICF]  [start of trial intervention] until [the follow-up visit] at the timepoints specified in the SoA (Section 1.3).</p>\n<p>[Medical occurrences that begin before the start of trial intervention but after obtaining informed consent will be recorded as medical history/current medical conditions, not as AEs].</p>\n<p>All SAEs will be recorded and reported to the sponsor or designee immediately and under no circumstance should this exceed 24 hours. The investigator will submit any updated SAE data to the sponsor within 24 hours of it being available.</p>\n<p>Investigators are not obligated to actively seek information on AEs or SAEs after conclusion of the trial participation. However, if the investigator learns of any SAE, including a death, at any time after a participant has been discharged from the trial, and the investigator considers the event to be reasonably related to the trial intervention or trial participation, the investigator must promptly notify the sponsor.</p>\n<p>See Section 9.3 for the time period for collecting pregnancy information and duration of follow-up of the pregnancy, if required.</p>\n<h4>Time Period for Detecting Medical Device Deficiencies</h4>\n<ul>\n<li data-level=\"0\">Medical device deficiencies that result in an incident will be detected, documented, and reported during all periods of the trial in which the medical device is used.</li>\n<li data-level=\"0\">If the investigator learns of any device deficiency at any time after a participant has been discharged from the trial, and such a deficiency is considered reasonably related to a medical device provided for the trial, the investigator will promptly notify the sponsor.</li>\n</ul>\n<p>The method of documenting medical device deficiencies is provided below.</p>"
+      },
+      {
+        "section_number": "9.2.2",
+        "section_title": "Collection Procedures",
+        "text": "<p>The investigator and any qualified designees are responsible for detecting, documenting, and recording events that meet the definition of an AE or SAE and remain responsible for following up [all AEs]. This includes events reported by the participant (or, when appropriate, by a caregiver, surrogate, or the participant’s legally authorized representative).</p>\n<p><b>Identification</b></p>\n<p>Care will be taken not to introduce bias when detecting AEs and/or SAEs. Open-ended and nonleading verbal questioning of the participant is the preferred method to inquire about AE occurrences.</p>\n<p><b>Severity</b></p>\n<p>The investigator will make an assessment of intensity for each AE/SAE/device deficiency reported during the trial and assign it to one of the following categories: </p>\n<ul>\n<li data-level=\"0\">Mild:\nA type of adverse event that is usually transient and may require only minimal treatment or therapeutic intervention.  The event does not generally interfere with usual activities of daily living.</li>\n<li data-level=\"0\">Moderate: \nA type of adverse event that is usually alleviated with additional specific therapeutic intervention.  The event interferes with usual activities of daily living, causing discomfort but poses no significant or permanent risk of harm to the research participant.</li>\n<li data-level=\"0\">Severe: \nA type of adverse event that interrupts usual activities of daily living, or significantly affects clinical status, or may require intensive therapeutic intervention. </li>\n</ul>\n<p><b>Causality</b></p>\n<ul>\n<li data-level=\"0\">The investigator is obligated to assess the relationship between trial intervention and each occurrence of each AE/SAE/device deficiency. The investigator will use clinical judgment to determine the relationship.</li>\n<li data-level=\"0\">A <i>reasonable possibility</i> of a relationship conveys that there are facts, evidence, and/or arguments to suggest a causal relationship, rather than a relationship cannot be ruled out.</li>\n<li data-level=\"0\">Alternative causes, such as underlying disease(s), concomitant therapy, and other risk factors, as well as the temporal relationship of the event to trial intervention administration, will be considered and investigated.</li>\n<li data-level=\"0\">The investigator will also consult the [investigator’s brochure (IB) and/or IDFU or product information, for marketed products] as part of the assessment.</li>\n<li data-level=\"0\">The investigator must review and provide an assessment of causality for each AE/SAE/device deficiency and document this in the medical notes. \n<p>There may be situations in which an SAE has occurred and the investigator has minimal information to include in the initial report to [X]. However, it is very important that the investigator always make an assessment of causality for every event before the initial transmission of the SAE data to [X].</p>\n</li>\n<li data-level=\"0\">The investigator may change their opinion of causality in light of follow-up information and send an SAE follow-up report with the updated causality assessment.</li>\n<li data-level=\"0\">The causality assessment is one of the criteria used when determining regulatory reporting requirements.</li>\n</ul>\n<p><b>Recording</b></p>\n<ul>\n<li data-level=\"0\">When an AE/SAE/device deficiency occurs, it is the responsibility of the investigator to review all documentation (eg, hospital progress notes, laboratory reports, and diagnostics reports) related to the event.</li>\n<li data-level=\"0\">The investigator will then record all relevant AE/SAE/device deficiency information in the participant’s medical records, in accordance with the investigator’s normal clinical practice and on the appropriate form.</li>\n<li data-level=\"0\">It is <b>not</b> acceptable for the investigator to send photocopies of the participant’s medical records to [X] in lieu of completion of the [X]/AE/SAE/device deficiency form.</li>\n<li data-level=\"0\">There may be instances when copies of medical records for certain cases are requested by [X]. In this case, all participant identifiers, with the exception of the participant number, will be redacted on the copies of the medical records before submission to [X].</li>\n<li data-level=\"0\">The investigator will attempt to establish a diagnosis of the event based on signs, symptoms, and/or other clinical information. Whenever possible, the diagnosis (not the individual signs/symptoms) will be documented as the AE/SAE.</li>\n<li data-level=\"0\">For device deficiencies, it is very important that the investigator describes any corrective or remedial actions taken to prevent recurrence of the deficiency.\n<ul>\n<li data-level=\"1\">A remedial action is any action other than routine maintenance or servicing of a medical device where such action is necessary to prevent recurrence of a device deficiency. This includes any amendment to the device design to prevent recurrence.</li>\n</ul>\n</li>\n</ul>\n<p><b>Follow-up </b></p>\n<ul>\n<li data-level=\"0\">After the initial AE/SAE report, the investigator is required to proactively follow each participant at subsequent visits/contacts. All SAEs [and AEs of special interest (as defined in Section 9.2.4)] will be followed until resolution, stabilization, the event is otherwise explained, or the participant is lost to follow-up.</li>\n<li data-level=\"0\">The investigator is obligated to perform or arrange for the conduct of supplemental measurements and/or evaluations as medically indicated or as requested by [X] to elucidate the nature and/or causality of the AE/SAE/device deficiency as fully as possible. This may include additional laboratory tests or investigations, histopathological examinations, or consultation with other health care professionals.</li>\n<li data-level=\"0\">[If a participant dies during participation in the trial or during a recognized follow-up period, the investigator will provide [X] with a copy of any postmortem findings including histopathology.] </li>\n<li data-level=\"0\">New or updated information will be recorded in the originally submitted documents.</li>\n<li data-level=\"0\">The investigator will submit any updated SAE data to [X] within 24 hours of receipt of the information.</li>\n<li data-level=\"0\">Follow-up applies to all participants, including those who discontinue trial intervention.</li>\n</ul>"
+      },
+      {
+        "section_number": "9.2.3",
+        "section_title": "Reporting",
+        "text": "<p><b>SAE/Medical Device SAE Reporting to </b><b>[X]</b><b> via an Electronic Data Collection Tool</b></p>\n<ul>\n<li data-level=\"0\">The primary mechanism for reporting an SAE to [X] will be the electronic data collection tool.</li>\n<li data-level=\"0\">If the electronic system is unavailable, then the site will use the paper SAE data collection tool (see next section) to report the event within 24 hours.</li>\n<li data-level=\"0\">The site will enter the SAE data into the electronic system as soon as it becomes available.</li>\n<li data-level=\"0\">After the trial is completed at a given site, the electronic data collection tool will be taken offline to prevent the entry of new data or changes to existing data.</li>\n<li data-level=\"0\">If a site receives a report of a new SAE from a trial participant or receives updated data on a previously reported SAE after the electronic data collection tool has been taken offline, then the site can report this information on a paper SAE form (see next section) or to the [X/medical monitor/SAE coordinator] by telephone.</li>\n<li data-level=\"0\">Contacts for SAE reporting can be found in [X].</li>\n</ul>\n<p><b>SAE/Medical Device SAE Reporting to </b><b>[X]</b><b> via Paper Data Collection Tool</b></p>\n<ul>\n<li data-level=\"0\">Initial notification via telephone does not replace the need for the investigator to complete and sign the SAE data collection tool within the designated reporting timeframes.</li>\n<li data-level=\"0\">Contacts for SAE reporting can be found in [X].</li>\n</ul>\n<p><b>Prompt Reporting of Device Deficiencies to </b><b>the Sponsor</b></p>\n<ul>\n<li data-level=\"0\">Device deficiencies will be reported to the sponsor within [24 hours] after the investigator determines that the event meets the protocol definition of a medical device deficiency.</li>\n<li data-level=\"0\">The medical device deficiency report form will be sent to the sponsor by [method]. If [method] is unavailable, then [alternative method] should be utilized.</li>\n<li data-level=\"0\">The sponsor will be the contact for the receipt of device deficiency reports.</li>\n<li data-level=\"0\">Contacts for device deficiency reporting can be found in [X].</li>\n</ul>\n<p>SADE Reporting to [X] </p>\n<p>NOTE: There are additional reporting obligations for medical device deficiencies that are potentially related to SAEs that must fulfill the legal responsibility to notify appropriate regulatory authorities and other entities about certain safety information relating to medical devices being used in clinical studies.</p>\n<ul>\n<li data-level=\"0\">Any device deficiency that is associated with an SAE must be reported to the sponsor within 24 hours after the investigator determines that the event meets the definition of a device deficiency.</li>\n<li data-level=\"0\">The sponsor will review all device deficiencies and determine and document in writing whether they could have led to an SAE. These device deficiencies will be reported to the regulatory authorities and IRBs/IECs as required by national regulations.</li>\n<li data-level=\"0\">Contacts for SADE reporting can be found in [X].</li>\n</ul>"
+      },
+      {
+        "section_number": "9.2.3.1",
+        "section_title": "Regulatory Reporting Requirements",
+        "text": "<ul>\n<li data-level=\"0\">Prompt notification by the investigator to the sponsor of an SAE is essential so that legal obligations and ethical responsibilities towards the safety of participants and the safety of a trial intervention under clinical investigation are met.</li>\n<li data-level=\"0\">The sponsor has a legal responsibility to notify both the local regulatory authority and other regulatory agencies about the safety of a trial intervention under clinical investigation. The sponsor will comply with country-specific regulatory requirements relating to safety reporting to the regulatory authority, institutional review boards (IRBs)/independent ethics committees (IECs), and investigators.</li>\n<li data-level=\"0\">An investigator who receives an investigator safety report describing an SAE or other specific safety information (eg, summary or listing of SAEs) from the sponsor will review and file it along with the [IB/IDFU/package insert or state other documents] and will notify the IRB/IEC, if appropriate according to local requirements.</li>\n<li data-level=\"0\">[Investigator safety reports must be prepared for suspected unexpected serious adverse reactions (SUSARs) according to local regulatory requirements and sponsor policy and forwarded to investigators within 15 days.]</li>\n</ul>\n<p><b>Regulatory Reporting Requirements for Device Deficiencies</b></p>\n<ul>\n<li data-level=\"0\">The investigator will promptly report all device deficiencies occurring with any medical device provided for use in the trial in order for the sponsor to fulfill the legal responsibility to notify appropriate regulatory authorities and other entities about certain safety information relating to medical devices being used in clinical studies.</li>\n<li data-level=\"0\">The investigator, or responsible person according to local requirements (eg, the head of the medical institution), will comply with the applicable local regulatory requirements relating to the reporting of device deficiencies to the IRB/IEC.</li>\n</ul>"
+      },
+      {
+        "section_number": "9.2.4",
+        "section_title": "Adverse Events of Special Interest",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "9.2.5",
+        "section_title": "Disease-related Events or Outcomes Not Qualifying as AEs or SAEs",
+        "text": "<p><i>The following disease-related events (DREs) are common in participants with </i><i>[disease, condition under trial]</i><i> and can be serious/life threatening:</i></p>\n<ul>\n<li data-level=\"0\"><i>[Event A</i></li>\n<li data-level=\"0\"><i>Event B</i></li>\n<li data-level=\"0\"><i>Event C</i></li>\n<li data-level=\"0\"><i>Event D]</i></li>\n</ul>\n<p><i>Because these events are typically associated with the disease under trial, they will not be reported according to the standard process for expedited reporting of SAEs even though the event may meet the definition of an SAE. These events will be recorded within </i><i>[the appropriate timeframe]</i><i>. </i><i>[These DREs will be monitored by a/an [independent data monitoring committee, safety review committee, safety review team, other] on a routine basis. See Section 10.1.4</i></p>\n<p><i>NOTE: However, if either of the following conditions applies, then the event must be recorded and reported as an AE/SAE (instead of a DRE):</i></p>\n<p><i>The event is, in the investigator’s opinion, of greater intensity, frequency, or duration than expected for the individual participant.</i></p>"
+      },
+      {
+        "section_number": "9.3",
+        "section_title": "Pregnancy and Postpartum Information",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "9.3.1",
+        "section_title": "Participants Who Become Pregnant During the Trial",
+        "text": "<ul>\n<li data-level=\"0\">Details of all pregnancies in [participants able to give birth and, if indicated, participants’ partners able to give birth] will be collected after the start of trial intervention and until [time period for reporting pregnancies should align with the time period for postintervention contraception determined in Section 5.4.2].</li>\n<li data-level=\"0\">If a pregnancy is reported, the investigator will record pregnancy information on the appropriate form and submit it to the sponsor [within 24 hours] of learning of the [participant or participant’s partner (after obtaining the necessary signed informed consent from the participant’s partner)] pregnancy.</li>\n<li data-level=\"0\">While pregnancy itself is not considered to be an AE or SAE, any pregnancy complication or elective termination of a pregnancy will be reported as an AE or SAE.</li>\n<li data-level=\"0\">Abnormal pregnancy outcomes (eg, spontaneous abortion, fetal death, stillbirth, congenital anomalies, ectopic pregnancy) are considered SAEs and will be reported as such.</li>\n<li data-level=\"0\">The investigator will collect follow-up information on the [participant/pregnant partner], the pregnancy outcome, and the neonate. The information will be forwarded to the sponsor.</li>\n<li data-level=\"0\">Any posttrial pregnancy-related SAE in the mother or SAE in the newborn, if considered reasonably related to the trial intervention by the investigator, will be reported to the sponsor as described in Section 9.2.3.1. While the investigator is not obligated to actively seek this information in former [trial participants/pregnant partner], they may learn of an SAE through spontaneous reporting.</li>\n<li data-level=\"0\">Any participant who becomes pregnant while participating in the trial [will discontinue trial intervention or be withdrawn from the trial]  [may continue trial intervention at the discretion of the investigator.]</li>\n</ul>\n<p><i>Prior to continuation of trial intervention during the pregnancy, the following must occur:</i></p>\n<p><i>The sponsor and the relevant IRB/IEC give written approval.</i></p>\n<p><i>The participant gives signed informed consent.</i></p>\n<p><i>The investigator agrees to monitor the outcome of the pregnancy, including the status of the participant and their offspring.</i></p>\n<p><i>The investigator agrees to monitor the development of the offspring as locally required.</i></p>"
+      },
+      {
+        "section_number": "9.3.2",
+        "section_title": "Participants Whose Partners Become Pregnant During the Trial",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "9.4",
+        "section_title": "Special Safety Situations",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10",
+        "section_title": "Statistical Considerations",
+        "text": ""
+      },
+      {
+        "section_number": "10.1",
+        "section_title": "General Considerations",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.2",
+        "section_title": "Analysis Sets",
+        "text": "<p><i>Example 1:</i></p>\n<p><i>For the purposes of analysis, the following analysis sets are defined:</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Participant Analysis Set</i></b></p>\n</td>\n<td>\n<p><b><i>Description</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Full analysis set (FAS)</i></p>\n</td>\n<td>\n<ul>\n<li data-level=\"0\"><i>All randomized participants. </i></li>\n</ul>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Safety analysis set (SAS)</i></p>\n</td>\n<td>\n<ul>\n<li data-level=\"0\"><i>All participants who are exposed to investigational intervention.</i></li>\n</ul>\n</td>\n</tr>\n</table>\n<p><i>The full analysis set will be used to analyze endpoints related to the efficacy objectives and the safety analysis set will be used to analyze the endpoints and assessments related to safety. </i></p>\n<p><i>For the efficacy analyses, participants will be included in the analyses according to the planned investigational intervention; whereas for safety analyses, participants will be included in the analyses according to the investigational intervention they actually received.</i></p>\n<p><i>Example 2:</i></p>\n<p><i>The following analysis data sets are defined to estimate the estimands defined in the protocol and to address safety.</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Analysis Data Sets</i></b></p>\n</td>\n<td>\n<p><b><i>Description</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Analysis data set 1:</i></p>\n<p><i>for the primary estimand and for the secondary estimand for the secondary objective 1</i></p>\n</td>\n<td>\n<p><i>PAS1: All randomized participants.</i></p>\n<p><i>All data points obtained at or after randomization up to the earliest date of discontinuation of investigational intervention or administration of rescue therapy.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Analysis data set 2:</i></p>\n<p><i>for the supplementary estimand for the primary objective</i></p>\n</td>\n<td>\n<p><i>PAS1</i></p>\n<p><i>All data points obtained at or after randomization up to the </i><i>[end of trial]</i><i> visit.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Analysis data set 3:</i></p>\n<p><i>for safety assessments with a long lag-time</i></p>\n</td>\n<td>\n<p><i>PAS2: All participants who are exposed to investigational intervention.</i></p>\n<p><i>All observed data.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Analysis data set 4:</i></p>\n<p><i>for safety assessments with an acute onset</i></p>\n</td>\n<td>\n<p><i>PAS2</i></p>\n<p><i>All data points obtained at or after randomization until discontinuation of investigational intervention.</i></p>\n</td>\n</tr>\n</table>\n<p><i>PAS: participant analysis set</i></p>\n<p><i>For the efficacy analyses, participants will be included in the analyses according to the planned investigational intervention; whereas for safety analyses, participants will be included in the analyses according to the investigational intervention they actually received.</i></p>\n<p><i>Example 3:</i></p>\n<p><i>The following participant analysis sets are defined:</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Participant Analysis Set</i></b></p>\n</td>\n<td>\n<p><b><i>Description</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Full analysis set (FAS)</i></p>\n</td>\n<td>\n<p><i>All randomized participants.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Safety analysis set (SAS)</i></p>\n</td>\n<td>\n<p><i>All participants who are exposed to investigational intervention.</i></p>\n</td>\n</tr>\n</table>\n<p><b><i>The following data points sets are defined:</i></b></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Data Points Sets</i></b></p>\n</td>\n<td>\n<p><b><i>Description</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>DPS1</i></p>\n</td>\n<td>\n<p><i>All data points obtained at or after randomization up to the earliest date of discontinuation of investigational intervention or administration of rescue therapy.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>DPS2</i></p>\n</td>\n<td>\n<p><i>All data points obtained at or after randomization up to the </i><i>[end of trial]</i><i> visit.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>DPS3</i></p>\n</td>\n<td>\n<p><i>All observed data.</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>DPS4</i></p>\n</td>\n<td>\n<p><i>All data points obtained at or after randomization until discontinuation of investigational intervention.</i></p>\n</td>\n</tr>\n</table>\n<p><i>DPS: Data Points Set</i></p>\n<p><i>FAS and DPS1 will be used to estimate the primary estimand and the secondary estimand for secondary objective 1.</i></p>\n<p><i>FAS and DPS2 will be used to estimate the supplementary estimand for the primary objective.</i></p>\n<p><i>SAS and DPS3 will be used to present safety data with a long lag-time.</i></p>\n<p><i>SAS and DPS4 will be used to present safety data with an acute onset.</i></p>\n<p><i>For the efficacy analyses, participants will be included in the analyses according to the planned investigational intervention; whereas for safety analyses, participants will be included in the analyses according to the investigational intervention they actually received.</i></p>"
+      },
+      {
+        "section_number": "10.3",
+        "section_title": "Analyses of Demographics and Other Baseline Variables",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4",
+        "section_title": "Analyses Associated with the Primary Objective(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1",
+        "section_title": "10.4.1 Primary Objective [#]",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1.1",
+        "section_title": "10.4.1.1 Statistical Analysis Method",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1.2",
+        "section_title": "10.4.1.2 Handling of Data in Relation to Primary Estimand(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1.3",
+        "section_title": "Handling of Missing Data in Relation to Primary Estimand(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1.4",
+        "section_title": "Sensitivity Analysis",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.4.1.5",
+        "section_title": "Supplementary Analysis",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.5",
+        "section_title": "Analysis Associated with the Secondary Objective(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.5.1",
+        "section_title": "Secondary Objective [#]",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.5.1.1",
+        "section_title": "Statistical Analysis Method",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1.2",
+        "section_title": "Handling of Data in Relation to Secondary Estimand(s)",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1.3",
+        "section_title": "Handling of Missing Data in Relation to Secondary Estimand(s)",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1.4",
+        "section_title": "Sensitivity Analysis",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1.5",
+        "section_title": "Supplementary Analysis",
+        "text": ""
+      },
+      {
+        "section_number": "10.6",
+        "section_title": "Analyses Associated with the Exploratory Objective(s)",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.7",
+        "section_title": "Safety Analyses",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.8",
+        "section_title": "Other Analyses",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.8.1",
+        "section_title": "10.8.1 Other variables and/or parameters",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.8.2",
+        "section_title": "10.8.2\tSubgroup analyses",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.9",
+        "section_title": "Interim Analyses",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "10.10",
+        "section_title": "Multiplicity Adjustments",
+        "text": "<p><i>Example 1:</i></p>\n<p><i>The primary objective is to demonstrate that </i><i>[test intervention]</i><i> is superior to </i><i>[control]</i><i> in achieving </i><i>[outcome]</i><i> at </i><i>[timepoint]</i><i>. Thus, the null hypothesis to be tested in relation to the primary estimand is as follows:</i></p>\n<ul>\n<li data-level=\"0\"><i>Null hypothesis: </i><i>[test intervention]</i><i> is not different from </i><i>[control]</i><i> with respect to the achievement of </i><i>[outcome]</i><i> at </i><i>[timepoint]</i><i>.</i></li>\n</ul>\n<p><i>vs. </i></p>\n<ul>\n<li data-level=\"0\"><i>Alternative hypothesis: </i><i>[test intervention]</i><i> is different from </i><i>[control] </i><i>with respect to the achievement of </i><i>[outcome]</i><i> at </i><i>[timepoint]</i><i>.</i></li>\n</ul>\n<p><i>The null and alternative hypotheses corresponding to the secondary estimands are as follows:</i></p>\n<p><i>Secondary objective</i><i> [1]:</i></p>\n<ul>\n<li data-level=\"0\"><i>Null hypothesis:</i><i> [test intervention]</i><i> is not different from </i><i>[control]</i><i> with respect to the achievement of </i><i>[outcome/endpoint]</i><i> at </i><i>[timepoint].</i></li>\n<li data-level=\"0\"><i>Alternative hypothesis: </i><i>[test intervention]</i><i> is different from </i><i>[control] </i><i>with respect to the achievement of </i><i>[outcome]</i><i> at </i><i>[timepoint].</i></li>\n</ul>\n<p><i>Secondary objective</i><i> [2]:</i></p>\n<ul>\n<li data-level=\"0\"><i>Null hypothesis:</i><i> [test intervention]</i><i> is not different from </i><i>[control]</i><i> with respect to change from baseline to </i><i>[timepoint]</i><i> in </i><i>[health measurement/outcome].</i></li>\n<li data-level=\"0\"><i>Alternative hypothesis:</i><i> [test intervention]</i><i> is different from </i><i>[control]</i><i> with respect to change from baseline to </i><i>[timepoint]</i><i> in </i><i>[health measurement/outcome].</i></li>\n</ul>\n<p><i>A closed testing procedure that controls the family-wise error rate in the strong sense at the overall </i><i>[5]</i><i>% level will be applied. The statistical comparisons for the primary efficacy endpoint and the key secondary endpoints will be carried out in the hierarchical order as indicated in Section 10.1. This means that the statistical hypotheses are tested in the prespecified order at the same significance level of α = </i><i>[0.05]</i><i> as long as all preceding hypotheses are rejected. Once a hypothesis is not rejected, subsequent hypotheses cannot be formally tested and therefore cannot be rejected.</i></p>\n<p></p>\n<p><i>Example 2:</i></p>\n<p><i>For the primary estimand with primary endpoint, change from baseline to </i><i>[timepoint]</i><i> in </i><i>[health measurement or observation]</i><i><sub>, </sub></i><i>the following 2 (confirmatory) 1-sided hypotheses are planned to be tested for </i><i>[test intervention]</i><i> versus </i><i>[control]</i><i>. Let the mean treatment difference be defined as μ = (</i><i>[test intervention]</i><i> minus </i><i>[control])</i><i>. Note that smaller values for </i><i>[endpoint]</i><i> are better.</i></p>\n<p><i>The primary aim is to show that the</i><i> [test intervention] </i><i>is not unacceptably worse than the existing </i><i>[control]</i><i>, using a non-inferiority margin of </i><i>[non-inferiority margin]</i><i> </i><i>[unit]</i><i> for the difference of the means. If this is confirmed, a test for superiority will subsequently be made. </i></p>\n<p><i><u>Noninferiority</u></i><i> (noninferiority margin is </i><i>[noninferiority margin]</i><i>)</i></p>\n<p><i>H0: μ ≥ </i><i>[noninferiority margin]</i><i> against Ha: μ &lt; </i><i>[noninferiority margin]</i></p>\n<p></p>\n<p><i><u>Superiority</u></i></p>\n<p><i>H0: μ ≥ 0.0 </i><i>[unit]</i><i> against Ha: μ &lt; 0.0 </i><i>[unit]</i></p>\n<p><i>Operationally the hypotheses will be evaluated by 2-sided tests.</i></p>\n<p><i>&lt;End of example text&gt;</i></p>\n<p><i>The type I error of α= </i><i>[5]</i><i>% will be controlled in the strong sense using a hierarchical (fixed sequence) testing procedure. This is based on priority ordering of the null hypotheses and testing them in this order using the </i><i>[2]</i><i>-sided </i><i>[95]</i><i>% confidence interval approach until an insignificant result appears. Consequently, the second null hypothesis will only be tested if the first null hypothesis has been rejected in favor of </i><i>[test intervention]</i><i>. Operationally the hypotheses will be evaluated by 2-sided tests.</i></p>\n<p><i>The steps in the hierarchical testing procedure are as follows:</i></p>\n<p><i>Step 1: </i><i>[health measurement or observation]</i><i> noninferiority of </i><i>[test intervention]</i><i> versus </i><i>[control]</i></p>\n<p><i>Step 2: </i><i>[health measurement or observation]</i><i> superiority of </i><i>[test intervention]</i><i> versus </i><i>[control]</i></p>\n<p></p>\n<p><i>Example 3</i></p>\n<p><i>The objective is to demonstrate bioequivalence of a single administration of [formulation X] relative to a single administration of [formulation Y] with respect to the rate and extent of absorption of [drug] as measured by Cmax and AUC0-∞ in healthy adults. This implies that the 90% confidence interval for the estimated ratio of geometric means (formulation X/formulation Y) lies within the standard bioequivalence limits of 0.80-1.25 for both Cmax and AUC0-∞ for the trial to be successful. The null and alternative hypotheses related to the primary estimand are provided below.</i></p>"
+      },
+      {
+        "section_number": "10.11",
+        "section_title": "Sample Size Determination",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11",
+        "section_title": "Trial Oversight and Other General Considerations",
+        "text": ""
+      },
+      {
+        "section_number": "11.1",
+        "section_title": "Regulatory and Ethical Considerations",
+        "text": "<ul>\n<li data-level=\"0\">This trial will be conducted in accordance with the protocol and with the following:\n<ul>\n<li data-level=\"1\">Consensus ethical principles derived from international guidelines including the Declaration of Helsinki and Council for International Organizations of Medical Sciences (CIOMS) international ethical guidelines.</li>\n<li data-level=\"1\">Applicable ICH Good Clinical Practice (GCP) guidelines.</li>\n</ul>\n</li>\n<li data-level=\"0\">Applicable laws and regulations [including EU Clinical Trial Regulation 536/2014 for studies conducted in EU].</li>\n<li data-level=\"0\">The protocol, protocol amendments, ICF, investigator’s brochure, [IDFU], and other relevant documents (eg, advertisements) must be submitted to an IRB/IEC by the investigator and reviewed and approved by the IRB/IEC before implementation.</li>\n<li data-level=\"0\">Any amendments to the protocol will require IRB/IEC approval before implementation of changes made to the trial design, except for changes necessary to eliminate an immediate hazard to trial participants. </li>\n<li data-level=\"0\">Protocols and any substantial amendments to the protocol will require health authority approval prior to initiation except for changes necessary to eliminate an immediate hazard to trial participants.</li>\n</ul>"
+      },
+      {
+        "section_number": "11.2",
+        "section_title": "Trial Oversight",
+        "text": ""
+      },
+      {
+        "section_number": "11.2.1",
+        "section_title": "11.2.1 Investigator Responsibilities",
+        "text": "<p><i>The investigator will be responsible for the following, as applicable:</i></p>\n<ul>\n<li data-level=\"0\"><i>Providing written summaries of the status of the trial to the IRB/IEC annually or more frequently in accordance with the requirements, policies, and procedures established by the IRB/IEC</i></li>\n<li data-level=\"0\"><i>Notifying the IRB/IEC of SAEs or other significant safety findings as required by IRB/IEC procedures.</i></li>\n<li data-level=\"0\"><i>Providing oversight of the conduct of the trial at the site and adherence to requirements of 21 CFR, ICH guidelines, the IRB/IEC, European regulation 536/2014 for clinical studies conducted in the EU, European Medical Device Regulation 2017/745 for clinical device research, and all other applicable local regulations.</i></li>\n</ul>\n<p><i>[Investigators and sub-investigators will provide the sponsor with sufficient, accurate financial information as requested to allow the sponsor to submit complete and accurate financial certification or disclosure statements to the appropriate regulatory authorities. Investigators are responsible for providing information on financial interests during the course of the trial and for 1 year after completion of the trial.]</i></p>"
+      },
+      {
+        "section_number": "11.2.2",
+        "section_title": "11.2.2 Sponsor Responsibilities",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11.3",
+        "section_title": "Informed Consent Process",
+        "text": "<ul>\n<li data-level=\"0\">The investigator or the investigator’s representative will explain the nature of the trial, including the risks and benefits, to the potential participant [or their legally authorized representative [defined as [X]] and answer all questions regarding the trial.</li>\n<li data-level=\"0\">Potential participants must be informed that their participation is voluntary. They [or their legally authorized representatives] will be required to sign a statement of informed consent that meets the requirements of 21 CFR 50, local regulations, ICH guidelines, privacy and data protection requirements, where applicable, and the IRB/IEC or trial center.</li>\n<li data-level=\"0\">The medical record must include a statement that written informed consent was obtained before the participant was enrolled in the trial and the date the written consent was obtained. The authorized person obtaining the informed consent must also sign the ICF.</li>\n<li data-level=\"0\">Participants must be reconsented to the most current version of the ICF(s) during their participation in the trial.</li>\n<li data-level=\"0\">A copy of the ICF(s) must be provided to the participant [or their legally authorized representative].</li>\n</ul>\n<p><i>[If a participant becomes pregnant during the trial, the investigator or authorized designee will explain the benefits and risks of continuing or stopping the trial intervention to the participant to allow an informed decision based on available data. Pregnant participants who choose to continue should complete an additional ICF specific to the benefit-risk consideration of trial intervention exposure during pregnancy.] </i></p>"
+      },
+      {
+        "section_number": "11.3.1",
+        "section_title": "Informed Consent for Rescreening",
+        "text": "<p><i>[A participant who is rescreened is not required to sign another ICF if the rescreening occurs within (X) days from the previous ICF signature date.]</i></p>"
+      },
+      {
+        "section_number": "11.3.2",
+        "section_title": "Informed Consent for Use of Remaining Samples in Exploratory Research",
+        "text": "<p><i>[The ICF will contain a separate section that addresses the use of remaining mandatory samples for optional exploratory research. The investigator or authorized designee will explain to each participant the objectives of the exploratory research. Participants will be told that they are free to refuse to participate and may withdraw their consent at any time and for any reason during the storage period. A separate signature will be required to document a participant’s agreement to allow any remaining specimens to be used for exploratory research. Participants who decline to participate in this optional research will not provide this separate signature.]</i></p>"
+      },
+      {
+        "section_number": "11.4",
+        "section_title": "Committees",
+        "text": "<ul>\n<li data-level=\"0\"><i>Participant safety will be continuously monitored by the </i><i>[sponsor’s internal or external]</i><i> </i><i>[safety review or insert others]</i><i> committee, which includes safety signal detection at any time during the trial.</i></li>\n<li data-level=\"0\"><i>In addition, an early aggregated safety data review will be performed, the goal of which is to allow for a cautious, stepwise approach to </i><i>[trial intervention]</i><i> administration. An initial safety review for this trial is planned for the first </i><i>[X participants/X% of participants]</i><i> who are dosed and have provided safety data for </i><i>[X]</i><i> days after administration of Dose </i><i>[X].</i></li>\n<li data-level=\"0\"><i>All safety data collected will be summarized and reviewed by the</i><i> [sponsor’s internal/external safety review or other committee]</i><i> for agreement of next steps.</i></li>\n<li data-level=\"0\"><i>In particular, data will be reviewed by the sponsor for identification of the following events that would potentially contribute to a requirement to </i><i>[pause/stop]</i><i> the trial. </i>\n<ul>\n<li data-level=\"1\"><i>[Any deaths, regardless of causality]</i></li>\n<li data-level=\"1\"><i>[Any vaccine-related SAEs]</i></li>\n<li data-level=\"1\"><i>[Grade 3 fever reported in more than 2 participants (see table in Appendix [3/7])]</i></li>\n<li data-level=\"1\"><i>[Other]</i></li>\n</ul>\n</li>\n<li data-level=\"0\"><i>[Enrollment will be paused during the review]</i><i>. If a </i><i>[pausing/stopping]</i><i> rule is met, a decision will be made, based on the review, as to whether enrollment in the trial will be allowed to resume.</i></li>\n<li data-level=\"0\"><i>Case unblinding may be performed for above reviews if necessary.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "11.5",
+        "section_title": "Insurance and Indemnity",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11.6",
+        "section_title": "Risk-Based Quality Management",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11.7",
+        "section_title": "Data Governance",
+        "text": "<p>Records and documents, including signed ICFs, pertaining to the conduct of this trial must be retained by the investigator for [X] years after trial completion unless local regulations or institutional policies require a longer retention period. No records may be destroyed during the retention period without the written approval of the sponsor. No records may be transferred to another location or party without written notification to the sponsor.</p>"
+      },
+      {
+        "section_number": "11.8",
+        "section_title": "Data Protection",
+        "text": "<ul>\n<li data-level=\"0\">Participants will be assigned a unique identifier by the sponsor. Any participant records or datasets that are transferred to the sponsor will contain the identifier only; participant names or any information which would make the participant identifiable will not be transferred.</li>\n<li data-level=\"0\">The participant must be informed that their personal trial-related data will be used by the sponsor in accordance with local data protection law. The level of disclosure must also be explained to the participant who will be required to give consent for their data to be used as described in the informed consent. </li>\n<li data-level=\"0\">The participant must be informed that their medical records may be examined by Clinical Quality Assurance auditors or other authorized personnel appointed by the sponsor, [by appropriate IRB/IEC members,] and by inspectors from regulatory authorities.</li>\n<li data-level=\"0\"><i>The contract between sponsor and trial sites specifies responsibilities of the parties related data protection, including handling of data security breaches and respective communication and cooperation of the parties.</i></li>\n<li data-level=\"0\"><i>Information technology systems used to collect, process, and store trial-related data are secured by technical and organizational security measures designed to protect such data against accidental or unlawful loss, alteration, or unauthorized disclosure or access.</i></li>\n</ul>"
+      },
+      {
+        "section_number": "11.9",
+        "section_title": "Source Records",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11.9.1",
+        "section_title": "Data Quality Assurance",
+        "text": "<ul>\n<li data-level=\"0\">All participant data relating to the trial will be recorded on printed or electronic CRFs unless transmitted to the sponsor or designee electronically (eg, laboratory data). The investigator is responsible for verifying that data entries are accurate and correct by physically or electronically signing the CRF.</li>\n<li data-level=\"0\">Guidance on completion of CRFs will be provided in [specify location of information].</li>\n<li data-level=\"0\">The investigator must permit trial-related monitoring, audits, IRB/IEC review, and regulatory agency inspections and provide direct access to source documents.</li>\n<li data-level=\"0\">[Quality tolerance limits (QTLs) will be predefined in the [state location(s)] to identify systematic issues that can impact participant safety and/or reliability of trial results. These predefined parameters will be monitored during the trial, and important deviations from the QTLs and remedial actions taken will be summarized in the clinical trial report.]</li>\n<li data-level=\"0\">Monitoring details describing strategy, including definition of trial critical data items and processes (eg, risk-based initiatives in operations and quality such as risk management and mitigation strategies and analytical risk-based monitoring), methods, responsibilities, and requirements, including handling of noncompliance issues and monitoring techniques (central, remote, or on-site monitoring) are provided in the [monitoring plan] [contracts].</li>\n<li data-level=\"0\">The sponsor or designee is responsible for the data management of this trial, including quality checking of the data.</li>\n<li data-level=\"0\">The sponsor assumes accountability for actions delegated to other individuals (eg, contract research organizations).</li>\n</ul>"
+      },
+      {
+        "section_number": "11.9.2",
+        "section_title": "Source Documents",
+        "text": "<ul>\n<li data-level=\"0\">Source documents provide evidence for the existence of the participant and substantiate the integrity of the data collected. Source documents are filed at the investigator’s site.</li>\n<li data-level=\"0\">Data reported on the CRF or entered in the eCRF that are transcribed from source documents must be consistent with the source documents or the discrepancies must be explained. The investigator may need to request previous medical records or transfer records, depending on the trial. Also, current medical records must be available.</li>\n<li data-level=\"0\">Definition of what constitutes source data and its origin can be found in [eg, source data acknowledgment or monitoring guidelines].</li>\n<li data-level=\"0\">The investigator must maintain accurate documentation (source data) that supports the information entered in the CRF.</li>\n<li data-level=\"0\">The sponsor or designee will perform monitoring to confirm that data entered into the CRF by authorized site personnel are accurate, complete, and verifiable from source documents; that the safety and rights of participants are being protected; and that the trial is being conducted in accordance with the currently approved protocol and any other trial agreements, ICH GCP, and all applicable regulatory requirements.</li>\n</ul>"
+      },
+      {
+        "section_number": "11.10",
+        "section_title": "Protocol Deviations",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "11.11",
+        "section_title": "Early Site Closure",
+        "text": "<p>The sponsor or designee reserves the right to close the trial site or terminate the trial at any time for any reason at the sole discretion of the sponsor. Trial sites will be closed upon trial completion. A trial site is considered closed when all required documents and trial supplies have been collected and a trial-site closure visit has been performed.</p>\n<p>The investigator may initiate trial-site closure at any time, provided there is reasonable cause and sufficient notice is given in advance of the intended termination.</p>\n<p>Reasons for the early closure of a trial site by the sponsor or investigator may include but are not limited to:</p>\n<p>For trial termination:</p>\n<ul>\n<li data-level=\"0\">Discontinuation of further trial intervention development</li>\n</ul>\n<p>For site termination:</p>\n<ul>\n<li data-level=\"0\">Failure of the investigator to comply with the protocol, the requirements of the IRB/IEC or local health authorities, the sponsor’s procedures, or GCP guidelines</li>\n<li data-level=\"0\">Inadequate or no recruitment (evaluated after a reasonable amount of time) of participants by the investigator</li>\n<li data-level=\"0\">Total number of participants included earlier than expected</li>\n</ul>\n<p>If the trial is prematurely terminated or suspended, the sponsor shall promptly inform the investigators, the IECs/IRBs, the regulatory authorities, and any contract research organization(s) used in the trial of the reason for termination or suspension, as specified by the applicable regulatory requirements. The investigator shall promptly inform the participant and should assure appropriate participant therapy and/or follow-up.</p>"
+      },
+      {
+        "section_number": "11.12",
+        "section_title": "Data Dissemination",
+        "text": "<p><i>Trial participants will be provided the option of receiving their individual trial data. Management of dissemination and process for providing this option may be found in the trial data management or individual participant data return plan in accordance with sponsor policies, laws, and regulations.</i></p>"
+      },
+      {
+        "section_number": "11.12.1",
+        "section_title": "Publication Policy",
+        "text": "<ul>\n<li data-level=\"0\">The results of this trial may be published or presented at scientific meetings. If this is foreseen, the investigator agrees to submit all manuscripts or abstracts to the sponsor before submission. This allows the sponsor to protect proprietary information and to provide comments.</li>\n<li data-level=\"0\">The sponsor will comply with the requirements for publication of trial results. In accordance with standard editorial and ethical practice, the sponsor will generally support publication of multicenter studies only in their entirety and not as individual site data. In this case, a coordinating investigator will be designated by mutual agreement.</li>\n<li data-level=\"0\">Authorship will be determined by mutual agreement and in line with International Committee of Medical Journal Editors authorship requirements.</li>\n</ul>"
+      },
+      {
+        "section_number": "12",
+        "section_title": "Appendix: Supporting Details",
+        "text": ""
+      },
+      {
+        "section_number": "12.1",
+        "section_title": "Clinical Laboratory Tests",
+        "text": "<ul>\n<li data-level=\"0\">The tests detailed in Table [X] will be performed [by the central laboratory] [by the local laboratory].</li>\n<li data-level=\"0\">[Local laboratory results are only required in the event that the central laboratory results are not available in time for either trial intervention administration and/or response evaluation. If a local sample is required, it is important that the sample for central analysis is obtained at the same time. Additionally, if the local laboratory results are used to make either a trial intervention decision or response evaluation, the results must be recorded.]</li>\n<li data-level=\"0\">[Protocol-specific requirements for inclusion or exclusion of participants are detailed in Section 5 of the protocol.]</li>\n<li data-level=\"0\">Additional tests may be performed at any time during the trial as determined necessary by the investigator or required by local regulations.</li>\n</ul>\n<p><i>Table </i><i>X:</i><i> Protocol-required Safety Laboratory Tests</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><i>Laboratory Tests</i></p>\n</td>\n<td colspan=\"2\">\n<p><i>Parameters</i></p>\n</td>\n</tr>\n<tr>\n<td rowspan=\"6\">\n<p><i>Hematology</i></p>\n</td>\n<td colspan=\"2\">\n<p><i>Platelet count</i></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p><i>Red blood cell (RBC) count</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>RBC indices</i></p>\n</td>\n<td>\n<p><i>Mean corpuscular volume (MCV)</i></p>\n<p><i>Mean corpuscular hemoglobin (MCH)</i></p>\n<p><i>%Reticulocytes</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>White blood cell (WBC) count with differential:</i></p>\n</td>\n<td>\n<p><i>Neutrophils</i></p>\n<p><i>Lymphocytes</i></p>\n<p><i>Monocytes</i></p>\n<p><i>Eosinophils</i></p>\n<p><i>Basophils</i></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p><i>Hemoglobin</i></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p><i>Hematocrit</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Clinical chemistry</i><i><sup>1</sup></i></p>\n</td>\n<td>\n<p><i>Blood urea nitrogen (BUN)</i></p>\n<p><i>Potassium</i></p>\n<p><i>Creatinine</i></p>\n<p><i>Sodium</i></p>\n<p><i>Calcium</i></p>\n<p><i>Glucose </i><i>[indicate if fasting or nonfasting]</i></p>\n</td>\n<td>\n<p><i>Aspartate aminotransferase (AST)/serum glutamic-oxaloacetic transaminase (SGOT)</i></p>\n<p><i>Alanine aminotransferase (ALT)/serum glutamic-pyruvic transaminase (SGPT)</i></p>\n<p><i>Alkaline phosphatase</i><i><sup>2</sup></i></p>\n<p><i>Total and direct bilirubin</i></p>\n<p><i>Total protein</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Routine urinalysis</i></p>\n</td>\n<td colspan=\"2\">\n<p><i>Specific gravity</i></p>\n<p><i>pH, glucose, protein, blood, ketones, </i><i>[bilirubin, urobilinogen, nitrite, leukocyte esterase]</i><i> </i><i>by dipstick</i></p>\n<p><i>Microscopic examination (if blood or protein is abnormal)</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Pregnancy testing</i></p>\n</td>\n<td colspan=\"2\">\n<p><i>Highly sensitive [serum or urine]</i><i> human chorionic gonadotropin (hCG) pregnancy test (as needed for CBP participants as defined in Patient/Healthy Volunteer libraries Appendix 4.)</i><i><sup>3</sup></i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Other screening tests</i></p>\n</td>\n<td colspan=\"2\">\n<p><i>Follicle-stimulating hormone and estradiol (as needed in NCBP participants only as defined in Patient/Healthy Volunteer libraries Appendix 4.)</i></p>\n<p><i>[Serum or urine] [alcohol and drug screen (to include at minimum: amphetamines, barbiturates, cocaine, opiates, cannabinoids and benzodiazepines)]</i></p>\n<p><i>[Serology [(HIV antibody, hepatitis B surface antigen [HBsAg], and hepatitis C virus antibody)] [or specify other tests] [if applicable]</i></p>\n<p><i>If a central laboratory is being used and protocol-required additional local tests are needed, include the last bullet in the Other screening tests section of the table ([All trial required laboratory…)</i></p>\n<p><i>[All trial-required laboratory tests will be performed by a central laboratory, with the exception of [list the exceptions]:</i></p>\n<p><i>[SPECIFY REQUIRED TEST(S)]</i></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"3\">\n<p><i>NOTES:</i></p>\n<p><i>Details of liver chemistry stopping criteria and required actions and follow-up are given in Section [7.1.1 Liver Event Stopping Criteria] and Appendix [6: Liver Safety: Suggestions and Guidelines for Liver Events.]. All events of ALT [or AST] ≥3 × upper limit of normal (ULN) and total bilirubin ≥2 × ULN (&gt; 35% direct bilirubin) or ALT [or AST] ≥3 × ULN and international normalized ratio (INR) &gt; 1.5 (if INR measured), which may indicate severe liver injury (possible Hy’s law), must be reported to [sponsor] in an expedited manner (excluding studies of hepatic impairment or cirrhosis).</i></p>\n<p><i>If alkaline phosphatase is elevated, consider fractionating.</i></p>\n<p><i>Local urine testing will be standard for the protocol unless serum testing is required by local regulation or IRB/IEC</i></p>\n</td>\n</tr>\n</table>\n<p>Investigators must document their review of each laboratory safety report.</p>"
+      },
+      {
+        "section_number": "12.2",
+        "section_title": "Country/Region-Specific Differences",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "12.3",
+        "section_title": "Prior Protocol Amendment(s)",
+        "text": "<p>This protocol has been amended previously. The Protocol Amendment Summary of Changes for the current amendment is located directly before the Table of Contents. Prior amendment(s) to this protocol are listed in the table below, beginning with the most recent.</p>\n<p><b>DOCUMENT HISTORY</b></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Document</b></p>\n</td>\n<td>\n<p><b>Sponsor Approval Date (dd/mmm/yyyy)</b></p>\n</td>\n<td>\n<p><b><i>[Approximate Enrollment when Sponsor Approved Amendment]</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>[Amendment X]</i></p>\n</td>\n<td>\n<p><i>[Day-Mon-Year]</i></p>\n</td>\n<td>\n<p><i>[Enter # or % enrolled globally/locally/per cohort]</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>     Original Protocol</p>\n</td>\n<td>\n<p><i>[Day-Mon-Year]</i></p>\n</td>\n<td>\n<p><i>0</i></p>\n</td>\n</tr>\n</table>\n<p>The Overview of Changes from each prior protocol amendment is [provided below]  [specify alternative location].</p>\n<p><b>Overview of Changes in Amendment</b> [enter amendment number] ([enter date])</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Description of Change</b></p>\n</td>\n<td>\n<p><b>Brief Rationale for Change</b></p>\n</td>\n<td>\n<p><b>Section # and Name</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>[Enter Description of Change]</p>\n</td>\n<td>\n<p>[Enter Brief Rationale for Change]</p>\n</td>\n<td>\n<p>[Enter Section # and Name of Change]</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>[Enter Description of Change]</p>\n</td>\n<td>\n<p>[Enter Brief Rationale for Change]</p>\n</td>\n<td>\n<p>[Enter Section # and Name of Change]</p>\n</td>\n</tr>\n</table>\n<p><b><i>Amendment 3: 30 March 2016</i></b></p>\n<p><i>This amendment is considered to be substantial based on the criteria set forth in Article 10(a) of Directive 2001/20/EC of the European Parliament and the Council of the European Union.</i></p>\n<p><b><i>Overall Rationale for the Amendment</i></b></p>\n<p><i>Current literature supports use of this class of interventions in a higher age range for this patient population.</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b><i>Description of Change</i></b></p>\n</td>\n<td>\n<p><b><i>Brief Rationale</i></b></p>\n</td>\n<td>\n<p><b><i>Section # and Name</i></b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Removed maximum age range</i></p>\n</td>\n<td>\n<p><i>To better reflect the age of the patient population</i></p>\n</td>\n<td>\n<p><i>5.1. Inclusion Criteria</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Minor editorial and document formatting revisions</i></p>\n</td>\n<td>\n<p><i>Minor, therefore have not been summarized</i></p>\n</td>\n<td>\n<p><i>Throughout</i></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><i>Example of Numbering Global and Country-specific Protocol Amendments</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><i>Type of Protocol Amendment</i></p>\n</td>\n<td>\n<p><i>Numbering</i></p>\n</td>\n<td>\n<p><i>Type of changes</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Country-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 3/FRA-2</i></p>\n</td>\n<td>\n<p><i>Same changes specific to France added to global Amendment 3 (no new changes for France)</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Global</i></p>\n</td>\n<td>\n<p><i>Amendment 3</i></p>\n</td>\n<td>\n<p><i>New changes for all</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Country-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 2/FRA-2</i></p>\n</td>\n<td>\n<p><i>Additional changes specific to France added to global Amendment 2</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Country-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 2/FRA-1</i></p>\n</td>\n<td>\n<p><i>Same changes specific to France added to global Amendment 2 (no new changes for France)</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Global</i></p>\n</td>\n<td>\n<p><i>Amendment 2</i></p>\n</td>\n<td>\n<p><i>New changes for all</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Country-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 1/FRA-1</i></p>\n</td>\n<td>\n<p><i>Same changes specific to France added to global Amendment 1 (no new changes for France)</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Global</i></p>\n</td>\n<td>\n<p><i>Amendment 1</i></p>\n</td>\n<td>\n<p><i>New changes for all</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Country-specific</i></p>\n</td>\n<td>\n<p><i>Amendment FRA-1</i></p>\n</td>\n<td>\n<p><i>Changes specific to France added to original protocol</i></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><i>Example of Numbering a Site-specific Protocol Amendment</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><i>Type of Protocol Amendment</i></p>\n</td>\n<td>\n<p><i>Numbering</i></p>\n</td>\n<td>\n<p><i>Type of changes</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Site-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 2/SS-1 &lt;&lt;Insert Site Number(s)&gt;&gt;</i></p>\n</td>\n<td>\n<p><i>Same changes specific to site(s) added to global Amendment 2 (no new changes for site[s])</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Global</i></p>\n</td>\n<td>\n<p><i>Amendment 2</i></p>\n</td>\n<td>\n<p><i>New changes for all</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Site-specific</i></p>\n</td>\n<td>\n<p><i>Amendment 1/SS-1 &lt;&lt;Insert Site Number(s)&gt;&gt;</i></p>\n</td>\n<td>\n<p><i>Changes specific to site(s) added to global amendment</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Global</i></p>\n</td>\n<td>\n<p><i>Amendment 1</i></p>\n</td>\n<td>\n<p><i>New changes for all</i></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><i>Example of Document History Table for Global and Country-specific Protocol Amendments</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td colspan=\"2\">\n<p><i>DOCUMENT HISTORY</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Document</i></p>\n</td>\n<td>\n<p><i>Date of Issue</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 2/FRA-1</i></p>\n</td>\n<td>\n<p><i>1-Feb-2016</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 2</i></p>\n</td>\n<td>\n<p><i>1-Feb-2016</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 1/FRA-1</i></p>\n</td>\n<td>\n<p><i>1-Jan-2015</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 1</i></p>\n</td>\n<td>\n<p><i>01-Dec-2015</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Original Protocol</i></p>\n</td>\n<td>\n<p><i>01-Oct-2015</i></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p><i>Example of Document History Table for Site-specific Amendments to a Global Amendment</i></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td colspan=\"2\">\n<p><i>DOCUMENT HISTORY</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Document</i></p>\n</td>\n<td>\n<p><i>Date of Issue</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 2/SS-1</i></p>\n</td>\n<td>\n<p><i>1-Feb-2016</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 2</i></p>\n</td>\n<td>\n<p><i>1-Feb-2016</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 1/SS-1</i></p>\n</td>\n<td>\n<p><i>1-Jan-2015</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Amendment 1</i></p>\n</td>\n<td>\n<p><i>01-Dec-2015</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>Original Protocol</i></p>\n</td>\n<td>\n<p><i>01-Oct-2015</i></p>\n</td>\n</tr>\n</table>\n<p></p>"
+      },
+      {
+        "section_number": "12.4",
+        "section_title": "12.4 \tLiver Safety: Suggestions and Guidelines for Liver Events",
+        "text": "<p></p>"
+      },
+      {
+        "section_number": "13",
+        "section_title": "Appendix: Glossary of Terms and Abbreviations",
+        "text": "<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><i>[abbreviation or term]</i></p>\n</td>\n<td>\n<p><i>[definition/explanation]</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>[abbreviation or term]</i></p>\n</td>\n<td>\n<p><i>[definition/explanation]</i></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><i>[abbreviation or term]</i></p>\n</td>\n<td>\n<p><i>[definition/explanation]</i></p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "14",
+        "section_title": "Appendix: References",
+        "text": "<p><i>Hatcher RA, Trussell J, Nelson AL, Cates W Jr, Stewart F, Kowal D, eds. Contraceptive technology. 19th edition. New York: Ardent Media, 2007(a): 24. Table 3-2.</i></p>"
+      }
+    ]
+  }
+}

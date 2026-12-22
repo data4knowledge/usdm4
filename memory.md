@@ -186,3 +186,23 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** `--cov=usdm4`: it also counts the fake rule files that the engine tests write to a temporary folder, which gives 99% and fails the run. `--cov=src` stays.
 
 **Found, not this work.** None.
+
+## 2026-12-22 — GitHub 119: small assembler fixes
+
+**Repos.** usdm4 (this entry), branch `119-small-assembler-fixes`. udp_prism: one line of `results/06_Expected/fixes.yaml` (below). Read only: usdm4_protocol and usdm4_fhir.
+
+**What it was.** Four small faults in the assembler. The sponsor approval date was named `SPONSOR-APPORVAL-DATE`. The sponsor approval, confidentiality and original protocol extensions were written with no value, because the code tested for the key and the schema's defaults always put it there. The lines after a medical expert's name (address, phone, email) were dropped. A medical expert location of several lines was joined with a literal `/n`.
+
+**What changed.**
+- `src/usdm4/assembler/study_assembler.py` — the date is `SPONSOR-APPROVAL-DATE`; the three extensions are written only when there is a value. "No" for original protocol is a value and is written as false; no answer writes nothing, and `original_version()` still returns false.
+- `src/usdm4/assembler/identification_assembler.py` — the lines after the name go to the contact details extension (010) on the `AssignedPerson`, read with `contact_details()`; the location lines are joined with a line break.
+- `tests/usdm4/integration/test_assembler_protocol_inputs.py` — new: the assembler run on two saved inputs, the USDM written, loaded back and its values checked. The inputs, `tests/usdm4/test_files/integration/assembler_input_IG_Example_Source_CPT.json` and `assembler_input_TCBCPT_02.json`, are `USDM4M11.source` after a usdm4_protocol import of each document. Both protocols are made-up examples.
+- Unit tests for each fix in `test_study_assembler.py` and `test_identification_assembler.py`; three that had the faults built in are corrected.
+- `docs/issues.md` — N17, N18 and N31 closed.
+- udp_prism `results/06_Expected/fixes.yaml` — the expected medical expert location for WA42380 had `/n` in it; now line breaks.
+
+**Figures.** Dave's pytest passed. The new tests fail without the fixes. Dave's udp_prism run, 27 protocols: the date name is right and the empty extensions are gone in every USDM; five protocols now keep the contact lines (both IG Examples, TCBCPT_04, DEUCRALIP, RadVax). Round trip 0 unexplained, 27 / 27 in every check. End to end 14 unexplained (title page 1, objectives 4, interventions 9), none in a field this change touches: usdm4_protocol moved from 0.12.0.a8-8 to a8-23 since the run before, and the AI reading was redone for many protocols. Not traced one by one. App import 87, unchanged. No rule, engine or CORE wrapper change, so the sample files were not run.
+
+**Rejected.** A hand-made input for the integration tests: the saved input tests what usdm4_protocol sends. Reading udp_prism's files at test time: usdm4's tests need no other repo.
+
+**Found, not this work.** The contact lines reach the USDM only: neither usdm4_protocol's M11 view nor usdm4_fhir's export reads `contact_details()`. usdm4_fhir's `import_prism3.py` has a comment that still describes the `/n` join. BI_409306: usdm4_protocol now reads the department name into the sponsor address. Not changed.

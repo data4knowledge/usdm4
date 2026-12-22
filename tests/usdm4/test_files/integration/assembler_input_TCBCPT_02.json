@@ -1,0 +1,2402 @@
+{
+  "identification": {
+    "titles": {
+      "official": "A parallel-group treatment, Phase 2, double-blind, 2-arm trial to investigate the safety and effectiveness of Addiryn tablets in decreasing agitation compared with placebo tablets in male and female participants aged 60 to 85 years of age inclusive with Alzheimer’s disease.",
+      "acronym": "",
+      "brief": ""
+    },
+    "identifiers": [
+      {
+        "identifier": "ACE-1235",
+        "scope": {
+          "non_standard": {
+            "type": "pharma",
+            "role": "sponsor",
+            "description": "The sponsor organization",
+            "label": "ACME Pharma",
+            "identifier": "Not known",
+            "identifierScheme": "Not known",
+            "legalAddress": {
+              "lines": [],
+              "city": "",
+              "district": "",
+              "state": "",
+              "postalCode": "",
+              "country": ""
+            }
+          }
+        }
+      },
+      {
+        "identifier": "NCT12345679",
+        "scope": {
+          "standard": "nct"
+        }
+      },
+      {
+        "identifier": "IND 12333",
+        "scope": {
+          "standard": "fda-ind"
+        }
+      },
+      {
+        "identifier": "2026-123456-34",
+        "scope": {
+          "standard": "ema"
+        }
+      }
+    ],
+    "roles": {
+      "co_sponsor": null,
+      "local_sponsor": null,
+      "device_manufacturer": null
+    },
+    "other": {
+      "sponsor_signatory": {
+        "name": null,
+        "job_title": null,
+        "reference": [
+          "See the signature page"
+        ]
+      },
+      "medical_expert": {
+        "name": null,
+        "address": null,
+        "reference": null
+      },
+      "compound_codes": "",
+      "compound_names": ""
+    }
+  },
+  "amendments_summary": {
+    "identifier": "Amendment 1",
+    "scope": "Not Global Europe"
+  },
+  "study_design": {
+    "label": "Study Design 1",
+    "rationale": "Not set",
+    "trial_phase": "Phase 1",
+    "interventions": [
+      {
+        "name": "Ace Drug",
+        "label": "Ace Drug",
+        "description": "",
+        "type": "Drug",
+        "role": "Experimental Intervention",
+        "administrations": [
+          {
+            "name": "",
+            "description": "",
+            "route": "Oral",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "product_name": "Ace Drug"
+          },
+          {
+            "name": "",
+            "description": "",
+            "route": "Oral",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "product_name": "Ace Drug"
+          },
+          {
+            "name": "",
+            "description": "",
+            "route": "Oral",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "product_name": "Ace Drug"
+          },
+          {
+            "name": "",
+            "description": "",
+            "route": "Oral",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "product_name": "Ace Drug"
+          }
+        ]
+      }
+    ],
+    "arms": [
+      {
+        "name": "Ace Drug 5 mg Fasted",
+        "label": "Ace Drug 5 mg Fasted",
+        "description": "",
+        "type": "Experimental Arm",
+        "intervention_names": [
+          "Ace Drug"
+        ]
+      },
+      {
+        "name": "Ace Drug 5 mg Fed",
+        "label": "Ace Drug 5 mg Fed",
+        "description": "",
+        "type": "Experimental Arm",
+        "intervention_names": [
+          "Ace Drug"
+        ]
+      },
+      {
+        "name": "Ace Drug 10 mg Fasted",
+        "label": "Ace Drug 10 mg Fasted",
+        "description": "",
+        "type": "Experimental Arm",
+        "intervention_names": [
+          "Ace Drug"
+        ]
+      },
+      {
+        "name": "Ace Drug 10 mg Fed",
+        "label": "Ace Drug 10 mg Fed",
+        "description": "",
+        "type": "Experimental Arm",
+        "intervention_names": [
+          "Ace Drug"
+        ]
+      }
+    ],
+    "products": [
+      {
+        "name": "Ace Drug",
+        "label": "Ace Drug",
+        "description": "",
+        "dose_form": "Tablet",
+        "product_designation": "IMP",
+        "sourcing": "Locally Sourced",
+        "substances": [
+          {
+            "name": "Ace Drug",
+            "strength": "5 mg"
+          }
+        ]
+      }
+    ],
+    "intervention_model": "Factorial",
+    "control_type": "Different Dose or Regimen",
+    "site_distribution": "Multicentre",
+    "site_geographic_scope": "Multiple Countries",
+    "intervention_assignment_method": "Randomisation",
+    "randomisation_type": "Simple",
+    "stratified": false,
+    "blinding_schema": "Open Label",
+    "participation_duration": {
+      "quantity": "6 Weeks"
+    },
+    "adaptive_design": false
+  },
+  "study": {
+    "sponsor_approval_date": "14 Oct 2025",
+    "version_date": "10th Feb 2026",
+    "version": "2",
+    "rationale": "Not set",
+    "name": {
+      "acronym": "",
+      "identifier": "ACE-1235",
+      "compound_code": ""
+    },
+    "confidentiality": "",
+    "original_protocol": "No",
+    "safety_event_reporting": [
+      {
+        "event_type": "AEs",
+        "situational_scope": "Any if related to mandated protocol procedure.",
+        "reporting_period_start": "After signing of Informed Consent.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "With trial data.",
+        "reporting_method": "CRF",
+        "backup_reporting_method": "Patient medical record"
+      },
+      {
+        "event_type": "AEs",
+        "situational_scope": "All applicable regardless of causality to trial drug(s.)",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "With trial data.",
+        "reporting_method": "CRF",
+        "backup_reporting_method": "Patient medical record"
+      },
+      {
+        "event_type": "SAEs",
+        "situational_scope": "Any if related to mandated protocol procedure.",
+        "reporting_period_start": "After signing of Informed Consent.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      },
+      {
+        "event_type": "SAEs",
+        "situational_scope": "All applicable regardless of causality to trial drug(s).",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      },
+      {
+        "event_type": "Pregnancy in a female participant or female partner of a study participant",
+        "situational_scope": "All applicable regardless of causality to trial drug(s).",
+        "reporting_period_start": "Following initiation of trial drug.",
+        "reporting_period_end": "Through protocol defined time-period.",
+        "reporting_timing": "Within 24 hours.",
+        "reporting_method": "Electronic data collection tool",
+        "backup_reporting_method": "Paper data capture via fax.\n."
+      }
+    ]
+  },
+  "population": {
+    "label": "Default population",
+    "inclusion_exclusion": {
+      "inclusion": [
+        {
+          "identifier": "1",
+          "text": "Healthy participants aged 30 years or over at the time of signing the informed consent."
+        }
+      ],
+      "exclusion": [
+        {
+          "identifier": "1",
+          "text": "Any clinically significant medical condition found at screening."
+        }
+      ]
+    },
+    "demographics": {
+      "age_min": 30.0,
+      "age_max": 65.0,
+      "age_unit": "Years",
+      "sex": "ALL",
+      "healthy_volunteers": true
+    },
+    "planned_enrollment": 40,
+    "cohorts": []
+  },
+  "objectives": {
+    "objectives": [
+      {
+        "name": "OBJ-1",
+        "text": "To compare the pharmacokinetics of Ace Drug at two dose levels in healthy participants.",
+        "level": "Primary",
+        "endpoints": [
+          {
+            "name": "END-1",
+            "text": "AUC0-inf of Ace Drug",
+            "level": "Primary"
+          }
+        ]
+      },
+      {
+        "name": "OBJ-2",
+        "text": "To compare the safety of Ace Drug at two dose levels.",
+        "level": "Secondary",
+        "endpoints": [
+          {
+            "name": "END-2",
+            "text": "Incidence of adverse events through Day 14",
+            "level": "Secondary"
+          }
+        ]
+      },
+      {
+        "name": "OBJ-3",
+        "text": "To compare the peak concentration of Ace Drug at two dose levels.",
+        "level": "Secondary",
+        "endpoints": [
+          {
+            "name": "END-3",
+            "text": "Cmax of Ace Drug",
+            "level": "Secondary"
+          }
+        ]
+      }
+    ],
+    "estimands": [
+      {
+        "name": "ESTIMAND-1",
+        "summary_measure": "Ratio of geometric means between dose levels",
+        "description": "Ace Drug high dose versus Ace Drug low dose",
+        "population_text": "Healthy participants aged 30 years and over",
+        "treatment_names": [
+          "Ace Drug"
+        ],
+        "endpoint_name": "END-1",
+        "intercurrent_events": [
+          {
+            "text": "Vomiting within 2 hours of dosing",
+            "description": "Vomiting within 2 hours of dosing",
+            "strategy": "While on treatment"
+          }
+        ]
+      },
+      {
+        "name": "ESTIMAND-2",
+        "summary_measure": "Difference in proportions between dose levels",
+        "description": "Ace Drug high dose versus Ace Drug low dose",
+        "population_text": "Healthy participants aged 30 years and over",
+        "treatment_names": [
+          "Ace Drug"
+        ],
+        "endpoint_name": "END-2",
+        "intercurrent_events": [
+          {
+            "text": "Withdrawal before Day 14",
+            "description": "Withdrawal before Day 14",
+            "strategy": "Hypothetical"
+          }
+        ]
+      }
+    ]
+  },
+  "amendments": {
+    "amendment_details": "<p><b>Amendment Details</b></p>\n<p>This is the first protocol amendment.</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>",
+    "identifier": "Amendment 1",
+    "scope": {
+      "global": false,
+      "countries": [],
+      "regions": [],
+      "sites": [],
+      "unknown": [
+        "Europe"
+      ]
+    },
+    "enrollment": {
+      "keyword": "Locally",
+      "value": 0,
+      "unit": "absolute",
+      "regions": []
+    },
+    "reasons": {
+      "primary": "Change In Standard Of Care",
+      "secondary": "Not Applicable"
+    },
+    "summary": "Amendment because we made a mistake",
+    "impact": {
+      "safety_and_rights": {
+        "safety": {
+          "substantial": true,
+          "reason": "We messed up"
+        },
+        "rights": {
+          "substantial": true,
+          "reason": "We messed up"
+        }
+      },
+      "reliability_and_robustness": {
+        "reliability": {
+          "substantial": false,
+          "reason": ""
+        },
+        "robustness": {
+          "substantial": false,
+          "reason": ""
+        }
+      }
+    },
+    "changes": [
+      {
+        "description": "Change 1",
+        "rationale": "Because reason 1",
+        "section": "Section 5.1"
+      },
+      {
+        "description": "Change 2",
+        "rationale": "Because reason 2",
+        "section": "Section 5.2"
+      }
+    ]
+  },
+  "document": {
+    "document": {
+      "label": "Protocol Document",
+      "version": "",
+      "status": "Final",
+      "template": "M11",
+      "version_date": "10th Feb 2026"
+    },
+    "sections": [
+      {
+        "section_number": "",
+        "section_title": "",
+        "text": ""
+      },
+      {
+        "section_number": "",
+        "section_title": "Title Page",
+        "text": "<p><b>Full Title: \t</b>A parallel-group treatment, Phase 2, double-blind, 2-arm trial to investigate the safety and effectiveness of Addiryn tablets in decreasing agitation compared with placebo tablets in male and female participants aged 60 to 85 years of age inclusive with Alzheimer’s disease.</p>\n<p><b>Sponsor Protocol Identifier:</b> ACE-1235</p>\n<p><b>Original Protocol: </b>No</p>\n<p>Version Number: 2</p>\n<p>Version Date: 10<sup>th</sup> Feb 2026</p>\n<p><b>Amendment Identifier:</b> Amendment 1</p>\n<p><b>Amendment Scope: Not Global Europe</b></p>\n<p><b>Trial Phase: </b>Phase 1</p>\n<p><b>Sponsor Name and Address: </b>ACME Pharma</p>\n<p>Regulatory or Clinical Trial Identifier(s): NCT12345679, FDA IND12333, EU 2026-123456-34</p>\n<p></p>\n<p><b>Sponsor Approval: </b>14 Oct 2025</p>\n<p><b>Sponsor Signatory: See the signature page</b></p>\n<p></p>\n<p></p>\n<p><b>Amendment Details</b></p>\n<p>This is the first protocol amendment.</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Approximate # Enrolled at Time of Sponsor Approval:</b></p>\n</td>\n<td colspan=\"3\">\n<p>Approximately 0 enrolled Locally</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Reason(s) for Amendment:</b></p>\n</td>\n<td colspan=\"2\">\n<p>Primary: Change In Standard Of Care</p>\n</td>\n<td>\n<p>Secondary: Not Applicable</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Amendment Summary:</b></p>\n</td>\n<td colspan=\"3\">\n<p>Amendment because we made a mistake</p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p><b>Is this amendment likely to have a substantial impact on the safety or rights of the participants?</b></p>\n</td>\n<td colspan=\"2\">\n<p>Yes</p>\n<p>We messed up</p>\n<p></p>\n</td>\n</tr>\n<tr>\n<td colspan=\"2\">\n<p><b>Is this amendment likely to have a substantial impact on the reliability and robustness of the data generated in the clinical trial?</b></p>\n</td>\n<td colspan=\"2\">\n<p>No</p>\n<p></p>\n</td>\n</tr>\n</table>\n<p><b>Overview of Changes in the Current Amendment</b></p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Description of Change</b></p>\n</td>\n<td>\n<p><b>Brief Rationale for Change</b></p>\n</td>\n<td>\n<p><b>Section # and Name</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Change 1</p>\n</td>\n<td>\n<p>Because reason 1</p>\n</td>\n<td>\n<p>Section 5.1</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Change 2</p>\n</td>\n<td>\n<p>Because reason 2</p>\n</td>\n<td>\n<p>Section 5.2</p>\n</td>\n</tr>\n</table>\n<p></p>\n<p></p>\n<p></p>\n<p><b>Table of Contents</b></p>"
+      },
+      {
+        "section_number": "1",
+        "section_title": "Protocol Summary",
+        "text": ""
+      },
+      {
+        "section_number": "1.1",
+        "section_title": "Protocol Synopsis",
+        "text": ""
+      },
+      {
+        "section_number": "1.1.1",
+        "section_title": "Primary and Secondary Objectives and Estimands",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "1.1.2",
+        "section_title": "Overall Design",
+        "text": ""
+      },
+      {
+        "section_number": "1.2",
+        "section_title": "Trial Schema",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "1.3",
+        "section_title": "Schedule of Activities",
+        "text": "<table class=\"raw-docx-table\">\n<tr>\n<td rowspan=\"2\">\n<p><b>Procedure</b></p>\n<p></p>\n<p></p>\n<p></p>\n<p></p>\n<p></p>\n</td>\n<td rowspan=\"2\">\n<p><b>Screening \n(up to 28 days before Day 1)</b></p>\n</td>\n<td colspan=\"9\">\n<p><b>Intervention Period Days</b></p>\n</td>\n<td rowspan=\"2\">\n<p><b>E/D</b></p>\n</td>\n<td rowspan=\"2\">\n<p><b>Follow-up (7 days after last dose)</b></p>\n</td>\n<td rowspan=\"2\">\n<p><b>Notes</b></p>\n<p></p>\n<p><b>E/D = Early Discontinuation</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>–1</b></p>\n</td>\n<td>\n<p><b>1</b></p>\n</td>\n<td>\n<p><b>2</b></p>\n</td>\n<td>\n<p><b>3</b></p>\n</td>\n<td>\n<p><b>4</b></p>\n</td>\n<td>\n<p><b>5</b></p>\n</td>\n<td>\n<p><b>6</b></p>\n</td>\n<td>\n<p><b>7</b></p>\n</td>\n<td>\n<p><b>8</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Informed consent</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Inclusion and exclusion criteria</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>Recheck clinical status before randomization and/or first dose of investigational intervention.</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Demography</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Full physical examination including height and weight</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Medical history (includes substance use and family history of premature CV disease)</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>Substances: drugs, alcohol, tobacco, and caffeine</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Current medical conditions  </p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Highly sensitive serum OR urine pregnancy test (CBP participants only)</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>Refer to Section 8.4.5 Pregnancy Testing for instruction on timepoints</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>HIV, Hepatitis B and C screening</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Laboratory tests (include liver chemistries) </p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>12-lead ECG</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Vital signs</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Randomization if applicable</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Genetic sample</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>ICF for genetic sampling should be added per sponsor process (eg, part of ICF or separate ICF).</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Trial intervention</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>AE review </p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Solicited administration-site events if applicable</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>Pain, redness, or swelling</p>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Unsolicited AEs if applicable</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>See Section 9.1 for definitions</p>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>SAE review</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Device deficiencies if applicable</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Concomitant medication review</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td colspan=\"8\">\n<p>ß=============================à</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Trial-specific assessments (eg, PK, efficacy)</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td colspan=\"8\">\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>PRO assessments (more than one line may be necessary if schedules differ by PRO)</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n<td colspan=\"8\">\n<p></p>\n</td>\n<td>\n<p>X</p>\n</td>\n<td>\n<p></p>\n</td>\n<td>\n<p></p>\n</td>\n</tr>\n</table>\n<p></p>\n<p></p>\n<p></p>"
+      },
+      {
+        "section_number": "2",
+        "section_title": "Introduction",
+        "text": ""
+      },
+      {
+        "section_number": "2.1",
+        "section_title": "Purpose of Trial",
+        "text": ""
+      },
+      {
+        "section_number": "2.1.1",
+        "section_title": "Trial Rationale",
+        "text": "<p>A plain table:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p>Visit</p>\n</td>\n<td>\n<p>Day</p>\n</td>\n<td>\n<p>Assessment</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Screening</p>\n</td>\n<td>\n<p>-28</p>\n</td>\n<td>\n<p>Consent</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Baseline</p>\n</td>\n<td>\n<p>1</p>\n</td>\n<td>\n<p>Vital signs</p>\n</td>\n</tr>\n</table>\n<p>Text after the table.</p>"
+      },
+      {
+        "section_number": "2.1.2",
+        "section_title": "Background",
+        "text": "<p>A table with merged rows and columns:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p>Group</p>\n</td>\n<td>\n<p>Week 1</p>\n</td>\n<td>\n<p>Week 2</p>\n</td>\n</tr>\n<tr>\n<td colspan=\"3\">\n<p>Dose</p>\n</td>\n</tr>\n<tr>\n<td rowspan=\"2\">\n<p>Low and High</p>\n</td>\n<td>\n<p>10</p>\n</td>\n<td>\n<p>20</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>30</p>\n</td>\n<td>\n<p>40</p>\n</td>\n</tr>\n</table>\n<p>Text after the table.</p>"
+      },
+      {
+        "section_number": "2.2",
+        "section_title": "Assessment of Risks and Benefits",
+        "text": ""
+      },
+      {
+        "section_number": "2.2.1",
+        "section_title": "Risk Summary and Mitigation Strategy",
+        "text": "<p>A table with a two-row header:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td rowspan=\"2\">\n<p>Parameter</p>\n</td>\n<td colspan=\"2\">\n<p>Period</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>1</p>\n</td>\n<td>\n<p>2</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>AUC</p>\n</td>\n<td>\n<p>10</p>\n</td>\n<td>\n<p>20</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Cmax</p>\n</td>\n<td>\n<p>30</p>\n</td>\n<td>\n<p>40</p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "2.2.2",
+        "section_title": "Benefit Summary",
+        "text": "<p>A table with footnotes:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p>Measure<sup>a</sup></p>\n</td>\n<td>\n<p>Value</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Weight</p>\n</td>\n<td>\n<p>70<sup>b</sup></p>\n</td>\n</tr>\n</table>\n<p><sup>a</sup> Measured at screening.</p>\n<p><sup>b</sup> In kilograms.</p>"
+      },
+      {
+        "section_number": "2.2.3",
+        "section_title": "Overall Risk-Benefit Assessment",
+        "text": "<p>A table with a list and formatting in cells:</p>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p>Topic</p>\n</td>\n<td>\n<p>Detail</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Doses</b></p>\n</td>\n<td>\n<ul>\n<li data-level=\"0\">First dose</li>\n<li data-level=\"0\">Second dose</li>\n</ul>\n</td>\n</tr>\n</table>\n<p></p>"
+      },
+      {
+        "section_number": "3",
+        "section_title": "Trial Objectives and Associated Estimands",
+        "text": ""
+      },
+      {
+        "section_number": "3.1",
+        "section_title": "Primary Objective(s) and Associated Estimand(s)",
+        "text": ""
+      },
+      {
+        "section_number": "3.1.1",
+        "section_title": "Primary Objective 1",
+        "text": "<ol>\n<li data-label=\"3.2\" data-level=\"1\">To compare the pharmacokinetics of Ace Drug at two dose levels in healthy participants.</li>\n</ol>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Estimand Characteristic</b></p>\n</td>\n<td>\n<p><b>Description</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Population</p>\n</td>\n<td>\n<p>Healthy participants aged 30 years and over</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Treatment</p>\n</td>\n<td>\n<p>Ace Drug high dose versus Ace Drug low dose</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Endpoint</p>\n</td>\n<td>\n<p>AUC0-inf of Ace Drug</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Population-level Summary</p>\n</td>\n<td>\n<p>Ratio of geometric means between dose levels</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Other Intercurrent Event</b></p>\n</td>\n<td>\n<p><b>Strategy</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Vomiting within 2 hours of dosing</p>\n</td>\n<td>\n<p>While on treatment</p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "3.2",
+        "section_title": "Secondary Objective(s) and Associated Estimand(s)",
+        "text": ""
+      },
+      {
+        "section_number": "3.2.1",
+        "section_title": "Secondary Objective 1",
+        "text": "<ol>\n<li data-label=\"3.4\" data-level=\"1\">To compare the safety of Ace Drug at two dose levels.</li>\n</ol>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Estimand Characteristic</b></p>\n</td>\n<td>\n<p><b>Description</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Population</p>\n</td>\n<td>\n<p>Healthy participants aged 30 years and over</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Treatment</p>\n</td>\n<td>\n<p>Ace Drug high dose versus Ace Drug low dose</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Endpoint</p>\n</td>\n<td>\n<p>Incidence of adverse events through Day 14</p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Population-level Summary</p>\n</td>\n<td>\n<p>Difference in proportions between dose levels</p>\n</td>\n</tr>\n<tr>\n<td>\n<p><b>Other Intercurrent Event</b></p>\n</td>\n<td>\n<p><b>Strategy</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Withdrawal before Day 14</p>\n</td>\n<td>\n<p>Hypothetical</p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "3.2.2",
+        "section_title": "Secondary Objective 2",
+        "text": "<ol>\n<li data-label=\"3.5\" data-level=\"1\">To compare the peak concentration of Ace Drug at two dose levels.</li>\n</ol>\n<table class=\"raw-docx-table\">\n<tr>\n<td>\n<p><b>Estimand Characteristic</b></p>\n</td>\n<td>\n<p><b>Description</b></p>\n</td>\n</tr>\n<tr>\n<td>\n<p>Endpoint</p>\n</td>\n<td>\n<p>Cmax of Ace Drug</p>\n</td>\n</tr>\n</table>"
+      },
+      {
+        "section_number": "3.3",
+        "section_title": "Exploratory Objective(s)",
+        "text": "<ol>\n<li data-label=\"3.7\" data-level=\"1\">Not applicable</li>\n</ol>"
+      },
+      {
+        "section_number": "4",
+        "section_title": "Trial Design",
+        "text": ""
+      },
+      {
+        "section_number": "4.1",
+        "section_title": "Description of Trial Design",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.1.1",
+        "section_title": "Stakeholder Input into Design",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2",
+        "section_title": "Rationale for Trial Design",
+        "text": ""
+      },
+      {
+        "section_number": "4.2.1",
+        "section_title": "Rationale for Estimand(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.2",
+        "section_title": "Rationale for Intervention Model",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.3",
+        "section_title": "Rationale for Control Type",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.4",
+        "section_title": "Rationale for Trial Duration",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.5",
+        "section_title": "Rationale for Adaptive or Novel Trial Design",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.6",
+        "section_title": "Rationale for Interim Analysis",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.2.7",
+        "section_title": "Rationale for Other Trial Design Aspects",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.3",
+        "section_title": "Trial Stopping Rules",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.4",
+        "section_title": "Start of Trial and End of Trial",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "4.5",
+        "section_title": "Access to Trial Intervention After End of Trial",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5",
+        "section_title": "Trial Population",
+        "text": ""
+      },
+      {
+        "section_number": "5.1",
+        "section_title": "Description of Trial Population and Rationale",
+        "text": "<p>Prospective approval of protocol deviations to recruitment and enrollment criteria, also known as protocol waivers or exemptions, is not permitted.</p>"
+      },
+      {
+        "section_number": "5.2",
+        "section_title": "Inclusion Criteria",
+        "text": "<p>To be eligible to participate in this trial, an individual must meet all the following criteria:</p>\n<ol>\n<li data-label=\"1.\" data-level=\"0\">Healthy participants aged 30 years or over at the time of signing the informed consent.</li>\n</ol>"
+      },
+      {
+        "section_number": "5.3",
+        "section_title": "Exclusion Criteria",
+        "text": "<p>An individual who meets any of the following criteria will be excluded from participation in this trial:</p>\n<ol>\n<li data-label=\"1.\" data-level=\"0\">Any clinically significant medical condition found at screening.</li>\n</ol>"
+      },
+      {
+        "section_number": "5.4",
+        "section_title": "Contraception",
+        "text": ""
+      },
+      {
+        "section_number": "5.4.1",
+        "section_title": "Definitions Related to Childbearing Potential",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.4.2",
+        "section_title": "Contraception Requirements",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.5",
+        "section_title": "Lifestyle Restrictions",
+        "text": ""
+      },
+      {
+        "section_number": "5.5.1",
+        "section_title": "Meals and Dietary Restrictions",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.5.2",
+        "section_title": "Caffeine, Alcohol, Tobacco, and Other Restrictions",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.5.3",
+        "section_title": "Physical Activity Restrictions",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.5.4",
+        "section_title": "Other Activity Restrictions",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.6",
+        "section_title": "Screen Failure and Rescreening",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.7",
+        "section_title": "Criteria for Temporarily Delaying Enrollment, Randomisation or Administration of Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "5.8",
+        "section_title": "Recruitment Strategy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6",
+        "section_title": "Trial Intervention And Concomitant Therapy",
+        "text": ""
+      },
+      {
+        "section_number": "6.1",
+        "section_title": "Description of Investigational Trial Intervention",
+        "text": ""
+      },
+      {
+        "section_number": "6.1.1",
+        "section_title": "Medical Devices",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.2",
+        "section_title": "Rationale for Investigational Trial Intervention Dose and Regimen",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.3",
+        "section_title": "Investigational Trial Intervention Administration",
+        "text": ""
+      },
+      {
+        "section_number": "6.3.1",
+        "section_title": "Retreatment Criteria",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.4",
+        "section_title": "Investigational Trial Intervention Dose Modification",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.5",
+        "section_title": "Management of Investigational Trial Intervention Overdose",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.6",
+        "section_title": "Preparation, Storage, Handling and Accountability of Investigational Trial Intervention",
+        "text": ""
+      },
+      {
+        "section_number": "6.6.1",
+        "section_title": "Preparation of Investigational Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.6.2",
+        "section_title": "Storage and Handling of Investigational Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.6.3",
+        "section_title": "Accountability of Investigational Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.7",
+        "section_title": "Investigational Trial Intervention Assignment, Randomisation and Blinding",
+        "text": ""
+      },
+      {
+        "section_number": "6.7.1",
+        "section_title": "Participant Assignment to Investigational Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.7.2",
+        "section_title": "Randomisation",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.7.3",
+        "section_title": "Measures to Maintain Blinding",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.7.4",
+        "section_title": "Emergency Unblinding at the Site",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.8",
+        "section_title": "Investigational Trial Intervention Adherence",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.9",
+        "section_title": "Description of Noninvestigational Trial Intervention",
+        "text": ""
+      },
+      {
+        "section_number": "6.9.1",
+        "section_title": "Background Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.9.2",
+        "section_title": "Rescue Therapy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.9.3",
+        "section_title": "Other Noninvestigational Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.10",
+        "section_title": "Concomitant Therapy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.10.1",
+        "section_title": "Prohibited Concomitant Therapy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "6.10.2",
+        "section_title": "Permitted Concomitant Therapy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7",
+        "section_title": "Participant Discontinuation of Trial Intervention and Discontinuation or Withdrawal From trial",
+        "text": ""
+      },
+      {
+        "section_number": "7.1",
+        "section_title": "Discontinuation of Trial Intervention for Individual Participants",
+        "text": ""
+      },
+      {
+        "section_number": "7.1.1",
+        "section_title": "Permanent Discontinuation of Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.1.1.1",
+        "section_title": "Liver Event Stopping Criteria",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.1.1.2",
+        "section_title": "QTc Stopping Criteria",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.1.2",
+        "section_title": "Temporary Discontinuation of Trial Intervention",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.1.3",
+        "section_title": "Rechallenge",
+        "text": ""
+      },
+      {
+        "section_number": "7.1.3.1",
+        "section_title": "Trial Intervention Restart or Rechallenge After Liver Stopping Criteria Are Met",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.2",
+        "section_title": "Participant Discontinuation or Withdrawal from the Trial",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "7.3",
+        "section_title": "Management of Loss to Follow-Up",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8",
+        "section_title": "Trial Assessments and Procedures",
+        "text": ""
+      },
+      {
+        "section_number": "8.1",
+        "section_title": "Trial Assessments and Procedures Considerations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.2",
+        "section_title": "Screening/Baseline Assessments and Procedures",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.3",
+        "section_title": "Efficacy Assessments and Procedures",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4",
+        "section_title": "Safety Assessments and Procedures",
+        "text": ""
+      },
+      {
+        "section_number": "8.4.1",
+        "section_title": "Physical Examination",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4.2",
+        "section_title": "Vital Signs",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4.3",
+        "section_title": "Electrocardiograms",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4.4",
+        "section_title": "Clinical Laboratory Assessments",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4.5",
+        "section_title": "Pregnancy Testing",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.4.6",
+        "section_title": "Suicidal Ideation and Behaviour Risk Monitoring",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.5",
+        "section_title": "Pharmacokinetics",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.6",
+        "section_title": "Biomarkers",
+        "text": ""
+      },
+      {
+        "section_number": "8.6.1",
+        "section_title": "Genetics, Genomics, Pharmacogenetics, and Pharmacogenomics",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.6.2",
+        "section_title": "Pharmacodynamic Biomarkers",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.6.3",
+        "section_title": "Other Biomarkers",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.7",
+        "section_title": "Immunogenicity Assessments",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "8.8",
+        "section_title": "Medical Resource Utilisation and Health Economics",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9",
+        "section_title": "Adverse Events, Serious Adverse Events, Product Complaints, Pregnancy and Postpartum Information, And Special Safety Situations",
+        "text": ""
+      },
+      {
+        "section_number": "9.1",
+        "section_title": "Definitions",
+        "text": ""
+      },
+      {
+        "section_number": "9.1.1",
+        "section_title": "Definitions of Adverse Events",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.1.2",
+        "section_title": "Definitions of Serious Adverse Events",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.1.3",
+        "section_title": "Definitions of Product Complaints",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.1.3.1",
+        "section_title": "Definitions of Medical Device Product Complaints",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.2",
+        "section_title": "Timing and Procedures for Collection and Reporting",
+        "text": "<p><i>This table describes the timing and procedures for collecting and reporting events.</i></p>"
+      },
+      {
+        "section_number": "9.2.1",
+        "section_title": "Timing",
+        "text": "<p>Not applicable for this document.</p>\n<h4>Time Period for Detecting Medical Device Deficiencies</h4>\n<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.2.2",
+        "section_title": "Collection Procedures",
+        "text": "<p>Identification</p>\n<p>Severity</p>\n<p>Causality</p>\n<p>Recording</p>\n<p>Follow-up</p>\n<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.2.3",
+        "section_title": "Reporting",
+        "text": ""
+      },
+      {
+        "section_number": "9.2.3.1",
+        "section_title": "Regulatory Reporting Requirements",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.2.4",
+        "section_title": "Adverse Events of Special Interest",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.2.5",
+        "section_title": "Disease-Related Events or Outcomes Not Qualifying as AEs or SAEs",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.3",
+        "section_title": "Pregnancy and Postpartum Information",
+        "text": ""
+      },
+      {
+        "section_number": "9.3.1",
+        "section_title": "Participants Who Become Pregnant During the Trial",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.3.2",
+        "section_title": "Participants Whose Partners Become Pregnant During the Trial",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "9.4",
+        "section_title": "Special Safety Situations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10",
+        "section_title": "Statistical Considerations",
+        "text": ""
+      },
+      {
+        "section_number": "10.1",
+        "section_title": "General Considerations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.2",
+        "section_title": "Analysis Sets",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.3",
+        "section_title": "Analyses of Demographics and Other Baseline Variables",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.4",
+        "section_title": "Analyses Associated with the Primary Objective(s)",
+        "text": ""
+      },
+      {
+        "section_number": "10.4.1",
+        "section_title": "Primary Objective 1",
+        "text": ""
+      },
+      {
+        "section_number": "10.4.1.1",
+        "section_title": "10.4.1.1 Statistical Analysis Method",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.4.1.2",
+        "section_title": "10.4.1.2 Handling of Data in Relation to Primary Estimand(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.4.1.3",
+        "section_title": "Handling of Missing Data in Relation to Primary Estimand(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.4.1.4",
+        "section_title": "Sensitivity Analysis",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.4.1.5",
+        "section_title": "Supplementary Analysis",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.5",
+        "section_title": "Analyses Associated with the Secondary Objective(s)",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1",
+        "section_title": "Secondary Objective 1",
+        "text": ""
+      },
+      {
+        "section_number": "10.5.1.1",
+        "section_title": "Statistical Analysis Method",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.5.1.2",
+        "section_title": "Handling of Data in Relation to Secondary Estimand(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.5.1.3",
+        "section_title": "Handling of Missing Data in Relation to Secondary Estimand(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.5.1.4",
+        "section_title": "Sensitivity Analysis",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.5.1.5",
+        "section_title": "Supplementary Analysis",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.6",
+        "section_title": "Analyses Associated with the Exploratory Objective(s)",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.7",
+        "section_title": "Safety Analyses",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.8",
+        "section_title": "Other Analyses",
+        "text": ""
+      },
+      {
+        "section_number": "10.8.1",
+        "section_title": "10.8.1 Other variables and/or parameters",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.8.2",
+        "section_title": "10.8.2\tSubgroup analyses",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.9",
+        "section_title": "Interim Analyses",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.10",
+        "section_title": "Multiplicity Adjustments",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "10.11",
+        "section_title": "Sample Size Determination",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11",
+        "section_title": "Trial Oversight and Other General Considerations",
+        "text": ""
+      },
+      {
+        "section_number": "11.1",
+        "section_title": "Regulatory and Ethical Considerations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.2",
+        "section_title": "Trial Oversight",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.2.1",
+        "section_title": "Investigator Responsibilities",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.2.2",
+        "section_title": "Sponsor Responsibilities",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.3",
+        "section_title": "Informed Consent Process",
+        "text": ""
+      },
+      {
+        "section_number": "11.3.1",
+        "section_title": "Informed Consent for Rescreening",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.3.2",
+        "section_title": "Informed Consent for Use of Remaining Samples in Exploratory Research",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.4",
+        "section_title": "Committees",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.5",
+        "section_title": "Insurance and Indemnity",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.6",
+        "section_title": "Risk-Based Quality Management",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.7",
+        "section_title": "Data Governance",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.8",
+        "section_title": "Data Protection",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.9",
+        "section_title": "Source Records",
+        "text": ""
+      },
+      {
+        "section_number": "11.9.1",
+        "section_title": "Data Quality Assurance",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.9.2",
+        "section_title": "Source Documents",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.10",
+        "section_title": "Protocol Deviations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.11",
+        "section_title": "Early Site Closure",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.12",
+        "section_title": "Data Dissemination",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "11.12.1",
+        "section_title": "Publication Policy",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "12",
+        "section_title": "Appendix: Supporting Details",
+        "text": ""
+      },
+      {
+        "section_number": "12.1",
+        "section_title": "Clinical Laboratory Tests",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "12.2",
+        "section_title": "Country/Region-Specific Differences",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "12.3",
+        "section_title": "Prior Protocol Amendment(s)",
+        "text": "<p>This is the first protocol amendment.</p>"
+      },
+      {
+        "section_number": "12.4",
+        "section_title": "12.4 \tLiver Safety: Suggestions and Guidelines for Liver Events",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "13",
+        "section_title": "Appendix: Glossary of Terms and Abbreviations",
+        "text": "<p>Not applicable for this document.</p>"
+      },
+      {
+        "section_number": "14",
+        "section_title": "Appendix: References",
+        "text": "<p>Not applicable for this document.</p>"
+      }
+    ]
+  },
+  "soa": [
+    {
+      "type": "main",
+      "id": "t1",
+      "title": null,
+      "description": null,
+      "entry_condition": null,
+      "attaches_to": null,
+      "day_zero": false,
+      "classification": {
+        "orientation": null,
+        "unit": null,
+        "placement": null
+      },
+      "rows": {
+        "epoch": "Procedure",
+        "visit": "Procedure",
+        "timing": "Procedure"
+      },
+      "columns": [
+        {
+          "id": "c1",
+          "copy_of": null,
+          "epoch": {
+            "text": "Screening (up to 28 days before Day 1)",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "Screening",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "up to 28 days before Day 1",
+            "markers": [],
+            "redacted": false,
+            "start": -28,
+            "end": -1,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c2",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "–1",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "–1",
+            "markers": [],
+            "redacted": false,
+            "value": -1,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c3",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "1",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "1",
+            "markers": [],
+            "redacted": false,
+            "value": 1,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c4",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "2",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "2",
+            "markers": [],
+            "redacted": false,
+            "value": 2,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c5",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "3",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "3",
+            "markers": [],
+            "redacted": false,
+            "value": 3,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c6",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "4",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "4",
+            "markers": [],
+            "redacted": false,
+            "value": 4,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c7",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "5",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "5",
+            "markers": [],
+            "redacted": false,
+            "value": 5,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c8",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "6",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "6",
+            "markers": [],
+            "redacted": false,
+            "value": 6,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c9",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "7",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "7",
+            "markers": [],
+            "redacted": false,
+            "value": 7,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c10",
+          "copy_of": null,
+          "epoch": {
+            "text": "Intervention Period Days",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "8",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "8",
+            "markers": [],
+            "redacted": false,
+            "value": 8,
+            "unit": "days"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c11",
+          "copy_of": null,
+          "epoch": {
+            "text": "E/D",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "E/D",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": null,
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        },
+        {
+          "id": "c12",
+          "copy_of": null,
+          "epoch": {
+            "text": "Follow-up (7 days after last dose)",
+            "markers": [],
+            "redacted": false
+          },
+          "visit": {
+            "text": "Follow-up (7 days after last dose)",
+            "markers": [],
+            "redacted": false
+          },
+          "cycle": null,
+          "cycle_length": null,
+          "timing": {
+            "text": "Follow-up (7 days after last dose)",
+            "markers": [],
+            "redacted": false,
+            "value": 7,
+            "unit": "days",
+            "from": "c11"
+          },
+          "window": null,
+          "delay": null,
+          "repeat": null,
+          "notes": []
+        }
+      ],
+      "activities": [
+        {
+          "name": "Informed consent",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Inclusion and exclusion criteria",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Demography",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Full physical examination including height and weight",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Medical history (includes substance use and family history of premature CV disease)",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Current medical conditions",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Highly sensitive serum OR urine pregnancy test (CBP participants only)",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c12",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "HIV, Hepatitis B and C screening",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Laboratory tests (include liver chemistries)",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "12-lead ECG",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Vital signs",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Randomization if applicable",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Genetic sample",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Trial intervention",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "AE review",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Solicited administration-site events if applicable",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c12",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Unsolicited AEs if applicable",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c12",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "SAE review",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c12",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Device deficiencies if applicable",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Concomitant medication review",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c3",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c4",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c6",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c7",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c8",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c9",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c10",
+              "text": "X",
+              "markers": [
+                "cell-1"
+              ]
+            },
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            },
+            {
+              "column": "c12",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        },
+        {
+          "name": "Trial-specific assessments (eg, PK, efficacy)",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": []
+        },
+        {
+          "name": "PRO assessments (more than one line may be necessary if schedules differ by PRO)",
+          "parent": null,
+          "markers": [],
+          "bcs": [],
+          "cells": [
+            {
+              "column": "c11",
+              "text": "X",
+              "markers": []
+            }
+          ]
+        }
+      ],
+      "footnotes": [
+        {
+          "marker": "cell-1",
+          "text": "ß à"
+        }
+      ]
+    }
+  ]
+}

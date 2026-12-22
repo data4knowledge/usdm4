@@ -2302,6 +2302,32 @@ class TestIdentificationAssemblerOtherData:
             identification_assembler.roles[0].assignedPersons[0].personName.text
             == "Dr. John Doe"
         )
+        # nothing given after the name: no contact details
+        assert (
+            identification_assembler.roles[0].assignedPersons[0].contact_details()
+            is None
+        )
+
+    def test_execute_with_medical_expert_name_and_contact_lines(
+        self, identification_assembler
+    ):
+        """The lines after the name are the person's contact details, not the
+        location of the contact details (GitHub 119)."""
+        data = {
+            "other": {
+                "medical_expert": {
+                    "name": "Dr. John Doe",
+                    "reference": ["1 High Street", "Tel: 0123"],
+                },
+            }
+        }
+
+        identification_assembler.execute(data)
+
+        person = identification_assembler.roles[0].assignedPersons[0]
+        assert person.personName.text == "Dr. John Doe"
+        assert person.contact_details() == "1 High Street\nTel: 0123"
+        assert identification_assembler.medical_expert_contact_details_location is None
 
     def test_execute_without_other_data_leaves_defaults(self, identification_assembler):
         """Test execute without 'other' data leaves properties as None."""
@@ -2522,7 +2548,7 @@ class TestIdentificationAssemblerCoverageGaps:
 
         assert (
             identification_assembler.medical_expert_contact_details_location
-            == "Section 1/nSection 2"
+            == "Section 1\nSection 2"
         )
         assert len(identification_assembler.roles) == 0
 

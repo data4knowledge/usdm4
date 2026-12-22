@@ -2,6 +2,7 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from usdm4.api.extensions_d4k import OV_EXT_URL
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
@@ -373,9 +374,9 @@ class TestStudyAssemblerValidData:
         sponsor_dates = [
             date
             for date in study_version.dateValues
-            if hasattr(date, "name") and date.name == "SPONSOR-APPORVAL-DATE"
+            if hasattr(date, "name") and date.name == "SPONSOR-APPROVAL-DATE"
         ]
-        assert len(sponsor_dates) >= 0  # May be 0 if date creation failed
+        assert len(sponsor_dates) == 1
 
     def test_execute_with_confidentiality(self, study_assembler, prepared_assemblers):
         """Test execute with complete valid data including sponsor approval date."""
@@ -496,7 +497,7 @@ class TestStudyAssemblerInvalidData:
         sponsor_dates = [
             date
             for date in study_version.dateValues
-            if hasattr(date, "name") and date.name == "SPONSOR-APPORVAL-DATE"
+            if hasattr(date, "name") and date.name == "SPONSOR-APPROVAL-DATE"
         ]
         assert len(sponsor_dates) == 0
 
@@ -1158,6 +1159,61 @@ class TestStudyAssemblerAdditionalCoverage:
 
 class TestStudyAssemblerExtensions:
     """Test extension creation paths (covers lines 127, 134, 139, 144, 149)."""
+
+    def _version(self, study_assembler, prepared_assemblers, values: dict):
+        data = {
+            "name": {"acronym": "TST"},
+            "label": "Test Study",
+            "version": "1.0",
+            "rationale": "Test rationale",
+            **values,
+        }
+        study_assembler.execute(
+            data,
+            prepared_assemblers["identification"],
+            prepared_assemblers["study_design"],
+            prepared_assemblers["document"],
+            prepared_assemblers["population"],
+            prepared_assemblers["amendments"],
+            prepared_assemblers["timeline"],
+        )
+        return study_assembler.study.versions[0]
+
+    def test_execute_with_empty_values_creates_no_extensions(
+        self, study_assembler, prepared_assemblers
+    ):
+        """Empty text is what the schema gives a value that was not sent: it is
+        not written (GitHub 119)."""
+        version = self._version(
+            study_assembler,
+            prepared_assemblers,
+            {
+                "sponsor_approval_date": "",
+                "confidentiality": "",
+                "original_protocol": "",
+            },
+        )
+
+        assert version.extensionAttributes == []
+
+    def test_execute_with_values_creates_the_extensions(
+        self, study_assembler, prepared_assemblers
+    ):
+        """An approval text that is not a date, and an original protocol answer
+        of "No", are values: both are written (GitHub 119)."""
+        version = self._version(
+            study_assembler,
+            prepared_assemblers,
+            {
+                "sponsor_approval_date": "See signature page",
+                "confidentiality": "Top Secret",
+                "original_protocol": "No",
+            },
+        )
+
+        assert version.sponsor_approval_location() == "See signature page"
+        assert version.confidentiality_statement() == "Top Secret"
+        assert version.get_extension(OV_EXT_URL).valueBoolean is False
 
     def test_execute_with_original_protocol(self, study_assembler, prepared_assemblers):
         """Test execute with original_protocol creates boolean extension (covers line 127)."""

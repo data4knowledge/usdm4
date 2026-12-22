@@ -10,6 +10,7 @@ from usdm4.api.code import Code
 from usdm4.api.extension import BaseCode
 from usdm4.api.assigned_person import AssignedPerson
 from usdm4.api.person_name import PersonName
+from usdm4.api.extensions_d4k import APCD_EXT_URL
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 
@@ -543,11 +544,12 @@ class IdentificationAssembler(BaseAssembler):
                     me["name"], "Medical Expert"
                 )
                 if ap:
+                    self._add_contact_details(ap, me.get("reference"))
                     role: StudyRole = self._create_role("medical expert")
                     if role:
                         role.assignedPersons = [ap]
             elif me.get("reference"):
-                self._medical_expert_contact_details_location = ("/n").join(
+                self._medical_expert_contact_details_location = "\n".join(
                     me["reference"]
                 )
             else:
@@ -780,6 +782,20 @@ class IdentificationAssembler(BaseAssembler):
                 "No sponsor signatory information detected",
                 KlassMethodLocation(self.MODULE, "_sponsor_signatory"),
             )
+
+    def _add_contact_details(
+        self, person: AssignedPerson, lines: list[str] | None
+    ) -> None:
+        """The lines given after a person's name (address, phone, email), one per
+        line, read back by ``AssignedPerson.contact_details()``."""
+        if not lines:
+            return
+        ext: ExtensionAttribute = self._builder.create(
+            ExtensionAttribute,
+            {"url": APCD_EXT_URL, "valueString": "\n".join(lines)},
+        )
+        if ext:
+            person.extensionAttributes.append(ext)
 
     def _sponsor_organization_id(self) -> str | None:
         role = next(

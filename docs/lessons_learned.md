@@ -1813,3 +1813,7 @@ The builder's cross reference refuses an object whose name it already holds, and
 ## No findings is a pass only if something ran (2026-12-22)
 
 "No findings" and "nothing was checked" look the same unless the result says how much ran. The d4k loader, the CORE loader and the CORE crash handler each hid a failure behind an empty list, and each gave a clean result (GitHub 117). Existing tests had asserted that silence, so full coverage did not show it. Any code that catches an exception on the way to a verdict records what did not run, and the verdict is not a pass when the count that ran is zero.
+
+## An expected value copied from the output carries the fault (2026-12-22)
+
+The assembler joined lines with a literal `/n`. A unit test and udp_prism's `fixes.yaml` both had `/n` in the expected value, because each was taken from what the code produced, so both passed on the fault and failed on the fix (GitHub 119). Another test asserted `len(...) >= 0` on the misspelt date name and could not fail. **How to apply:** take an expected value from the source document or the input, never from the output, and check that a new assertion fails without the code it covers.

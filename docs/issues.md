@@ -28,8 +28,6 @@ row.
 | N14 | Convert fails on more than one study design and emits duplicate ids | convert |
 | N15 | CT and BC libraries read a different API-key variable | ct / bc |
 | N16 | CT refresh deletes the cache before fetching | tools / ct |
-| N17 | Typo in the sponsor approval date name | assembler |
-| N18 | Empty extensions always emitted | assembler |
 | N24 | Structural tidy-up (N24.2–N24.11, below) | package |
 | N24.2 | Assembler validates typed input then works on dicts | assembler |
 | N24.3 | Exception handling layered several deep | assembler |
@@ -42,7 +40,6 @@ row.
 | N24.10 | The two validation result types are not parallel | rules / CORE |
 | N24.11 | Packaging, coverage-gate artefacts | package |
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
-| N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
 
@@ -217,20 +214,6 @@ with a warning.
 fails on `response["conceptId"]` — the committed CT cache is gone and the package has no CT.
 `tools/bc_cache.py` has the same shape. Fetch into a temporary file; replace only on success.
 
-## N17 — Typo in the sponsor approval date name
-
-`"SPONSOR-APPORVAL-DATE"` (`study_assembler.py` ~line 398) — the `GovernanceDate` name in every
-assembled study with an approval date.
-
-## N18 — Empty extensions always emitted
-
-`StudyInput` (`assembler/schema/study_schema.py:35-37`) defaults `sponsor_approval_date`,
-`confidentiality` and `original_protocol` to `""`. `Assembler.execute` dumps the model to a dict,
-so the `"key" in data` guards in `StudyAssembler.execute` (`study_assembler.py` ~lines 145-153)
-are always true. Every assembled study gets a confidentiality extension with `valueString: ""`,
-an original-protocol extension, and a sponsor-approval extension with `""` whenever no approval
-date was parsed. Test on value, not presence.
-
 ## N24 — Structural tidy-up
 
 From a structure and design review on 2026-09-27. The design holds; the problems are layers of
@@ -243,8 +226,8 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 
 `Assembler.execute` (`assembler.py` ~lines 106-108) validates `AssemblerInput` then
 `model_dump()`s it; the sub-assemblers index raw dicts (~290 `["key"]` / `.get()` uses).
-The schema gives no type safety past the entry point, and guards like N18's look meaningful but
-are not. Needed: pass the typed sub-models into each `execute()`. While there: break up the
+The schema gives no type safety past the entry point, and a guard that tests for a key looks
+meaningful but is not: the schema's defaults put every key there. Needed: pass the typed sub-models into each `execute()`. While there: break up the
 largest methods (`IdentificationAssembler.execute` ~233 lines, `StudyAssembler.execute` ~178,
 `StudyDesignAssembler` ~1,000 lines — products, ingredients and administrations could be their
 own assembler); replace assemblers passing other assemblers into `execute` with a small
@@ -341,10 +324,6 @@ serialisation in three places. Needed: one shared interface; move `validate/d4k.
 ## N27 — Epoch match table mistypes and misses
 
 Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match in `data/house_names.yaml` `epochs`. Some `match` entries name the wrong period: `randomisation` / `randomization` -> BASELINE (a randomisation visit sits in screening or at the start of treatment), `end of treatment` and `end of study` -> FOLLOW-UP (visits, not periods), `extension` -> LONG-TERM FOLLOW-UP (an extension is treatment). Common abbreviations are not listed: SCR, FU, SFU, EOT, EOS, ED, ET. Measured over the step 1 USDM epoch labels: udp_prism 31 of 78 unmatched, protocol_corpus 1,238 of 2,591 unmatched. Changing a match changes epoch names as well as types, so it ripples into names and references across the corpus; measure on its own. Many unmatched labels are visit columns, not periods (`E/D`, `Study Comp./ ET`, `EOT/ET Visit`), which is the SoA reader's question, not this table's.
-
-## N31 — Medical expert decode loses text
-
-Found 2026-12-06 with GitHub 113. `identification_assembler.py` joins the medical expert reference lines with the literal text `/n`, not a line break, so a multi-line location is stored as one line with `/n` in it. When a name is found, the lines after it (address, phone, email) are not stored: the AssignedPerson holds the name only, though `AssignedPerson.contact_details()` reads an extension (010) the assembler never writes. udp_prism: both IG Example documents lose "Mobile … eMail …" after "Dr Exemplar Consultant". The signatory decode (GitHub 113) joins with a line break.
 
 ## N32 — "Signed By" extra code is a stand-in
 
