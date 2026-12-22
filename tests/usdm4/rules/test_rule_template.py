@@ -177,6 +177,27 @@ def test_ct_check_accepts_submission_value_decode():
     assert rt.errors().count() == 0
 
 
+@pytest.mark.parametrize(
+    "decode, version, valid",
+    [
+        ("Drug Maker", "2025-09-26", True),
+        ("Drug Maker", "2026-09-25", False),
+        ("Drug Maker", None, False),
+        ("Drug Seller", "2025-09-26", False),
+    ],
+)
+def test_ct_check_accepts_a_former_name_in_the_release_that_had_it(
+    decode, version, valid
+):
+    ct = _ct_with_c54149()
+    term = ct.klass_and_attribute("Organization", "type")["terms"][0]
+    term["formerNames"] = [{"name": "Drug Maker", "until": "2026-09-25"}]
+    code = {"code": "C54149", "decode": decode, "codeSystemVersion": version}
+    data = _data_with("Organization", [{"id": "O1", "type": code}])
+    rule = RuleTemplate("R210", RuleTemplate.ERROR, "former name")
+    assert rule._ct_check({"data": data, "ct": ct}, "Organization", "type") is valid
+
+
 def test_ct_check_decode_match_is_case_insensitive():
     """After the predicate consolidation, decode matching uses casefold —
     'drug company' validates against preferredTerm 'Drug Company'.

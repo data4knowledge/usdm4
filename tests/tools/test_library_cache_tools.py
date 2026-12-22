@@ -14,11 +14,14 @@ from usdm4.ct.cdisc.library import Library as CtLibrary
 from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME, CDISCLibraryError
 
 CT_FILE = "ct/cdisc/library_cache/library_cache_usdm.yaml"
+ALL_CT_FILE = "ct/cdisc/library_cache/library_cache_all.yaml"
 BC_FILE = "bc/cdisc/library_cache/library_cache.yaml"
 
 CT = "https://api.library.cdisc.org/api"
 CT_PACKAGES = f"{CT}/mdr/ct/packages"
-CT_CODE_LIST = f"{CT_PACKAGES}/sdtmct-2026-03-27/codelists/C1"
+CT_CODE_LISTS = f"{CT_PACKAGES}/sdtmct-2026-03-27/codelists"
+CT_CODE_LIST = f"{CT_CODE_LISTS}/C1"
+NOT_USDM_CODE_LIST = f"{CT_CODE_LISTS}/C9"
 
 BC = "https://api.library.cdisc.org/api/cosmos/v2"
 HEIGHT = f"{BC}/sdtm/HEIGHT"
@@ -27,9 +30,9 @@ SEX = f"{BC}/generic/SEX"
 SDTM_PACKAGE = f"{BC}/sdtm/package"
 
 
-def code_list(term: str) -> dict:
+def code_list(term: str, concept_id: str = "C1") -> dict:
     return {
-        "conceptId": "C1",
+        "conceptId": concept_id,
         "source": {"effective_date": "2025-01-01", "package": "sdtmct"},
         "terms": [{"conceptId": "T1", "submissionValue": term, "preferredTerm": term}],
     }
@@ -54,7 +57,11 @@ ANSWERS = {
             ]
         }
     },
+    CT_CODE_LISTS: {
+        "_links": {"codelists": [{"href": CT_CODE_LIST}, {"href": NOT_USDM_CODE_LIST}]}
+    },
     CT_CODE_LIST: code_list("NEW"),
+    NOT_USDM_CODE_LIST: code_list("NEW", "C9"),
     f"{BC}/mdr/bc/packages": {"_links": {"packages": [{"href": "/generic/package"}]}},
     f"{BC}/mdr/specializations/sdtm/packages": {
         "_links": {"packages": [{"href": "/sdtm/package"}]}
@@ -107,6 +114,7 @@ def library(monkeypatch, tmp_path):
             "klass_attribute_mapping": {},
         },
         CT_FILE: {"C1": code_list("OLD")},
+        ALL_CT_FILE: {"C1": code_list("OLD")},
         BC_FILE: {"OLD": {"synonyms": []}},
     }
     for name, data in files.items():
@@ -127,9 +135,15 @@ def read(path):
     return yaml.safe_load(path.read_text())
 
 
-def test_ct_refresh_replaces_the_cache(library, tmp_path):
+@pytest.mark.parametrize(
+    "file, code_lists", [(CT_FILE, ["C1"]), (ALL_CT_FILE, ["C1", "C9"])]
+)
+def test_ct_refresh_replaces_both_caches(library, tmp_path, file, code_lists):
     assert ct_cache.main() == 0
-    assert read(tmp_path / CT_FILE)["C1"]["terms"][0]["preferredTerm"] == "NEW"
+    cache = read(tmp_path / file)
+    assert sorted(cache) == code_lists
+    assert cache["C1"]["terms"][0]["preferredTerm"] == "NEW"
+    assert cache["C1"]["source"]["effective_date"] == "2026-03-27"
     assert library.keys == {"the-key"}
 
 
@@ -139,13 +153,29 @@ def test_bc_refresh_replaces_the_cache(library, tmp_path):
     assert library.keys == {"the-key"}
 
 
+def test_code_list_in_two_packages_comes_from_the_later_release(library, tmp_path):
+    """protocolct is read after sdtmct and is not published as often."""
+    config = tmp_path / "ct/cdisc/config/ct_config.yaml"
+    config.write_text(config.read_text().replace("- sdtmct", "- sdtmct\n- protocolct"))
+    older = f"{CT_PACKAGES}/protocolct-2025-09-26"
+    library.answers[CT_PACKAGES]["_links"]["packages"].append(
+        {"href": older, "title": "Protocol CT Effective 2025-09-26"}
+    )
+    library.answers[f"{older}/codelists"] = {"_links": {"codelists": [{"href": "C1"}]}}
+    library.answers[f"{older}/codelists/C1"] = code_list("OLDER")
+    assert ct_cache.main() == 0
+    code_list_1 = read(tmp_path / ALL_CT_FILE)["C1"]
+    assert code_list_1["terms"][0]["preferredTerm"] == "NEW"
+    assert code_list_1["source"]["package"] == "sdtmct"
+
+
 def assert_unchanged(tool, file, tmp_path, capsys, reason):
+    folder = (tmp_path / file).parent
+    names = sorted(p.name for p in folder.iterdir())
     before = (tmp_path / file).read_bytes()
     assert tool.main() == 1
     assert (tmp_path / file).read_bytes() == before
-    assert [p.name for p in (tmp_path / file).parent.iterdir()] == [
-        (tmp_path / file).name
-    ]
+    assert sorted(p.name for p in folder.iterdir()) == names
     error = capsys.readouterr().err
     assert "not refreshed" in error
     assert reason in error
@@ -158,9 +188,26 @@ def assert_unchanged(tool, file, tmp_path, capsys, reason):
         (CT_CODE_LIST, "code list C1 was not received"),
     ],
 )
-def test_ct_refresh_that_fails_leaves_the_cache(library, tmp_path, capsys, url, reason):
+@pytest.mark.parametrize("file", [CT_FILE, ALL_CT_FILE])
+def test_ct_refresh_that_fails_leaves_the_cache(
+    library, tmp_path, capsys, file, url, reason
+):
     library.failing.add(url)
-    assert_unchanged(ct_cache, CT_FILE, tmp_path, capsys, reason)
+    assert_unchanged(ct_cache, file, tmp_path, capsys, reason)
+
+
+@pytest.mark.parametrize(
+    "url, reason",
+    [
+        (CT_CODE_LISTS, "package sdtmct was not received"),
+        (NOT_USDM_CODE_LIST, "code list C9 was not received"),
+    ],
+)
+def test_ct_caches_are_refreshed_separately(library, tmp_path, capsys, url, reason):
+    """What only the cache of all code lists needs does not hold up the other."""
+    library.failing.add(url)
+    assert_unchanged(ct_cache, ALL_CT_FILE, tmp_path, capsys, reason)
+    assert read(tmp_path / CT_FILE)["C1"]["terms"][0]["preferredTerm"] == "NEW"
 
 
 @pytest.mark.parametrize(

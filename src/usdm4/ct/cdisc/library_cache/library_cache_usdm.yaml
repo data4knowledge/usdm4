@@ -5,7 +5,7 @@ C123650:
   name: Tumor or Lesion Identification Test Results
   preferredTerm: CDISC SDTM Tumor and Lesion Identification Test Result Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TUIDRS
   synonyms:
@@ -188,7 +188,7 @@ C124309:
   name: Tumor or Lesion Properties Test Result
   preferredTerm: CDISC SDTM Tumor or Lesion Properties Test Result Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TRPROPRS
   synonyms:
@@ -298,7 +298,7 @@ C127259:
   name: Observational Study Model
   preferredTerm: CDISC SDTM Observational Study Model Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: OBSSMO
   synonyms:
@@ -344,7 +344,7 @@ C127260:
   name: Observational Study Sampling Method
   preferredTerm: CDISC SDTM Observational Study Sampling Method Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: OBSSSM
   synonyms:
@@ -371,7 +371,7 @@ C127261:
   name: Observational Study Time Perspective
   preferredTerm: CDISC SDTM Observational Study Time Perspective Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: OBSSTP
   synonyms:
@@ -400,7 +400,7 @@ C127262:
   name: Environmental Setting
   preferredTerm: CDISC SDTM Environmental Setting Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: SETTING
   synonyms:
@@ -496,7 +496,7 @@ C171445:
   name: Mode of Subject Contact
   preferredTerm: CDISC SDTM Mode of Subject Contact Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: CNTMODE
   synonyms:
@@ -556,7 +556,7 @@ C174222:
   name: Study Arm Type Value Set Terminology
   preferredTerm: CDISC DDF Study Arm Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Arm Type Value Set Terminology
   synonyms:
@@ -607,7 +607,7 @@ C188723:
   name: Study Definition Document Version Value Set Terminology
   preferredTerm: CDISC DDF Study Definition Document Version Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Definition Document Version Value Set Terminology
   synonyms:
@@ -644,7 +644,7 @@ C188724:
   name: Organization Type Value Set Terminology
   preferredTerm: CDISC DDF Organization Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Organization Type Value Set Terminology
   synonyms:
@@ -706,7 +706,7 @@ C188725:
   name: Objective Level Value Set Terminology
   preferredTerm: CDISC DDF Objective Level Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Objective Level Value Set Terminology
   synonyms:
@@ -724,7 +724,7 @@ C188725:
     definition: The main scientific question(s) the study is designed to answer. (CDISC
       Glossary)
     preferredTerm: Trial Primary Objective
-    submissionValue: Study Primary Objective
+    submissionValue: Primary Objective
     synonyms:
     - Study Primary Objective
     - Trial Primary Objective
@@ -732,7 +732,7 @@ C188725:
     definition: The supportive or ancillary scientific question(s) the study is designed
       to answer. (CDISC Glossary)
     preferredTerm: Trial Secondary Objective
-    submissionValue: Study Secondary Objective
+    submissionValue: Secondary Objective
     synonyms:
     - Study Secondary Objective
     - Trial Secondary Objective
@@ -743,7 +743,7 @@ C188726:
   name: Endpoint Level Value Set Terminology
   preferredTerm: CDISC DDF Endpoint Level Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Endpoint Level Value Set Terminology
   synonyms:
@@ -775,7 +775,7 @@ C188727:
   name: Study Arm Data Origin Type Value Set Terminology
   preferredTerm: CDISC DDF Study Arm Data Origin Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Arm Data Origin Type Value Set Terminology
   synonyms:
@@ -815,7 +815,7 @@ C188728:
   name: Encounter Type Value Set Terminology
   preferredTerm: CDISC DDF Encounter Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Encounter Type Value Set Terminology
   synonyms:
@@ -833,7 +833,7 @@ C201264:
   name: Timing Type Value Set Terminology
   preferredTerm: CDISC DDF Timing Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Timing Type Value Set Terminology
   synonyms:
@@ -861,7 +861,7 @@ C201265:
   name: Timing Relative To From Value Set Terminology
   preferredTerm: CDISC DDF Timing Relative To From Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Timing Relative To From Value Set Terminology
   synonyms:
@@ -894,7 +894,7 @@ C207412:
   name: Geographic Scope Type Value Set Terminology
   preferredTerm: CDISC DDF Geographic Scope Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Geographic Scope Type Value Set Terminology
   synonyms:
@@ -921,7 +921,7 @@ C207413:
   name: Governance Date Type Value Set Terminology
   preferredTerm: CDISC DDF Governance Date Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Governance Date Type Value Set Terminology
   synonyms:
@@ -949,7 +949,7 @@ C207415:
   name: Study Amendment Reason Code Value Set Terminology
   preferredTerm: CDISC DDF Study Amendment Reason Code Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Amendment Reason Code Value Set Terminology
   synonyms:
@@ -1043,7 +1043,7 @@ C207416:
   name: Study Design Characteristics Value Set Terminology
   preferredTerm: CDISC DDF Study Design Characteristics Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Design Characteristics Value Set Terminology
   synonyms:
@@ -1091,9 +1091,10 @@ C207416:
     preferredTerm: Stratification
     submissionValue: Stratification
   - conceptId: C147145
-    definition: A type of block randomization in which participants are stratified
-      into groups based on prognostic variables and then randomized into balanced
-      treatment groups.
+    definition: The process of grouping trial participants into strata according to
+      important prognostic factors and then assigning participants within each stratum
+      to different treatment or control groups using an element of chance and in order
+      to reduce bias.
     preferredTerm: Stratified Randomization
     submissionValue: Stratified Randomisation
 C207417:
@@ -1103,7 +1104,7 @@ C207417:
   name: Study Intervention Role Value Set Terminology
   preferredTerm: CDISC DDF Study Intervention Role Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Intervention Role Value Set Terminology
   synonyms:
@@ -1140,7 +1141,7 @@ C207417:
     preferredTerm: Challenge Agent
     submissionValue: Challenge Agent
   - conceptId: C18020
-    definition: Any procedure or test used to diagnose a disease or disorder.
+    definition: Any procedure or test to diagnose a disease or disorder.
     preferredTerm: Diagnostic Procedure
     submissionValue: Diagnostic
   - conceptId: C41161
@@ -1178,7 +1179,7 @@ C207418:
   name: Product Designation Value Set Terminology
   preferredTerm: CDISC DDF Product Designation Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Product Designation Value Set Terminology
   synonyms:
@@ -1206,7 +1207,7 @@ C207419:
   name: Study Title Type Value Set Terminology
   preferredTerm: CDISC DDF Study Title Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Title Type Value Set Terminology
   synonyms:
@@ -1247,7 +1248,7 @@ C215477:
   name: Study Definition Document Type Value Set Terminology
   preferredTerm: CDISC DDF Study Definition Document Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Definition Document Type Value Set Terminology
   synonyms:
@@ -1266,7 +1267,7 @@ C215478:
   name: Reference Identifier Type Value Set Terminology
   preferredTerm: CDISC DDF Reference Identifier Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Reference Identifier Type Value Set Terminology
   synonyms:
@@ -1297,7 +1298,7 @@ C215479:
   name: Administrable Product Property Type Value Set Terminology
   preferredTerm: CDISC DDF Administrable Product Property Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Administrable Product Property Type Value Set Terminology
   synonyms:
@@ -1317,7 +1318,7 @@ C215480:
   name: Study Role Code Value Set Terminology
   preferredTerm: CDISC DDF Study Role Code Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Role Code Value Set Terminology
   synonyms:
@@ -1385,8 +1386,10 @@ C215480:
     preferredTerm: Independent Data Monitoring Committee
     submissionValue: Independent Data Monitoring Committee
   - conceptId: C25936
-    definition: A person responsible for the conduct of the study, ensuring adherence
-      to the protocol and good clinical practices. (CDISC Glossary)
+    definition: A person responsible for the conduct of the clinical trial at a trial
+      site. If a trial is conducted by a team of individuals at the trial site, the
+      investigator is the responsible leader of the team and may be called the principal
+      investigator. [ICH E6]
     preferredTerm: Investigator
     submissionValue: Investigator
   - conceptId: C37984
@@ -1475,7 +1478,7 @@ C215481:
   name: Study Amendment Impact Type Value Set Terminology
   preferredTerm: CDISC DDF Study Amendment Impact Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Study Amendment Impact Type Value Set Terminology
   synonyms:
@@ -1514,7 +1517,7 @@ C215483:
   name: Administrable Product Sourcing Value Set Terminology
   preferredTerm: CDISC DDF Administrable Product Sourcing Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Administrable Product Sourcing Value Set Terminology
   synonyms:
@@ -1536,7 +1539,7 @@ C215484:
   name: Medical Device Identifier Type Value Set Terminology
   preferredTerm: CDISC DDF Medical Device Identifier Type Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Medical Device Identifier Type Value Set Terminology
   synonyms:
@@ -1584,7 +1587,7 @@ C215485:
   name: Product Organization Role Code Value Set Terminology
   preferredTerm: CDISC DDF Product Organization Role Code Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Product Organization Role Code Value Set Terminology
   synonyms:
@@ -1610,7 +1613,7 @@ C215486:
   name: Observational Study Design Subtype Value Set Terminology
   preferredTerm: CDISC DDF Observational Study Design Subtype Value Set Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: ddfct
   submissionValue: Observational Study Design Subtype Value Set Terminology
   synonyms:
@@ -1667,7 +1670,7 @@ C66726:
   name: Dosage Form
   preferredTerm: CDISC SDTM Dosage Form Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: FRM
   synonyms:
@@ -2887,7 +2890,7 @@ C66728:
   name: Relation to Reference Period
   preferredTerm: CDISC SDTM Relation to Reference Period Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: STENRF
   synonyms:
@@ -2941,7 +2944,7 @@ C66729:
   name: Route of Administration Response
   preferredTerm: CDISC SDTM Route of Administration Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: ROUTE
   synonyms:
@@ -3205,6 +3208,10 @@ C66729:
       the brain and spinal cord). (FDA)
     preferredTerm: Intrameningeal Route of Administration
     submissionValue: INTRAMENINGEAL
+  - conceptId: C188193
+    definition: Administration within the wall of a cavity, organ, or blood vessel.
+    preferredTerm: Intramural Route of Administration
+    submissionValue: INTRAMURAL
   - conceptId: C28161
     definition: Administration within a muscle. (FDA)
     preferredTerm: Intramuscular Route of Administration
@@ -3583,7 +3590,7 @@ C66732:
   name: Sex of Participants Response
   preferredTerm: CDISC SDTM Sex of Study Group Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: SEXPOP
   synonyms:
@@ -3620,7 +3627,7 @@ C66733:
   name: Size Response
   preferredTerm: CDISC SDTM Size Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: SIZE
   synonyms:
@@ -3649,7 +3656,7 @@ C66735:
   name: Trial Blinding Schema Response
   preferredTerm: CDISC SDTM Trial Blinding Schema Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TBLIND
   synonyms:
@@ -3697,7 +3704,7 @@ C66736:
   name: Trial Intent Type Response
   preferredTerm: CDISC SDTM Trial Indication Type Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TINDTP
   synonyms:
@@ -3780,7 +3787,7 @@ C66737:
   name: Trial Phase Response
   preferredTerm: CDISC SDTM Trial Phase Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TPHASE
   synonyms:
@@ -3974,7 +3981,7 @@ C66739:
   name: Trial Type Response
   preferredTerm: CDISC SDTM Trial Type Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: TTYPE
   synonyms:
@@ -4165,7 +4172,7 @@ C66742:
   name: No Yes Response
   preferredTerm: CDISC SDTM Yes No Unknown or Not Applicable Response Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: NY
   synonyms:
@@ -4206,7 +4213,7 @@ C66770:
   name: Units for Vital Signs Results
   preferredTerm: CDISC SDTM Unit for Vital Sign Result Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: VSRESU
   synonyms:
@@ -4442,7 +4449,7 @@ C66781:
   name: Age Unit
   preferredTerm: CDISC SDTM Age Unit Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: AGEU
   synonyms:
@@ -4489,7 +4496,7 @@ C66797:
   name: Category of Inclusion/Exclusion
   preferredTerm: CDISC SDTM Category for Inclusion And Or Exclusion Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: IECAT
   synonyms:
@@ -4512,7 +4519,7 @@ C71113:
   name: Frequency
   preferredTerm: CDISC SDTM Frequency Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: FREQ
   synonyms:
@@ -4724,6 +4731,10 @@ C71113:
     synonyms:
     - Every 2 weeks
     - Q2S
+  - conceptId: C228253
+    definition: Every two years.
+    preferredTerm: Every Two Years
+    submissionValue: EVERY 2 YEARS
   - conceptId: C64535
     definition: Every three weeks. (NCI)
     preferredTerm: Every Three Weeks
@@ -4764,6 +4775,10 @@ C71113:
     synonyms:
     - Every 6 Weeks
     - Q6S
+  - conceptId: C228254
+    definition: Every six years.
+    preferredTerm: Every Six Years
+    submissionValue: EVERY 6 YEARS
   - conceptId: C116149
     definition: Every seven weeks.
     preferredTerm: Every Seven Weeks
@@ -4771,6 +4786,10 @@ C71113:
     synonyms:
     - Every 7 weeks
     - Q7S
+  - conceptId: C228255
+    definition: Every seven years.
+    preferredTerm: Every Seven Years
+    submissionValue: EVERY 7 YEARS
   - conceptId: C103389
     definition: Every eight weeks. (NCI)
     preferredTerm: Every Eight Weeks
@@ -5133,7 +5152,7 @@ C71148:
   name: Position
   preferredTerm: CDISC SDTM Body Position Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: POSITION
   synonyms:
@@ -5258,7 +5277,7 @@ C71620:
   name: Unit
   preferredTerm: CDISC SDTM Unit of Measure Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: UNIT
   synonyms:
@@ -6496,15 +6515,15 @@ C71620:
     - Immunoglobin A Phosphatidylserine Units/mL
     - Phosphatidylserine IgA Antibody Unit/mL
   - conceptId: C75765
-    definition: A unit based on or subject to individual judgment, preference, or
-      predetermined reference. (NCI)
+    definition: A unit based on or subject to individual judgment, preference, local
+      practice, or instrument-defined reference.
     preferredTerm: Arbitrary Unit
     submissionValue: Arbitrary U
     synonyms:
     - AU
   - conceptId: C191361
-    definition: A unit based on or subject to individual judgment, preference, or
-      predetermined reference per unit of volume equal to one milliliter.
+    definition: A unit based on or subject to individual judgment, preference, local
+      practice, or instrument-defined reference per unit of volume equal to one milliliter.
     preferredTerm: Arbitrary Unit per Milliliter
     submissionValue: Arbitrary U/mL
     synonyms:
@@ -10890,7 +10909,8 @@ C71620:
     submissionValue: RATIO
   - conceptId: C209707
     definition: An arbitrary unit of measure that is expressed in relation to a test-specific
-      internal standard; it is dependent on instrument and measurement parameters.
+      internal standard or predetermined reference; it is dependent on instrument
+      and measurement parameters.
     preferredTerm: Relative Unit
     submissionValue: RELATIVE U
     synonyms:
@@ -10898,8 +10918,8 @@ C71620:
     - RU
   - conceptId: C209708
     definition: An arbitrary unit of measure that is expressed in relation to a test-specific
-      internal standard per unit of volume equal to one milliliter; it is dependent
-      on instrument and measurement parameters.
+      internal standard or predetermined reference per unit of volume equal to one
+      milliliter; it is dependent on instrument and measurement parameters.
     preferredTerm: Relative Unit per Milliliter
     submissionValue: RELATIVE U/mL
     synonyms:
@@ -12115,7 +12135,7 @@ C74456:
   name: Anatomical Location
   preferredTerm: CDISC SDTM Anatomical Location Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: LOC
   synonyms:
@@ -12305,6 +12325,8 @@ C74456:
       adrenal cortex and the inner adrenal medulla in mammals.
     preferredTerm: Adrenal Gland
     submissionValue: ADRENAL GLAND
+    synonyms:
+    - Adrenal Gland
   - conceptId: C129430
     definition: The bony process of the sphenoid bone, extending from the side of
       the body of the sphenoid and curving upward, laterally, and backward.
@@ -12499,11 +12521,15 @@ C74456:
       squamous epithelium.
     preferredTerm: Anus
     submissionValue: ANUS
+    synonyms:
+    - Anus
   - conceptId: C12669
     definition: The major artery of the body; it arises from the left ventricle of
       the heart and terminally bifurcates into the common iliac arteries.
     preferredTerm: Aorta
     submissionValue: AORTA
+    synonyms:
+    - Aorta
   - conceptId: C32123
     definition: The curved segment of the aorta between the ascending and the descending
       segments.
@@ -12525,6 +12551,8 @@ C74456:
     definition: A cardiac valve located between the left ventricle and the aorta.
     preferredTerm: Aortic Valve
     submissionValue: AORTIC VALVE
+    synonyms:
+    - Aortic Valve
   - conceptId: C127638
     definition: The cusp of the aortic valve that overlies the left coronary ostium.
     preferredTerm: Left Coronary Cusp of the Aortic Valve
@@ -12576,6 +12604,8 @@ C74456:
     definition: A pouch-like tissue attached to the cecum, which may exist as a diverticulum.
     preferredTerm: Appendix
     submissionValue: APPENDIX
+    synonyms:
+    - Appendix
   - conceptId: C13190
     definition: The watery fluid which is present in the anterior and posterior chambers
       of the eye. (NCI)
@@ -12694,6 +12724,8 @@ C74456:
       nucleus accumbens, substantia nigra and subthalamic nucleus.
     preferredTerm: Basal Ganglia
     submissionValue: BASAL GANGLIA
+    synonyms:
+    - Basal Ganglia
   - conceptId: C12228
     definition: The posterior one third of the tongue behind the terminal sulcus that
       forms the anterior aspect of the oro-pharynx.
@@ -12730,6 +12762,8 @@ C74456:
       elbow joint and, in some species, also functions in supination of the antebrachium.
     preferredTerm: Biceps Brachii
     submissionValue: BICEPS BRACHII MUSCLE
+    synonyms:
+    - Biceps Brachii
   - conceptId: C214698
     definition: The tendons that attach the biceps brachii muscle superiorly to the
       caricoid process and glenoid fossa of the scapula, and inferiorly to the radius
@@ -12742,6 +12776,8 @@ C74456:
       joint.
     preferredTerm: Biceps Femoris
     submissionValue: BICEPS FEMORIS MUSCLE
+    synonyms:
+    - Biceps Femoris
   - conceptId: C221582
     definition: The long head of the biceps femoris muscle that is located medially
       and crosses both the hip and knee joints.
@@ -12757,6 +12793,8 @@ C74456:
       including hepatic, cystic, and common bile duct.
     preferredTerm: Bile Duct
     submissionValue: BILE DUCT
+    synonyms:
+    - Bile Duct
   - conceptId: C12678
     definition: The duct system that transports bile from its origination by hepatocytes
       in the liver to the small intestine. It is comprised of the common bile duct
@@ -12821,6 +12859,8 @@ C74456:
       venules, and veins. (NCI)
     preferredTerm: Blood Vessel
     submissionValue: BLOOD VESSEL
+    synonyms:
+    - Blood Vessel
   - conceptId: C12434
     definition: A liquid tissue with the primary function of transporting oxygen and
       carbon dioxide. It supplies the tissues with nutrients, removes waste products,
@@ -12997,6 +13037,8 @@ C74456:
       and aglandular.
     preferredTerm: Bronchiole
     submissionValue: BRONCHIOLE
+    synonyms:
+    - Bronchiolus
   - conceptId: C12683
     definition: Tubular structure in continuation with the trachea, serving as an
       air passage.
@@ -13019,6 +13061,8 @@ C74456:
     definition: The part of the conjunctiva that covers the eyeball.
     preferredTerm: Bulbar Conjunctiva
     submissionValue: BULBAR CONJUNCTIVA
+    synonyms:
+    - Bulbar Conjunctiva
   - conceptId: C89806
     definition: Either of the fleshy mounds in the rear pelvic area of the human body
       formed by the gluteal muscles.
@@ -13276,6 +13320,8 @@ C74456:
       the colon.
     preferredTerm: Cecum
     submissionValue: CECUM
+    synonyms:
+    - Cecum
   - conceptId: C52846
     definition: An artery of the abdomen; in general it arises from the abdominal
       aorta below the diaphragm and branches to form the left gastric artery, common
@@ -13322,6 +13368,8 @@ C74456:
       cerebellar folia.
     preferredTerm: Cerebellum
     submissionValue: CEREBELLUM
+    synonyms:
+    - Cerebellum
   - conceptId: C12691
     definition: Any artery supplying the cerebral cortex.
     preferredTerm: Cerebral Artery
@@ -13363,6 +13411,8 @@ C74456:
       and occipital lobes and extending through the thalamus.
     preferredTerm: Cerebral Hemisphere
     submissionValue: CEREBRUM
+    synonyms:
+    - Cerebrum
   - conceptId: C202889
     definition: Cervical lymph nodes located in the upper jugular group above the
       level of the hyoid bone.
@@ -13396,6 +13446,8 @@ C74456:
     definition: Lymph node(s) in the cervical region, or neck.
     preferredTerm: Cervical Lymph Node
     submissionValue: CERVICAL LYMPH NODE
+    synonyms:
+    - Cervical Lymph Node
   - conceptId: C69313
     definition: The set of vertebrae immediately caudal to the skull.
     preferredTerm: Cervical Spine
@@ -13456,11 +13508,15 @@ C74456:
       of the brain.
     preferredTerm: Choroid Plexus
     submissionValue: CHOROID PLEXUS
+    synonyms:
+    - Choroid Plexus
   - conceptId: C12344
     definition: A blood vessel-containing membrane of the eye that lies between the
       retina and the sclera. (NCI)
     preferredTerm: Choroid
     submissionValue: CHOROID
+    synonyms:
+    - Choroid
   - conceptId: C12345
     definition: Circumferential tissue located behind the iris and composed of muscle
       and epithelium.
@@ -13492,6 +13548,12 @@ C74456:
       of keratin.
     preferredTerm: Claw
     submissionValue: CLAW
+  - conceptId: C32590
+    definition: A fold of skin covering the tip of the clitoris.
+    preferredTerm: Female Prepuce
+    submissionValue: CLITORAL HOOD
+    synonyms:
+    - Female Prepuce
   - conceptId: C12308
     definition: The erectile tissue in the vulva. It is composed of the corpora cavernosa
       and the glans clitoris.
@@ -13530,6 +13592,8 @@ C74456:
       small intestine in animals that don't have a cecum) to the rectum.
     preferredTerm: Colon
     submissionValue: COLON
+    synonyms:
+    - Colon
   - conceptId: C12265
     definition: The first part of the colon (large intestine) that starts in the right
       lower quadrant of the abdomen and ends at the transverse colon in the right
@@ -13642,6 +13706,8 @@ C74456:
       is continuous with the sclera.
     preferredTerm: Cornea
     submissionValue: CORNEA
+    synonyms:
+    - Cornea
   - conceptId: C12707
     definition: The endothelial layer of the cornea.
     preferredTerm: Corneal Endothelium
@@ -13654,11 +13720,24 @@ C74456:
     definition: The stromal layer of the cornea.
     preferredTerm: Corneal Stroma
     submissionValue: CORNEAL STROMA
+  - conceptId: C12823
+    definition: The transitional zone where the cornea becomes continuous with the
+      sclera.
+    preferredTerm: Corneoscleral Limbus
+    submissionValue: CORNEOSCLERAL LIMBUS
+    synonyms:
+    - Limbus of the Eye
+  - conceptId: C228294
+    definition: The groove between the glans and shaft of the penis. (NCI)
+    preferredTerm: Coronal Sulcus
+    submissionValue: CORONAL SULCUS
   - conceptId: C12843
     definition: One of the arteries of the heart; in general it arises from the aortic
       root and supplies the myocardium.
     preferredTerm: Coronary Artery
     submissionValue: CORONARY ARTERY
+    synonyms:
+    - Coronary Artery
   - conceptId: C32089
     definition: A left coronary artery branch that descends on the anterior portion
       of the heart through the anterior interventricular groove. (NCI)
@@ -13699,6 +13778,8 @@ C74456:
       right cerebral hemispheres.
     preferredTerm: Corpus Callosum
     submissionValue: CORPUS CALLOSUM
+    synonyms:
+    - Corpus Callosum
   - conceptId: C32216
     definition: An area within the corpus callosum between the genu (anterior region)
       and the splenium (posterior region).
@@ -13767,6 +13848,8 @@ C74456:
     definition: Any of the 12 paired nerves that originate in the brain stem. (NCI)
     preferredTerm: Cranial Nerve
     submissionValue: CRANIAL NERVE
+    synonyms:
+    - Cranial Nerve
   - conceptId: C32414
     definition: A bone on the lateral side of the tarsus between the calcaneus and
       the fourth and fifth metatarsal bones. (NCI)
@@ -14000,6 +14083,8 @@ C74456:
     definition: The portion of the small intestine between the stomach and jejunum.
     preferredTerm: Duodenum
     submissionValue: DUODENUM
+    synonyms:
+    - Duodenum
   - conceptId: C32488
     definition: The outermost, toughest, and most fibrous of the three membranes (meninges)
       that surround and protect the brain and spinal cord. (NCI)
@@ -14366,6 +14451,8 @@ C74456:
       the iris and lens. (Cline et al., Dictionary of Visual Science, 4th ed, p109)
     preferredTerm: Anterior Chamber of the Eye
     submissionValue: EYE, ANTERIOR CHAMBER
+    synonyms:
+    - Anterior Chamber of the Eye
   - conceptId: C12668
     definition: The front part of the eye, which is posteriorly bordered by posterior
       surfaces of the posterior lens capsule, lens zonules, and ciliary body; it includes
@@ -14474,6 +14561,8 @@ C74456:
       artery distal to the inguinal ligment and continues as the popliteal artery.
     preferredTerm: Femoral Artery
     submissionValue: FEMORAL ARTERY
+    synonyms:
+    - Femoral Artery
   - conceptId: C114186
     definition: The rounded bony projection at the distal end of the femur.
     preferredTerm: Femoral Condyle
@@ -14501,6 +14590,8 @@ C74456:
       and drains into the external iliac vein.
     preferredTerm: Femoral Vein
     submissionValue: FEMORAL VEIN
+    synonyms:
+    - Femoral Vein
   - conceptId: C116167
     definition: The segment of the blood vessels that includes the popliteal artery
       and its origin from the femoral artery.
@@ -14860,6 +14951,9 @@ C74456:
     definition: The region of the stomach adjacent to the esophogastric junction.
     preferredTerm: Gastric Cardia
     submissionValue: GASTRIC CARDIA
+    synonyms:
+    - Cardia
+    - Gastric Cardia
   - conceptId: C154773
     definition: Lymph node(s) located between the two layers of the greater omentum,
       either superiorly along the cardiac half of the lesser curvature of the stomach
@@ -15204,6 +15298,8 @@ C74456:
     definition: The part of the roof of the mouth supported by bone.
     preferredTerm: Hard Palate
     submissionValue: HARD PALATE
+    synonyms:
+    - Hard Palate
   - conceptId: C12418
     definition: The area of the body comprising the skull, facial bones and the cervical
       vertebrae, sinuses, orbits, salivary glands, oral cavity, oropharynx, larynx,
@@ -15274,6 +15370,8 @@ C74456:
       valve into the left ventricle.
     preferredTerm: Left Atrium
     submissionValue: HEART, LEFT ATRIUM
+    synonyms:
+    - Left Atrium
   - conceptId: C12871
     definition: The larger chamber on the left side of the heart, which receives oxygenated
       blood from the left atrium and pumps it through the aortic valve into the aorta.
@@ -15322,6 +15420,8 @@ C74456:
       apical, basal wall; and excluding the interventricular septum.
     preferredTerm: Left Ventricular Wall
     submissionValue: HEART, LEFT VENTRICULAR WALL
+    synonyms:
+    - Left Ventricular Wall
   - conceptId: C127646
     definition: A small muscular pouch located in the wall of the right atrium.
     preferredTerm: Right Atrial Appendage
@@ -15332,6 +15432,8 @@ C74456:
       valve into the right ventricle.
     preferredTerm: Right Atrium
     submissionValue: HEART, RIGHT ATRIUM
+    synonyms:
+    - Right Atrium
   - conceptId: C12870
     definition: The larger chamber on the right side of the heart, which receives
       deoxygenated blood from the right atrium and pumps it through the pulmonic valve
@@ -15486,6 +15588,8 @@ C74456:
       limbic system.
     preferredTerm: Hippocampus
     submissionValue: HIPPOCAMPUS
+    synonyms:
+    - Hippocampus
   - conceptId: C114187
     definition: The bone prominence at the distal end of the humerus to which ligaments
       and tendons of the joints are attached.
@@ -15528,6 +15632,8 @@ C74456:
       underneath the thalamus.
     preferredTerm: Hypothalamus
     submissionValue: HYPOTHALAMUS
+    synonyms:
+    - Hypothalamus
   - conceptId: C178001
     definition: The segment of the gastrointestinal tract where the terminal ileum
       transitions to the cecum, and where the ileocecal sphincter regulates the movement
@@ -15554,6 +15660,8 @@ C74456:
     definition: The portion of the small intestine between the jejunum and large intestine.
     preferredTerm: Ileum
     submissionValue: ILEUM
+    synonyms:
+    - Ileum
   - conceptId: C33757
     definition: The most distal section of the ileum that is continuous with the cecum.
       (NCI)
@@ -15607,6 +15715,8 @@ C74456:
     definition: A tooth between the canines in either jaw.
     preferredTerm: Incisor
     submissionValue: INCISOR
+    synonyms:
+    - Incisor
   - conceptId: C32770
     definition: One of the three bones comprising the middle ear. This anvil-shaped
       bone is positioned between the malleus and the stapes. (NCI)
@@ -15885,6 +15995,8 @@ C74456:
       posterior chamber.
     preferredTerm: Iris
     submissionValue: IRIS
+    synonyms:
+    - Iris
   - conceptId: C105446
     definition: The bony prominence of the lower part of the ischium. (NCI)
     preferredTerm: Ischial Tuberosity
@@ -15910,6 +16022,8 @@ C74456:
     definition: The portion of the small intestine between the duodenum and ileum.
     preferredTerm: Jejunum
     submissionValue: JEJUNUM
+    synonyms:
+    - Jejunum
   - conceptId: C13044
     definition: The connection point between two bones or skeletal elements. The joint
       may be fixed or movable. (NCI)
@@ -16089,6 +16203,16 @@ C74456:
       lumbar vertebra arises from below the 5th lumbar vertebra.
     preferredTerm: Extra Lumbar Vertebra
     submissionValue: L6 VERTEBRA
+  - conceptId: C12306
+    definition: One of the two longitudinal folds of skin that form the lateral boundary
+      of the vulva.
+    preferredTerm: Labium Majus
+    submissionValue: LABIUM MAJUS
+  - conceptId: C12307
+    definition: One of the two longitudinal folds of skin located between the labia
+      majora.
+    preferredTerm: Labium Minus
+    submissionValue: LABIUM MINUS
   - conceptId: C32906
     definition: A small rectangular thin plate forming part of the medial orbit wall.
       It is located posterior to the frontal process of the maxilla and articulates
@@ -16551,6 +16675,7 @@ C74456:
     preferredTerm: Caudate Lobe
     submissionValue: LIVER, CAUDATE LOBE
     synonyms:
+    - Caudate Lobe of the Liver
     - Couinaud Segment I
   - conceptId: C79733
     definition: The lateral segment of the left lobe of the liver, located to the
@@ -16896,6 +17021,8 @@ C74456:
       are composed of lobules, alveolar ducts and alveoli.
     preferredTerm: Mammary Gland
     submissionValue: MAMMARY GLAND
+    synonyms:
+    - Mammary Gland
   - conceptId: C12290
     definition: The lower jaw bone holding the lower teeth. (NCI)
     preferredTerm: Mandible
@@ -16922,6 +17049,8 @@ C74456:
     definition: The upper jaw bone holding the upper teeth.
     preferredTerm: Maxilla
     submissionValue: MAXILLA
+    synonyms:
+    - Maxilla
   - conceptId: C12275
     definition: 'A pyramidal-shaped, thin-walled, air-filled cavity located in the
       maxilla. It is lined by mucus membrane and periosteum (mucoperiosteum) which
@@ -16964,6 +17093,8 @@ C74456:
       and the skin on the palmar aspect of the carpus, metacarpus and digits.
     preferredTerm: Median Nerve
     submissionValue: MEDIAN NERVE
+    synonyms:
+    - Median Nerve
   - conceptId: C103417
     definition: A lymph node located in the median or lower region of the neck. (NCI)
     preferredTerm: Median Or Lower Cervical Lymph Node
@@ -16972,6 +17103,8 @@ C74456:
     definition: Lymph node(s) in the mediastinal region.
     preferredTerm: Mediastinal Lymph Node
     submissionValue: MEDIASTINAL LYMPH NODE
+    synonyms:
+    - Mediastinal Lymph Node
   - conceptId: C164004
     definition: The soft tissue of the mediastinum.
     preferredTerm: Mediastinal Soft Tissue
@@ -17015,6 +17148,8 @@ C74456:
       cord.
     preferredTerm: Medulla Oblongata
     submissionValue: MEDULLA OBLONGATA
+    synonyms:
+    - Medulla Oblongata
   - conceptId: C12348
     definition: Any one of three membranes that surround the brain and spinal cord.
       (NCI)
@@ -17035,6 +17170,8 @@ C74456:
     definition: Lymph node(s) in or adjacent to the mesentery.
     preferredTerm: Mesenteric Lymph Node
     submissionValue: MESENTERIC LYMPH NODE
+    synonyms:
+    - Mesenteric Lymph Node
   - conceptId: C53055
     definition: A vein of the abdomen; in general it arises from the intestines and
       pancreas, combines with the splenic vein, and drains into the portal vein.
@@ -17091,6 +17228,8 @@ C74456:
     definition: Any of the bones between the carpus and the phalanges.
     preferredTerm: Metacarpal Bone
     submissionValue: METACARPAL BONE
+    synonyms:
+    - Metacarpus
   - conceptId: C102316
     definition: A condyloid synovial joint within the first digit of the hand articulating
       the metacarpal to the proximal phalanx.
@@ -17221,6 +17360,7 @@ C74456:
     submissionValue: MIDBRAIN
     synonyms:
     - Mesencephalon
+    - Midbrain
   - conceptId: C12830
     definition: The larger paired arteries (left and right) that arise from the internal
       carotid artery and that run along the fissure of Sylvius.
@@ -17366,6 +17506,8 @@ C74456:
     definition: The upper respiratory tract extending from the nares to the pharynx.
     preferredTerm: Nasal Cavity
     submissionValue: NASAL CAVITY
+    synonyms:
+    - Nasal Cavity
   - conceptId: C33160
     definition: The thin wall between the two nasal cavities. (NCI)
     preferredTerm: Nasal Septum
@@ -17557,6 +17699,7 @@ C74456:
     preferredTerm: Optic Disc
     submissionValue: OPTIC DISC
     synonyms:
+    - Optic Disk
     - Optic Nerve Head
   - conceptId: C12761
     definition: A cranial nerve extending between the retina and optic chiasma, which
@@ -17658,6 +17801,8 @@ C74456:
     definition: The part of the conjunctiva that covers the inner surface of the eyelid.
     preferredTerm: Palpebral Conjunctiva
     submissionValue: PALPEBRAL CONJUNCTIVA
+    synonyms:
+    - Palpebral Conjunctiva
   - conceptId: C174322
     definition: The elliptical shaped curve of the bottom border of the upper eyelid,
       extending from the medial canthus to the lateral canthus.
@@ -17802,6 +17947,8 @@ C74456:
       that produces parathyroid hormone.
     preferredTerm: Parathyroid Gland
     submissionValue: PARATHYROID GLAND
+    synonyms:
+    - Parathyroid Gland
   - conceptId: C103426
     definition: A lymph node located adjacent to the trachea within the mediastinum.
       (NCI)
@@ -17861,6 +18008,8 @@ C74456:
     definition: The salivary gland located adjacent to the ear.
     preferredTerm: Parotid Gland
     submissionValue: PAROTID GLAND
+    synonyms:
+    - Parotid Gland
   - conceptId: C97341
     definition: A part of the substantia nigra. The pars compacta nerve cells contain
       melanin and are involved in motor control. (NCI)
@@ -17973,6 +18122,8 @@ C74456:
     definition: The body space between the epicardium and the pericardium.
     preferredTerm: Pericardial Cavity
     submissionValue: PERICARDIAL CAVITY
+    synonyms:
+    - Pericardial Cavity
   - conceptId: C117870
     definition: A lymph node located anterior to the pericardium, posterior to the
       xiphoid process, and in the right and left cardiophrenic fat. (NCI)
@@ -18013,6 +18164,8 @@ C74456:
     definition: Lymph node(s) in or adjacent to the pancreas.
     preferredTerm: Pancreatic Lymph Node
     submissionValue: PERIPANCREATIC LYMPH NODE
+    synonyms:
+    - Pancreatic lymph Node
   - conceptId: C12768
     definition: Any nerve outside the brain or spinal cord that connects with peripheral
       receptors or effectors. (NCI)
@@ -18027,10 +18180,14 @@ C74456:
       parietal peritoneum.
     preferredTerm: Peritoneal Cavity
     submissionValue: PERITONEAL CAVITY
+    synonyms:
+    - Peritoneal Cavity
   - conceptId: C77612
     definition: The fluid within the peritoneal cavity.
     preferredTerm: Peritoneal Fluid
     submissionValue: PERITONEAL FLUID
+    synonyms:
+    - Peritoneal Fluid
   - conceptId: C77644
     definition: A lymph node located in the peritoneum.
     preferredTerm: Peritoneal Lymph Node
@@ -18110,6 +18267,7 @@ C74456:
     submissionValue: PINEAL GLAND
     synonyms:
     - Pineal Body
+    - Pineal Gland
   - conceptId: C12855
     definition: The medial bone of the proximal row of carpal bones. (NCI)
     preferredTerm: Pisiform Bone
@@ -18182,6 +18340,8 @@ C74456:
     definition: Lymph node(s) adjacent to the femorotibial joint.
     preferredTerm: Popliteal Lymph Node
     submissionValue: POPLITEAL LYMPH NODE
+    synonyms:
+    - Popliteral Lymph Node
   - conceptId: C33339
     definition: A vein originating from the anterior and posterior tibial veins that
       ascends the popliteal space to drain blood from the calf, knee joint, and thigh.
@@ -18342,6 +18502,8 @@ C74456:
       the prepuce.
     preferredTerm: Preputial Gland
     submissionValue: PREPUTIAL GLAND
+    synonyms:
+    - Preputial Gland
   - conceptId: C154775
     definition: Lymph node(s) located in the mesorectum, between the rectum and the
       sacrum.
@@ -18415,6 +18577,9 @@ C74456:
       in mammals.
     preferredTerm: Prostate Gland
     submissionValue: PROSTATE GLAND
+    synonyms:
+    - Prostate
+    - Prostate Gland
   - conceptId: C13092
     definition: The prostate gland lobe that is located on the lateral side of the
       organ. (NCI)
@@ -18597,6 +18762,8 @@ C74456:
       trunk and branches into the lungs.
     preferredTerm: Pulmonary Artery
     submissionValue: PULMONARY ARTERY BRANCH
+    synonyms:
+    - Pulmonary Artery
   - conceptId: C225654
     definition: A pulmonary lymph node located between the origin of the lobar bronchi.
     preferredTerm: Pulmonary Interlobar Lymph Node
@@ -18633,6 +18800,8 @@ C74456:
       artery.
     preferredTerm: Pulmonary Valve
     submissionValue: PULMONARY VALVE
+    synonyms:
+    - Pulmonary Valve
   - conceptId: C127673
     definition: The cusp of the pulmonic valve that has no attachment to the cardiac
       septum.
@@ -18659,6 +18828,8 @@ C74456:
       heart.
     preferredTerm: Pulmonary Vein
     submissionValue: PULMONARY VEIN
+    synonyms:
+    - Pulmonary Vein
   - conceptId: C33429
     definition: The round opening in the center of the iris in the eye.
     preferredTerm: Pupil
@@ -18682,6 +18853,8 @@ C74456:
     definition: The region of the stomach that connects to the duodenum.
     preferredTerm: Pylorus
     submissionValue: PYLORUS
+    synonyms:
+    - Pylorus
   - conceptId: C142308
     definition: The segments of the corticospinal and corticobulbar tracts that either
       traverse or terminate in the brainstem. (NCI)
@@ -18729,6 +18902,8 @@ C74456:
       and is adjacent to the ulna.
     preferredTerm: Radius Bone
     submissionValue: RADIUS
+    synonyms:
+    - Radius
   - conceptId: C142310
     definition: A condyloid synovial joint within the wrist articulating the radius
       bone to the lunate bone.
@@ -18773,6 +18948,8 @@ C74456:
       of the colon to the anus or anal canal.
     preferredTerm: Rectum
     submissionValue: RECTUM
+    synonyms:
+    - Rectum
   - conceptId: C225659
     definition: The distal one-third of the rectum, which is supplied by the middle
       and inferior rectal arteries.
@@ -18794,6 +18971,8 @@ C74456:
       is extension of the femorotibilal joint.
     preferredTerm: Rectus Femoris
     submissionValue: RECTUS FEMORIS MUSCLE
+    synonyms:
+    - Rectus Femoris
   - conceptId: C49018
     definition: Lymph node(s) that drains the lymph from a region of interest.
     preferredTerm: Regional Lymph Node
@@ -18992,6 +19171,8 @@ C74456:
       toward the median line on the ventral aspect of the trunk.
     preferredTerm: Rib
     submissionValue: RIB
+    synonyms:
+    - Rib
   - conceptId: C102339
     definition: The innermost layer of endothelial cells and connective tissue that
       lines the right atrium.
@@ -19104,11 +19285,15 @@ C74456:
     definition: Any number of exocrine glands that secrete saliva into the oral cavity.
     preferredTerm: Salivary Gland
     submissionValue: SALIVARY GLAND
+    synonyms:
+    - Salivary Gland
   - conceptId: C12234
     definition: The salivary gland located under the tongue in the floor of the oral
       cavity or adjacent to the submandibular salivary gland.
     preferredTerm: Sublingual Salivary Gland
     submissionValue: SALIVARY GLAND, SUBLINGUAL
+    synonyms:
+    - Sublingual Salivary Gland
   - conceptId: C33511
     definition: A vein of the leg/hindlimb; in general it arises from the venous network
       of the leg/hindfoot and drains into the femoral vein.
@@ -19189,6 +19374,8 @@ C74456:
       cornea.
     preferredTerm: Sclera
     submissionValue: SCLERA
+    synonyms:
+    - Sclera
   - conceptId: C12785
     definition: The pouch that encloses the testicles.
     preferredTerm: Scrotum
@@ -19198,6 +19385,8 @@ C74456:
       the hair follicle.
     preferredTerm: Sebaceous Gland
     submissionValue: SEBACEOUS GLAND
+    synonyms:
+    - Sebaceous Gland
   - conceptId: C102344
     definition: The second artery arising from the left anterior descending (LAD)
       artery that supplies the anterolateral wall, when counted from proximal to distal.
@@ -19251,6 +19440,8 @@ C74456:
       tibia; primary function is the extension of the hip.
     preferredTerm: Semitendinosus
     submissionValue: SEMITENDINOSUS MUSCLE
+    synonyms:
+    - Semitendinosus Muscle
   - conceptId: C154777
     definition: The region of the brain that consists of the precentral and postcentral
       gyri and is involved in somatosensory and motor functions.
@@ -19506,6 +19697,8 @@ C74456:
     definition: The part of the roof of the mouth not supported by bone.
     preferredTerm: Soft Palate
     submissionValue: SOFT PALATE
+    synonyms:
+    - Soft Palate
   - conceptId: C12471
     definition: Refers to muscle, fat, fibrous tissue, blood vessels, organ parenchyma,
       or other supporting tissue of the body.
@@ -19522,6 +19715,8 @@ C74456:
       to the calcaneous; primary function is plantarflexion of the foot.
     preferredTerm: Soleus
     submissionValue: SOLEUS MUSCLE
+    synonyms:
+    - Soleus Muscle
   - conceptId: C12790
     definition: The butterfly-shaped bone located at the base of the skull that forms
       the orbit of the eye.
@@ -19566,6 +19761,8 @@ C74456:
       the thoracic spinal cord.
     preferredTerm: Cervical Spinal Cord
     submissionValue: SPINAL CORD, CERVICAL
+    synonyms:
+    - Cervical Spinal Cord
   - conceptId: C116112
     definition: A bony projection arising from the posterior vertebral arch that serves
       for the attachment of muscles and ligaments.
@@ -19766,6 +19963,8 @@ C74456:
       and pars reticulata.
     preferredTerm: Substantia Nigra
     submissionValue: SUBSTANTIA NIGRA
+    synonyms:
+    - Substantia Nigra
   - conceptId: C33653
     definition: The plane synovial joint between the talus and calcaneus bones of
       the foot.
@@ -19896,6 +20095,8 @@ C74456:
       caudal sural nerves, which innervates the skin of the crus, tarsus and metatarsus.
     preferredTerm: Sural Nerve
     submissionValue: SURAL NERVE
+    synonyms:
+    - Sural Nerve
   - conceptId: C186143
     definition: Rigid, fibrous joints between the ossified bones of the skull.
     preferredTerm: Cranial Suture
@@ -19920,6 +20121,7 @@ C74456:
     synonyms:
     - Synovial Membrane
     - Synovial Stratum
+    - Synovium
   - conceptId: C225672
     definition: The area of the skin innervated by the first thoracic spinal nerve,
       covering the medial aspect of the upper arm near the axilla (armpit).
@@ -20191,6 +20393,8 @@ C74456:
       of the third ventricle.
     preferredTerm: Thalamus
     submissionValue: THALAMUS
+    synonyms:
+    - Thalamus
   - conceptId: C33763
     definition: A part of the lower limb, located between hip and knee. (NCI)
     preferredTerm: Thigh
@@ -20245,6 +20449,8 @@ C74456:
     definition: The cavity enclosed by the ribs between the diaphragm and the neck.
     preferredTerm: Thoracic Cavity
     submissionValue: THORACIC CAVITY
+    synonyms:
+    - Thoracic Cavity
   - conceptId: C33769
     definition: Lymph node located in the thoracic cavity. (NCI)
     preferredTerm: Thoracic Lymph Node
@@ -20294,6 +20500,8 @@ C74456:
       thyroxine and other hormones.
     preferredTerm: Thyroid Gland
     submissionValue: THYROID GLAND
+    synonyms:
+    - Thyroid Gland
   - conceptId: C32973
     definition: The cone-like lobe of the thyroid gland that is located in the left
       side of the trachea. (NCI)
@@ -20316,6 +20524,8 @@ C74456:
     definition: The long bone that is medial to the fibula.
     preferredTerm: Tibia
     submissionValue: TIBIA
+    synonyms:
+    - Tibia
   - conceptId: C181455
     definition: A layer of cartilaginous tissue located in the tibia of children and
       adolescents that separates the epiphysis from the metaphysis and is the site
@@ -20471,6 +20681,8 @@ C74456:
       of humeroulnar joint.
     preferredTerm: Triceps Brachii
     submissionValue: TRICEPS BRACHII MUSCLE
+    synonyms:
+    - Triceps Brachii
   - conceptId: C130047
     definition: A fibrous membrane that attaches to, and provides support for, the
       tricuspid valve leaflets.
@@ -20561,6 +20773,8 @@ C74456:
       joint and the carpus, and is adjacent to the radius.
     preferredTerm: Ulna
     submissionValue: ULNA
+    synonyms:
+    - Ulna
   - conceptId: C12839
     definition: An artery of the forearm; in general it arises from the brachial artery
       just below the elbow and forms numerous branches supplying the forearm, wrist
@@ -20724,6 +20938,11 @@ C74456:
     submissionValue: VAGINA
     synonyms:
     - Vagina
+  - conceptId: C228292
+    definition: The external opening of the vagina, which is located within the vulva
+      below the urethral opening.
+    preferredTerm: Vaginal Orifice
+    submissionValue: VAGINAL ORIFICE
   - conceptId: C161377
     definition: The tissue layers that enclose the vaginal canal. (NCI)
     preferredTerm: Vaginal Wall
@@ -20753,6 +20972,8 @@ C74456:
       intermedius; primary function is the extension of the femorotibial joint.
     preferredTerm: Vastus Lateralis
     submissionValue: VASTUS LATERALIS MUSCLE
+    synonyms:
+    - Vastus Lateralus
   - conceptId: C117736
     definition: A muscle in the quadriceps femoris muscle group medial to the vastus
       intermedius; primary function is the extension of the femorotibial joint.
@@ -20769,6 +20990,8 @@ C74456:
       from the body and drain into the right atrium of the heart.
     preferredTerm: Vena Cava
     submissionValue: VENA CAVA
+    synonyms:
+    - Vena Cava
   - conceptId: C12877
     definition: An endothelium-lined passageway or channel that drains venous blood.
     preferredTerm: Venous Sinus
@@ -20792,6 +21015,8 @@ C74456:
     preferredTerm: Vertebral Column
     submissionValue: VERTEBRAL COLUMN
     synonyms:
+    - Spinal Column
+    - Spine
     - Vertebral Column
   - conceptId: C106202
     definition: The area where the ureter joins to the urinary bladder.
@@ -20824,6 +21049,11 @@ C74456:
     submissionValue: VOMER
     synonyms:
     - Vomer
+  - conceptId: C228293
+    definition: The area of the vulva surrounding the vaginal orifice and enclosed
+      by the labia minora.
+    preferredTerm: Vulva Vestibule
+    submissionValue: VULVA VESTIBULE
   - conceptId: C12408
     definition: The external, visible part of the female genitalia surrounding the
       urethral and vaginal opening(s).
@@ -20917,7 +21147,7 @@ C78734:
   name: Specimen Type
   preferredTerm: CDISC SDTM Specimen Type Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: SPECTYPE
   synonyms:
@@ -21397,6 +21627,8 @@ C78734:
     definition: The fluid within the pericardial cavity.
     preferredTerm: Pericardial Effusion
     submissionValue: PERICARDIAL FLUID
+    synonyms:
+    - Pericardial Fluid
   - conceptId: C12954
     definition: A peripheral blood cell with a single nucleus, for example lymphocytes
       and monocytes.
@@ -21415,6 +21647,8 @@ C78734:
     definition: The fluid within the peritoneal cavity.
     preferredTerm: Peritoneal Fluid
     submissionValue: PERITONEAL FLUID
+    synonyms:
+    - Peritoneal Fluid
   - conceptId: C13280
     definition: The liquid secreted by the sweat glands. (NCI)
     preferredTerm: Sweat
@@ -21529,6 +21763,8 @@ C78734:
       skeleton.
     preferredTerm: Skeletal Muscle Tissue
     submissionValue: SKELETAL MUSCLE TISSUE
+    synonyms:
+    - Skeletal Muscle
   - conceptId: C33563
     definition: Tissue composed of three layers, epidermis, dermis and subcutis which
       protect underlying muscles and organs.
@@ -21543,6 +21779,8 @@ C78734:
       organs and blood vessels.
     preferredTerm: Smooth Muscle Tissue
     submissionValue: SMOOTH MUSCLE TISSUE
+    synonyms:
+    - Smooth Muscle
   - conceptId: C12471
     definition: Refers to muscle, fat, fibrous tissue, blood vessels, organ parenchyma,
       or other supporting tissue of the body.
@@ -21696,7 +21934,7 @@ C78735:
   name: Evaluator
   preferredTerm: CDISC SDTM Evaluator Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: EVAL
   synonyms:
@@ -21863,8 +22101,10 @@ C78735:
     preferredTerm: Interviewer
     submissionValue: INTERVIEWER
   - conceptId: C25936
-    definition: A person responsible for the conduct of the study, ensuring adherence
-      to the protocol and good clinical practices. (CDISC Glossary)
+    definition: A person responsible for the conduct of the clinical trial at a trial
+      site. If a trial is conducted by a team of individuals at the trial site, the
+      investigator is the responsible leader of the team and may be called the principal
+      investigator. [ICH E6]
     preferredTerm: Investigator
     submissionValue: INVESTIGATOR
   - conceptId: C132303
@@ -22076,7 +22316,7 @@ C85492:
   name: Method
   preferredTerm: CDISC SDTM Method Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: METHOD
   synonyms:
@@ -22565,6 +22805,8 @@ C85492:
       of focus and so produces higher effective resolution than other microscopy techniques.
     preferredTerm: Confocal Microscopy
     submissionValue: CONFOCAL MICROSCOPY
+    synonyms:
+    - Confocal Laser Microscopy
   - conceptId: C154782
     definition: A microscopy staining method that utilizes the Congo red stain, a
       benzidine derivative dye that stains amyloid and may also be used as a pH indicator.
@@ -22747,6 +22989,12 @@ C85492:
       where a labeled antibody binds the antigen of interest.
     preferredTerm: Direct Enzyme-linked Immunosorbent Assay
     submissionValue: DIRECT ELISA
+  - conceptId: C228302
+    definition: A method for measuring cardiac output by dividing oxygen consumption
+      (measured from expired air) by the difference between arterial oxygen content
+      and mixed venous oxygen content.
+    preferredTerm: Direct Fick Method
+    submissionValue: DIRECT FICK METHOD
   - conceptId: C116154
     definition: A technique used to identify the sequence of individual nucleotides
       in a single strand of DNA fragment template which does not require subcloning
@@ -23104,7 +23352,7 @@ C85492:
     definition: A type of magnetic resonance imaging that uses an inversion recovery
       sequence with a long inversion time to null fluids present in the imaging area,
       improving clarity of the object of interest.
-    preferredTerm: Fluid Attenuated Inversion Recovery
+    preferredTerm: Fluid Attenuated Inversion Recovery MRI
     submissionValue: FLUID ATTENUATED INVERSION RECOVERY MRI
     synonyms:
     - FLAIR MRI
@@ -23463,10 +23711,19 @@ C85492:
     synonyms:
     - Immunohistochemistry
   - conceptId: C158249
-    definition: A DNA sequencing technique in which the full array of genes associated
-      with immune cell markers are sequenced.
+    definition: A next generation sequencing technique in which the genes associated
+      with immune cell markers are sequenced using techniques with high, comprehensive
+      read depth.
     preferredTerm: Immune Repertoire Deep Sequencing
     submissionValue: IMMUNE REPERTOIRE DEEP SEQUENCING
+  - conceptId: C228301
+    definition: A next generation sequencing technique in which the genes associated
+      with immune cell markers are sequenced.
+    preferredTerm: Immune Repertoire Sequencing
+    submissionValue: IMMUNE REPERTOIRE SEQUENCING
+    synonyms:
+    - Immune Repertoire Sequencing
+    - IR-Seq
   - conceptId: C225694
     definition: A next generation sequencing technique in which specific genes associated
       with immune cell markers are targeted.
@@ -23611,6 +23868,14 @@ C85492:
       antibody binds to the primary antibody.
     preferredTerm: Indirect Enzyme-linked Immunosorbent Assay
     submissionValue: INDIRECT ELISA
+  - conceptId: C228303
+    definition: A method for estimating cardiac output by dividing an estimate of
+      oxygen consumption (usually based on body surface area and age) by the difference
+      between arterial and venous blood oxygen content, which is calculated using
+      arterial blood gas oxygen saturation, central venous sampling for oxygen content,
+      and hemoglobin oxygen-carrying capacity.
+    preferredTerm: Indirect Fick Method
+    submissionValue: INDIRECT FICK METHOD
   - conceptId: C176332
     definition: A fluorescent antibody technique in which a secondary fluorophore-conjugated
       antibody is used to detect a primary, unconjugated antibody directed against
@@ -23869,9 +24134,8 @@ C85492:
     preferredTerm: Ligand Binding Assay
     submissionValue: LIGAND BINDING ASSAY
   - conceptId: C17995
-    definition: A form of microscopy that involves passing light transmitted through
-      or reflected from the subject through a series of lenses to be detected directly
-      by the eye, imaged on a photographic plate, or captured digitally.
+    definition: Any form of microscopy that involves passing light transmitted through
+      or reflected from the specimen through a series of lenses.
     preferredTerm: Light Microscopy
     submissionValue: LIGHT MICROSCOPY
   - conceptId: C20059
@@ -24413,7 +24677,7 @@ C85492:
   - conceptId: C16810
     definition: A type of spectroscopy that detects and measures the resonant spectra
       of molecular species in a tissue or sample.
-    preferredTerm: Magnetic Resonance Spectroscopy
+    preferredTerm: Nuclear Magnetic Resonance Spectroscopy
     submissionValue: NUCLEAR MAGNETIC RESONANCE SPECTROSCOPY
   - conceptId: C127514
     definition: Any type of imaging method that uses radioactive materials.
@@ -25777,13 +26041,12 @@ C85492:
 C96785:
   conceptId: C96785
   definition: Terminology for oncology studies relevant to the result of response
-    to treatment or therapy assessment within the disease response and clinical classification
-    domain.
+    to treatment or therapy assessment within the disease response domain.
   extensible: 'true'
   name: Oncology Response Assessment Result
   preferredTerm: CDISC SDTM Tumor Response Result Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: ONCRSR
   synonyms:
@@ -25838,37 +26101,39 @@ C96785:
     synonyms:
     - Complete Metabolic Response
   - conceptId: C116833
-    definition: Central nervous system status defined as puncture nontraumatic without
-      leukemic blasts after cytocentrifugation. (Smith M, Arthur D, Camitta B, Carroll
-      AJ, Crist W, Gaynon P, Gelber R, Heerema N, Korn EL, Link M, Murphy S, Pui CH,
-      Pullen J, Reamon G, Sallan SE, Sather H, Shuster J, Simon R, Trigg M, Tubergen
-      D, Uckun F, Ungerleider R. Uniform approach to risk classification and treatment
-      assignment for children with acute lymphoblastic leukemia. J Clin Oncol. 1996
-      Jan;14(1):18-24.)
+    definition: 'Central nervous system status defined as puncture nontraumatic without
+      leukemic blasts after cytocentrifugation. (Buchmann S, Schrappe M, Baruchel
+      A, Biondi A, Borowitz M, Campbell M, Cario G, Cazzaniga G, Escherich G, Harrison
+      CJ, Heyman M, Hunger SP, Kiss C, Liu HC, Locatelli F, Loh ML, Manabe A, Mann
+      G, Pieters R, Pui CH, Rives S, Schmiegelow K, Silverman LB, Stary J, Vora A,
+      Brown P. Remission, treatment failure, and relapse in pediatric ALL: an international
+      consensus of the Ponte-di-Legno Consortium. Blood. 2022 Mar 24;139(12):1785-1793.)'
     preferredTerm: CNS 1
     submissionValue: CNS1
     synonyms:
     - Central Nervous System Status 1
   - conceptId: C116834
-    definition: Central nervous system status defined as puncture nontraumatic with
-      less than or equal to 5 WBC/uL in cerebral spinal fluid with identifiable blasts.(Smith
-      M, Arthur D, Camitta B, Carroll AJ, Crist W, Gaynon P, Gelber R, Heerema N,
-      Korn EL, Link M, Murphy S, Pui CH, Pullen J, Reamon G, Sallan SE, Sather H,
-      Shuster J, Simon R, Trigg M, Tubergen D, Uckun F, Ungerleider R. Uniform approach
-      to risk classification and treatment assignment for children with acute lymphoblastic
-      leukemia. J Clin Oncol. 1996 Jan;14(1):18-24.)
+    definition: 'Central nervous system status defined as puncture nontraumatic with
+      less than or equal to 5 WBC/uL in cerebral spinal fluid with identifiable blasts.
+      (Buchmann S, Schrappe M, Baruchel A, Biondi A, Borowitz M, Campbell M, Cario
+      G, Cazzaniga G, Escherich G, Harrison CJ, Heyman M, Hunger SP, Kiss C, Liu HC,
+      Locatelli F, Loh ML, Manabe A, Mann G, Pieters R, Pui CH, Rives S, Schmiegelow
+      K, Silverman LB, Stary J, Vora A, Brown P. Remission, treatment failure, and
+      relapse in pediatric ALL: an international consensus of the Ponte-di-Legno Consortium.
+      Blood. 2022 Mar 24;139(12):1785-1793.)'
     preferredTerm: CNS 2
     submissionValue: CNS2
     synonyms:
     - Central Nervous System Status 2
   - conceptId: C116835
-    definition: Central nervous system status defined as puncture nontraumatic with
-      greater than 5 WBC/uL in cerebral spinal fluid with identifiable blasts. (Smith
-      M, Arthur D, Camitta B, Carroll AJ, Crist W, Gaynon P, Gelber R, Heerema N,
-      Korn EL, Link M, Murphy S, Pui CH, Pullen J, Reamon G, Sallan SE, Sather H,
-      Shuster J, Simon R, Trigg M, Tubergen D, Uckun F, Ungerleider R. Uniform approach
-      to risk classification and treatment assignment for children with acute lymphoblastic
-      leukemia. J Clin Oncol. 1996 Jan;14(1):18-24.)
+    definition: 'Central nervous system status defined as puncture nontraumatic with
+      greater than 5 WBC/uL in cerebral spinal fluid with identifiable blasts. (Buchmann
+      S, Schrappe M, Baruchel A, Biondi A, Borowitz M, Campbell M, Cario G, Cazzaniga
+      G, Escherich G, Harrison CJ, Heyman M, Hunger SP, Kiss C, Liu HC, Locatelli
+      F, Loh ML, Manabe A, Mann G, Pieters R, Pui CH, Rives S, Schmiegelow K, Silverman
+      LB, Stary J, Vora A, Brown P. Remission, treatment failure, and relapse in pediatric
+      ALL: an international consensus of the Ponte-di-Legno Consortium. Blood. 2022
+      Mar 24;139(12):1785-1793.)'
     preferredTerm: CNS 3
     submissionValue: CNS3
     synonyms:
@@ -26460,7 +26725,7 @@ C99073:
   name: Laterality
   preferredTerm: CDISC SDTM Laterality Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: LAT
   synonyms:
@@ -26506,7 +26771,7 @@ C99074:
   name: Directionality
   preferredTerm: CDISC SDTM Directionality Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: DIR
   synonyms:
@@ -26543,9 +26808,11 @@ C99074:
     preferredTerm: Apical
     submissionValue: APICAL
   - conceptId: C90067
-    definition: Relating to or located at the lowest portion of a structure.
+    definition: Relating to or located at the lowest or underlying portion of a structure.
     preferredTerm: Basal
     submissionValue: BASAL
+    synonyms:
+    - Base
   - conceptId: C73851
     definition: Toward the tail in a body.
     preferredTerm: Caudal
@@ -26602,6 +26869,10 @@ C99074:
     definition: Of or involving the back of a main body. (NCI)
     preferredTerm: Hind
     submissionValue: HIND
+  - conceptId: C228231
+    definition: Of, or pertaining to, the inferior quadrant.
+    preferredTerm: Inferior Quadrantal
+    submissionValue: INFERIOR QUADRANTAL
   - conceptId: C25353
     definition: Pertaining to a point below a given reference point.
     preferredTerm: Inferior
@@ -26645,6 +26916,10 @@ C99074:
       (or some part of the body).
     preferredTerm: Midline
     submissionValue: MIDLINE
+  - conceptId: C228233
+    definition: Of, or pertaining to, the nasal quadrant.
+    preferredTerm: Nasal Quadrantal
+    submissionValue: NASAL QUADRANTAL
   - conceptId: C27958
     definition: Of, or related to, or in the direction of the nose.
     preferredTerm: Nasal
@@ -26711,6 +26986,10 @@ C99074:
     definition: Of or pertaining to the exterior surface. (NCI)
     preferredTerm: Superficial
     submissionValue: SUPERFICIAL
+  - conceptId: C228230
+    definition: Of, or pertaining to, the superior quadrant.
+    preferredTerm: Superior Quadrantal
+    submissionValue: SUPERIOR QUADRANTAL
   - conceptId: C25235
     definition: Pertaining to a point above a given reference point.
     preferredTerm: Superior
@@ -26720,6 +26999,10 @@ C99074:
       object. (NCI)
     preferredTerm: Surface
     submissionValue: SURFACE
+  - conceptId: C228232
+    definition: Of, or pertaining to, the temporal quadrant.
+    preferredTerm: Temporal Quadrantal
+    submissionValue: TEMPORAL QUADRANTAL
   - conceptId: C117754
     definition: Of, or related to, or in the direction of the anatomic sites that
       are located in the temple.
@@ -26763,7 +27046,7 @@ C99076:
   name: Intervention Model Response
   preferredTerm: CDISC SDTM Intervention Model Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: INTMODEL
   synonyms:
@@ -26808,7 +27091,7 @@ C99077:
   name: Study Type Response
   preferredTerm: CDISC SDTM Study Type Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: STYPE
   synonyms:
@@ -26856,7 +27139,7 @@ C99078:
   name: Intervention Type Response
   preferredTerm: CDISC SDTM Intervention Type Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: INTTYPE
   synonyms:
@@ -26893,7 +27176,7 @@ C99078:
     synonyms:
     - Medical Device
   - conceptId: C18020
-    definition: Any procedure or test used to diagnose a disease or disorder.
+    definition: Any procedure or test to diagnose a disease or disorder.
     preferredTerm: Diagnostic Procedure
     submissionValue: DIAGNOSTIC TEST
   - conceptId: C1505
@@ -26959,7 +27242,7 @@ C99079:
   name: Epoch
   preferredTerm: CDISC SDTM Epoch Terminology
   source:
-    effective_date: '2026-03-27'
+    effective_date: '2026-09-25'
     package: sdtmct
   submissionValue: EPOCH
   synonyms:

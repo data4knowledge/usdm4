@@ -778,3 +778,13 @@ def test_codelist_includes_whole_m11_codelist(loaded_library):
     result = loaded_library.codelist("C217272")
     assert result["source"]["package"] == "NCIt-M11"
     assert all(t["source"] == "NCIt-M11" for t in result["terms"])
+
+
+def test_former_objective_level_names_are_known_on_the_real_ct():
+    lib = Library(ROOT)
+    lib.load()
+    level = {t["conceptId"]: t for t in lib.codelist("C188725")["terms"]}
+    primary = level["C85826"]
+    assert primary["submissionValue"] == "Primary Objective"
+    assert lib.is_former_name(primary, "Study Primary Objective", "2026-03-27")
+    assert not lib.is_former_name(primary, "Study Primary Objective", "2026-09-25")

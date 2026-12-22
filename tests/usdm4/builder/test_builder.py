@@ -48,7 +48,7 @@ def test_cdisc_code_basic(builder):
     assert result.code == "C12345"
     assert result.decode == "Ciliary Body"
     assert result.codeSystem == builder._cdisc_code_system
-    assert result.codeSystemVersion == "2026-03-27"
+    assert result.codeSystemVersion == "2026-09-25"
 
 
 def test_cdisc_code_missing(builder):
@@ -64,7 +64,7 @@ def test_alias_code_basic(builder):
     assert result.standardCode.code == "C12345"
     assert result.standardCode.decode == "Ciliary Body"
     assert result.standardCode.codeSystem == builder._cdisc_code_system
-    assert result.standardCode.codeSystemVersion == "2026-03-27"
+    assert result.standardCode.codeSystemVersion == "2026-09-25"
     assert result.standardCodeAliases == []
 
 

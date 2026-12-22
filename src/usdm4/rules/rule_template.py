@@ -139,6 +139,10 @@ class RuleTemplate:
                     if decode is not None
                     else (None, None)
                 )
+                if decode_term is None and CTLibrary.is_former_name(
+                    code_term or {}, decode, target.get("codeSystemVersion")
+                ):
+                    decode_term = code_term
                 if code_term is None and decode_term is not None:
                     self._add_failure(
                         f"Invalid code '{code}', the code is not in the codelist",

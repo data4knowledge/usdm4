@@ -101,6 +101,7 @@ class Library:
 
     def _complete_load(self) -> None:
         self._add_missing_ct()  # Add any additional required terminology
+        self._add_former_names()
         # Version reflects the loaded CT data, not a hardcoded default: the
         # newest effective_date across loaded codelists (missing/sponsor
         # codelists without a source are skipped).
@@ -293,6 +294,20 @@ class Library:
                 return (term, term.get("source") or "cdisc")
         return (None, None)
 
+    @staticmethod
+    def is_former_name(term: dict, name: str | None, version: str | None) -> bool:
+        """True if ``name`` was the term's name in the CT release ``version``.
+
+        CDISC sometimes replaces a term's submission value or preferred term.
+        The cache holds one release, so the replaced names are listed in
+        ``ct_config.yaml``, each with the release that replaced it.
+        """
+        return any(
+            former["name"].casefold() == (name or "").casefold()
+            and (version or former["until"]) < former["until"]
+            for former in term.get("formerNames", [])
+        )
+
     def submission(self, value, cl=None):
         if value in list(self._by_submission.keys()):
             return self._find_in_collection(
@@ -387,7 +402,7 @@ class Library:
                 raise CDISCLibraryError(f"CT package {name} was not received")
         for package in packages:
             length = len(package["code_lists"])
-            print(f"\n\nPackage: {package}: {length}\n")
+            print(f"\n\nPackage: {package['package']}: {length}\n")
             for index, code_list in enumerate(package["code_lists"]):
                 response = self._received(
                     self._api.package_code_list(
@@ -398,6 +413,9 @@ class Library:
                 print(f"[{index}]", end="", flush=True) if index % 10 == 0 else print(
                     "#", end="", flush=True
                 )
+                held = self._by_code_list.get(response["conceptId"])
+                if held and self._effective_date(held) > package["effective_date"]:
+                    continue  # In two packages: keep the later release
                 self._by_code_list[response["conceptId"]] = response
                 for item in response["terms"]:
                     # Index each term by its various identifiers
@@ -412,6 +430,17 @@ class Library:
                     self._check_in_and_add(
                         self._by_pt, item["preferredTerm"], response["conceptId"]
                     )
+
+    @staticmethod
+    def _effective_date(code_list: dict) -> str:
+        return code_list["source"]["effective_date"]
+
+    def _add_former_names(self) -> None:
+        """Put the names CDISC has replaced on the terms, for :meth:`is_former_name`."""
+        for codelist_id, codes in self._config.former_names().items():
+            for term in self._by_code_list.get(codelist_id, {"terms": []})["terms"]:
+                if term["conceptId"] in codes:
+                    term["formerNames"] = codes[term["conceptId"]]
 
     def _load_ct(self) -> None:
         self._by_code_list = self._cache.read()

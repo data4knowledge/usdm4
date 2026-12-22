@@ -63,7 +63,7 @@ Three standalone scripts manage the CDISC caches the package consumes. All requi
   python tools/prepare_core_cache.py [--version 4-0] [--cache-dir PATH] [--force]
   ```
 
-- `tools/ct_cache.py` — force-refresh the CDISC CT (Controlled Terminology) library cache bundled inside the `usdm4` package (`src/usdm4/ct/cdisc/library_cache/`). Fetches from the CDISC Library API, then replaces the on-disk cache; if any of it is not received the cache is left as it was. Use after the CDISC publishes a new CT package.
+- `tools/ct_cache.py` — force-refresh the CDISC CT (Controlled Terminology) library caches bundled inside the `usdm4` package (`src/usdm4/ct/cdisc/library_cache/`). Fetches from the CDISC Library API, then replaces both files: `library_cache_usdm.yaml` (the code lists USDM uses) and `library_cache_all.yaml` (every code list in the packages); if any of the CT for a file is not received, that file is left as it was. Use after the CDISC publishes a new CT package.
 
   ```bash
   python tools/ct_cache.py

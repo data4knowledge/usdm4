@@ -17,6 +17,9 @@ class Config:
     def required_packages(self) -> list:
         return self._cdisc_ct_config["packages"]
 
+    def former_names(self) -> dict:
+        return self._cdisc_ct_config.get("former_names", {})
+
     def klass_and_attribute(self, klass, attribute) -> str:
         try:
             klass = klass if isinstance(klass, str) else klass.__name__

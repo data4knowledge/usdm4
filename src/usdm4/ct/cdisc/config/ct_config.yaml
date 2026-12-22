@@ -63,6 +63,18 @@ code_lists:
 - C215485
 - C215486
 - C66781  # Age Unit — used by DDF00237 for plannedAge.unit. Requires cache refresh to populate.
+# Names CDISC has replaced, by code list and code. A file that states an earlier
+# release than `until` was right to use the old name, so it is accepted there.
+# Only for code lists in `klass_attribute_mapping`; check for new ones after each
+# CT refresh.
+former_names:
+  C188725:
+    C85826:
+    - name: Study Primary Objective
+      until: "2026-09-25"
+    C85827:
+    - name: Study Secondary Objective
+      until: "2026-09-25"
 klass_attribute_mapping:
   Study: {}
   StudyProtocolVersion:

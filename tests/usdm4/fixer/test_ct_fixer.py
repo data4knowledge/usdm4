@@ -103,6 +103,18 @@ def test_no_valid_version_uses_cache_date():
     assert result.changes[0].reason == "not a CDISC release date; CT cache date"
 
 
+@pytest.mark.parametrize(
+    "version, decode",
+    [("2025-09-26", "Old Registry"), ("2026-03-27", "Study Registry")],
+)
+def test_former_name_kept_only_in_the_release_that_had_it(monkeypatch, version, decode):
+    former = [{"name": "Old Registry", "until": "2026-03-27"}]
+    monkeypatch.setitem(CODELIST["terms"][0], "formerNames", former)
+    data = org(code("C93453", "Old Registry", version=version))
+    run(data)
+    assert data["type"]["decode"] == decode
+
+
 def test_submission_value_decode_kept():
     data = org(code("C93453", "Registry", version="2026-03-27"))
     result = run(data)
