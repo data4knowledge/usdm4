@@ -26,8 +26,6 @@ row.
 | N12 | Timings in a unit other than the anchor's are not converted | assembler |
 | N13 | Convert is USDM3 → USDM4 but nothing says or checks so | convert |
 | N14 | Convert fails on more than one study design and emits duplicate ids | convert |
-| N15 | CT and BC libraries read a different API-key variable | ct / bc |
-| N16 | CT refresh deletes the cache before fetching | tools / ct |
 | N24 | Structural tidy-up (N24.2–N24.11, below) | package |
 | N24.2 | Assembler validates typed input then works on dicts | assembler |
 | N24.3 | Exception handling layered several deep | assembler |
@@ -199,20 +197,6 @@ say `usdmVersion` `2.11.0` in two files (a pre-release number for what became US
 
 No test has two designs. Needed: a two-design fixture, the fixes above, ids from `IdManager`.
 Related: N13.
-
-## N15 — CT and BC libraries read a different API-key variable
-
-`ct/cdisc/library_api.py:14` and `bc/cdisc/library_api.py:16` read `CDISC_API_KEY`. `core/`,
-`tools/prepare_core_cache.py` and `CLAUDE.md` use `CDISC_LIBRARY_API_KEY`. One key in
-`.development_env` cannot serve both. Settle on `CDISC_LIBRARY_API_KEY`; accept the old name
-with a warning.
-
-## N16 — CT refresh deletes the cache before fetching
-
-`tools/ct_cache.py` calls `library._cache.delete()` then `library.load()`. If a fetch fails,
-`LibraryAPI.code_list` returns `None` and `_get_usdm_ct` (`ct/cdisc/library.py` ~line 328)
-fails on `response["conceptId"]` — the committed CT cache is gone and the package has no CT.
-`tools/bc_cache.py` has the same shape. Fetch into a temporary file; replace only on success.
 
 ## N24 — Structural tidy-up
 

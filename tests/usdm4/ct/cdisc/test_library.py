@@ -18,6 +18,7 @@ from usdm4.ct.cdisc.library import (
     Library,
     MissingCodelistError,
 )
+from usdm4.utility.cdisc_library import CDISCLibraryError
 
 
 ROOT = os.path.join(
@@ -328,6 +329,7 @@ def test_get_usdm_ct_populates_indexes(loaded_library):
 
 
 def test_get_all_ct_populates_indexes(loaded_library):
+    loaded_library._config.required_packages = MagicMock(return_value=["sdtmct"])
     loaded_library._by_code_list = {}
     loaded_library._by_term = {}
     loaded_library._by_submission = {}
@@ -349,6 +351,19 @@ def test_get_all_ct_populates_indexes(loaded_library):
     loaded_library._get_all_ct()
 
     assert "C1" in loaded_library._by_code_list
+
+
+def test_get_all_ct_raises_when_a_package_was_not_received(loaded_library):
+    loaded_library._config.required_packages = MagicMock(
+        return_value=["sdtmct", "ddfct"]
+    )
+    loaded_library._api.all_code_lists = MagicMock(
+        return_value=[
+            {"package": "sdtmct", "effective_date": "2024-01-01", "code_lists": []}
+        ]
+    )
+    with pytest.raises(CDISCLibraryError, match="CT package ddfct"):
+        loaded_library._get_all_ct()
 
 
 # ---------------------------------------------------------------------------

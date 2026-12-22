@@ -14,12 +14,15 @@ The default cache location is platform-appropriate:
 import json
 import logging
 import os
+import shutil
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 from platformdirs import user_cache_dir
+
+from usdm4.utility.cdisc_library import cdisc_api_key, require_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +70,6 @@ _XHTML_SCHEMA_FILES = [
     "resources/schema/xml/xhtml-1.1/xhtml-inlstyle-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-inputmode-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-legacy-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-legacy-redecl-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-link-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-list-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-meta-1.xsd",
@@ -79,7 +81,6 @@ _XHTML_SCHEMA_FILES = [
     "resources/schema/xml/xhtml-1.1/xhtml-param-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-pres-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-print-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-print.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-ruby-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-script-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-ssismap-1.xsd",
@@ -88,8 +89,6 @@ _XHTML_SCHEMA_FILES = [
     "resources/schema/xml/xhtml-1.1/xhtml-table-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-target-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-text-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-uri-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml11-flat.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml11-model-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml11-modules-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml11.xsd",
@@ -100,21 +99,13 @@ _XHTML_SCHEMA_FILES = [
     "resources/schema/xml/xhtml-1.1/xhtml-basic11-model-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-basic11-modules-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-basic11.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-lat1.ent",
-    "resources/schema/xml/xhtml-1.1/xhtml-special.ent",
-    "resources/schema/xml/xhtml-1.1/xhtml-symbol.ent",
-    "resources/schema/xml/xhtml-1.1/xhtml1-frameset.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml1-strict.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml1-transitional.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-rdfa-model-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-rdfa-modules-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-rdfa-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-role-1.xsd",
     "resources/schema/xml/xhtml-1.1/xhtml-role-attrib-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-mobile10-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-mobile10.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-simple-1.xsd",
 ]
+
+_XSD_FILES = _USDM_XHTML_SCHEMA_FILES + _XHTML_SCHEMA_FILES
 
 
 def default_cache_dir() -> Path:
@@ -203,8 +194,9 @@ class CoreCacheManager:
     def is_populated(self, version: str = "4-0") -> CacheStatus:
         """Check whether all pre-fetchable resources are present.
 
-        This performs only local file-existence checks — no network calls,
-        no API key needed.  It returns quickly in all cases.
+        This looks only at local files — no network calls, no API key
+        needed.  A rule list or CT package index that is empty or cannot be
+        read counts as missing.
 
         Args:
             version: USDM version string (e.g. ``"4-0"``).
@@ -215,11 +207,16 @@ class CoreCacheManager:
         """
         missing: list[str] = []
 
-        has_resources = self._has_jsonata_resources() and self._has_xsd_resources()
-        if not self._has_jsonata_resources():
-            missing.append("JSONata custom function files")
-        if not self._has_xsd_resources():
-            missing.append("XSD schema files")
+        for name, files in (
+            ("JSONata custom function files", _JSONATA_FILES),
+            ("XSD schema files", _XSD_FILES),
+        ):
+            absent = self._missing_files(files)
+            if len(absent) == len(files):
+                missing.append(name)
+            elif absent:
+                missing.append(f"{name} ({', '.join(absent)})")
+        has_resources = not missing
 
         has_rules = self._has_rules(version)
         if not has_rules:
@@ -238,20 +235,18 @@ class CoreCacheManager:
             details=missing,
         )
 
-    def _has_jsonata_resources(self) -> bool:
-        return self.jsonata_dir.exists() and any(self.jsonata_dir.glob("*.jsonata"))
-
-    def _has_xsd_resources(self) -> bool:
-        sentinel = self.schema_dir / "cdisc-usdm-xhtml-1.0" / "usdm-xhtml-1.0.xsd"
-        return sentinel.exists()
+    def _missing_files(self, resource_paths: list[str]) -> list[str]:
+        """The files not in the cache, which has the layout of the GitHub
+        repository they come from."""
+        return [
+            path for path in resource_paths if not (self._cache_dir / path).exists()
+        ]
 
     def _has_rules(self, version: str) -> bool:
-        rules_file = self._cache_dir / "rules" / "usdm" / f"{version}.json"
-        return rules_file.exists()
+        return bool(self.load_cached_rules("usdm", version))
 
     def _has_ct_index(self) -> bool:
-        ct_file = self._cache_dir / "ct" / "published_packages.json"
-        return ct_file.exists()
+        return bool(self.load_cached_ct_packages())
 
     # ------------------------------------------------------------------
     # Prepare / update
@@ -290,13 +285,12 @@ class CoreCacheManager:
             return status
 
         # Resolve the API key
-        resolved_key = api_key or os.environ.get("CDISC_LIBRARY_API_KEY", "")
+        resolved_key = cdisc_api_key(api_key) or ""
 
         # --- GitHub resources (no API key needed) -------------------------
         if not status.has_resources:
             logger.info("Downloading resource files from GitHub ...")
-            self._ensure_jsonata_resources()
-            self._ensure_xsd_schema_resources()
+            self.ensure_resources()
 
         # --- CDISC Library resources (API key needed) ---------------------
         if not status.has_rules or not status.has_ct_index:
@@ -310,6 +304,62 @@ class CoreCacheManager:
                 self._prepare_api_resources(version, resolved_key)
 
         return self.is_populated(version)
+
+    def refresh(
+        self,
+        version: str = "4-0",
+        api_key: Optional[str] = None,
+    ) -> CacheStatus:
+        """Download everything again and replace the cache.
+
+        The download goes into a new folder beside the cache, which takes the
+        place of the cache only when everything was received.  Otherwise the
+        cache is left as it was.
+
+        CT codelist data is not part of the download (see :meth:`prepare`),
+        so after a refresh it is fetched again on demand.
+
+        Args:
+            version: USDM version string (e.g. ``"4-0"``).
+            api_key: CDISC Library API key.  If ``None``, falls back to
+                the ``CDISC_LIBRARY_API_KEY`` environment variable.
+
+        Returns:
+            A :class:`CacheStatus`: ready when the cache was replaced,
+            otherwise not ready with ``details`` naming what was not received.
+
+        Raises:
+            CDISCLibraryError: If there is no API key.
+        """
+        key = cdisc_api_key(api_key)
+        require_api_key(key)
+        current = self._cache_dir.resolve()
+        new_dir = current.with_name(f"{current.name}.new")
+        shutil.rmtree(new_dir, ignore_errors=True)
+        try:
+            new = CoreCacheManager(str(new_dir))
+            new.ensure_resources()
+            new._prepare_api_resources(version, key)
+            status = new.is_populated(version)
+            status.cache_dir = str(self._cache_dir)
+            if status.ready:
+                self._swap(current, new_dir)
+            return status
+        finally:
+            shutil.rmtree(new_dir, ignore_errors=True)
+
+    @staticmethod
+    def _swap(current: Path, new_dir: Path) -> None:
+        """Put the new folder in place of the current one, or change nothing."""
+        old_dir = current.with_name(f"{current.name}.old")
+        shutil.rmtree(old_dir, ignore_errors=True)
+        current.rename(old_dir)
+        try:
+            new_dir.rename(current)
+        except OSError:
+            old_dir.rename(current)
+            raise
+        shutil.rmtree(old_dir, ignore_errors=True)
 
     def _prepare_api_resources(self, version: str, api_key: str) -> None:
         """Download rules and CT index from the CDISC Library API."""
@@ -334,8 +384,11 @@ class CoreCacheManager:
             try:
                 result = library_service.get_rules_by_catalog("usdm", version)
                 rules = result.get("rules", []) if isinstance(result, dict) else result
-                self.cache_rules("usdm", version, rules)
-                logger.info("Cached %d rules", len(rules))
+                if rules:
+                    self.cache_rules("usdm", version, rules)
+                    logger.info("Cached %d rules", len(rules))
+                else:
+                    logger.warning("No rules received for version %s", version)
             except Exception as e:
                 logger.warning("Failed to download rules: %s", e)
 
@@ -347,9 +400,12 @@ class CoreCacheManager:
                 ct_packages = [
                     package.get("href", "").split("/")[-1] for package in packages
                 ]
-                cache.add(PUBLISHED_CT_PACKAGES, ct_packages)
-                self.cache_ct_packages(ct_packages)
-                logger.info("Cached %d CT package names", len(ct_packages))
+                if ct_packages:
+                    cache.add(PUBLISHED_CT_PACKAGES, ct_packages)
+                    self.cache_ct_packages(ct_packages)
+                    logger.info("Cached %d CT package names", len(ct_packages))
+                else:
+                    logger.warning("No CT packages received")
             except Exception as e:
                 logger.warning("Failed to download CT package index: %s", e)
 
@@ -359,52 +415,29 @@ class CoreCacheManager:
 
     def ensure_resources(self) -> None:
         """
-        Download JSONata and XSD resources if not already present.
+        Download the JSONata and XSD files that are not already present.
 
         This is called automatically during validation but can also be
         called independently.  No API key is required — the files are
-        fetched from GitHub.
+        fetched from GitHub.  A file that cannot be downloaded is logged and
+        tried again on the next call.
         """
-        self._ensure_jsonata_resources()
-        self._ensure_xsd_schema_resources()
+        for resource_path in self._missing_files(_JSONATA_FILES + _XSD_FILES):
+            self._download(resource_path)
 
-    def _ensure_jsonata_resources(self) -> None:
-        """Download JSONata custom function files if not present."""
-        if self._has_jsonata_resources():
-            return
-
-        self.jsonata_dir.mkdir(parents=True, exist_ok=True)
-        for resource_path in _JSONATA_FILES:
-            filename = resource_path.split("/")[-1]
-            filepath = self.jsonata_dir / filename
-            url = f"{_GITHUB_RAW_BASE}/{resource_path}"
-            try:
-                logger.info("Downloading %s", url)
-                urllib.request.urlretrieve(url, filepath)
-            except Exception as e:
-                logger.warning("Failed to download %s: %s", url, e)
-
-    def _ensure_xsd_schema_resources(self) -> None:
-        """Download XSD schema files if not present."""
-        if self._has_xsd_resources():
-            return
-
-        # Create subdirectories
-        (self.schema_dir / "cdisc-usdm-xhtml-1.0").mkdir(parents=True, exist_ok=True)
-        (self.schema_dir / "xhtml-1.1").mkdir(parents=True, exist_ok=True)
-
-        all_files = _USDM_XHTML_SCHEMA_FILES + _XHTML_SCHEMA_FILES
-        for resource_path in all_files:
-            # resource_path is like "resources/schema/xml/xhtml-1.1/foo.xsd"
-            # We need the relative part after "resources/schema/xml/"
-            relative = resource_path.replace("resources/schema/xml/", "")
-            filepath = self.schema_dir / relative
-            url = f"{_GITHUB_RAW_BASE}/{resource_path}"
-            try:
-                urllib.request.urlretrieve(url, filepath)
-            except Exception:
-                # Some files may not exist but continue - not all are critical
-                pass
+    def _download(self, resource_path: str) -> None:
+        """Download one file, put in place only when it is complete."""
+        filepath = self._cache_dir / resource_path
+        partial = filepath.with_name(f"{filepath.name}.partial")
+        url = f"{_GITHUB_RAW_BASE}/{resource_path}"
+        try:
+            logger.info("Downloading %s", url)
+            filepath.parent.mkdir(parents=True, exist_ok=True)
+            urllib.request.urlretrieve(url, partial)
+            partial.replace(filepath)
+        except Exception as e:
+            logger.warning("Failed to download %s: %s", url, e)
+            partial.unlink(missing_ok=True)
 
     # ------------------------------------------------------------------
     # Clear
@@ -412,8 +445,6 @@ class CoreCacheManager:
 
     def clear(self) -> None:
         """Remove all cached resources. They will be re-downloaded on next use."""
-        import shutil
-
         if self._cache_dir.exists():
             shutil.rmtree(self._cache_dir)
         self._cache_dir.mkdir(parents=True, exist_ok=True)

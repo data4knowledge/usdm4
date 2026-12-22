@@ -14,19 +14,21 @@ the unversioned item endpoint (its _links.parentPackage gives the date);
 "oldest" is the first package, oldest first, that lists it. --all-packages
 fetches the item from every package that lists it.
 
-Requires a CDISC Library API key in the CDISC_API_KEY environment variable.
-Uses requests only. Run from the repo root:
+Requires a CDISC Library API key in CDISC_LIBRARY_API_KEY, set in the
+environment or in `.development_env`. Run from the repo root:
 
     python tools/cdisc_bc_download.py [NAME ...] [--out DIR] [--all-packages]
 """
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
 import requests
+from dotenv import load_dotenv
+
+from usdm4.utility.cdisc_library import KEY_NAME, cdisc_api_key
 
 API_ROOT = "https://api.library.cdisc.org/api/cosmos/v2"
 GENERIC_PACKAGES = "/mdr/bc/packages"
@@ -69,11 +71,17 @@ class Downloader:
         if key not in self._listings:
             data = self.get(f"{base}/{date}/{kind}")
             links = data.get("_links", {}).get(
-                "datasetSpecializations" if kind == "datasetspecializations" else "biomedicalConcepts",
+                "datasetSpecializations"
+                if kind == "datasetspecializations"
+                else "biomedicalConcepts",
                 [],
             )
             if isinstance(links, dict):
-                links = [x for v in links.values() for x in (v if isinstance(v, list) else [v])]
+                links = [
+                    x
+                    for v in links.values()
+                    for x in (v if isinstance(v, list) else [v])
+                ]
             self._listings[key] = links
         return self._listings[key]
 
@@ -90,7 +98,9 @@ class Downloader:
         sdtm = self.get(href)
         date = self.package_date(sdtm)
         path = self.save(f"sdtm_{name}_{date}.json", sdtm)
-        print(f"  {path.name}: {sdtm.get('shortName')}, {len(sdtm.get('variables', []))} variables")
+        print(
+            f"  {path.name}: {sdtm.get('shortName')}, {len(sdtm.get('variables', []))} variables"
+        )
         parent = sdtm.get("_links", {}).get("parentBiomedicalConcept")
         if not parent:
             print("  no parentBiomedicalConcept link")
@@ -104,7 +114,9 @@ class Downloader:
             f"(linked from sdtm {date})"
         )
 
-    def save_oldest_generic(self, name: str, concept_id: str, generic_dates: list[str]) -> None:
+    def save_oldest_generic(
+        self, name: str, concept_id: str, generic_dates: list[str]
+    ) -> None:
         for date in generic_dates:
             for link in self.listing(GENERIC_PACKAGES, date, "biomedicalconcepts"):
                 if link["href"].rstrip("/").split("/")[-1] == concept_id:
@@ -124,8 +136,12 @@ class Downloader:
         self.save("packages_sdtm.json", sdtm_pkgs)
         generic_dates = self.package_dates(generic_pkgs)
         sdtm_dates = self.package_dates(sdtm_pkgs)
-        print(f"generic BC packages: {len(generic_dates)}, {generic_dates[0]} .. {generic_dates[-1]}")
-        print(f"SDTM specialization packages: {len(sdtm_dates)}, {sdtm_dates[0]} .. {sdtm_dates[-1]}")
+        print(
+            f"generic BC packages: {len(generic_dates)}, {generic_dates[0]} .. {generic_dates[-1]}"
+        )
+        print(
+            f"SDTM specialization packages: {len(sdtm_dates)}, {sdtm_dates[0]} .. {sdtm_dates[-1]}"
+        )
 
         for name in names:
             print(f"{name}:")
@@ -143,24 +159,42 @@ class Downloader:
                         break
             if not all_packages:
                 latest_date = self.package_date(latest)
-                hrefs.append(f"{SDTM_PACKAGES}/{latest_date}/datasetspecializations/{name}")
+                hrefs.append(
+                    f"{SDTM_PACKAGES}/{latest_date}/datasetspecializations/{name}"
+                )
             for href in dict.fromkeys(hrefs):
                 self.save_item(name, href)
-            concept = latest.get("_links", {}).get("parentBiomedicalConcept", {}).get("href", "")
+            concept = (
+                latest.get("_links", {})
+                .get("parentBiomedicalConcept", {})
+                .get("href", "")
+            )
             if concept:
-                self.save_oldest_generic(name, concept.rstrip("/").split("/")[-1], generic_dates)
+                self.save_oldest_generic(
+                    name, concept.rstrip("/").split("/")[-1], generic_dates
+                )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download raw CDISC Library BC JSON.")
-    parser.add_argument("names", nargs="*", default=["SYSBP", "DIABP"], help="BC short names (SDTM dataset specialization ids)")
+    parser.add_argument(
+        "names",
+        nargs="*",
+        default=["SYSBP", "DIABP"],
+        help="BC short names (SDTM dataset specialization ids)",
+    )
     parser.add_argument("--out", default="./cdisc_bc_json", help="output directory")
-    parser.add_argument("--all-packages", action="store_true", help="fetch the item from every package that lists it")
+    parser.add_argument(
+        "--all-packages",
+        action="store_true",
+        help="fetch the item from every package that lists it",
+    )
     args = parser.parse_args()
 
-    api_key = os.environ.get("CDISC_API_KEY")
+    load_dotenv(".development_env")
+    api_key = cdisc_api_key()
     if not api_key:
-        print("error: CDISC_API_KEY is not set", file=sys.stderr)
+        print(f"error: {KEY_NAME} is not set", file=sys.stderr)
         return 1
     Downloader(api_key, Path(args.out).expanduser()).run(args.names, args.all_packages)
     return 0

@@ -27,6 +27,17 @@ class Library:
             self._cache.save(self._bcs)  # Cache the results
         self._create_bc_index()
 
+    def refresh(self) -> None:
+        """Fetch the BCs from the CDISC Library and replace the cache file.
+
+        Raises if any of them were not received; the cache file is then left
+        as it was.
+        """
+        self._get_bcs()
+        self._cache.replace(self._bcs)
+        self._bc_index = {}
+        self._create_bc_index()
+
     def exists(self, name: str) -> bool:
         return True if name.upper() in self._bc_index else False
 

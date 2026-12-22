@@ -7,9 +7,11 @@ Once populated, the cached rule YAMLs can be inspected on disk.
 
 By default this only downloads what is *missing* — if the cache is already
 complete, prepare_core() returns immediately and nothing is re-downloaded.
-Pass --force to delete the existing cache first and pull everything fresh
-(useful after a cdisc-rules-engine upgrade, or to adopt newly published
-rules / CT). Note: a forced refresh pulls whatever the CDISC Library
+Pass --force to download everything again (useful after a cdisc-rules-engine
+upgrade, or to adopt newly published rules / CT). The existing cache is
+replaced only when everything was received; otherwise it is left as it was and
+the script exits with an error. CT for the versions used in a file is fetched
+again when a file needs it. Note: a forced refresh pulls whatever the CDISC Library
 currently publishes, so the set of rules can change.
 
 Requirements:
@@ -20,7 +22,7 @@ Requirements:
 
 Usage:
     python tools/prepare_core_cache.py                 # fill in what's missing
-    python tools/prepare_core_cache.py --force         # wipe + re-download
+    python tools/prepare_core_cache.py --force         # download all again and replace
     python tools/prepare_core_cache.py --version 4-0
     python tools/prepare_core_cache.py --cache-dir /some/path --force
 """
@@ -28,13 +30,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 
 from dotenv import load_dotenv
 
 from usdm4 import USDM4
 from usdm4.core.core_cache_manager import CoreCacheManager
+from usdm4.utility.cdisc_library import cdisc_api_key
 
 
 def main() -> int:
@@ -54,7 +56,7 @@ def main() -> int:
         "--force",
         "--refresh",
         action="store_true",
-        help="Delete the existing cache first, then re-download everything",
+        help="Download everything again and replace the cache if all is received",
     )
     args = ap.parse_args()
 
@@ -62,7 +64,7 @@ def main() -> int:
     # the other tools/ scripts. Does not override an already-exported var.
     load_dotenv(".development_env")
 
-    api_key = args.api_key or os.environ.get("CDISC_LIBRARY_API_KEY")
+    api_key = cdisc_api_key(args.api_key)
     if not api_key:
         print(
             "ERROR: no API key. Set CDISC_LIBRARY_API_KEY, add it to "
@@ -78,8 +80,17 @@ def main() -> int:
     print(f"Before:      ready={before.ready} {before.details}", file=sys.stderr)
 
     if args.force:
-        print("Clearing cache (--force) ...", file=sys.stderr)
-        cache_manager.clear()
+        print(f"Refreshing CORE cache (version={args.version}) ...", file=sys.stderr)
+        status = cache_manager.refresh(version=args.version, api_key=api_key)
+        if not status.ready:
+            print(
+                "ERROR: cache not refreshed, it is as it was. Not received: "
+                + ", ".join(status.details),
+                file=sys.stderr,
+            )
+            return 1
+        print(f"After:       ready={status.ready} {status.details}", file=sys.stderr)
+        return 0
 
     usdm = USDM4(cache_dir=args.cache_dir)
     print(f"Preparing CORE cache (version={args.version}) ...", file=sys.stderr)

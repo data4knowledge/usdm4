@@ -1,0 +1,207 @@
+"""tools/ct_cache.py and tools/bc_cache.py: a refresh replaces the cache only
+when everything was received (GitHub 120). Run on a copy of the cache folders in
+a temporary place, with the CDISC Library answered here."""
+
+from unittest.mock import patch
+
+import pytest
+import requests
+import yaml
+
+from tools import bc_cache, ct_cache
+from usdm4.bc.cdisc.library import Library as BcLibrary
+from usdm4.ct.cdisc.library import Library as CtLibrary
+from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME, CDISCLibraryError
+
+CT_FILE = "ct/cdisc/library_cache/library_cache_usdm.yaml"
+BC_FILE = "bc/cdisc/library_cache/library_cache.yaml"
+
+CT = "https://api.library.cdisc.org/api"
+CT_PACKAGES = f"{CT}/mdr/ct/packages"
+CT_CODE_LIST = f"{CT_PACKAGES}/sdtmct-2026-03-27/codelists/C1"
+
+BC = "https://api.library.cdisc.org/api/cosmos/v2"
+HEIGHT = f"{BC}/sdtm/HEIGHT"
+GENERIC_HEIGHT = f"{BC}/generic/HEIGHT"
+SEX = f"{BC}/generic/SEX"
+SDTM_PACKAGE = f"{BC}/sdtm/package"
+
+
+def code_list(term: str) -> dict:
+    return {
+        "conceptId": "C1",
+        "source": {"effective_date": "2025-01-01", "package": "sdtmct"},
+        "terms": [{"conceptId": "T1", "submissionValue": term, "preferredTerm": term}],
+    }
+
+
+def generic(name: str) -> dict:
+    return {
+        "conceptId": "C2",
+        "shortName": name,
+        "_links": {"self": {"href": f"/generic/{name.upper()}"}},
+    }
+
+
+ANSWERS = {
+    CT_PACKAGES: {
+        "_links": {
+            "packages": [
+                {
+                    "href": "/mdr/ct/packages/sdtmct-2026-03-27",
+                    "title": "SDTM CT Effective 2026-03-27",
+                }
+            ]
+        }
+    },
+    CT_CODE_LIST: code_list("NEW"),
+    f"{BC}/mdr/bc/packages": {"_links": {"packages": [{"href": "/generic/package"}]}},
+    f"{BC}/mdr/specializations/sdtm/packages": {
+        "_links": {"packages": [{"href": "/sdtm/package"}]}
+    },
+    f"{BC}/generic/package": {
+        "_links": {"biomedicalConcepts": [{"title": "Sex", "href": "/generic/SEX"}]}
+    },
+    SDTM_PACKAGE: {
+        "_links": {
+            "datasetSpecializations": [{"title": "Height", "href": "/sdtm/HEIGHT"}]
+        }
+    },
+    HEIGHT: {
+        "shortName": "Height",
+        "variables": [],
+        "_links": {
+            "self": {"href": "/sdtm/HEIGHT"},
+            "parentBiomedicalConcept": {"href": "/generic/HEIGHT"},
+        },
+    },
+    GENERIC_HEIGHT: generic("Height"),
+    SEX: generic("Sex"),
+}
+
+
+class FakeLibrary:
+    """Answers ``requests.get`` from ``ANSWERS``; the urls in ``failing`` give a 500."""
+
+    def __init__(self):
+        self.answers = yaml.safe_load(yaml.safe_dump(ANSWERS))
+        self.failing = set()
+        self.keys = set()
+
+    def get(self, url, headers):
+        self.keys.add(headers["api-key"])
+        response = requests.Response()
+        response.url = url
+        response.status_code = 500 if url in self.failing else 200
+        response.json = lambda: self.answers[url]
+        return response
+
+
+@pytest.fixture
+def library(monkeypatch, tmp_path):
+    """The tools pointed at a small package folder that holds an old cache."""
+    files = {
+        "ct/cdisc/config/ct_config.yaml": {
+            "packages": ["sdtmct"],
+            "code_lists": ["C1"],
+            "klass_attribute_mapping": {},
+        },
+        CT_FILE: {"C1": code_list("OLD")},
+        BC_FILE: {"OLD": {"synonyms": []}},
+    }
+    for name, data in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump(data))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ct_cache, "PACKAGE", tmp_path)
+    monkeypatch.setattr(bc_cache, "PACKAGE", tmp_path)
+    monkeypatch.setenv(KEY_NAME, "the-key")
+    monkeypatch.delenv(OLD_KEY_NAME, raising=False)
+    answering = FakeLibrary()
+    with patch("requests.get", answering.get):
+        yield answering
+
+
+def read(path):
+    return yaml.safe_load(path.read_text())
+
+
+def test_ct_refresh_replaces_the_cache(library, tmp_path):
+    assert ct_cache.main() == 0
+    assert read(tmp_path / CT_FILE)["C1"]["terms"][0]["preferredTerm"] == "NEW"
+    assert library.keys == {"the-key"}
+
+
+def test_bc_refresh_replaces_the_cache(library, tmp_path):
+    assert bc_cache.main() == 0
+    assert sorted(read(tmp_path / BC_FILE)) == ["HEIGHT", "SEX"]
+    assert library.keys == {"the-key"}
+
+
+def assert_unchanged(tool, file, tmp_path, capsys, reason):
+    before = (tmp_path / file).read_bytes()
+    assert tool.main() == 1
+    assert (tmp_path / file).read_bytes() == before
+    assert [p.name for p in (tmp_path / file).parent.iterdir()] == [
+        (tmp_path / file).name
+    ]
+    error = capsys.readouterr().err
+    assert "not refreshed" in error
+    assert reason in error
+
+
+@pytest.mark.parametrize(
+    "url, reason",
+    [
+        (CT_PACKAGES, "package list was not received, HTTP status 500"),
+        (CT_CODE_LIST, "code list C1 was not received"),
+    ],
+)
+def test_ct_refresh_that_fails_leaves_the_cache(library, tmp_path, capsys, url, reason):
+    library.failing.add(url)
+    assert_unchanged(ct_cache, CT_FILE, tmp_path, capsys, reason)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [f"{BC}/mdr/bc/packages", SDTM_PACKAGE, HEIGHT, GENERIC_HEIGHT, SEX],
+)
+def test_bc_refresh_that_fails_leaves_the_cache(library, tmp_path, capsys, url):
+    """One failed request is enough: the others were logged and passed over
+    before, so a part of the BCs was saved as all of them."""
+    library.failing.add(url)
+    assert_unchanged(bc_cache, BC_FILE, tmp_path, capsys, url)
+
+
+@pytest.mark.parametrize("url", [f"{BC}/mdr/bc/packages", SDTM_PACKAGE])
+def test_bc_answer_without_its_links_leaves_the_cache(library, tmp_path, capsys, url):
+    library.answers[url] = {"_links": {}}
+    assert_unchanged(bc_cache, BC_FILE, tmp_path, capsys, url)
+
+
+def test_bc_refresh_can_be_tried_again(library, tmp_path):
+    ct = CtLibrary(str(tmp_path))
+    ct.load()
+    bc = BcLibrary(str(tmp_path), ct)
+    library.failing.add(HEIGHT)
+    with pytest.raises(CDISCLibraryError):
+        bc.refresh()
+    library.failing.clear()
+    bc.refresh()
+    assert sorted(read(tmp_path / BC_FILE)) == ["HEIGHT", "SEX"]
+
+
+def test_bc_refresh_that_receives_nothing_leaves_the_cache(library, tmp_path, capsys):
+    for name in ("/mdr/bc/packages", "/mdr/specializations/sdtm/packages"):
+        library.answers[f"{BC}{name}"] = {"_links": {"packages": []}}
+    assert_unchanged(bc_cache, BC_FILE, tmp_path, capsys, "no BCs were received")
+
+
+@pytest.mark.parametrize("tool, file", [(ct_cache, CT_FILE), (bc_cache, BC_FILE)])
+def test_refresh_without_a_key_leaves_the_cache(
+    library, monkeypatch, tmp_path, capsys, tool, file
+):
+    monkeypatch.delenv(KEY_NAME)
+    assert_unchanged(tool, file, tmp_path, capsys, KEY_NAME)
+    assert library.keys == set()

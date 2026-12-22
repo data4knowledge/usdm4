@@ -17,6 +17,7 @@ import pickle
 import pytest
 
 from usdm4.file_cache.file_cache import FileCache
+from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME
 
 PACKAGE_ROOT = str(pathlib.Path(__file__).resolve().parents[1] / "src" / "usdm4")
 CACHE_FILES = (
@@ -42,5 +43,16 @@ def parse_once(read, parsed: dict):
 def library_caches_parsed_once():
     patch = pytest.MonkeyPatch()
     patch.setattr(FileCache, "read", parse_once(FileCache.read, {}))
+    yield
+    patch.undo()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def no_cdisc_library_key():
+    """No test sees the key of the person running the tests, under either name.
+    A test that needs a key sets its own."""
+    patch = pytest.MonkeyPatch()
+    patch.delenv(KEY_NAME, raising=False)
+    patch.delenv(OLD_KEY_NAME, raising=False)
     yield
     patch.undo()

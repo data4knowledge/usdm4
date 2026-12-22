@@ -206,3 +206,28 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** A hand-made input for the integration tests: the saved input tests what usdm4_protocol sends. Reading udp_prism's files at test time: usdm4's tests need no other repo.
 
 **Found, not this work.** The contact lines reach the USDM only: neither usdm4_protocol's M11 view nor usdm4_fhir's export reads `contact_details()`. usdm4_fhir's `import_prism3.py` has a comment that still describes the `/n` join. BI_409306: usdm4_protocol now reads the department name into the sponsor address. Not changed.
+
+## 2026-12-22 — GitHub 120: one CDISC Library key, and a refresh that cannot lose the cache
+
+**Repos.** usdm4 (this entry), branch `120-cdisc-library-key-and-cache`.
+
+**What it was.** The CT and BC libraries read `CDISC_API_KEY`, the CORE code `CDISC_LIBRARY_API_KEY`, so one key could not serve both. The CT, BC and CORE refreshes deleted the cache before fetching, so one failed request lost it. Failures were also quiet: a BC request that failed was logged and the rest saved as if complete, the CORE engine returns nothing for a failed request and that was saved as an empty rule or CT list, and one schema file on disk counted as all of them.
+
+**What changed.**
+- `src/usdm4/utility/cdisc_library.py` — new: the one place that reads the key. `CDISC_LIBRARY_API_KEY`; the old name still works, with a `FutureWarning`. Used by `ct/`, `bc/`, `core/` and the tools.
+- `src/usdm4/file_cache/file_cache.py` — `replace()` writes beside the old file and swaps it in; `delete()` removed, nothing else used it.
+- `src/usdm4/ct/cdisc/library.py`, `library_api.py` — `refresh()`: raises if a package or code list is not received.
+- `src/usdm4/bc/cdisc/library.py`, `library_api.py` — `refresh()`: raises if any request fails, if an answer has no list of BCs, or if no BCs come back.
+- `src/usdm4/core/core_cache_manager.py` — `refresh()` downloads into a folder beside the cache and swaps the two only when complete. An empty rule list or CT package list counts as missing and is not saved. Every JSONata and schema file is checked for, only the missing ones are fetched, and each is put in place when complete. 14 schema files that are not in the CORE engine's repository are off the list; none of the others refers to them.
+- `src/usdm4/core/core_validator.py` — does not save an empty rule or CT package list.
+- `tools/ct_cache.py`, `bc_cache.py`, `prepare_core_cache.py` — use the refreshes; exit with an error that says what was not received. `tools/cdisc_bc_download.py` — the shared key, and it reads `.development_env`.
+- `tests/conftest.py` — no test sees the developer's own key.
+- Tests: `tests/tools/test_library_cache_tools.py`, `tests/usdm4/core/test_core_cache_refresh.py` and `tests/usdm4/utility/test_cdisc_library.py` are new; none uses the network.
+- `README.md`, `CLAUDE.md` — the key and the refreshes.
+- `docs/issues.md` — N15 and N16 closed.
+
+**Figures.** Dave's pytest passed. Samples 1 to 7, both engines (Dave's runs): the same findings as before the change, no load errors. A real `prepare_core_cache.py --force` into a temporary folder: 207 rules, 214 CT packages, complete; that was before the change to the schema file check, after which the GitHub download was run again for real and was complete. Not run: a CT or BC refresh against the real CDISC Library, which changes the cache files in the repo. No assembler change, so udp_prism was not run.
+
+**Rejected.** Keeping what did arrive when part of a refresh fails: a cache with gaps looks complete. It means one BC that cannot be fetched stops the BC refresh; the error names it.
+
+**Found, not this work.** None.

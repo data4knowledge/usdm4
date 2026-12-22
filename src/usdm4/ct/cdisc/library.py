@@ -4,6 +4,7 @@ from usdm4.ct.cdisc.library_api import LibraryAPI
 from usdm4.ct.cdisc.config.config import Config
 from usdm4.ct.cdisc.missing.missing import Missing
 from usdm4.ct.cdisc.library_cache.library_cache import LibraryCache
+from usdm4.utility.cdisc_library import CDISCLibraryError
 
 
 class ConfigurationError(Exception):
@@ -76,9 +77,29 @@ class Library:
         if self._cache.exists():
             self._load_ct()  # Load from cache file
         else:
-            self._api.refresh()  # Ensure API connection is fresh
-            self._get_usdm_ct() if self._usdm() else self._get_all_ct()  # Fetch from API
+            self._fetch_ct()
             self._cache.save(self._by_code_list)  # Cache the results
+        self._complete_load()
+
+    def refresh(self) -> None:
+        """Fetch the CT from the CDISC Library and replace the cache file.
+
+        Raises if any of it was not received; the cache file is then left as
+        it was.
+        """
+        self._by_code_list = {}
+        self._by_term = {}
+        self._by_submission = {}
+        self._by_pt = {}
+        self._fetch_ct()
+        self._cache.replace(self._by_code_list)
+        self._complete_load()
+
+    def _fetch_ct(self) -> None:
+        self._api.refresh()  # Ensure API connection is fresh
+        self._get_usdm_ct() if self._usdm() else self._get_all_ct()
+
+    def _complete_load(self) -> None:
         self._add_missing_ct()  # Add any additional required terminology
         # Version reflects the loaded CT data, not a hardcoded default: the
         # newest effective_date across loaded codelists (missing/sponsor
@@ -338,7 +359,7 @@ class Library:
     def _get_usdm_ct(self) -> None:
         for item in self._config.required_code_lists():
             print(f"[{item}] ", end="", flush=True)
-            response = self._api.code_list(item)
+            response = self._received(self._api.code_list(item), item)
             self._by_code_list[response["conceptId"]] = response
             for item in response["terms"]:
                 # Index each term by its various identifiers
@@ -352,13 +373,27 @@ class Library:
                     self._by_pt, item["preferredTerm"], response["conceptId"]
                 )
 
+    @staticmethod
+    def _received(response: dict | None, c_code: str) -> dict:
+        if response is None:
+            raise CDISCLibraryError(f"CT code list {c_code} was not received")
+        return response
+
     def _get_all_ct(self) -> None:
-        for package in self._api.all_code_lists():
+        packages = self._api.all_code_lists()
+        received = [package["package"] for package in packages]
+        for name in self._config.required_packages():
+            if name not in received:
+                raise CDISCLibraryError(f"CT package {name} was not received")
+        for package in packages:
             length = len(package["code_lists"])
             print(f"\n\nPackage: {package}: {length}\n")
             for index, code_list in enumerate(package["code_lists"]):
-                response = self._api.package_code_list(
-                    package["package"], package["effective_date"], code_list
+                response = self._received(
+                    self._api.package_code_list(
+                        package["package"], package["effective_date"], code_list
+                    ),
+                    code_list,
                 )
                 print(f"[{index}]", end="", flush=True) if index % 10 == 0 else print(
                     "#", end="", flush=True

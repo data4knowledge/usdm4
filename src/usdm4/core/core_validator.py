@@ -29,6 +29,7 @@ from usdm4.core.core_validation_result import (
     CoreRuleFinding,
     CoreValidationResult,
 )
+from usdm4.utility.cdisc_library import cdisc_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +112,7 @@ class CoreValidator:
     ):
         self._cache_manager = CoreCacheManager(cache_dir)
         self._load_errors: list[dict] = []  # rule and CT load failures, per run
-        self._api_key = api_key or os.environ.get("CDISC_LIBRARY_API_KEY", "")
+        self._api_key = cdisc_api_key(api_key) or ""
         # Ensure the API key env var is set for the rules engine
         if self._api_key and "CDISC_LIBRARY_API_KEY" not in os.environ:
             os.environ["CDISC_LIBRARY_API_KEY"] = self._api_key
@@ -246,11 +247,10 @@ class CoreValidator:
         set to cdisc_package_dir. We need our cached JSONata and XSD files
         to appear under cdisc_package_dir/resources/.
         """
-        cache_resources = self._cache_manager.resources_dir
         engine_resources = cdisc_package_dir / "resources"
 
         # Copy JSONata files
-        src_jsonata = cache_resources / "jsonata"
+        src_jsonata = self._cache_manager.jsonata_dir
         dst_jsonata = engine_resources / "jsonata"
         if src_jsonata.exists():
             dst_jsonata.mkdir(parents=True, exist_ok=True)
@@ -262,7 +262,7 @@ class CoreValidator:
                     shutil.copy2(f, dst)
 
         # Copy XSD schema files
-        src_schema = cache_resources / "schema" / "xml"
+        src_schema = self._cache_manager.schema_dir
         dst_schema = engine_resources / "schema" / "xml"
         if src_schema.exists():
             for subdir_name in ["cdisc-usdm-xhtml-1.0", "xhtml-1.1"]:
@@ -467,8 +467,9 @@ class CoreValidator:
             ]
             cache.add(PUBLISHED_CT_PACKAGES, ct_packages)
             # Persist to disk
-            self._cache_manager.cache_ct_packages(ct_packages)
-            if not ct_packages:
+            if ct_packages:
+                self._cache_manager.cache_ct_packages(ct_packages)
+            else:
                 self._load_error(CT_NOT_LOADED, f"CT package list: {_EMPTY}")
             return ct_packages
         except Exception as exc:
@@ -566,9 +567,9 @@ class CoreValidator:
                 rule_id = rule.get("core_id", "unknown")
                 cache.add(f"{actual_key}/{rule_id}", rule)
 
-            # Persist to disk
-            self._cache_manager.cache_rules("usdm", version, rules)
-            if not rules:
+            if rules:
+                self._cache_manager.cache_rules("usdm", version, rules)
+            else:
                 self._load_error(RULES_NOT_LOADED, _EMPTY)
             return rules
         except Exception as exc:

@@ -124,7 +124,7 @@ result = validator.validate("study.json", version="4-0")
 - `file_path` — Path to the USDM JSON file.
 - `version` — `"3-0"` or `"4-0"` (default `"4-0"`).
 - `cache_dir` — Optional path to the cache directory. Defaults to a platform-appropriate location via `platformdirs` (see "CORE validation cache" below).
-- `api_key` — Optional CDISC Library API key. Falls back to `CDISC_LIBRARY_API_KEY` or `CDISC_API_KEY` environment variables.
+- `api_key` — Optional CDISC Library API key. Falls back to the `CDISC_LIBRARY_API_KEY` environment variable. The old name, `CDISC_API_KEY`, still works, with a warning.
 
 `CoreValidationResult` properties:
 
@@ -155,6 +155,7 @@ result = validator.validate("study.json", version="4-0")
 
 - `cache_dir` — The root cache directory path.
 - `clear()` — Remove all cached resources; they will re-download on next use.
+- `refresh(version="4-0", api_key=None)` — Download everything again and replace the cache. If anything is not received the cache is left as it was, and the returned status is not ready, with `details` naming what is missing.
 - `ensure_resources()` — Download JSONata and XSD schema files if not already cached.
 
 #### CORE validation cache
@@ -179,15 +180,15 @@ For web-server deployments, pass an explicit `cache_dir` to `USDM4(cache_dir=...
 
 ```python
 from usdm4.core import CoreValidator
-CoreValidator().cache_manager.clear()
+status = CoreValidator().cache_manager.refresh()
 ```
 
 #### Troubleshooting CORE validation
 
-- **"No CDISC API key"** — Set `CDISC_API_KEY` or `CDISC_LIBRARY_API_KEY` in the environment.
+- **"No CDISC API key"** — Set `CDISC_LIBRARY_API_KEY` in the environment.
 - **Slow first run** — The first validation downloads rules, CT packages, and schema files. Subsequent runs use the cache.
 - **CT validation failures** — Check that `codeSystemVersion` values in your USDM JSON correspond to published CT packages. `result.ct_packages_loaded` shows which packages were loaded.
-- **Stale cache** — If rules or CT packages have been updated upstream, clear the cache with `validator.cache_manager.clear()`.
+- **Stale cache** — If rules or CT packages have been updated upstream, replace the cache with `validator.cache_manager.refresh()`.
 
 Engine bugs and workarounds are catalogued in `docs/cre_issues.md`.
 

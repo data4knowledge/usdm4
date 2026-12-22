@@ -1817,3 +1817,11 @@ The builder's cross reference refuses an object whose name it already holds, and
 ## An expected value copied from the output carries the fault (2026-12-22)
 
 The assembler joined lines with a literal `/n`. A unit test and udp_prism's `fixes.yaml` both had `/n` in the expected value, because each was taken from what the code produced, so both passed on the fault and failed on the fix (GitHub 119). Another test asserted `len(...) >= 0` on the misspelt date name and could not fail. **How to apply:** take an expected value from the source document or the input, never from the output, and check that a new assertion fails without the code it covers.
+
+## A refresh gets everything first, then swaps (2026-12-22)
+
+The CT, BC and CORE refreshes each deleted the cache and then downloaded, so one failed request left no cache or part of one (GitHub 120). Fetching first is not enough by itself, because the failures were quiet: `cdisc_rules_engine`'s `CDISCLibraryService` catches a failed request and returns `{}` or `[]`, the BC reader logged it and went on, and one schema file on disk counted as all of them. **How to apply:** write beside the old copy and swap at the end; count an empty answer, or one without the expected part, as a failure; check for every file, not one that stands for the rest.
+
+## A test for "no key" must clear the developer's own key (2026-12-22)
+
+Five CORE tests cleared `CDISC_LIBRARY_API_KEY` only. They passed on a machine with no key and failed on Dave's, where the old name `CDISC_API_KEY` is set, and pytest printed the key in the failure output (GitHub 120). `tests/conftest.py` now removes both names for the whole run; a test that needs a key sets a made-up one. **How to apply:** when code starts to read a new environment variable, run its tests with that variable set as well as without.

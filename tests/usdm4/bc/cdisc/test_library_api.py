@@ -28,7 +28,7 @@ def ct_library():
 @pytest.fixture
 def api(ct_library, monkeypatch):
     """Construct a LibraryAPI with an API key set."""
-    monkeypatch.setenv("CDISC_API_KEY", "test-key")
+    monkeypatch.setenv("CDISC_LIBRARY_API_KEY", "test-key")
     return LibraryAPI(ct_library)
 
 
@@ -38,6 +38,7 @@ def api(ct_library, monkeypatch):
 
 
 def test_init_no_api_key_records_error(ct_library, monkeypatch):
+    monkeypatch.delenv("CDISC_LIBRARY_API_KEY", raising=False)
     monkeypatch.delenv("CDISC_API_KEY", raising=False)
     a = LibraryAPI(ct_library)
     assert a.errors.error_count() > 0

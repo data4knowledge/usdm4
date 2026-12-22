@@ -231,14 +231,12 @@ def test_prepare_warns_when_api_key_missing(manager, caplog, monkeypatch):
 
     # Short-circuit GitHub downloads to no-ops.
     with (
-        patch.object(manager, "_ensure_jsonata_resources") as jsonata,
-        patch.object(manager, "_ensure_xsd_schema_resources") as xsd,
+        patch.object(manager, "ensure_resources") as resources,
         patch.object(manager, "_prepare_api_resources") as api_prep,
     ):
         with caplog.at_level("WARNING"):
             manager.prepare(api_key=None)
-        jsonata.assert_called_once()
-        xsd.assert_called_once()
+        resources.assert_called_once()
         api_prep.assert_not_called()
 
     assert any("API key not available" in record.message for record in caplog.records)

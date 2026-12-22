@@ -1,7 +1,11 @@
-import os
 import requests
 from simple_error_log.errors import Errors
 from usdm4.ct.cdisc.library import Library as CtLibrary
+from usdm4.utility.cdisc_library import (
+    CDISCLibraryError,
+    cdisc_api_key,
+    require_api_key,
+)
 
 
 class LibraryAPI:
@@ -13,21 +17,35 @@ class LibraryAPI:
     ):
         self._errors = Errors()
         self._ct_library = ct_library
-        self._api_key = os.getenv("CDISC_API_KEY")
+        self._api_key = cdisc_api_key()
         if not self._api_key:
             self._errors.error("Empty CDISC API key")
         self._headers = {"Content-Type": "application/json", "api-key": self._api_key}
+        self._failed_requests = []
         self._package_metadata = {}
         self._package_items = {}
         self._bc_responses = {}
         self._bcs_raw = {}
         self._map = {}
 
-    def refresh(self):
-        self._get_package_metadata()
-        self._get_package_items()
-        self._get_sdtm_bcs()
-        self._get_generic_bcs()
+    def refresh(self) -> dict:
+        """Every BC. Raises if a request failed, rather than return a part of them."""
+        require_api_key(self._api_key)
+        self._failed_requests = []
+        for stage in (
+            self._get_package_metadata,
+            self._get_package_items,
+            self._get_sdtm_bcs,
+            self._get_generic_bcs,
+        ):
+            stage()
+            if self._failed_requests:
+                raise CDISCLibraryError(
+                    f"{len(self._failed_requests)} BC requests failed:\n"
+                    + "\n".join(self._failed_requests)
+                )
+        if not self._bcs_raw:
+            raise CDISCLibraryError("no BCs were received")
         return self._bcs_raw
 
     @property
@@ -47,10 +65,9 @@ class LibraryAPI:
             try:
                 api_url = self._url(url)
                 self._errors.info(f"Processing package metadata for '{api_url}'")
-                raw = requests.get(api_url, headers=self._headers)
-                response = raw.json()
+                packages = self._get_links(api_url, "packages")
                 print("#", end="", flush=True)
-                self._package_metadata[url_type] = response["_links"]["packages"]
+                self._package_metadata[url_type] = packages
             except Exception as e:
                 self._errors.exception(
                     f"Failed to retrieve CDISC BC package metadata from '{api_url}'", e
@@ -70,10 +87,9 @@ class LibraryAPI:
             }
             api_url = self._url(package["href"]) if "href" in package else "not set"
             self._errors.info(f"Processing package for '{api_url}'")
-            raw = requests.get(api_url, headers=self._headers)
-            response = raw.json()
+            items = self._get_links(api_url, response_field[package_type])
             print("#", end="", flush=True)
-            for item in response["_links"][response_field[package_type]]:
+            for item in items:
                 key = item["title"].upper()
                 if package_type == "sdtm":
                     self._package_items[package_type][key] = item
@@ -399,10 +415,28 @@ class LibraryAPI:
             return None, None
 
     def _get_from_url(self, url):
-        api_url = self._url(url)
-        raw = requests.get(api_url, headers=self._headers)
-        result = raw.json()
-        return result
+        return self._get(self._url(url))
+
+    def _get_links(self, api_url: str, name: str) -> list:
+        """The links of one name in an answer. An answer without them is a
+        failed request."""
+        response = self._get(api_url)
+        try:
+            return response["_links"][name]
+        except Exception:
+            self._failed_requests.append(f"{api_url}: no '{name}' in the answer")
+            raise
+
+    def _get(self, api_url: str) -> dict:
+        """One request. A failure is kept for ``refresh`` to report, because the
+        callers log it and go on."""
+        try:
+            raw = requests.get(api_url, headers=self._headers)
+            raw.raise_for_status()
+            return raw.json()
+        except Exception as e:
+            self._failed_requests.append(f"{api_url}: {e}")
+            raise
 
     def _url(self, relative_url) -> str:
         return "%s%s" % (self.__class__.API_ROOT, relative_url)

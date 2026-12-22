@@ -67,18 +67,28 @@ def test_read_raises_on_parse_error(tmp_path, monkeypatch):
     assert "Failed to read file" in str(ex.value)
 
 
-def test_delete_removes_file(tmp_path):
+def test_replace_overwrites_the_file(tmp_path):
     fc = FileCache(str(tmp_path), "cache.yml")
-    fc.save({"x": 1})
-    assert fc.exists()
-    fc.delete()
-    assert not fc.exists()
+    fc.save({"old": 1})
+    fc.replace({"new": 2})
+    assert fc.read() == {"new": 2}
+    assert os.listdir(tmp_path) == ["cache.yml"]
 
 
-def test_delete_silently_ignores_missing_file(tmp_path):
-    fc = FileCache(str(tmp_path), "never-there.yml")
-    # Should not raise
-    fc.delete()
+def test_replace_that_fails_part_way_leaves_the_file(tmp_path, monkeypatch):
+    fc = FileCache(str(tmp_path), "cache.yml")
+    fc.save({"old": 1})
+
+    def part_way(data, f, **kwargs):
+        f.write("new")
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr("usdm4.file_cache.file_cache.yaml.dump", part_way)
+
+    with pytest.raises(Exception, match="disk full"):
+        fc.replace({"new": 2})
+    assert fc.read() == {"old": 1}
+    assert os.listdir(tmp_path) == ["cache.yml"]
 
 
 def test_full_filepath_joins_components(tmp_path):

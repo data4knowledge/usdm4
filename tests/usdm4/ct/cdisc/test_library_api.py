@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from usdm4.ct.cdisc.library_api import LibraryAPI
+from usdm4.utility.cdisc_library import CDISCLibraryError
 
 
 def _make_response(status_code: int, body):
@@ -20,7 +21,8 @@ def _make_response(status_code: int, body):
 
 
 @pytest.fixture
-def api():
+def api(monkeypatch):
+    monkeypatch.setenv("CDISC_LIBRARY_API_KEY", "test-key")
     return LibraryAPI(packages=["sdtmct", "adamct"])
 
 
@@ -95,12 +97,13 @@ def test_get_packages_parses_response(api):
     assert len(result["sdtmct"]) == 2
 
 
-def test_get_packages_returns_none_on_non_200(api):
+def test_get_packages_raises_on_non_200(api):
     with patch(
         "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(500, {}),
     ):
-        assert api._get_packages() is None
+        with pytest.raises(CDISCLibraryError, match="HTTP status 500"):
+            api._get_packages()
 
 
 def test_refresh_populates_packages(api):

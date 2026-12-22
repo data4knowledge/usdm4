@@ -1,6 +1,10 @@
-import os
 import re
 import requests
+from usdm4.utility.cdisc_library import (
+    CDISCLibraryError,
+    cdisc_api_key,
+    require_api_key,
+)
 
 
 class LibraryAPI:
@@ -9,12 +13,11 @@ class LibraryAPI:
     def __init__(self, packages: list) -> None:
         self._packages = None
         self._package_list = packages
-        self._headers = {
-            "Content-Type": "application/json",
-            "api-key": os.environ.get("CDISC_API_KEY"),
-        }
+        self._api_key = cdisc_api_key()
+        self._headers = {"Content-Type": "application/json", "api-key": self._api_key}
 
     def refresh(self) -> None:
+        require_api_key(self._api_key)
         self._packages = self._get_packages()
 
     def code_list(self, c_code: str) -> dict | None:
@@ -66,7 +69,7 @@ class LibraryAPI:
         else:
             return None
 
-    def _get_packages(self) -> dict | None:
+    def _get_packages(self) -> dict:
         packages = {}
         api_url = self._url("/mdr/ct/packages")
         raw = requests.get(api_url, headers=self._headers)
@@ -82,8 +85,9 @@ class LibraryAPI:
                         {"effective": effective_date, "url": item["href"]}
                     )
             return packages
-        else:
-            return None
+        raise CDISCLibraryError(
+            f"the CT package list was not received, HTTP status {raw.status_code}"
+        )
 
     def _extract_ct_name(self, url: str) -> str:
         match = re.search(r"([a-zA-Z]+)-\d{4}-\d{2}-\d{2}$", url)

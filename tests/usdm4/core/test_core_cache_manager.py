@@ -7,10 +7,23 @@ from unittest.mock import patch
 import pytest
 
 from usdm4.core.core_cache_manager import (
+    _JSONATA_FILES,
+    _XSD_FILES,
     CacheStatus,
     CoreCacheManager,
     default_cache_dir,
 )
+
+RESOURCE_FILES = _JSONATA_FILES + _XSD_FILES
+URLRETRIEVE = "usdm4.core.core_cache_manager.urllib.request.urlretrieve"
+
+
+def add_resource_files(manager):
+    """Every JSONata and XSD file, as a complete download leaves them."""
+    for name in RESOURCE_FILES:
+        path = manager.cache_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("content")
 
 
 @pytest.fixture
@@ -180,15 +193,7 @@ class TestIsPopulated:
 
     def test_partial_population_resources_only(self, manager):
         """Populate JSONata and XSD but not rules or CT."""
-        # Create jsonata files
-        jsonata_dir = manager.jsonata_dir
-        jsonata_dir.mkdir(parents=True, exist_ok=True)
-        (jsonata_dir / "parse_refs.jsonata").write_text("// jsonata")
-
-        # Create XSD sentinel
-        xsd_dir = manager.schema_dir / "cdisc-usdm-xhtml-1.0"
-        xsd_dir.mkdir(parents=True, exist_ok=True)
-        (xsd_dir / "usdm-xhtml-1.0.xsd").write_text("<schema/>")
+        add_resource_files(manager)
 
         status = manager.is_populated()
         assert status.has_resources is True
@@ -198,15 +203,7 @@ class TestIsPopulated:
 
     def test_fully_populated(self, manager):
         """Simulate a fully populated cache."""
-        # JSONata
-        jsonata_dir = manager.jsonata_dir
-        jsonata_dir.mkdir(parents=True, exist_ok=True)
-        (jsonata_dir / "parse_refs.jsonata").write_text("// jsonata")
-
-        # XSD sentinel
-        xsd_dir = manager.schema_dir / "cdisc-usdm-xhtml-1.0"
-        xsd_dir.mkdir(parents=True, exist_ok=True)
-        (xsd_dir / "usdm-xhtml-1.0.xsd").write_text("<schema/>")
+        add_resource_files(manager)
 
         # Rules
         manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-001"}])
@@ -236,53 +233,30 @@ class TestIsPopulated:
 class TestPrepare:
     def test_returns_immediately_when_populated(self, manager):
         """If already populated, prepare() should not download anything."""
-        # Populate everything
-        jsonata_dir = manager.jsonata_dir
-        jsonata_dir.mkdir(parents=True, exist_ok=True)
-        (jsonata_dir / "parse_refs.jsonata").write_text("// jsonata")
-
-        xsd_dir = manager.schema_dir / "cdisc-usdm-xhtml-1.0"
-        xsd_dir.mkdir(parents=True, exist_ok=True)
-        (xsd_dir / "usdm-xhtml-1.0.xsd").write_text("<schema/>")
+        add_resource_files(manager)
 
         manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-001"}])
         manager.cache_ct_packages(["sdtmct-2025-09-26"])
 
-        # Patch ensure methods to ensure they are NOT called
-        with (
-            patch.object(manager, "_ensure_jsonata_resources") as mock_jsonata,
-            patch.object(manager, "_ensure_xsd_schema_resources") as mock_xsd,
-        ):
+        with patch.object(manager, "_download") as download:
             status = manager.prepare("4-0", api_key="fake-key")
 
-        mock_jsonata.assert_not_called()
-        mock_xsd.assert_not_called()
+        download.assert_not_called()
         assert status.ready is True
 
     def test_downloads_resources_when_missing(self, manager):
         """If resources are missing, prepare() should attempt download."""
         # No resources at all — but also no API key, so only GitHub downloads attempted
-        with (
-            patch.object(manager, "_ensure_jsonata_resources") as mock_jsonata,
-            patch.object(manager, "_ensure_xsd_schema_resources") as mock_xsd,
-        ):
+        with patch.object(manager, "_download") as download:
             manager.prepare("4-0")
 
-        mock_jsonata.assert_called_once()
-        mock_xsd.assert_called_once()
+        assert [call.args[0] for call in download.call_args_list] == RESOURCE_FILES
 
     def test_warns_without_api_key(self, manager, caplog):
         """Without an API key, prepare() should log a warning about rules/CT."""
         import logging
 
-        # Populate resources to skip GitHub downloads
-        jsonata_dir = manager.jsonata_dir
-        jsonata_dir.mkdir(parents=True, exist_ok=True)
-        (jsonata_dir / "sift_tree.jsonata").write_text("// jsonata")
-
-        xsd_dir = manager.schema_dir / "cdisc-usdm-xhtml-1.0"
-        xsd_dir.mkdir(parents=True, exist_ok=True)
-        (xsd_dir / "usdm-xhtml-1.0.xsd").write_text("<schema/>")
+        add_resource_files(manager)
 
         # Remove any env var
         env = {
@@ -452,48 +426,45 @@ class TestCoreCacheManagerCorruptFiles:
 
 
 class TestEnsureResources:
-    def test_ensure_resources_delegates(self, manager):
-        """ensure_resources calls both internal methods."""
-        with (
-            patch.object(manager, "_ensure_jsonata_resources") as mock_j,
-            patch.object(manager, "_ensure_xsd_schema_resources") as mock_x,
-        ):
+    def test_downloads_nothing_when_all_present(self, manager):
+        add_resource_files(manager)
+        with patch(URLRETRIEVE) as download:
             manager.ensure_resources()
-        mock_j.assert_called_once()
-        mock_x.assert_called_once()
+        download.assert_not_called()
 
-    def test_ensure_jsonata_skips_when_present(self, manager):
-        """Should return early if JSONata files already exist."""
-        jsonata_dir = manager.jsonata_dir
-        jsonata_dir.mkdir(parents=True, exist_ok=True)
-        (jsonata_dir / "parse_refs.jsonata").write_text("// jsonata")
+    @pytest.mark.parametrize("name", [RESOURCE_FILES[1], RESOURCE_FILES[-1]])
+    def test_downloads_a_single_missing_file(self, manager, name):
+        """One file present used to count as all of them, so a first download
+        that stopped part way was never completed (GitHub 120)."""
+        add_resource_files(manager)
+        (manager.cache_dir / name).unlink()
+        status = manager.is_populated()
+        assert status.has_resources is False
+        assert name in status.details[0]
 
-        with patch(
-            "usdm4.core.core_cache_manager.urllib.request.urlretrieve"
-        ) as mock_dl:
-            manager._ensure_jsonata_resources()
-        mock_dl.assert_not_called()
+        def download(url, path):
+            assert url.endswith(name)
+            Path(path).write_text("new")
 
-    def test_ensure_xsd_skips_when_present(self, manager):
-        """Should return early if XSD sentinel file already exists."""
-        xsd_dir = manager.schema_dir / "cdisc-usdm-xhtml-1.0"
-        xsd_dir.mkdir(parents=True, exist_ok=True)
-        (xsd_dir / "usdm-xhtml-1.0.xsd").write_text("<schema/>")
+        with patch(URLRETRIEVE, side_effect=download) as retrieve:
+            manager.ensure_resources()
+        retrieve.assert_called_once()
+        assert (manager.cache_dir / name).read_text() == "new"
+        assert manager.is_populated().has_resources is True
 
-        with patch(
-            "usdm4.core.core_cache_manager.urllib.request.urlretrieve"
-        ) as mock_dl:
-            manager._ensure_xsd_schema_resources()
-        mock_dl.assert_not_called()
+    def test_failed_download_is_logged_and_tried_again(self, manager, caplog):
+        """Logged, not raised, and nothing of the file is left behind."""
 
-    def test_ensure_jsonata_handles_download_failure(self, manager):
-        """Download failure should log warning, not raise."""
-        with patch(
-            "usdm4.core.core_cache_manager.urllib.request.urlretrieve",
-            side_effect=OSError("network error"),
-        ):
-            manager._ensure_jsonata_resources()
-        # Should not raise — files just won't be present
+        def stopped(url, path):
+            Path(path).write_text("half")
+            raise OSError("network error")
+
+        for _ in range(2):
+            caplog.clear()
+            with patch(URLRETRIEVE, side_effect=stopped):
+                manager.ensure_resources()
+            assert len(caplog.messages) == len(RESOURCE_FILES)
+        assert [p for p in manager.resources_dir.rglob("*") if p.is_file()] == []
 
 
 # ------------------------------------------------------------------

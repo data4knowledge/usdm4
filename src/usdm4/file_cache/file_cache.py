@@ -16,11 +16,21 @@ class FileCache:
         return self._file_exists()
 
     def save(self, data: dict) -> None:
+        """Write the file if there is none."""
+        if not self._file_exists():
+            self.replace(data)
+
+    def replace(self, data: dict) -> None:
+        """Write the file, over any there is. It is written beside the old one
+        and swapped in when complete, so a failure leaves the old one as it was."""
+        partial = f"{self._full_filepath()}.partial"
         try:
-            if not self._file_exists():
-                with open(self._full_filepath(), "w") as f:
-                    yaml.dump(data, f, indent=2, sort_keys=True)
+            with open(partial, "w") as f:
+                yaml.dump(data, f, indent=2, sort_keys=True)
+            os.replace(partial, self._full_filepath())
         except Exception as e:
+            if os.path.isfile(partial):
+                os.remove(partial)
             raise Exception(f"Failed to save file '{self._full_filepath()}', {str(e)}")
 
     def read(self) -> dict:
@@ -34,12 +44,6 @@ class FileCache:
                 )
         except Exception as e:
             raise Exception(f"Failed to read file '{self._full_filepath()}', {str(e)}")
-
-    def delete(self) -> None:
-        try:
-            os.remove(self._full_filepath())
-        except Exception:
-            pass
 
     def _file_exists(self) -> bool:
         return os.path.isfile(self._full_filepath())
