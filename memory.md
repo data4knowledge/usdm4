@@ -112,7 +112,7 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 
 **What changed.**
 - `docs/issues.md` — the closed rows and sections deleted. New `M<n>` series for CDISC model issues to be raised for USDM v4.1; `N<n>` is `usdm4` itself (Dave). N26 is now M1. N2, N4, N5 and N17 trimmed to what is left, with current figures. The header names `memory.md` as the log. Line numbers and counts corrected in N1, N11, N18, N19, N20 and N24.1 to N24.5.
-- `docs/next_steps.md` — rewritten: the release as one table, finished work and the products item removed (usdm4_fhir closed its side with GitHub 74).
+- `docs/next_steps.md` — cut to the plan (Dave): release notes, old figures and finished work removed, and the products item (usdm4_fhir closed its side with GitHub 74). The two reminders that wait on CDISC are now N32 and N33.
 - `docs/lessons_learned.md` — new lesson on checking the current mapping sheet; N30 is now N24.7; a `protocol_corpus` issue number replaced by what was built.
 - `docs/spec/timeline_assembler.md` — U4-37 and U4-38 no longer cite `protocol_corpus` issue numbers.
 - `CLAUDE.md` — the two issue series.

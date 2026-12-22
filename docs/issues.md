@@ -49,6 +49,8 @@ row.
 | N24.11 | Packaging, stray file, coverage-gate artefacts | package |
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
 | N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
+| N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
+| N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
 
 ### CDISC model issues, to be raised for USDM v4.1
 
@@ -408,6 +410,14 @@ Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match 
 ## N31 — Medical expert decode loses text
 
 Found 2026-12-06 with GitHub 113. `identification_assembler.py` joins the medical expert reference lines with the literal text `/n`, not a line break, so a multi-line location is stored as one line with `/n` in it. When a name is found, the lines after it (address, phone, email) are not stored: the AssignedPerson holds the name only, though `AssignedPerson.contact_details()` reads an extension (010) the assembler never writes. udp_prism: both IG Example documents lose "Mobile … eMail …" after "Dr Exemplar Consultant". The signatory decode (GitHub 113) joins with a line break.
+
+## N32 — "Signed By" extra code is a stand-in
+
+Waits on CDISC. The M11 Sponsor Signatory's study role uses NCIt C125891 "Signed By", added to the Study Role codelist (C215480) through `tools/extra_ct.yaml` because CDISC has no term for it (GitHub 113). When CDISC publishes one, remove the entry, rerun `tools/m11_ct.py` and use the new code.
+
+## N33 — Section 9.2 reporting rows held as extensions
+
+Waits on USDM v4.1. USDM 4.0 has no home for the M11 section 9.2 reporting table, so each row is held as d4k extensions 024 to 033 on `StudyVersion` (GitHub 109). CDISC has proposed a v4.1 class, one row per event type. When it is published, replace the extensions with it.
 
 ## M1 — A required string attribute accepts `""`: `versionIdentifier` empty passes
 
