@@ -1,4 +1,4 @@
-from src.usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
+from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
 
 
 class TestNarrativeContentLevel:

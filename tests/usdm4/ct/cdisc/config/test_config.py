@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from src.usdm4.ct.cdisc.config.config import Config
+from usdm4.ct.cdisc.config.config import Config
 
 
 CONFIG_DIR = os.path.join(

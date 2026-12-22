@@ -1,6 +1,6 @@
 """Tests for IdManager — build_id, add_id, and the _find_id_instance regex."""
 
-from src.usdm4.base.id_manager import IdManager
+from usdm4.base.id_manager import IdManager
 
 
 class DummyKlass:

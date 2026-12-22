@@ -2,14 +2,14 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.study_assembler import StudyAssembler
-from src.usdm4.assembler.identification_assembler import IdentificationAssembler
-from src.usdm4.assembler.study_design_assembler import StudyDesignAssembler
-from src.usdm4.assembler.document_assembler import DocumentAssembler
-from src.usdm4.assembler.population_assembler import PopulationAssembler
-from src.usdm4.assembler.amendments_assembler import AmendmentsAssembler
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.study_assembler import StudyAssembler
+from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.amendments_assembler import AmendmentsAssembler
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 
 
 def root_path():

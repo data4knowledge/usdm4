@@ -1,4 +1,4 @@
-from src.usdm4.builder.base_manager import BaseManager
+from usdm4.builder.base_manager import BaseManager
 
 
 class TestBaseManager:

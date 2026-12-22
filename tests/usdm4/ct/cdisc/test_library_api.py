@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.usdm4.ct.cdisc.library_api import LibraryAPI
+from usdm4.ct.cdisc.library_api import LibraryAPI
 
 
 def _make_response(status_code: int, body):
@@ -87,7 +87,7 @@ def test_get_packages_parses_response(api):
         }
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(200, body),
     ):
         result = api._get_packages()
@@ -97,7 +97,7 @@ def test_get_packages_parses_response(api):
 
 def test_get_packages_returns_none_on_non_200(api):
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(500, {}),
     ):
         assert api._get_packages() is None
@@ -115,7 +115,7 @@ def test_refresh_populates_packages(api):
         }
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(200, body),
     ):
         api.refresh()
@@ -145,7 +145,7 @@ def test_code_list_returns_matching_response(api):
         "terms": [],
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(200, body),
     ):
         result = api.code_list("C1")
@@ -165,7 +165,7 @@ def test_code_list_falls_through_on_non_200(api):
 
     # first 404 (sdtmct), second 404 (adamct) -> returns None
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(404, {}),
     ):
         assert api.code_list("C1") is None
@@ -190,7 +190,7 @@ def test_all_code_lists_returns_results(api):
         }
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(200, body),
     ):
         result = api.all_code_lists()
@@ -206,7 +206,7 @@ def test_all_code_lists_skips_non_200(api):
         "sdtmct": [{"effective": "2024-01-01", "url": "/x"}],
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(500, {}),
     ):
         result = api.all_code_lists()
@@ -231,7 +231,7 @@ def test_package_code_list_returns_payload_on_200(api):
         "conceptId": "C1",
     }
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(200, body),
     ):
         result = api.package_code_list("sdtmct", "2024-01-01", "C1")
@@ -242,7 +242,7 @@ def test_package_code_list_returns_payload_on_200(api):
 
 def test_package_code_list_returns_none_on_non_200(api):
     with patch(
-        "src.usdm4.ct.cdisc.library_api.requests.get",
+        "usdm4.ct.cdisc.library_api.requests.get",
         return_value=_make_response(404, {}),
     ):
         assert api.package_code_list("sdtmct", "2024-01-01", "C1") is None

@@ -13,18 +13,18 @@ import types
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.api.extensions_d4k import (
+from usdm4.api.extensions_d4k import (
     TLF_EXT_URL,
     TLO_EXT_URL,
     TLP_EXT_URL,
     TLT_EXT_URL,
     TLU_EXT_URL,
 )
-from src.usdm4.assembler.schema.schedule_timeline_schema import FAMILY
-from src.usdm4.assembler import timeline_assembler as timeline_assembler_module
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
-from src.usdm4.expander.timepoint import Timepoint
+from usdm4.assembler.schema.schedule_timeline_schema import FAMILY
+from usdm4.assembler import timeline_assembler as timeline_assembler_module
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
+from usdm4.expander.timepoint import Timepoint
 from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,
@@ -215,7 +215,7 @@ class TestEntryConditions:
     ]
 
     def test_every_type_has_a_default(self):
-        from src.usdm4.assembler.timeline.build import TimelineBuild
+        from usdm4.assembler.timeline.build import TimelineBuild
 
         assert set(TimelineBuild.ENTRY_CONDITIONS) == set(FAMILY)
         assert {t for t, _ in self.DEFAULTS} == set(FAMILY)

@@ -1,8 +1,8 @@
-from src.usdm4.api.study_amendment import StudyAmendment, SI_EXT_URL
-from src.usdm4.api.study_amendment_reason import StudyAmendmentReason
-from src.usdm4.api.geographic_scope import GeographicScope
-from src.usdm4.api.code import Code
-from src.usdm4.api.extension import ExtensionAttribute
+from usdm4.api.study_amendment import StudyAmendment, SI_EXT_URL
+from usdm4.api.study_amendment_reason import StudyAmendmentReason
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.code import Code
+from usdm4.api.extension import ExtensionAttribute
 
 
 class TestStudyAmendment:

@@ -1,13 +1,13 @@
 import pytest
 from datetime import date
-from src.usdm4.api.study_definition_document_version import (
+from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from src.usdm4.api.code import Code
-from src.usdm4.api.governance_date import GovernanceDate
-from src.usdm4.api.narrative_content import NarrativeContent
-from src.usdm4.api.comment_annotation import CommentAnnotation
-from src.usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.code import Code
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.narrative_content import NarrativeContent
+from usdm4.api.comment_annotation import CommentAnnotation
+from usdm4.api.geographic_scope import GeographicScope
 
 
 class TestStudyDefinitionDocumentVersion:

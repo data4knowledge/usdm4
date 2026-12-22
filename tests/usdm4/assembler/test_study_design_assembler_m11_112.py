@@ -9,9 +9,9 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.assembler import Assembler
-from src.usdm4.assembler.encoder import Encoder
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.assembler import Assembler
+from usdm4.assembler.encoder import Encoder
+from usdm4.builder.builder import Builder
 
 
 def root_path():
@@ -196,7 +196,7 @@ class TestCharacteristics:
 class TestControlType:  # GitHub 86
     @staticmethod
     def control_codes(design) -> list[str]:
-        from src.usdm4.api.extensions_d4k import CT_EXT_URL
+        from usdm4.api.extensions_d4k import CT_EXT_URL
 
         return [
             e.valueCode.code for e in design.extensionAttributes if e.url == CT_EXT_URL
@@ -236,7 +236,7 @@ class TestControlType:  # GitHub 86
 class TestInterventionAssignment:  # GitHub 98
     @staticmethod
     def values(design) -> dict:
-        from src.usdm4.api import extensions_d4k as d4k
+        from usdm4.api import extensions_d4k as d4k
 
         parents = [e for e in design.extensionAttributes if e.url == d4k.IA_EXT_URL]
         if not parents:
@@ -368,7 +368,7 @@ class TestInterventionAssignment:  # GitHub 98
         assert message in str(errors.dump(0))
 
     def test_control_type_kept_beside(self):
-        from src.usdm4.api.extensions_d4k import CT_EXT_URL
+        from usdm4.api.extensions_d4k import CT_EXT_URL
 
         _, design, _ = assemble(
             {

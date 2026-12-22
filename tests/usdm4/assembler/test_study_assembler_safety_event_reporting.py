@@ -4,11 +4,11 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.api import extensions_d4k as d4k
-from src.usdm4.api.extension import ExtensionAttribute, ExtensionClass
-from src.usdm4.api.study_version import StudyVersion
-from src.usdm4.assembler.study_assembler import StudyAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.api import extensions_d4k as d4k
+from usdm4.api.extension import ExtensionAttribute, ExtensionClass
+from usdm4.api.study_version import StudyVersion
+from usdm4.assembler.study_assembler import StudyAssembler
+from usdm4.builder.builder import Builder
 
 
 def root_path():

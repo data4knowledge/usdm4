@@ -5,7 +5,7 @@ preferred-term column. These tests guard the basic shape; the
 round-trip test in usdm4_protocol exercises the table end-to-end.
 """
 
-from src.usdm4.assembler.m11_phase_aliases import M11_TRIAL_PHASE_PTS
+from usdm4.assembler.m11_phase_aliases import M11_TRIAL_PHASE_PTS
 
 
 def test_contains_all_eleven_phase_codes():

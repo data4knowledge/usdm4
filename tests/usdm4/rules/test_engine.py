@@ -10,17 +10,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import usdm4
-from src.usdm4.rules.engine import RulesValidationEngine
-from src.usdm4.rules.results import RuleStatus
-from src.usdm4.rules.rule_template import RuleTemplate
-
-# Note: engine.py imports DecompositionError from `usdm4.data_store.data_store`
-# (no `src.` prefix). Because pytest has both `.` and `src/` on sys.path, the
-# same file gets registered as two different modules, with distinct class
-# objects — so `except DecompositionError` in the engine does NOT catch an
-# exception raised from `src.usdm4.data_store.data_store`. Import from the
-# path the engine actually uses.
 from usdm4.data_store.data_store import DataStoreErrorLocation, DecompositionError
+from usdm4.rules.engine import RulesValidationEngine
+from usdm4.rules.results import RuleStatus
+from usdm4.rules.rule_template import RuleTemplate
 
 
 def _decomp_error(msg: str = "bad shape") -> DecompositionError:
@@ -61,7 +54,7 @@ def test_init_sets_paths_and_package():
 
 def test_data_store_returns_store_and_none(engine):
     fake_store = MagicMock()
-    with patch("src.usdm4.rules.engine.DataStore", return_value=fake_store) as ds_cls:
+    with patch("usdm4.rules.engine.DataStore", return_value=fake_store) as ds_cls:
         ds, err = engine._data_store("file.json")
     ds_cls.assert_called_once_with("file.json")
     fake_store.decompose.assert_called_once()
@@ -72,7 +65,7 @@ def test_data_store_returns_store_and_none(engine):
 def test_data_store_returns_none_and_exception_on_decomp_failure(engine):
     fake_store = MagicMock()
     fake_store.decompose.side_effect = _decomp_error("bad shape")
-    with patch("src.usdm4.rules.engine.DataStore", return_value=fake_store):
+    with patch("usdm4.rules.engine.DataStore", return_value=fake_store):
         ds, err = engine._data_store("file.json")
     assert ds is None
     assert isinstance(err, DecompositionError)
@@ -151,8 +144,8 @@ def test_validate_rules_happy_path(engine):
     engine.rules = [cls]
 
     with (
-        patch("src.usdm4.rules.engine.DataStore", return_value=fake_store),
-        patch("src.usdm4.rules.engine.CTLibrary", return_value=fake_ct),
+        patch("usdm4.rules.engine.DataStore", return_value=fake_store),
+        patch("usdm4.rules.engine.CTLibrary", return_value=fake_ct),
     ):
         results = engine.validate_rules("file.json")
 
@@ -165,7 +158,7 @@ def test_validate_rules_decomposition_error_records_exception(engine):
     fake_store = MagicMock()
     fake_store.decompose.side_effect = _decomp_error("bad shape")
 
-    with patch("src.usdm4.rules.engine.DataStore", return_value=fake_store):
+    with patch("usdm4.rules.engine.DataStore", return_value=fake_store):
         results = engine.validate_rules("file.json")
 
     assert "Decomposition" in results.outcomes
@@ -181,11 +174,6 @@ def test_load_rules_picks_up_ddf_rules(tmp_path):
     library = tmp_path / "rules" / "library"
     library.mkdir(parents=True)
 
-    # The engine's _load_rules does `issubclass(obj, RuleTemplate)` where its
-    # local RuleTemplate is from `usdm4.rules.rule_template`. The fake rule
-    # file must import RuleTemplate from the *same* module path — importing
-    # via `src.usdm4.rules.rule_template` yields a different class object and
-    # the issubclass check fails silently.
     (library / "rule_ddf00001.py").write_text(
         "from usdm4.rules.rule_template import RuleTemplate\n"
         "class RuleDdf00001(RuleTemplate):\n"
@@ -276,7 +264,7 @@ def test_rule_files_load_in_name_order(tmp_path):
     for number in numbers:
         (tmp_path / f"rule_ddf{number}.py").write_text(_rule_file(number))
     files = [tmp_path / f"rule_ddf{number}.py" for number in numbers]
-    with patch("src.usdm4.rules.engine.Path.glob", return_value=files):
+    with patch("usdm4.rules.engine.Path.glob", return_value=files):
         e = _engine_over(tmp_path)
     assert [r.__name__ for r in e.rules] == [
         "RuleDDF90021",
@@ -298,7 +286,7 @@ def test_every_library_rule_file_loads():
 def test_rule_file_without_a_module_loader_is_reported(tmp_path):
     (tmp_path / "rule_ddf90031.py").write_text(_rule_file(90031))
     with patch(
-        "src.usdm4.rules.engine.importlib.util.spec_from_file_location",
+        "usdm4.rules.engine.importlib.util.spec_from_file_location",
         return_value=None,
     ):
         e = _engine_over(tmp_path)

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.usdm4.assembler.schema.population_schema import (
+from usdm4.assembler.schema.population_schema import (
     CohortInput,
     DemographicsInput,
     PopulationInput,
@@ -117,7 +117,7 @@ class TestCohortInput:
 # Structured criteria (issue 45)
 # ----------------------------------------------------------------------
 
-from src.usdm4.assembler.schema.population_schema import (  # noqa: E402
+from usdm4.assembler.schema.population_schema import (  # noqa: E402
     CriterionInput,
     InclusionExclusion,
 )

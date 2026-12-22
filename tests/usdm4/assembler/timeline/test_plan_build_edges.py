@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 
 from simple_error_log.errors import Errors
 
-from src.usdm4.assembler.timeline.build import TimelineBuild
-from src.usdm4.assembler.timeline.plan import BEFORE, Planner
+from usdm4.assembler.timeline.build import TimelineBuild
+from usdm4.assembler.timeline.plan import BEFORE, Planner
 
 
 def _warnings(errors: Errors) -> list[str]:

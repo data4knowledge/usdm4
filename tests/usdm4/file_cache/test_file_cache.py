@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from src.usdm4.file_cache.file_cache import FileCache
+from usdm4.file_cache.file_cache import FileCache
 
 
 def test_exists_returns_false_when_missing(tmp_path):
@@ -39,7 +39,7 @@ def test_save_raises_on_disk_error(tmp_path, monkeypatch):
     def bomb(*args, **kwargs):
         raise RuntimeError("disk full")
 
-    monkeypatch.setattr("src.usdm4.file_cache.file_cache.yaml.dump", bomb)
+    monkeypatch.setattr("usdm4.file_cache.file_cache.yaml.dump", bomb)
 
     with pytest.raises(Exception) as ex:
         fc.save({"x": 1})
@@ -60,7 +60,7 @@ def test_read_raises_on_parse_error(tmp_path, monkeypatch):
     def bomb(*args, **kwargs):
         raise RuntimeError("bad yaml")
 
-    monkeypatch.setattr("src.usdm4.file_cache.file_cache.yaml.load", bomb)
+    monkeypatch.setattr("usdm4.file_cache.file_cache.yaml.load", bomb)
 
     with pytest.raises(Exception) as ex:
         fc.read()

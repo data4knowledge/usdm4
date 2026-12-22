@@ -1,6 +1,6 @@
 """Tests for SchemaErrorLocation."""
 
-from src.usdm4.rules.schema.schema_location import SchemaErrorLocation
+from usdm4.rules.schema.schema_location import SchemaErrorLocation
 
 
 def test_to_dict():

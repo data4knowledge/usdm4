@@ -14,7 +14,7 @@ Exercises StudyDesignInput and PopulationInput end-to-end via
 import pytest
 from pydantic import ValidationError
 
-from src.usdm4.assembler.schema import AssemblerInput
+from usdm4.assembler.schema import AssemblerInput
 
 
 @pytest.fixture

@@ -11,8 +11,8 @@ timeline's ``day_zero`` flag; ``≤N`` is the caller's to structure.
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.assembler.timeline.columns import parse_timeline
-from src.usdm4.assembler.timeline.plan import (
+from usdm4.assembler.timeline.columns import parse_timeline
+from usdm4.assembler.timeline.plan import (
     AFTER,
     BEFORE,
     DECISION,

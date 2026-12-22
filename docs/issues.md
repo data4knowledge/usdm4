@@ -30,8 +30,7 @@ row.
 | N16 | CT refresh deletes the cache before fetching | tools / ct |
 | N17 | Typo in the sponsor approval date name | assembler |
 | N18 | Empty extensions always emitted | assembler |
-| N24 | Structural tidy-up (N24.1–N24.11, below) | package |
-| N24.1 | Tests import the package as both `src.usdm4` and `usdm4` | tests |
+| N24 | Structural tidy-up (N24.2–N24.11, below) | package |
 | N24.2 | Assembler validates typed input then works on dicts | assembler |
 | N24.3 | Exception handling layered several deep | assembler |
 | N24.4 | CT code tables scattered; `m11_phase_aliases` in the wrong package | assembler / ct |
@@ -239,15 +238,6 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 (delete the row and section); N24 closes when the last one does. Order is set in
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.1 — Tests import the package as both `src.usdm4` and `usdm4`
-
-73 test files import `src.usdm4`, the rest `usdm4`; some files mix both. `pytest.ini`
-`pythonpath = .` allows it. In one run every class exists twice: `patch("src.usdm4.X")` does
-not reach code that imported `usdm4.X`, and `isinstance`/`issubclass` depend on which copy
-(`test_engine.py` has a comment working round it). Some tests may not test what they appear
-to. Needed: editable install, every import and patch target `usdm4`, `pythonpath = src`,
-`--cov=usdm4`. First, because every other N24 item needs tests that can be trusted.
 
 ### N24.2 — Assembler validates typed input then works on dicts
 

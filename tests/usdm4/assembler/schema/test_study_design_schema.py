@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.usdm4.assembler.schema.study_design_schema import (
+from usdm4.assembler.schema.study_design_schema import (
     ArmInput,
     CellInput,
     ElementInput,
@@ -195,7 +195,7 @@ class TestCellElementCrossReference:
 # Administrations + duration (issue 42)
 # ----------------------------------------------------------------------
 
-from src.usdm4.assembler.schema.study_design_schema import (  # noqa: E402
+from usdm4.assembler.schema.study_design_schema import (  # noqa: E402
     AdministrationDurationInput,
     AdministrationInput,
 )
@@ -310,7 +310,7 @@ class TestArmInterventionReferences:
 # Products (issue 48)
 # ----------------------------------------------------------------------
 
-from src.usdm4.assembler.schema.study_design_schema import (  # noqa: E402
+from usdm4.assembler.schema.study_design_schema import (  # noqa: E402
     ProductInput,
     SubstanceInput,
 )
@@ -379,7 +379,7 @@ class TestAdministrationProductReferences:
 # Medical devices (GitHub 103)
 # ----------------------------------------------------------------------
 
-from src.usdm4.assembler.schema.study_design_schema import DeviceInput  # noqa: E402
+from usdm4.assembler.schema.study_design_schema import DeviceInput  # noqa: E402
 
 
 class TestDeviceInput:

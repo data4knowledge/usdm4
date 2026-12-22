@@ -15,8 +15,8 @@ import pytest
 from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
-from src.usdm4.assembler.assembler import Assembler
-from src.usdm4.assembler.schema import AssemblerInput
+from usdm4.assembler.assembler import Assembler
+from usdm4.assembler.schema import AssemblerInput
 
 
 def root_path():

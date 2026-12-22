@@ -13,7 +13,7 @@ import pathlib
 
 import pytest
 
-from src.usdm4.ct.cdisc.library import (
+from usdm4.ct.cdisc.library import (
     ConfigurationError,
     Library,
     MissingCodelistError,
@@ -77,8 +77,8 @@ def test_init_sets_default_system_and_version():
 # ---------------------------------------------------------------------------
 
 
-@patch("src.usdm4.ct.cdisc.library.LibraryCache")
-@patch("src.usdm4.ct.cdisc.library.LibraryAPI")
+@patch("usdm4.ct.cdisc.library.LibraryCache")
+@patch("usdm4.ct.cdisc.library.LibraryAPI")
 def test_load_cache_hit_uses_cache(mock_api_cls, mock_cache_cls):
     lib = Library(ROOT)
     lib._cache.exists = MagicMock(return_value=True)
@@ -93,8 +93,8 @@ def test_load_cache_hit_uses_cache(mock_api_cls, mock_cache_cls):
     lib._cache.read.assert_called_once()
 
 
-@patch("src.usdm4.ct.cdisc.library.LibraryCache")
-@patch("src.usdm4.ct.cdisc.library.LibraryAPI")
+@patch("usdm4.ct.cdisc.library.LibraryCache")
+@patch("usdm4.ct.cdisc.library.LibraryAPI")
 def test_load_cache_miss_calls_api_and_saves(mock_api_cls, mock_cache_cls):
     lib = Library(ROOT)
     lib._cache.exists = MagicMock(return_value=False)
@@ -114,8 +114,8 @@ def test_load_cache_miss_calls_api_and_saves(mock_api_cls, mock_cache_cls):
     lib._cache.save.assert_called_once_with(lib._by_code_list)
 
 
-@patch("src.usdm4.ct.cdisc.library.LibraryCache")
-@patch("src.usdm4.ct.cdisc.library.LibraryAPI")
+@patch("usdm4.ct.cdisc.library.LibraryCache")
+@patch("usdm4.ct.cdisc.library.LibraryAPI")
 def test_load_cache_miss_all_type_uses_get_all_ct(mock_api_cls, mock_cache_cls):
     lib = Library(ROOT, type="all")
     lib._cache.exists = MagicMock(return_value=False)

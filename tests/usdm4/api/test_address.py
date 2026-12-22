@@ -1,5 +1,5 @@
-from src.usdm4.api.address import Address
-from src.usdm4.api.code import Code
+from usdm4.api.address import Address
+from usdm4.api.code import Code
 
 
 def test_set_text():

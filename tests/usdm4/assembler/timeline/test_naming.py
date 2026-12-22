@@ -11,8 +11,8 @@ the sake of the few that repeat one.
 
 import pytest
 
-from src.usdm4.assembler.timeline import naming as naming_module
-from src.usdm4.assembler.timeline.naming import Naming
+from usdm4.assembler.timeline import naming as naming_module
+from usdm4.assembler.timeline.naming import Naming
 
 
 @pytest.fixture

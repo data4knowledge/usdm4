@@ -836,7 +836,7 @@ class TestEncoderToDate:
         from unittest.mock import patch
 
         with patch(
-            "src.usdm4.assembler.encoder.parser.parse",
+            "usdm4.assembler.encoder.parser.parse",
             side_effect=RuntimeError("boom"),
         ):
             result = encoder.to_date("2024-01-15")

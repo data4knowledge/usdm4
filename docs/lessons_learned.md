@@ -1616,10 +1616,7 @@ was re-saved.
 - **Refuse unknown keys at a public input.** The old schema's `extra="ignore"` once
   hid `table_type` from the assembler; the new one refuses them, and the retired
   shape fails loudly instead of assembling to nothing.
-- **Tests import `src.usdm4`, the code imports `usdm4`** — two copies of every class.
-  Exceptions and dataclasses compare by identity, so a test must catch the base
-  class (`ValueError`) and compare dataclasses field by field; a monkeypatch must
-  target the module object the code actually looks the name up in.
+- **A monkeypatch targets the module object the code looks the name up in.**
 - **Keep a known defect pinned, and say so in the test.** A blank timing still gets
   no `Timing`; the test names the later rule (R4) that changes it, so fixing it is a
   deliberate diff rather than a surprise.
@@ -1793,9 +1790,13 @@ came up as "structure" but give wrong validation results, so they were logged as
 
 `ExtensionAttribute.valueCode` is typed `BaseCode`, not the API `Code` that `builder.cdisc_code()` returns. Passing the `Code` fails validation inside `builder.create`, which logs the exception and returns `None`, so the extension is simply missing. Convert with `BaseCode(**code.model_dump(include={...}))` as `identification_assembler._identifier_type` does, and test the stored value, not the absence of an error. Found by GitHub 86's first test run.
 
-## Tests import both `src.usdm4` and `usdm4`, and the rule engine reloads library modules (2026-11-11)
+## One import path in tests, and the rule engine reloads library modules (2026-11-11, 2026-12-22)
 
-The suite imports the package under two names, so a class from `src.usdm4.api` is not the class the assembler (`usdm4.api`) creates: `cls is klass` is false and pydantic refuses an instance of the other copy. The rule engine loads each `rule_ddf*.py` with `spec_from_file_location` under the module name already in `sys.modules`, replacing it, so `patch("usdm4.rules.library.rule_x.name")` can patch a module the test's imported class no longer uses. **How to apply:** in a new test import from one name and compare classes by `__name__`; patch a rule's dependency through `RuleX.validate.__globals__`.
+Tests import `usdm4`, never `src.usdm4`: the second name loads a second copy of every class, so `cls is klass` is false, a patch misses the code under test and pydantic refuses the other copy's instances. Until GitHub 118 the suite used both, and two document assembler tests had skipped themselves on the clash, with a message that blamed the builder. `tests/usdm4/test_import_path.py` now refuses the second name. A test asserts its own setup; it never skips because the setup failed.
+
+The rule engine loads each `rule_ddf*.py` with `spec_from_file_location` under the module name already in `sys.modules`, replacing it, so `patch("usdm4.rules.library.rule_x.name")` can patch a module the test's imported class no longer uses. **How to apply:** patch a rule's dependency through `RuleX.validate.__globals__`.
+
+Coverage is measured on `src`, not `usdm4`: the name also counts the fake rule files the engine tests write to a temporary folder.
 
 ## Warnings are fixed, never filtered (2026-11-25)
 

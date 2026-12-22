@@ -1,17 +1,17 @@
 import pytest
 from uuid import uuid4
-from src.usdm4.api.wrapper import Wrapper
-from src.usdm4.api.study import Study
-from src.usdm4.api.study_version import StudyVersion
-from src.usdm4.api.study_design import InterventionalStudyDesign
-from src.usdm4.api.code import Code
-from src.usdm4.api.study_title import StudyTitle
-from src.usdm4.api.identifier import StudyIdentifier
-from src.usdm4.api.study_arm import StudyArm
-from src.usdm4.api.study_cell import StudyCell
-from src.usdm4.api.study_epoch import StudyEpoch
-from src.usdm4.api.population_definition import StudyDesignPopulation
-from src.usdm4.api.study_definition_document import (
+from usdm4.api.wrapper import Wrapper
+from usdm4.api.study import Study
+from usdm4.api.study_version import StudyVersion
+from usdm4.api.study_design import InterventionalStudyDesign
+from usdm4.api.code import Code
+from usdm4.api.study_title import StudyTitle
+from usdm4.api.identifier import StudyIdentifier
+from usdm4.api.study_arm import StudyArm
+from usdm4.api.study_cell import StudyCell
+from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.study_definition_document import (
     StudyDefinitionDocument,
     StudyDefinitionDocumentVersion,
 )

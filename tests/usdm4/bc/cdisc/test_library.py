@@ -8,7 +8,7 @@ Covers:
 
 from unittest.mock import MagicMock, patch
 
-from src.usdm4.bc.cdisc.library import Library
+from usdm4.bc.cdisc.library import Library
 
 
 def _sample_bcs():
@@ -24,8 +24,8 @@ def _sample_bcs():
     }
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_ct_library_instance_is_kept(mock_cache_cls, mock_api_cls, tmp_path):
     ct_library = MagicMock()
     lib = Library(str(tmp_path), ct_library=ct_library)
@@ -33,8 +33,8 @@ def test_ct_library_instance_is_kept(mock_cache_cls, mock_api_cls, tmp_path):
     mock_api_cls.assert_called_once_with(ct_library)
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_load_cache_hit_reads_from_cache(mock_cache_cls, mock_api_cls, tmp_path):
     mock_cache = MagicMock()
     mock_cache.exists.return_value = True
@@ -49,8 +49,8 @@ def test_load_cache_hit_reads_from_cache(mock_cache_cls, mock_api_cls, tmp_path)
     assert "HEIGHT" in lib._bcs
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_load_cache_miss_fetches_from_api_and_saves(
     mock_cache_cls, mock_api_cls, tmp_path
 ):
@@ -71,8 +71,8 @@ def test_load_cache_miss_fetches_from_api_and_saves(
     assert lib._bcs == _sample_bcs()
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_exists_uses_bc_index_case_insensitively(
     mock_cache_cls, mock_api_cls, tmp_path
 ):
@@ -90,8 +90,8 @@ def test_exists_uses_bc_index_case_insensitively(
     assert lib.exists("unknown") is False
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_catalogue_returns_top_level_keys(mock_cache_cls, mock_api_cls, tmp_path):
     """Covers Library.catalogue — line 34."""
     mock_cache = MagicMock()
@@ -105,8 +105,8 @@ def test_catalogue_returns_top_level_keys(mock_cache_cls, mock_api_cls, tmp_path
     assert sorted(lib.catalogue()) == ["HEIGHT", "WEIGHT"]
 
 
-@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
-@patch("src.usdm4.bc.cdisc.library.LibraryCache")
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_usdm_returns_bc_dict_for_known_and_none_for_unknown(
     mock_cache_cls, mock_api_cls, tmp_path
 ):

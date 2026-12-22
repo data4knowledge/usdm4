@@ -1,6 +1,6 @@
 """Tests for the usdm4.api package exports (__all__)."""
 
-import src.usdm4.api as api
+import usdm4.api as api
 
 
 def test_all_has_no_duplicates():

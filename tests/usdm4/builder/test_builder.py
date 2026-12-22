@@ -2,8 +2,8 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.builder.builder import Builder
-from src.usdm4.api.code import Code
+from usdm4.builder.builder import Builder
+from usdm4.api.code import Code
 from tests.usdm4.helpers.files import write_json_file, read_json_file
 
 SAVE = False

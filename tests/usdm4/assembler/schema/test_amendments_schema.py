@@ -1,4 +1,4 @@
-from src.usdm4.assembler.schema.amendments_schema import (
+from usdm4.assembler.schema.amendments_schema import (
     AmendmentsInput,
     AmendmentScope,
     AmendmentImpact,

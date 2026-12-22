@@ -16,13 +16,13 @@ import json
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.assembler.schema.schedule_timeline_schema import (
+from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
 )
-from src.usdm4.assembler.timeline.build import TimelineBuild
-from src.usdm4.assembler.timeline.values import Delay
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.timeline.build import TimelineBuild
+from usdm4.assembler.timeline.values import Delay
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,

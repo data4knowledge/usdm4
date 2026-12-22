@@ -2,11 +2,11 @@
 
 import pytest
 
-from src.usdm4.api.identifier import StudyIdentifier
-from src.usdm4.api.organization import Organization
-from src.usdm4.api.code import Code
-from src.usdm4.api.extension import ExtensionAttribute, BaseCode
-from src.usdm4.api.extensions_d4k import SIT_EXT_URL
+from usdm4.api.identifier import StudyIdentifier
+from usdm4.api.organization import Organization
+from usdm4.api.code import Code
+from usdm4.api.extension import ExtensionAttribute, BaseCode
+from usdm4.api.extensions_d4k import SIT_EXT_URL
 
 
 def _make_code(code: str, decode: str = "decode") -> Code:

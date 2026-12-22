@@ -3,8 +3,8 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.identification_assembler import IdentificationAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.builder.builder import Builder
 
 
 def root_path():
@@ -967,7 +967,7 @@ class TestIdentificationAssemblerPrivateMethods:
         before handing it to ``_create_organization``. After normalisation the
         dict carries ``name=""``; the assembler must recover.
         """
-        from src.usdm4.assembler.schema.identification_schema import (
+        from usdm4.assembler.schema.identification_schema import (
             NonStandardOrganization,
         )
 

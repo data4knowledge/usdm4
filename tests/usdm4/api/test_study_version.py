@@ -1,31 +1,31 @@
 import warnings
 from datetime import date
-from src.usdm4.api.study_version import StudyVersion
-from src.usdm4.api.code import Code
-from src.usdm4.api.study_title import StudyTitle
-from src.usdm4.api.organization import Organization
-from src.usdm4.api.identifier import StudyIdentifier
-from src.usdm4.api.governance_date import GovernanceDate
-from src.usdm4.api.study_design import (
+from usdm4.api.study_version import StudyVersion
+from usdm4.api.code import Code
+from usdm4.api.study_title import StudyTitle
+from usdm4.api.organization import Organization
+from usdm4.api.identifier import StudyIdentifier
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.study_design import (
     InterventionalStudyDesign,
     ObservationalStudyDesign,
 )
-from src.usdm4.api.eligibility_criterion import EligibilityCriterionItem
-from src.usdm4.api.study_intervention import StudyIntervention
-from src.usdm4.api.narrative_content import NarrativeContentItem
-from src.usdm4.api.address import Address
-from src.usdm4.api.population_definition import StudyDesignPopulation
-from src.usdm4.api.extension import ExtensionAttribute, BaseCode
-from src.usdm4.api.assigned_person import AssignedPerson
-from src.usdm4.api.person_name import PersonName
-from src.usdm4.api.study_definition_document import StudyDefinitionDocument
-from src.usdm4.api.study_definition_document_version import (
+from usdm4.api.eligibility_criterion import EligibilityCriterionItem
+from usdm4.api.study_intervention import StudyIntervention
+from usdm4.api.narrative_content import NarrativeContentItem
+from usdm4.api.address import Address
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.extension import ExtensionAttribute, BaseCode
+from usdm4.api.assigned_person import AssignedPerson
+from usdm4.api.person_name import PersonName
+from usdm4.api.study_definition_document import StudyDefinitionDocument
+from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from src.usdm4.api.study_amendment import StudyAmendment
-from src.usdm4.api.study_amendment_reason import StudyAmendmentReason
-from src.usdm4.api.geographic_scope import GeographicScope
-from src.usdm4.api.study_role import StudyRole
+from usdm4.api.study_amendment import StudyAmendment
+from usdm4.api.study_amendment_reason import StudyAmendmentReason
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.study_role import StudyRole
 
 
 class TestStudyVersion:
@@ -474,7 +474,7 @@ class TestStudyVersion:
 
     def test_phases_deduplicated(self):
         """Designs sharing a phase report it once."""
-        from src.usdm4.api.alias_code import AliasCode
+        from usdm4.api.alias_code import AliasCode
 
         phase = AliasCode(
             id="alias_phase_1",
@@ -488,7 +488,7 @@ class TestStudyVersion:
 
     def test_phases_distinct_order_preserved(self):
         """Distinct phases all appear, in design order."""
-        from src.usdm4.api.alias_code import AliasCode
+        from usdm4.api.alias_code import AliasCode
 
         phase_2_code = Code(
             id="phase_code_2",
@@ -1045,7 +1045,7 @@ class TestStudyVersion:
 
     def test_condition_method_found(self):
         """Test condition method returns correct condition."""
-        from src.usdm4.api.condition import Condition
+        from usdm4.api.condition import Condition
 
         condition = Condition(
             id="cond1",
@@ -2929,7 +2929,7 @@ class TestStudyVersion:
 
     def test_to_html_matching_template(self):
         """Test to_html returns HTML when matching template is found."""
-        from src.usdm4.api.narrative_content import NarrativeContent
+        from usdm4.api.narrative_content import NarrativeContent
 
         # Create narrative content items
         item1 = NarrativeContentItem(
@@ -3097,7 +3097,7 @@ class TestStudyVersion:
 
     def test_to_html_case_insensitive_template(self):
         """Test to_html matches template name case-insensitively."""
-        from src.usdm4.api.narrative_content import NarrativeContent
+        from usdm4.api.narrative_content import NarrativeContent
 
         item = NarrativeContentItem(
             id="nci_ci",

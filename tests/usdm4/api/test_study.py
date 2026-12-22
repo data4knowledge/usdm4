@@ -1,12 +1,12 @@
 import pytest
 from uuid import uuid4, UUID
-from src.usdm4.api.study import Study
-from src.usdm4.api.study_version import StudyVersion
-from src.usdm4.api.study_definition_document import StudyDefinitionDocument
-from src.usdm4.api.study_definition_document_version import (
+from usdm4.api.study import Study
+from usdm4.api.study_version import StudyVersion
+from usdm4.api.study_definition_document import StudyDefinitionDocument
+from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from src.usdm4.api.code import Code
+from usdm4.api.code import Code
 
 
 class TestStudy:
@@ -56,8 +56,8 @@ class TestStudy:
     def test_with_versions_and_documents(self):
         """Test initialization with versions and documents."""
         # Create required codes and objects for StudyVersion
-        from src.usdm4.api.identifier import StudyIdentifier
-        from src.usdm4.api.study_title import StudyTitle
+        from usdm4.api.identifier import StudyIdentifier
+        from usdm4.api.study_title import StudyTitle
 
         _ = Code(
             id="status1",
@@ -272,8 +272,8 @@ class TestStudy:
     def test_first_version_with_versions(self):
         """Test first_version when versions exist."""
         # Create required objects for StudyVersion
-        from src.usdm4.api.identifier import StudyIdentifier
-        from src.usdm4.api.study_title import StudyTitle
+        from usdm4.api.identifier import StudyIdentifier
+        from usdm4.api.study_title import StudyTitle
 
         title_type = Code(
             id="title_type1",
@@ -344,8 +344,8 @@ class TestStudy:
     def test_first_version_single_version(self):
         """Test first_version returns the only version when there's just one."""
         # Create required objects for StudyVersion
-        from src.usdm4.api.identifier import StudyIdentifier
-        from src.usdm4.api.study_title import StudyTitle
+        from usdm4.api.identifier import StudyIdentifier
+        from usdm4.api.study_title import StudyTitle
 
         title_type = Code(
             id="title_type1",
@@ -418,8 +418,8 @@ class TestStudy:
         )
 
         # Create required objects for StudyVersion
-        from src.usdm4.api.identifier import StudyIdentifier
-        from src.usdm4.api.study_title import StudyTitle
+        from usdm4.api.identifier import StudyIdentifier
+        from usdm4.api.study_title import StudyTitle
 
         title_type = Code(
             id="title_type1",

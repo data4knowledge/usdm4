@@ -19,13 +19,11 @@ from unittest.mock import patch
 import pytest
 from simple_error_log.errors import Errors
 
-# Mirror the primary test file's import pattern (usdm4.* for API classes;
-# src.usdm4.* for the assemblers/builder we're exercising).
 from usdm4.api.study_epoch import StudyEpoch
-from src.usdm4.assembler.population_assembler import PopulationAssembler
-from src.usdm4.assembler.study_design_assembler import StudyDesignAssembler
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 
 
 def _root_path():

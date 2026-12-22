@@ -3,17 +3,11 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 
-# Import via the `usdm4.*` path (not `src.usdm4.*`). The assembler and
-# Builder modules internally import `from usdm4.api...`, so every API
-# class the runtime uses lives under that module path. Importing via
-# `src.usdm4.*` instead would load a second, parallel copy of the class,
-# and pydantic would reject instances of it because their runtime type
-# doesn't match the one the assembler is validating against.
 from usdm4.api.study_epoch import StudyEpoch
-from src.usdm4.assembler.study_design_assembler import StudyDesignAssembler
-from src.usdm4.assembler.population_assembler import PopulationAssembler
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 
 
 def root_path():

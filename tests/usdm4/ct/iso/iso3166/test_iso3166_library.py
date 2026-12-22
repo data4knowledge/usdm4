@@ -1,7 +1,7 @@
 import os
 import pathlib
 import pytest
-from src.usdm4.ct.iso.iso3166.library import Library
+from usdm4.ct.iso.iso3166.library import Library
 
 
 def root_path():

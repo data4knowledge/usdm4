@@ -2,9 +2,9 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.document_assembler import DocumentAssembler
-from src.usdm4.builder.builder import Builder
-from src.usdm4.api.study_definition_document_version import (
+from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.builder.builder import Builder
+from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
 
@@ -835,11 +835,7 @@ class TestDocumentAssemblerPrivateMethods:
             StudyDefinitionDocumentVersion, {"version": "1.0", "status": status_code}
         )
 
-        # Skip test if document version creation failed
-        if document_assembler._document_version is None:
-            pytest.skip(
-                "Document version creation failed - likely due to Builder/API issues"
-            )
+        assert document_assembler._document_version is not None
 
         sections = [
             {
@@ -869,11 +865,7 @@ class TestDocumentAssemblerPrivateMethods:
             StudyDefinitionDocumentVersion, {"version": "1.0", "status": status_code}
         )
 
-        # Skip test if document version creation failed
-        if document_assembler._document_version is None:
-            pytest.skip(
-                "Document version creation failed - likely due to Builder/API issues"
-            )
+        assert document_assembler._document_version is not None
 
         sections = [
             {

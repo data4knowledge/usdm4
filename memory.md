@@ -167,3 +167,22 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Making a CORE result invalid when only the CT is missing: the rules did run, so the findings decide and the gap is reported. Treating a failure the CORE engine handles itself (an "execution error" result) as a rule that did not run: it also happens when a rule does not fit the file.
 
 **Found, not this work.** usdm4_protocol: `to_errors()` on its validation results leaves out exceptions, as the d4k one did. Not changed.
+
+## 2026-12-22 — GitHub 118: tests import the package by one path
+
+**Repos.** usdm4 (this entry), branch `118-one-import-path-in-tests`. Tests and pytest setup only; nothing under `src` changed.
+
+**What it was.** 74 test files used `src.usdm4`, the rest `usdm4`, so one run held two copies of every class. A patch or an `isinstance` on one copy did not reach the other. Two document assembler tests had been skipping because of it: the document version could not be built from the other copy's class.
+
+**What changed.**
+- `pytest.ini` — `pythonpath = . src`. The root stays because tests import from `tests` and `tools`.
+- The 74 test files — every import and patch target is `usdm4`; the workarounds and comments about two copies removed (`tests/conftest.py`, `tests/usdm4/integration/conftest.py`, `rules/test_engine.py` and the study design and edge tests).
+- `tests/usdm4/assembler/test_document_assembler.py` — the two tests assert that the document version is built, where they used to skip.
+- `tests/usdm4/test_import_path.py` — new: fails if a test uses `src.usdm4`, or if the package does not come from the repo.
+- `docs/lessons_learned.md` — the two-copies lesson rewritten to the one path.
+
+**Figures.** Dave's pytest: 4,315 passed, 2 xfailed, none skipped, coverage 100%. No test was lost; two were added. No test failed once there was one copy, so no fault in the package came up. The M11 terminology test (`tests/tools/test_m11_ct.py`) had also been skipping on the Air, because `xlrd` from `requirements.txt` was not installed there; it now runs and passes.
+
+**Rejected.** `--cov=usdm4`: it also counts the fake rule files that the engine tests write to a temporary folder, which gives 99% and fails the run. `--cov=src` stays.
+
+**Found, not this work.** None.

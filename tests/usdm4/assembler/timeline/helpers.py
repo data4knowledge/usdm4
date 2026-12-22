@@ -7,7 +7,7 @@ Every helper returns the dict ``Assembler`` hands on: validated against
 import os
 import pathlib
 
-from src.usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
+from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
 from tests.usdm4.assembler.timeline.structure import convert_column
 
 

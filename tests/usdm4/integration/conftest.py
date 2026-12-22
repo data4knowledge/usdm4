@@ -19,10 +19,6 @@ exercise every assembler feature; it is the smallest payload that:
 If you find yourself adding fields to make a new test pass, prefer extending
 the dict in a test-local helper rather than bloating the fixture — the value
 of this fixture is that it stays small and obviously correct.
-
-Note on imports: tests under ``tests/usdm4/`` use the ``usdm4.*`` import path
-(NOT ``src.usdm4.*``). The two paths register as distinct class objects and
-break ``isinstance`` checks downstream.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from src.usdm4.assembler.schema import AssemblerInput
+from usdm4.assembler.schema import AssemblerInput
 
 
 @pytest.fixture

@@ -9,12 +9,12 @@ import pytest
 
 from simple_error_log.errors import Errors
 
-from src.usdm4.rules.results import (
+from usdm4.rules.results import (
     RuleOutcome,
     RuleStatus,
     RulesValidationResults,
 )
-from src.usdm4.rules.rule_template import ValidationLocation
+from usdm4.rules.rule_template import ValidationLocation
 
 
 # ---------------------------------------------------------------------------

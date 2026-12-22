@@ -11,14 +11,14 @@ from unittest.mock import patch
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.api.extension import ExtensionAttribute
-from src.usdm4.api.indication import Indication
-from src.usdm4.api.study_epoch import StudyEpoch
-from src.usdm4.assembler.amendments_assembler import AmendmentsAssembler
-from src.usdm4.assembler.identification_assembler import IdentificationAssembler
-from src.usdm4.assembler.population_assembler import PopulationAssembler
-from src.usdm4.assembler.study_design_assembler import StudyDesignAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.indication import Indication
+from usdm4.api.study_epoch import StudyEpoch
+from usdm4.assembler.amendments_assembler import AmendmentsAssembler
+from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.builder.builder import Builder
 
 
 def _root_path():
@@ -44,7 +44,7 @@ def _raising(builder, klass):
     original = builder.create
 
     def create(cls, params, *args, **kwargs):
-        if cls.__name__ == klass.__name__:  # src.usdm4 and usdm4 classes
+        if cls is klass:
             raise RuntimeError("forced")
         return original(cls, params, *args, **kwargs)
 

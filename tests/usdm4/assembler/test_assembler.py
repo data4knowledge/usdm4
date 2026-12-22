@@ -2,9 +2,9 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.assembler import Assembler
-from src.usdm4.assembler.schema import AssemblerInput
-from src.usdm4.__info__ import __model_version__ as usdm_version
+from usdm4.assembler.assembler import Assembler
+from usdm4.assembler.schema import AssemblerInput
+from usdm4.__info__ import __model_version__ as usdm_version
 
 
 def root_path():

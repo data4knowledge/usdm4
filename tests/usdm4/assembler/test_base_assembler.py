@@ -2,8 +2,8 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
-from src.usdm4.assembler.base_assembler import BaseAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.builder.builder import Builder
 
 
 def root_path():

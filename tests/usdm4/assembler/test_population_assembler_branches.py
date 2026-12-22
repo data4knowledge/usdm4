@@ -19,8 +19,8 @@ from unittest.mock import patch
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.assembler.population_assembler import PopulationAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.builder.builder import Builder
 
 
 def _root_path():

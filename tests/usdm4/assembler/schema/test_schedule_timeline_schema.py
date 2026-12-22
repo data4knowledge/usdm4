@@ -9,7 +9,7 @@ text. Specification: ``docs/spec/timeline_assembler.md`` § 2, § 6 U4-35.
 import pytest
 from pydantic import ValidationError
 
-from src.usdm4.assembler.schema.schedule_timeline_schema import (
+from usdm4.assembler.schema.schedule_timeline_schema import (
     FAMILY,
     HEADER_FIELDS,
     VALUE_FIELDS,

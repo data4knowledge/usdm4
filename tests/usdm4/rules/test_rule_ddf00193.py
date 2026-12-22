@@ -12,13 +12,13 @@ Covers:
 
 from unittest.mock import MagicMock
 
-from src.usdm4.rules.library.rule_ddf00193 import (
+from usdm4.rules.library.rule_ddf00193 import (
     RuleDDF00193,
     _blinding_code,
     OPEN_LABEL_CODE,
     DOUBLE_BLIND_CODE,
 )
-from src.usdm4.rules.rule_template import RuleTemplate
+from usdm4.rules.rule_template import RuleTemplate
 
 
 # ---------------------------------------------------------------------------

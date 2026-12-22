@@ -8,7 +8,7 @@ verify file discovery, source tagging, and tolerance of absent files.
 import os
 
 
-from src.usdm4.ct.cdisc.missing.missing import Missing
+from usdm4.ct.cdisc.missing.missing import Missing
 
 
 def _write(dir_path: str, filename: str, content: str) -> None:

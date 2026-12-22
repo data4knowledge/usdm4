@@ -10,8 +10,8 @@ Covers:
 
 from unittest.mock import MagicMock
 
-from src.usdm4.rules.library.rule_ddf00232 import RuleDDF00232, _phase_decode
-from src.usdm4.rules.rule_template import RuleTemplate
+from usdm4.rules.library.rule_ddf00232 import RuleDDF00232, _phase_decode
+from usdm4.rules.rule_template import RuleTemplate
 
 
 # ---------------------------------------------------------------------------

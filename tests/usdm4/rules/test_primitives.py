@@ -7,7 +7,7 @@ with MagicMock.
 
 from unittest.mock import MagicMock
 
-from src.usdm4.rules.primitives import (
+from usdm4.rules.primitives import (
     any_ids_unresolved,
     children,
     duplicate_values,

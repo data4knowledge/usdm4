@@ -23,13 +23,13 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 
-from src.usdm4.api.serialize import serialize_as_json
-from src.usdm4.assembler.schema.schedule_timeline_schema import (
+from usdm4.api.serialize import serialize_as_json
+from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
     check_copies,
 )
-from src.usdm4.assembler.timeline_assembler import TimelineAssembler
-from src.usdm4.builder.builder import Builder
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 from tests.usdm4.helpers.files import read_json_file, write_json_file
 
 SAVE = False

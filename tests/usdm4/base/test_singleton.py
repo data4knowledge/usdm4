@@ -1,6 +1,6 @@
 """Tests for the Singleton metaclass, including the _clear test-helper."""
 
-from src.usdm4.base.singleton import Singleton
+from usdm4.base.singleton import Singleton
 
 
 class _S(metaclass=Singleton):

@@ -4,7 +4,7 @@ These are pure data classes — no IO, no engine calls — so the tests
 exercise every branch with constructed dicts.
 """
 
-from src.usdm4.core.core_validation_result import (
+from usdm4.core.core_validation_result import (
     CoreRuleFinding,
     CoreValidationResult,
 )

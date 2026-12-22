@@ -10,12 +10,13 @@ Only the packaged cache files are held. Any other ``FileCache`` file reads from
 disk as usual, so the ``file_cache`` tests are not affected.
 """
 
-import importlib
 import os
 import pathlib
 import pickle
 
 import pytest
+
+from usdm4.file_cache.file_cache import FileCache
 
 PACKAGE_ROOT = str(pathlib.Path(__file__).resolve().parents[1] / "src" / "usdm4")
 CACHE_FILES = (
@@ -23,8 +24,6 @@ CACHE_FILES = (
     "library_cache_all.yaml",
     "library_cache_usdm.yaml",
 )
-# Tests import the package by both paths, and the two are distinct classes.
-MODULES = ("usdm4.file_cache.file_cache", "src.usdm4.file_cache.file_cache")
 
 
 def parse_once(read, parsed: dict):
@@ -41,10 +40,7 @@ def parse_once(read, parsed: dict):
 
 @pytest.fixture(scope="session", autouse=True)
 def library_caches_parsed_once():
-    parsed = {}
     patch = pytest.MonkeyPatch()
-    for name in MODULES:
-        file_cache = importlib.import_module(name).FileCache
-        patch.setattr(file_cache, "read", parse_once(file_cache.read, parsed))
+    patch.setattr(FileCache, "read", parse_once(FileCache.read, {}))
     yield
     patch.undo()

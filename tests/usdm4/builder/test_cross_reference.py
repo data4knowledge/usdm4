@@ -1,5 +1,5 @@
 import pytest
-from src.usdm4.builder.cross_reference import (
+from usdm4.builder.cross_reference import (
     CrossReference,
     PathError as CRPathError,
     DuplicateError,

@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.usdm4.bc.cdisc.library_api import LibraryAPI
+from usdm4.bc.cdisc.library_api import LibraryAPI
 
 
 @pytest.fixture
@@ -182,7 +182,7 @@ def test_get_from_url_calls_requests_get(api):
     mock_response = MagicMock()
     mock_response.json.return_value = {"hello": "world"}
     with patch(
-        "src.usdm4.bc.cdisc.library_api.requests.get", return_value=mock_response
+        "usdm4.bc.cdisc.library_api.requests.get", return_value=mock_response
     ) as mock_get:
         out = api._get_from_url("/foo")
     assert out == {"hello": "world"}
@@ -200,7 +200,7 @@ def test_get_from_url_all_returns_sdtm_and_generic(api):
     responses[0].json.return_value = sdtm_resp
     responses[1].json.return_value = generic_resp
 
-    with patch("src.usdm4.bc.cdisc.library_api.requests.get", side_effect=responses):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", side_effect=responses):
         sdtm, generic = api._get_from_url_all("Foo", {"href": "/sdtm/foo"})
 
     assert sdtm == sdtm_resp
@@ -211,9 +211,7 @@ def test_get_from_url_all_records_exception_on_failure(api):
     # Missing "_links" triggers KeyError inside the try block.
     bad_response = MagicMock()
     bad_response.json.return_value = {"no_links": True}
-    with patch(
-        "src.usdm4.bc.cdisc.library_api.requests.get", return_value=bad_response
-    ):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", return_value=bad_response):
         sdtm, generic = api._get_from_url_all("Foo", {"href": "/sdtm/foo"})
     assert sdtm is None and generic is None
     assert api.errors.error_count() > 0
@@ -496,7 +494,7 @@ def test_get_package_metadata_populates_maps(api):
         "_links": {"packages": [{"href": "/mdr/specializations/sdtm/packages/sdtm-1"}]}
     }
     with patch(
-        "src.usdm4.bc.cdisc.library_api.requests.get",
+        "usdm4.bc.cdisc.library_api.requests.get",
         side_effect=[generic_resp, sdtm_resp],
     ):
         api._get_package_metadata()
@@ -507,7 +505,7 @@ def test_get_package_metadata_populates_maps(api):
 def test_get_package_metadata_logs_exception_on_bad_response(api):
     bad = MagicMock()
     bad.json.return_value = {"no_links": True}
-    with patch("src.usdm4.bc.cdisc.library_api.requests.get", return_value=bad):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", return_value=bad):
         api._get_package_metadata()
     assert api.errors.error_count() > 0
 
@@ -520,7 +518,7 @@ def test_get_package_sdtm_populates_items(api):
             "datasetSpecializations": [{"title": "Height", "href": "/sdtm/height"}]
         }
     }
-    with patch("src.usdm4.bc.cdisc.library_api.requests.get", return_value=resp):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", return_value=resp):
         api._get_package({"href": "/sdtm/pkg"}, "sdtm")
     assert "HEIGHT" in api._package_items["sdtm"]
 
@@ -535,7 +533,7 @@ def test_get_package_generic_populates_items_and_map(api):
             ]
         }
     }
-    with patch("src.usdm4.bc.cdisc.library_api.requests.get", return_value=resp):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", return_value=resp):
         api._get_package({"href": "/generic/pkg"}, "generic")
     assert "SUBJECT AGE" in api._package_items["generic"]
     assert "/generic/subjectage" in api._map
@@ -545,7 +543,7 @@ def test_get_package_missing_href_uses_not_set_placeholder(api):
     api._package_items["sdtm"] = {}
     # no "href" -> api_url becomes "not set"; then we need requests.get to raise
     with patch(
-        "src.usdm4.bc.cdisc.library_api.requests.get",
+        "usdm4.bc.cdisc.library_api.requests.get",
         side_effect=RuntimeError("network down"),
     ):
         api._get_package({}, "sdtm")
@@ -637,7 +635,7 @@ def test_refresh_runs_all_stages_with_mocks(api, ct_library):
         generic_bc_resp,  # _get_from_url for generic bc
     ]
 
-    with patch("src.usdm4.bc.cdisc.library_api.requests.get", side_effect=calls):
+    with patch("usdm4.bc.cdisc.library_api.requests.get", side_effect=calls):
         result = api.refresh()
 
     assert "HEIGHT" in result

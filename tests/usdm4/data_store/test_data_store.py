@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from src.usdm4.data_store.data_store import (
+from usdm4.data_store.data_store import (
     DataStore,
     DataStoreErrorLocation,
     DecompositionError,

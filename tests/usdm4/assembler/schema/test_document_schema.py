@@ -1,4 +1,4 @@
-from src.usdm4.assembler.schema.document_schema import (
+from usdm4.assembler.schema.document_schema import (
     DocumentInput,
     DocumentMetadata,
     Section,
