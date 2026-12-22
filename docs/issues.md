@@ -13,20 +13,19 @@ row.
 | N1 | Placeholder procedure code `12345` in every assembled USDM | assembler |
 | N2 | Minimum assembled study fails CORE and d4k rules | assembler |
 | N3 | Small timeline output defects | assembler |
-| N4 | Amendment enrollment scope not checked end to end | assembler |
-| N5 | `test_example_2` xfail — 339 findings on `example_2.json` | rules / fixtures |
+| N4 | Site- or cohort-scoped amendment gets a Global enrollment scope | assembler |
+| N5 | `test_example_2` xfail — 241 findings on `example_2.json` | rules / fixtures |
 | N6 | d4k–CORE divergences with no verdict (DDF00031, 00045, 00087, 00088) | rules |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
 | N8 | CORE engine output always suppressed | CORE |
 | N9 | `udp_prism` as a validation set — keep or retire | validation |
-| N10 | ~87 hand-authored rule tests have no behavioural fixture | rules / tests |
 | N11 | Empty population label fails assembly | assembler |
 | N12 | Timings in a unit other than the anchor's are not converted | assembler |
 | N13 | Convert is USDM3 → USDM4 but nothing says or checks so | convert |
 | N14 | Convert fails on more than one study design and emits duplicate ids | convert |
 | N15 | CT and BC libraries read a different API-key variable | ct / bc |
 | N16 | CT refresh deletes the cache before fetching | tools / ct |
-| N17 | Typos in assembler lookup keys and names | assembler |
+| N17 | Typo in the sponsor approval date name | assembler |
 | N18 | Empty extensions always emitted | assembler |
 | N19 | `errors.exception` called without the exception | assembler |
 | N20 | Error messages print a literal `{...}` | package / data_store |
@@ -45,11 +44,9 @@ row.
 | N24.9 | `StudyVersion` carries a query layer | api |
 | N24.10 | The two validation result types are not parallel | rules / CORE |
 | N24.11 | Packaging, stray file, coverage-gate artefacts | package |
-| N25 | Arms name interventions but no epochs exist, so no cells and the arm → intervention link is lost | assembler |
 | N26 | A required string attribute accepts `""` (no minimum length): `StudyVersion.versionIdentifier` empty passes | schema / rules |
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
 | N28 | `StudyAmendment.primaryReason` holds one reason; M11 lets Primary Reason for Amendment repeat | model |
-| N30 | d4k rules miss findings when ids are duplicated | rules / data_store |
 | N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
 
 ---
@@ -69,8 +66,9 @@ failures, not conformance tests.
 
 **d4k.** `tests/usdm4/integration/test_assembler_to_d4k.py` pins ceilings — at most 12 failing
 rules, 15 findings, 0 rule exceptions — and fails if any is exceeded. The strict "all rules
-pass" test is `xfail(strict=False)`. Which rules fail is not recorded; list them before working
-this. As they clear, lower the ceilings, then drop them and the xfail.
+pass" test is `xfail(strict=False)`. On 2026-12-22: 9 rules, 10 findings, 0 exceptions —
+DDF00041, 00075, 00084, 00097, 00101, 00153, 00172, 00201, 00213. The ceilings can come down to
+that now; drop them and the xfail when the rules clear.
 
 **CORE.** `tests/usdm4/integration/test_assembler_to_core.py` pins the failing rule ids as
 `_KNOWN_FAILING_RULES`: CORE-000815, 000938, 000973, 001016, 001036, 001054, 001065, 001076,
@@ -80,13 +78,14 @@ with a known cause:
 - **CORE-000938** (DDF00126, schema cardinality) — `StudyAmendment.changes`,
   `InterventionalStudyDesign.arms` and `.studyCells` emitted as `[]` where the schema needs at
   least one.
-- **CORE-000973** — exactly one `StudyRole(code="sponsor")`. No code path creates it;
-  `IdentificationAssembler` wires the sponsor through the identifier scope only. Smallest fix:
-  `_create_organization` emits a sponsor `StudyRole` when the org's role is `sponsor`.
-- **CORE-001016** — `ScheduleTimeline.plannedDuration` on the main timeline. `build.py`
-  (~line 811) sets it `None`; the input has no duration.
-- **CORE-001036** — at least one primary endpoint. `StudyDesignInput` has no objectives or
-  endpoints; needs schema and an assembler.
+- **CORE-000973** — exactly one `StudyRole(code="sponsor")`. The assembler builds a role from an
+  organisation's `role`; the fixture supplies no sponsor.
+- **CORE-001016** — `ScheduleTimeline.plannedDuration` on the main timeline. The input takes
+  `participation_duration`; the fixture supplies none.
+- **CORE-001036** — at least one primary endpoint. The input takes `objectives`; the fixture
+  supplies none.
+
+So for these three, extend the fixture first.
 
 The rest are not decoded. A 2026-05-02 bisection tried three fixture additions (sponsor
 identifier, demographics with age range, activity BCs); all three cleared some rules and
@@ -103,25 +102,26 @@ errors — look at that before any fixture references BCs.
   after a cycle range is `After` the range's last day by zero (found with GitHub 95; the
   range's pad and decision are added after the column nodes are planned).
 
-## N4 — Amendment enrollment scope not checked end to end
+## N4 — Site- or cohort-scoped amendment gets a Global enrollment scope
 
-`AmendmentsAssembler._enrollment_geographic_scope` derives the enrollment scope from the amendment scope. Unit tests added 2026-11-20 (GitHub 106): country, country in `unknown`, region, site fallback to Global with a warning. Still open: the `udp_prism` end-to-end check (TCBCPT_03 renders "Locally") was never confirmed. Known gap: a site- or cohort-scoped amendment has no C207412 code, so it falls back to Global.
+`AmendmentsAssembler._enrollment_geographic_scope` derives the enrollment scope from the amendment scope. A site- or cohort-scoped amendment has no C207412 code (Global / Country / Region), so it falls back to Global with a warning, and M11 shows "Globally". Seen on TCBCPT_04 (Site-014-FR); `udp_prism` accepts that value in `fixes.yaml`. Country and region scopes work end to end (TCBCPT_03 renders "Locally", `udp_prism` run 2026-12-21).
 
 ## N5 — `test_example_2` xfail
 
 `tests/usdm4/test_package.py::test_example_2` is `xfail(strict=True)`: the V4 rule library
-fires 339 findings on `example_2.json` across ~30 rules. When the file produces none, the
+fires 241 findings on `example_2.json` across 22 rules (2026-12-22). When the file produces none, the
 xfail turns XPASS and the run fails — the signal to remove the marker.
 
-- **Fixture drift** — DDF00051 (timing type labels, not decodes), DDF00157, DDF00199, DDF00218
-  (invalid CT codes/decodes), DDF00075 (activities with no leaf references). Fix the fixture,
-  or for DDF00075 reconsider the rule's strictness.
-- **Rule interpretation** — DDF00010 checks `(instanceType, name)` model-wide, matching CORE's
+- **Fixture drift** — DDF00157 (50), DDF00199 (2) (invalid CT codes/decodes), DDF00075 (33,
+  activities with no leaf references). Fix the fixture, or for DDF00075 reconsider the rule's
+  strictness.
+- **Rule interpretation** — DDF00010 (108) checks `(instanceType, name)` model-wide, matching CORE's
   JSONata; the rule text says "same parent class", and `SubjectEnrollment` names repeat across
   amendments. The mirror-CORE policy (`cre_issues.md`) says keep it; the question is whether
   this is a case for a spec change.
-- **The rest** — the xfail reason lists them. The list is a pre-rewrite snapshot; re-run and
-  triage per finding before working it.
+- **The rest** — 48 findings: DDF00006, 00035, 00039, 00101, 00153, 00164, 00165, 00172, 00181,
+  00182, 00185, 00187, 00188, 00189, 00201, 00236, 00247, 00259. Triage per finding before
+  working it. The counts and list in the test's xfail reason are out of date.
 
 ## N6 — d4k–CORE divergences with no verdict
 
@@ -155,14 +155,6 @@ or flag) for diagnostic runs.
 A plan to run the rules over 21 `udp_prism` protocols predates the 234-protocol corpus baseline,
 which already covers what they exercise. Decide: give it its own frozen baseline under
 `validate/`, or drop the plan.
-
-## N10 — Hand-authored rule tests without fixtures
-
-About 87 hand-authored rule tests have their positive/negative fixture cases marked
-`@pytest.mark.skip` (metadata-only coverage). A minimal JSON per rule makes each a behavioural
-test — roughly 15 minutes a pair. Start with the structurally unusual ones: DDF00189 (mutex),
-DDF00196 (1:1 dict of sets), DDF00124 (regex ref), DDF00010 (model-wide uniqueness), DDF00161
-(preorder walk).
 
 ## N11 — Empty population label fails assembly
 
@@ -222,12 +214,10 @@ with a warning.
 fails on `response["conceptId"]` — the committed CT cache is gone and the package has no CT.
 `tools/bc_cache.py` has the same shape. Fetch into a temporary file; replace only on success.
 
-## N17 — Typos in assembler lookup keys and names
+## N17 — Typo in the sponsor approval date name
 
-- ~~`ROLE_CODES` key `"project maanger"`~~ — fixed in GitHub 83 (2026-10-07), with the
-  `"adjudication Committee"` key case and the trailing spaces in two decodes.
-- `"SPONSOR-APPORVAL-DATE"` (`study_assembler.py:270`) — the `GovernanceDate` name in every
-  assembled study with an approval date.
+`"SPONSOR-APPORVAL-DATE"` (`study_assembler.py` ~line 398) — the `GovernanceDate` name in every
+assembled study with an approval date.
 
 ## N18 — Empty extensions always emitted
 
@@ -359,6 +349,11 @@ four rules read `_ids` / `_parent` directly (00010, 00260, 00027, 00044). Needed
 instance; expose `duplicate_ids()`, `parent_of()`, `all_instances()`; the engine reports the
 store's errors.
 
+Because one object is kept per id, rules that walk `instances_by_klass` see one of each
+duplicated object, so d4k counts on a file with duplicate ids are a floor (was N30, found with
+GitHub 106). On NCT05676931, fixing the ids moved DDF00035 from 25 to 667 (CORE-000427: 667)
+and DDF00260 from 11 to 35. DDF00083 walks the raw JSON and is not affected.
+
 ### N24.8 — CORE wrapper mutates global and installed state, duplicates the cache manager
 
 `core_validator.py` changes the working directory, `sys.stdout`/`sys.stderr`, logging and
@@ -399,64 +394,6 @@ interface; move `validate/d4k.py`'s serialisation into `results.py`.
 - Tests use paths relative to the working directory; ~20 files each define their own
   `"src/usdm4"` root helper. One `conftest` fixture based on `__file__`.
 
-## N25 — Arms name interventions but no epochs exist: the arm → intervention link is lost
-
-Raised 2026-10-02 from udp_prism N8. Agreed approach (Dave, 2026-10-02): synthesise one
-Treatment Epoch. Not pretty, keeps the round trip going. Built 2026-10-02 on `main`
-(`study_design_assembler._synthesised_epochs`, `EPP_EXT_URL` in `extensions_d4k.py`, tests
-in `test_study_design_assembler_arm_interventions.py`); tests pass (Dave); udp_prism run
-confirms. Open until merged. Not yet run: `validate/run.sh` on a step-3 file.
-
-**What happens.** USDM links an arm to its interventions only through
-`StudyCell.armId` → `elementIds` → `StudyElement.studyInterventionIds`, and
-`StudyCell.epochId` is required. `StudyDesignAssembler` gets epochs only from the timeline
-build. With arms that carry `intervention_names` and no SoA input, `_build_cells` builds
-nothing (the grid needs epochs), and `_attach_arm_element` creates `EL-<ARM>` with the right
-interventions but on no cell. Nothing in the output ties the element to the arm except its
-name. Every arm reads as having no intervention on the DDF-RA path.
-
-Who hits it: the PRISM3 FHIR import (the message carries arm → product, no epochs, no SoA),
-so every round-tripped study; and any extraction with arms but no SoA (udp_prism step 1 for
-IGBJ, LZZT, IG_Example_CPT).
-
-**Change (spec, for approval before code).** In `StudyDesignAssembler.execute`, before pass
-2c:
-
-1. Trigger: the timeline build produced no epochs, the input has no `cells` and no
-   `elements`, and at least one arm's `intervention_names` resolves to an intervention.
-2. Build one `StudyEpoch`: name and label `Treatment Epoch`, type C101526 Treatment Epoch
-   (`klass_and_attribute_value(StudyEpoch, "type", "Treatment Epoch")`, as `timeline/build.py`
-   does), no previous / next, and a new d4k extension `017` (epoch provenance,
-   `extensions_d4k.py`) with `valueString` `synthesised: no epochs supplied; holds the arm →
-   intervention link`.
-3. Pass it to `_build_cells` and to the design's `epochs`. The existing grid then gives one
-   cell per arm, and `_attach_arm_element` puts `EL-<ARM>` on it. No other code changes.
-
-Not triggered with explicit elements: that mode only checks reachability, and an
-element-bearing input with no epochs is a different defect.
-
-**The extension is the only marker** (kept by decision, Dave, 2026-10-02). It carries one
-fact, that the epoch was synthesised, and nothing reads it today. Rejected: inferring it
-(an epoch no scheduled activity instance references — holds only while usdm4 is the
-producer) and the `description` field (visible, not testable). The timeline build types every epoch Treatment Epoch
-already, so the type tells a consumer nothing. Anything that counts or exports epochs must
-check `017`, and any future epoch or SoA export (usdm4_fhir) must skip an epoch carrying it,
-or the synthesised epoch gets laundered as stated (compare 015 and udp_prism N9).
-
-**Tests.** No arms → no epoch. Arms without interventions → no epoch. Arms with
-interventions and SoA epochs → unchanged. Arms with interventions, no epochs → one epoch with
-`017`, one cell per arm, `EL-<ARM>` on it, interventions reachable. Explicit elements → no
-epoch. Run d4k and CORE on one udp_prism step-3 file afterwards: a lone epoch with no
-scheduled activity instances fires nothing in the d4k library (DDF00021–24, 27, 69, 72, 80,
-88 checked); CORE not checked.
-
-**The model half.** `StudyArm` has no direct intervention reference, so a source that states
-arm → intervention and no periods (the M11 FHIR IG) cannot be held without an epoch. An arm
-extension carrying intervention ids was considered and rejected as code: d4k-only, so other
-USDM consumers still see no link, and a second place for the same fact. Kept as the shape of
-a DDF proposal (`StudyArm.studyInterventionIds`, meaning every treatment period), not built.
-
-
 ## N26 — A required string attribute accepts `""`: `versionIdentifier` empty passes
 
 Found 2026-10-06 in udp_prism (its N43). ICH M11 makes Version Number optional; a protocol
@@ -493,10 +430,6 @@ Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match 
 ## N28 — Primary Reason holds one, M11 lets it repeat
 
 Found 2026-11-04 with the M11 to FHIR mapping sheet 03.13 (usdm4_fhir M-42). M11 gives Primary Reason for Amendment "Multiple values can be selected" and one element to Amendment Details (Dave: the element repeats, so an amendment can have several). 03.13 says multiple. `StudyAmendment.primaryReason` holds one, so nothing above usdm4 can carry more. A model question for the USDM team.
-
-## N30 — d4k rules miss findings when ids are duplicated
-
-Found 2026-11-20 with GitHub 106. `DataStore._ids` keeps one object per id, so rules that walk `instances_by_klass` see one of each duplicated object. On NCT05676931, fixing the ids moved DDF00035 from 25 to 667 (CORE-000427: 667) and DDF00260 from 11 to 35. d4k counts on a file with duplicate ids are a floor. DDF00083 walks the raw JSON and is not affected.
 
 ## N31 — Medical expert decode loses text
 
