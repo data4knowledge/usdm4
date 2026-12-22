@@ -111,7 +111,6 @@ class CoreValidationResult:
             failures to load the rules or the CT (see ``load_errors``).
         rules_executed: Total number of rules that ran. A rule that crashed
             is not counted; it is in ``execution_errors``.
-        rules_skipped: Number of rules skipped (known bugs).
         ct_packages_available: Number of CT packages known to CDISC Library.
         ct_packages_loaded: List of CT package names actually loaded.
         file_path: Path to the validated file.
@@ -121,7 +120,6 @@ class CoreValidationResult:
     findings: list[CoreRuleFinding] = field(default_factory=list)
     execution_errors: list[dict[str, Any]] = field(default_factory=list)
     rules_executed: int = 0
-    rules_skipped: int = 0
     ct_packages_available: int = 0
     ct_packages_loaded: list[str] = field(default_factory=list)
     file_path: str = ""
@@ -159,7 +157,6 @@ class CoreValidationResult:
         lines.append(f"File: {self.file_path}")
         lines.append(f"USDM Version: {self.version}")
         lines.append(f"Rules executed: {self.rules_executed}")
-        lines.append(f"Rules skipped: {self.rules_skipped}")
         lines.append(f"CT packages available: {self.ct_packages_available}")
         loaded = (
             ", ".join(self.ct_packages_loaded) if self.ct_packages_loaded else "None"
@@ -228,7 +225,6 @@ class CoreValidationResult:
             "version": self.version,
             "is_valid": self.is_valid,
             "rules_executed": self.rules_executed,
-            "rules_skipped": self.rules_skipped,
             "finding_count": self.finding_count,
             "execution_error_count": self.execution_error_count,
             "load_errors": self.load_errors,

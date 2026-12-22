@@ -20,6 +20,8 @@ Not executed in the Cowork sandbox.
 
 from __future__ import annotations
 
+import copy
+import json
 import os
 import pathlib
 
@@ -44,8 +46,8 @@ SAMPLE_PATH: pathlib.Path = (
 )
 
 
-# Baseline captured empirically against sample 7 with CRE 0.16.0
-# (the version pinned by `setup.py`, `cdisc-rules-engine>=0.16.0`).
+# Baseline captured empirically against sample 7 with CRE 0.16.0,
+# unchanged on CRE 1.0.0 (the minimum version in `setup.py`).
 # 3 rules fire, stable across repeated runs.
 #
 # This is a *drift-detector* set, not a conformance claim. Reading guide:
@@ -70,8 +72,8 @@ SAMPLE_PATH: pathlib.Path = (
 # order-independent and yields these 3 findings on a clean engine.
 #
 # If the set drifts:
-#   * Zero findings → confirm `cdisc-rules-engine` is 0.16.0. A version
-#     mismatch makes the wrapper's `validate_single_rule(rule)` call fail
+#   * Zero findings → confirm `cdisc-rules-engine` is 1.0.0 or later. A
+#     version mismatch makes the wrapper's `validate_single_rule(rule)` call fail
 #     and *every* rule crash, so CORE reports nothing.
 #   * Set grows / changes → suspect cache-isolation regression first
 #     (does the result depend on test order?), then investigate against
@@ -112,8 +114,8 @@ def sample_7_path() -> pathlib.Path:
 
 
 @pytest.fixture(scope="module")
-def core_result(sample_7_path: pathlib.Path):
-    """Run CORE once per module — the call is expensive."""
+def core_usdm() -> USDM4:
+    """A USDM4 that can run CORE, or skip."""
     if os.environ.get("USDM4_SKIP_CORE"):
         pytest.skip("USDM4_SKIP_CORE set in environment")
     usdm = USDM4()
@@ -123,7 +125,13 @@ def core_result(sample_7_path: pathlib.Path):
             "Run USDM4().prepare_core(version='4-0') once to populate, "
             "or set USDM4_SKIP_CORE=1 to skip this test entirely."
         )
-    return usdm.validate_core(str(sample_7_path))
+    return usdm
+
+
+@pytest.fixture(scope="module")
+def core_result(core_usdm: USDM4, sample_7_path: pathlib.Path):
+    """Run CORE once per module — the call is expensive."""
+    return core_usdm.validate_core(str(sample_7_path))
 
 
 # ---------------------------------------------------------------------------
@@ -178,3 +186,25 @@ def test_core_failing_rule_set_matches_baseline(core_result) -> None:
             f"  ({core_result.execution_error_count} execution errors filtered)"
         )
     pytest.fail("\n".join(lines))
+
+
+def test_core_reports_a_repeated_study_identifier(
+    core_usdm: USDM4, sample_7_path: pathlib.Path, tmp_path: pathlib.Path
+) -> None:
+    """CORE-000955 (DDF00173) and CORE-000956 (DDF00174) crashed older CRE
+    versions and were left out of every run. They run now, and find the fault."""
+    data = json.loads(sample_7_path.read_text(encoding="utf-8"))
+    identifiers = data["study"]["versions"][0]["studyIdentifiers"]
+    repeat = copy.deepcopy(identifiers[1])
+    repeat["id"] = "StudyIdentifier_Repeat"
+    identifiers.append(repeat)
+    path = tmp_path / "repeated_identifier.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    result = core_usdm.validate_core(str(path))
+
+    assert result.execution_errors == []
+    assert {f.rule_id for f in result.findings} == _EXPECTED_FAILING_RULES | {
+        "CORE-000955",
+        "CORE-000956",
+    }

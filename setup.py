@@ -18,7 +18,7 @@ setuptools.setup(
     install_requires=[
         "simple_error_log>=0.8.0",
         "python-dateutil==2.9.0.post0",
-        "cdisc-rules-engine>=0.16.0",
+        "cdisc-rules-engine>=1.0.0",
         "platformdirs>=3.0",
         "jsonschema>=4.18",
         "referencing>=0.28.4",
@@ -45,7 +45,7 @@ setuptools.setup(
             "bc/cdisc/library_cache/library_cache.yaml",
             "rules/library/schema/usdm_v4-0-0.json",
             # CORE USDM JSON Schemas (bundled from cdisc-rules-engine
-            # v0.16.0 resources/cache/usdm-*-schema.pkl, stored as JSON) —
+            # v1.0.0 resources/cache/usdm-*-schema.pkl, stored as JSON) —
             # required by CoreValidator for schema-conformance rules
             # (CORE-000938 / DDF00126). See issue #54.
             "core/data/usdm-3-0-schema.json",

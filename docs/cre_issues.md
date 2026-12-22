@@ -4,8 +4,8 @@ Reference for the two validation engines: the d4k Python rule library and the CD
 Engine (CRE, "CORE"). Read it when CORE and d4k disagree on a rule. It is not a to-do list —
 anything here still to be solved is a row in `issues.md` (N6–N8).
 
-**Current target: cdisc-rules-engine 0.16.0.** Counts are from the 234-protocol corpus baseline
-`validate/corpus_cre_0_16/engine_diff.md`, frozen 2026-05-02 (5 d4k under-reporting, 13 d4k
+**Current target: cdisc-rules-engine 1.0.0** (see *CRE 1.0.0 upgrade notes*). Counts are from the 234-protocol corpus baseline
+`validate/corpus_cre_0_16/engine_diff.md`, frozen 2026-05-02 on 0.16.0 (5 d4k under-reporting, 13 d4k
 over-reporting, 195 aligned, 1 CORE-only). Historical 0.15.x detail is kept where it explains
 how a workaround came about.
 
@@ -16,7 +16,7 @@ may move when the corpus is re-run.
 The numbered issues 1–10 are also the feedback for the CRE team.
 
 Contents: *Policy* · *Divergence index* · *New divergences* · issues 1–10 · *Summary of
-workarounds* · *CRE 0.16.0 upgrade notes* · *Defensibly d4k-stricter*.
+workarounds* · *CRE 1.0.0 upgrade notes* · *CRE 0.16.0 upgrade notes* · *Defensibly d4k-stricter*.
 
 
 ## Policy — rule text vs CORE's JSONata
@@ -100,8 +100,6 @@ These would diverge without the workaround. Listed so it isn't removed in a refa
 | DDF00161  | —           | CRE issue 10  | `rule_ddf00161.py` (multi-parent allowed-set union) |
 | DDF00194  | CORE-000971 | CRE issue 9   | `rule_ddf00194.py` iterates real `Address` instances; null `legalAddress` skipped |
 | DDF00237  | CORE-001061 | CRE issue 5/7 | `core_validator.py::_classify_errors` |
-| —         | CORE-000955 | CRE issue 6   | `_EXCLUDED_RULES` in `core_validator.py` (rule skipped) |
-| —         | CORE-000956 | CRE issue 6   | `_EXCLUDED_RULES` in `core_validator.py` (rule skipped) |
 
 ### Resolved between baselines
 
@@ -345,21 +343,11 @@ status code so callers do not need to maintain a list of sentinel strings.
 
 ## 6. Rules with known JSONata bugs
 
-**Severity:** Low — crashes during execution, requires exclusion
-
-Two rules crash with JSONata NoneType errors during execution:
-
-- **CORE-000955**
-- **CORE-000956**
-
-These rules cannot be executed without causing an unhandled exception.
-
-**Workaround:** We maintain an exclusion list (`_EXCLUDED_RULES`) and skip these
-rules before calling `validate_single_rule`.
-
-**Suggested fix:** Fix the underlying JSONata evaluation bugs, or mark these
-rules as disabled/draft in the rule catalogue so they are not returned by
-`get_rules_by_catalog`.
+**Resolved.** CORE-000955 (DDF00173) and CORE-000956 (DDF00174) used to crash with
+JSONata NoneType errors, so the wrapper left them out of every run. Retested 2026-12-22 on
+0.16.0 and 1.0.0: both run on samples 1–7 with no error, and both report a repeated study
+identifier on the same instances as the d4k rules. The exclusion list is gone and all 207
+rules run.
 
 
 ## 7. `codelist_extensible` operation crashes with pandas merge type mismatch
@@ -715,7 +703,23 @@ All workarounds are implemented in `src/usdm4/core/core_validator.py` and
 | Cross-reference traversal (DDF00181, DDF00093, DDF00010, DDF00094, DDF00151) | n/a (CRE-side bug) | d4k rules `rule_ddf00181.py`, `rule_ddf00093.py`, `rule_ddf00010.py`, `rule_ddf00094.py`, `rule_ddf00151.py` work from id-keyed structures — see issue 8 |
 | Missing relation reported as blank instance (CORE-000971 / DDF00194) | n/a (CRE-side bug) | d4k iterates real `Address` instances; null `legalAddress` on `Organization` is correctly skipped — see issue 9 |
 | JSONata `in` flattening (DDF00161 multi-parent activities) | n/a (CRE-side bug) | `rule_ddf00161.py` tracks all parents and unions allowed sets — see issue 10 |
-| Crashing rules | `_run_validation_inner()` | Skip rules in `_EXCLUDED_RULES` set |
+
+
+## CRE 1.0.0 upgrade notes (December 2026)
+
+Compared on samples 1–7 with the same rules and CT packages, changing only the engine. The
+findings are the same: same rules, same instances. No change to the wrapper was needed. What
+differs:
+
+- **CORE-000938 wording.** "[] is too short" is now "[] should be non-empty". The text comes
+  from the newer `jsonschema` package.
+- **CORE-001069 detail.** The list of XHTML errors under a finding can be shorter by one line
+  ("internal error: xmlParseStartTag"), from the newer `lxml` package.
+- **One execution error fewer** on samples 3, 4 and 6: 0.16.0 failed one rule check that 1.0.0
+  completes.
+
+1.0.0 needs pandas 3.0 or later; 0.16.0 used pandas 2.1. The bundled USDM schemas
+(`core/data/usdm-*-schema.json`) are identical in both versions.
 
 
 ## CRE 0.16.0 upgrade notes (May 2026)

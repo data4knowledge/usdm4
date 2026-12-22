@@ -283,7 +283,6 @@ def test_to_dict_shape():
         findings=[finding],
         execution_errors=[{"x": 1}],
         rules_executed=3,
-        rules_skipped=1,
         ct_packages_available=2,
         ct_packages_loaded=["sdtmct"],
         file_path="path.json",
@@ -294,7 +293,6 @@ def test_to_dict_shape():
     assert d["version"] == "4-0"
     assert d["is_valid"] is False
     assert d["rules_executed"] == 3
-    assert d["rules_skipped"] == 1
     assert d["finding_count"] == 2
     assert d["execution_error_count"] == 1
     assert d["ct_packages_available"] == 2

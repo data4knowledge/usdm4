@@ -137,10 +137,11 @@ here.
 
 ## N7 — Upstream CRE bugs not yet raised
 
-`cre_issues.md` issues 1–10 each carry a *Suggested fix* for the CRE team. None is recorded as
-raised. Issue 5 (execution errors mixed with findings) is no longer a cost to us: since #54
-`_classify_errors` follows the engine's own `executionStatus`, with the string set kept only as
-a fallback for items that carry none. Ask for the rest anyway; each still needs a workaround here.
+`cre_issues.md` issues 1–10, bar issue 6 (resolved), each carry a *Suggested fix* for the CRE
+team. None is recorded as raised. Issue 5 (execution errors mixed with findings) is no longer
+a cost to us: since #54 `_classify_errors` follows the engine's own `executionStatus`, with the
+string set kept only as a fallback for items that carry none. Ask for the rest anyway; each still needs
+a workaround here.
 
 ## N8 — CORE engine output always suppressed
 

@@ -188,7 +188,6 @@ def load_core(path: Path, core_to_ddf: dict[str, str]) -> dict:
             "file": raw.get("file", ""),
             "is_valid": raw.get("is_valid"),
             "rules_executed": raw.get("rules_executed", 0),
-            "rules_skipped": raw.get("rules_skipped", 0),
             "finding_count": raw.get("finding_count", 0),
             "execution_error_count": raw.get("execution_error_count", 0),
         },
@@ -338,7 +337,6 @@ def format_text(report: dict) -> str:
     lines.append(
         f"CORE: rules_executed={core.get('rules_executed', 0)} "
         f"findings={core.get('finding_count', 0)} "
-        f"skipped={core.get('rules_skipped', 0)} "
         f"exec_errors={core.get('execution_error_count', 0)}"
     )
     lines.append(

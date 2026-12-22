@@ -49,7 +49,7 @@ pytestmark = [pytest.mark.slow]
 
 # Frozen baseline of CORE rule ids currently failing on the minimum
 # assembled study. Re-captured 2026-06-03 against CRE 0.16.0 with a
-# freshly refreshed CORE cache (207 rules, 206 CT packages). Update this
+# freshly refreshed CORE cache (207 rules, 206 CT packages); unchanged on CRE 1.0.0. Update this
 # set (in either direction) when the assembler / fixture / CRE / cached
 # rules change the set of rules that fire — the test will tell you which
 # to add or remove.

@@ -1,6 +1,6 @@
 pydantic>=2.0
 simple_error_log>=0.8.0
-cdisc-rules-engine>=0.16.0
+cdisc-rules-engine>=1.0.0
 platformdirs>=3.0
 python-dateutil==2.9.0.post0
 jsonschema>=4.18

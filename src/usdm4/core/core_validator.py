@@ -33,13 +33,6 @@ from usdm4.utility.cdisc_library import cdisc_api_key
 
 logger = logging.getLogger(__name__)
 
-# Rules known to have bugs in the CORE engine (JSONata/NoneType errors).
-# These are excluded from execution to avoid crashes.
-_EXCLUDED_RULES = {
-    "CORE-000955",  # JSONata bug
-    "CORE-000956",  # JSONata bug
-}
-
 # Sentinel for execution errors (not real data issues).
 # The CDISC Rules Engine reports these when a rule doesn't apply to a
 # particular entity type — they are not validation findings.
@@ -386,14 +379,9 @@ class CoreValidator:
         if not rules:
             return result
 
-        skipped = 0
         crashed = 0
         for rule in rules:
             rule_id = rule.get("core_id", "unknown")
-
-            if rule_id in _EXCLUDED_RULES:
-                skipped += 1
-                continue
 
             description = rule.get("description", "")
             action_message = ""
@@ -428,8 +416,7 @@ class CoreValidator:
                     }
                 )
 
-        result.rules_executed = len(rules) - skipped - crashed
-        result.rules_skipped = skipped
+        result.rules_executed = len(rules) - crashed
         return result
 
     # ------------------------------------------------------------------
@@ -604,7 +591,7 @@ class CoreValidator:
         via ``JsonSchemaCheckDatasetBuilder``. The CLI distribution ships
         this as ``usdm-<version>-schema.pkl``; we vendor the same schemas as
         JSON (``core/data/usdm-<version>-schema.json``, taken from
-        cdisc-rules-engine v0.16.0). Without it those rules silently report
+        cdisc-rules-engine v1.0.0). Without it those rules silently report
         nothing (issue #54).
 
         Returns an empty dict if no schema is bundled for the version.

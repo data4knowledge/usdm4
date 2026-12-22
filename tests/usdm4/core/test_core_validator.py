@@ -413,36 +413,6 @@ class TestRunValidationInner:
         assert len(result.findings) == 1
         assert result.findings[0].rule_id == "CORE-001"
 
-    def test_skips_excluded_rules(self, validator, engine_mocks, usdm_file):
-        """Rules in _EXCLUDED_RULES should be skipped and counted."""
-        rules = [
-            {"core_id": "CORE-000955", "description": "Buggy rule", "actions": []},
-            {
-                "core_id": "CORE-100",
-                "description": "Good rule",
-                "actions": [{"params": {"message": "OK"}}],
-            },
-        ]
-
-        engine_mocks["_rules_engine"].validate_single_rule.return_value = {}
-        fake_usdm_ds = MagicMock()
-        fake_usdm_ds._instance = None
-
-        with (
-            patch.object(validator, "_load_ct_packages", return_value=[]),
-            patch.object(validator, "_extract_ct_versions", return_value=set()),
-            patch.object(validator, "_load_ct_data", return_value=({}, [])),
-            patch.object(validator, "_load_rules", return_value=rules),
-            patch(
-                "cdisc_rules_engine.services.data_services.USDMDataService",
-                fake_usdm_ds,
-            ),
-        ):
-            result = validator._run_validation_inner(usdm_file, "4-0", engine_mocks)
-
-        assert result.rules_skipped == 1
-        assert result.rules_executed == 1  # 2 rules - 1 skipped
-
     @pytest.mark.parametrize(
         "outcomes, executed, valid",
         [
