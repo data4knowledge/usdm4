@@ -123,3 +123,25 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Keeping a one-line stub for each closed issue, and renaming the M series: not needed once repos stop citing each other's numbers (Dave).
 
 **Found, not this work.** None.
+
+## 2026-12-22 — GitHub 116: small error handling fixes
+
+**Repos.** usdm4 (this entry), branch `116-small-error-handling-fixes`.
+
+**What it was.** Four small faults. Messages in `USDM4.load` and `DataStore` had no `f` prefix, so they printed `{filepath}` and `{id}`; `loadd` recorded its location as `from_dict`. Two calls in the identification assembler used `errors.exception` with no exception, so the location went into the exception slot and none was recorded. The BC library's `valid` returned the error count, so it was true when there were errors. The BC `Library` stored the CT library class, not the instance it was given.
+
+**What changed.**
+- `src/usdm4/__init__.py` — `load` names the file; `loadd` records `loadd`.
+- `src/usdm4/data_store/data_store.py` — the duplicate id message names the id.
+- `src/usdm4/assembler/identification_assembler.py` — `errors.error` for an identifier or organization that was not created.
+- `src/usdm4/bc/cdisc/library_api.py` — `valid` is true when there are no errors.
+- `src/usdm4/bc/cdisc/library.py` — keeps the `ct_library` instance.
+- `src/usdm4/minimum/test_write_2` — empty file deleted.
+- Tests: one for each fix, in `test_package.py`, `data_store/test_data_store.py`, `assembler/test_assembler_edges.py`, `bc/cdisc/test_library.py` and `bc/cdisc/test_library_api.py`. The last had asserted the inverted `valid`. The `test_example_2` xfail reason gives the current count.
+- `docs/issues.md` — N19, N20 and N21 closed; the stray file dropped from N24.11; N5 no longer calls the xfail reason out of date.
+
+**Figures.** Dave's pytest passed. The new checks fail without the fixes. No built USDM changes, so udp_prism was not run. No rule, engine or CORE wrapper change, so the sample files were not run.
+
+**Rejected.** None.
+
+**Found, not this work.** None.

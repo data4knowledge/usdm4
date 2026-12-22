@@ -26,6 +26,15 @@ def _sample_bcs():
 
 @patch("src.usdm4.bc.cdisc.library.LibraryAPI")
 @patch("src.usdm4.bc.cdisc.library.LibraryCache")
+def test_ct_library_instance_is_kept(mock_cache_cls, mock_api_cls, tmp_path):
+    ct_library = MagicMock()
+    lib = Library(str(tmp_path), ct_library=ct_library)
+    assert lib._ct_library is ct_library
+    mock_api_cls.assert_called_once_with(ct_library)
+
+
+@patch("src.usdm4.bc.cdisc.library.LibraryAPI")
+@patch("src.usdm4.bc.cdisc.library.LibraryCache")
 def test_load_cache_hit_reads_from_cache(mock_cache_cls, mock_api_cls, tmp_path):
     mock_cache = MagicMock()
     mock_cache.exists.return_value = True

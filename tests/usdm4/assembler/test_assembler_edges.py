@@ -1,6 +1,6 @@
 """Assembler branches the scenario tests do not reach: an empty section
-reference line, an enrollment that fails to build, a role party that fails
-to build, a male-only population, and the study design exception handlers
+reference line, an enrollment that fails to build, a role party or an
+identifier that fails to build, a male-only population, and the study design exception handlers
 for indications, control type, a plain create and model provenance, plus a
 participation duration with nothing to record."""
 
@@ -93,6 +93,31 @@ class TestIdentification:
             if e["message"].startswith("Failed to create organization in co_sponsor")
         ]
         assert found and found[0]["level"] == "Error"
+        assert found[0]["location"]["method_name"] == "execute"
+
+    @pytest.mark.parametrize(
+        "method, message",
+        [
+            (
+                "_create_identifier",
+                "Failed to create identifier NCT01234567 with scope 'nct'",
+            ),
+            (
+                "_create_organization",
+                "Failed to create organization for scope 'nct'",
+            ),
+        ],
+    )
+    def test_identifier_not_created_is_an_error(self, builder, errors, method, message):
+        builder.clear()
+        assembler = IdentificationAssembler(builder, errors)
+        data = {
+            "identifiers": [{"identifier": "NCT01234567", "scope": {"standard": "nct"}}]
+        }
+        with patch.object(assembler, method, return_value=None):
+            assembler.execute(data)
+        found = [e for e in errors.to_dict() if e["message"] == message]
+        assert len(found) == 1
         assert found[0]["location"]["method_name"] == "execute"
 
 

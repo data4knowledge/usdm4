@@ -41,11 +41,12 @@ def test_init_no_api_key_records_error(ct_library, monkeypatch):
     monkeypatch.delenv("CDISC_API_KEY", raising=False)
     a = LibraryAPI(ct_library)
     assert a.errors.error_count() > 0
-    assert a.valid > 0  # valid returns error_count — non-zero means invalid
+    assert a.valid is False
 
 
 def test_init_with_api_key_records_no_errors(api):
     assert api.errors.error_count() == 0
+    assert api.valid is True
 
 
 # ---------------------------------------------------------------------------

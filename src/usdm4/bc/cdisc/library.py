@@ -9,7 +9,7 @@ class Library:
     BASE_PATH = "bc/cdisc"
 
     def __init__(self, root_path: str, ct_library: CtLibrary):
-        self._ct_library = CtLibrary
+        self._ct_library = ct_library
         self.root_path = root_path
         self._api = LibraryAPI(ct_library)  # Interface to CDISC Library API
         self._cache = LibraryCache(

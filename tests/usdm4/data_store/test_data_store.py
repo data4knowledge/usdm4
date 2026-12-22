@@ -206,4 +206,4 @@ def test_decompose_records_duplicate_id(tmp_path):
     ds = DataStore(path)
     ds.decompose()
     # Should report duplicate id; store still constructed
-    assert ds.errors.count() >= 1
+    assert [e["message"] for e in ds.errors.to_dict()] == ["Duplicate id 'V1' detected"]

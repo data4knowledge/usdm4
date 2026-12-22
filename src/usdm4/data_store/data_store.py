@@ -87,7 +87,7 @@ class DataStore:
             self._klasses[klass] = {}
         if id in self._ids:
             location = DataStoreErrorLocation(path, klass, "id")
-            self.errors.add("Duplicate id '{id}' detected", location, "DUP_ID")
+            self.errors.add(f"Duplicate id '{id}' detected", location, "DUP_ID")
         self._klasses[klass][id] = data
         self._ids[id] = data
         self._path[id] = path

@@ -30,9 +30,6 @@ row.
 | N16 | CT refresh deletes the cache before fetching | tools / ct |
 | N17 | Typo in the sponsor approval date name | assembler |
 | N18 | Empty extensions always emitted | assembler |
-| N19 | `errors.exception` called without the exception | assembler |
-| N20 | Error messages print a literal `{...}` | package / data_store |
-| N21 | BC library: `valid` inverted, CT class stored not instance | bc |
 | N22 | Rule loader silently drops rules that fail to load | rules |
 | N23 | CORE reports a file valid when no rules ran | CORE |
 | N24 | Structural tidy-up (N24.1–N24.11, below) | package |
@@ -46,7 +43,7 @@ row.
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
 | N24.10 | The two validation result types are not parallel | rules / CORE |
-| N24.11 | Packaging, stray file, coverage-gate artefacts | package |
+| N24.11 | Packaging, coverage-gate artefacts | package |
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
 | N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
@@ -130,7 +127,7 @@ xfail turns XPASS and the run fails — the signal to remove the marker.
   this is a case for a spec change.
 - **The rest** — 48 findings: DDF00006, 00035, 00039, 00101, 00153, 00164, 00165, 00172, 00181,
   00182, 00185, 00187, 00188, 00189, 00201, 00236, 00247, 00259. Triage per finding before
-  working it. The counts and list in the test's xfail reason are out of date.
+  working it.
 
 ## N6 — d4k–CORE divergences with no verdict
 
@@ -236,28 +233,6 @@ so the `"key" in data` guards in `StudyAssembler.execute` (`study_assembler.py` 
 are always true. Every assembled study gets a confidentiality extension with `valueString: ""`,
 an original-protocol extension, and a sponsor-approval extension with `""` whenever no approval
 date was parsed. Test on value, not presence.
-
-## N19 — `errors.exception` called without the exception
-
-`identification_assembler.py` ~lines 467-475 makes two calls to
-`self._errors.exception(message, KlassMethodLocation(...))`. The signature is
-`exception(message, e, location=None)`: the location lands in the exception slot and the
-recorded location is `None`. There is no exception at those points — use `error()`.
-
-## N20 — Error messages print a literal `{...}`
-
-Missing `f` prefix:
-
-- `USDM4.load` (`src/usdm4/__init__.py` ~line 215): `"Failed to load file '{filepath}' …"`.
-  Also `loadd` records its location as `"from_dict"`.
-- `DataStore` (`data_store/data_store.py:90`): `"Duplicate id '{id}' detected"`.
-
-## N21 — BC library: `valid` inverted, CT class stored not instance
-
-- `bc/cdisc/library_api.py:38-39` — `valid()` returns `self._errors.error_count()`: truthy when
-  there are errors.
-- `bc/cdisc/library.py:12` — `self._ct_library = CtLibrary` stores the class, not the
-  `ct_library` argument.
 
 ## N22 — Rule loader silently drops rules that fail to load
 
@@ -389,12 +364,11 @@ returns a list in one and a summary dict in the other; `RulesValidationResults.t
 leaves out exceptions. `validate/` rebuilds serialisation in three places. Needed: one shared
 interface; move `validate/d4k.py`'s serialisation into `results.py`.
 
-### N24.11 — Packaging, stray file, coverage-gate artefacts
+### N24.11 — Packaging, coverage-gate artefacts
 
 - `setup.py`: no `python_requires` (the engine needs 3.12+); `python-dateutil` pinned exactly;
   `typing_extensions` imported but not declared; `tests_require` deprecated;
   `requirements.txt` repeats every runtime dependency.
-- `src/usdm4/minimum/test_write_2` — empty file from an old test run. Delete.
 - `--cov-fail-under=100` with no `pragma: no cover`: 7 `*_branches.py` test files and ~21
   test docstrings citing source line numbers that go stale on every edit; deprecated methods
   (`USDM4.from_json`, `StudyVersion.sponsor`) kept alive by their tests. Needed: allow

@@ -199,7 +199,7 @@ class USDM4:
             errors.exception(
                 "Failed to load a dict into USDM",
                 e,
-                KlassMethodLocation(self.MODULE, "from_dict"),
+                KlassMethodLocation(self.MODULE, "loadd"),
             )
             return None
 
@@ -212,7 +212,7 @@ class USDM4:
             return Wrapper.model_validate(data)
         except Exception as e:
             errors.exception(
-                "Failed to load file '{filepath}' into USDM",
+                f"Failed to load file '{filepath}' into USDM",
                 e,
                 KlassMethodLocation(self.MODULE, "load"),
             )

@@ -464,12 +464,12 @@ class IdentificationAssembler(BaseAssembler):
                     if identifier:
                         self._identifiers.append(identifier)
                     else:
-                        self._errors.exception(
+                        self._errors.error(
                             f"Failed to create identifier {id_details['identifier']} with scope '{scope_key}'",
                             KlassMethodLocation(self.MODULE, "execute"),
                         )
                 else:
-                    self._errors.exception(
+                    self._errors.error(
                         f"Failed to create organization for scope '{scope_key}'",
                         KlassMethodLocation(self.MODULE, "execute"),
                     )

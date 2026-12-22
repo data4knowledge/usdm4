@@ -36,7 +36,7 @@ class LibraryAPI:
 
     @property
     def valid(self) -> bool:
-        return self._errors.error_count()
+        return self._errors.error_count() == 0
 
     def _get_package_metadata(self):
         urls = {

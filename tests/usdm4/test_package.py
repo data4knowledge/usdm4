@@ -35,13 +35,8 @@ def test_example_1():
 
 @pytest.mark.xfail(
     reason=(
-        "Stage 4 reconciliation pending — the V4 rule library fires 339 legitimate "
-        "findings against example_2.json across ~30 rules, covering a mix of "
-        "fixture drift (DDF00051/00157/00199/00218 CT decodes, DDF00249 criterionItem), "
-        "real data issues (DDF00035/00040/00087/00088/00172/00181/00182/00185/"
-        "00188/00189/00201/00236/00187/00247/00259), and at least one rule-"
-        "interpretation to revisit (DDF00010 model-wide name uniqueness — likely "
-        "should be per-parent). See docs/issues.md N5."
+        "The V4 rule library fires 241 findings against example_2.json across "
+        "22 rules. See docs/issues.md N5."
     ),
     strict=True,
 )
@@ -93,6 +88,7 @@ def test_loadd_invalid_data():
 
     assert result is None
     assert len(errors._items) > 0
+    assert errors.to_dict()[0]["location"]["method_name"] == "loadd"
 
 
 def test_loadd_empty_dict():
@@ -127,6 +123,10 @@ def test_load_file_not_found():
 
     assert result is None
     assert len(errors._items) > 0
+    assert (
+        "Failed to load file 'tests/usdm4/test_files/nonexistent_file.json' into USDM"
+        in errors.to_dict()[0]["message"]
+    )
 
 
 def test_load_invalid_json():
