@@ -128,10 +128,11 @@ result = validator.validate("study.json", version="4-0")
 
 `CoreValidationResult` properties:
 
-- `is_valid` — `True` if no validation findings were reported.
+- `is_valid` — `True` if rules ran and no validation findings were reported. `False` when no rules ran.
 - `finding_count` — Total number of individual validation errors across all findings.
-- `execution_error_count` — Number of rule execution errors (rules that don't apply to this file).
-- `rules_executed` — Total rules that were run.
+- `execution_error_count` — Number of rule execution errors (rules that don't apply to this file) and load errors.
+- `load_errors` — Why the rules or the CT could not be loaded, e.g. a failed download or no API key. Empty when all loaded.
+- `rules_executed` — Total rules that ran. A rule that crashed is not counted.
 - `rules_skipped` — Rules skipped due to known engine bugs (see `docs/cre_issues.md`).
 - `ct_packages_available` — Number of CT packages known to CDISC Library.
 - `ct_packages_loaded` — List of CT package names loaded for this file.

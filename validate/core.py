@@ -48,7 +48,15 @@ def main():
         yaml.dump(output, f, default_flow_style=False, sort_keys=False)
 
     print(f"Results written to {output_path}", file=sys.stderr)
-    if result.is_valid:
+    for message in result.load_errors:
+        print(message, file=sys.stderr)
+    if result.rules_executed == 0:
+        print(
+            f"NOT VALIDATED: no rules ran "
+            f"({result.execution_error_count} execution errors)",
+            file=sys.stderr,
+        )
+    elif result.is_valid:
         print("Validation PASSED", file=sys.stderr)
     else:
         print(

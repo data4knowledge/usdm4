@@ -91,6 +91,9 @@ def test_load_ct_data_skips_uncached_without_api_key(tmp_path, monkeypatch):
     assert loaded == []
     # Library service never constructed because api_key is absent.
     FakeLibraryService.assert_not_called()
+    assert v._load_errors[0]["detail"] == (
+        "sdtmct-2023-09-29: not in the cache and no CDISC Library API key"
+    )
 
 
 def test_load_ct_data_caches_downloaded_payload(tmp_path):
@@ -121,8 +124,7 @@ def test_load_ct_data_caches_downloaded_payload(tmp_path):
 
 
 def test_load_ct_data_handles_download_exception(tmp_path):
-    """If get_codelist_terms_map raises, the loop swallows the exception
-    and continues (lines 446-447)."""
+    """If get_codelist_terms_map raises, the loop records it and continues."""
     from unittest.mock import MagicMock
 
     from usdm4.core.core_validator import CoreValidator
@@ -139,9 +141,9 @@ def test_load_ct_data_handles_download_exception(tmp_path):
         cache, FakeLibraryService, ["sdtmct-2024-01-01"], {"2024-01-01"}
     )
 
-    # Nothing accumulated; exception silently caught.
     assert meta == {}
     assert loaded == []
+    assert v._load_errors[0]["detail"] == "sdtmct-2024-01-01: RuntimeError('network')"
 
 
 # ---------------------------------------------------------------------------

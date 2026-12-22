@@ -221,18 +221,29 @@ def test_to_dict_sorts_by_rule_id(results):
 # ---------------------------------------------------------------------------
 
 
-def test_to_errors_merges_only_failure_errors(results):
+def test_to_errors_merges_failures_and_exceptions(results):
     errs = _failure_errors_with_location()
     results.add_success("RS")
     results.add_not_implemented("RN")
     results.add_exception("RE", RuntimeError("x"))
     results.add_failure("RF", errs)
 
-    merged = results.to_errors()
-    assert merged.count() >= 1
-    dumped = merged.to_dict(level=Errors.DEBUG)
-    messages = [e.get("message") for e in dumped]
-    assert "oops" in messages
+    dumped = results.to_errors().to_dict(level=Errors.DEBUG)
+    assert {(e["location"]["rule"], e["message"]) for e in dumped} == {
+        ("RE", "RE raised an exception: x"),
+        ("R1", "oops"),
+    }
+
+
+def test_no_rules_is_not_a_pass(results):
+    assert results.passed() is False
+    assert results.is_valid is False
+    assert results.passed_or_not_implemented() is False
+    messages = [e["message"] for e in results.to_errors().to_dict()]
+    assert messages == ["Not validated: no rules ran"]
+    text = results.format_text()
+    assert "Not validated: no rules ran." in text
+    assert "PASSED" not in text
 
 
 # ---------------------------------------------------------------------------

@@ -19,6 +19,8 @@ class RulesValidationEngine:
         # print(f"PATHS: {self.root_path}, {self.library_path}, {self.ct_path}")
         self.package_name = package_name
         self.rules: List[Type[RuleTemplate]] = []
+        # Rule files that could not be loaded: rule id -> (exception, traceback)
+        self.load_failures: dict[str, tuple[Exception, str]] = {}
         self._load_rules()
 
     def validate_rules(self, filename: str) -> RulesValidationResults:
@@ -42,42 +44,58 @@ class RulesValidationEngine:
             return None, e
 
     def _load_rules(self) -> None:
-        # Iterate through all .py files in the library directory
-        for file in Path(self.library_path).glob("rule_*.py"):
-            if file.name.startswith("rule_ddf") and file.name.endswith(".py"):
-                try:
-                    # Create module name from file name
-                    module_name = f"{self.package_name}.{file.stem}"
+        """Load every rule file, in name order. A file that cannot be loaded is
+        kept in ``load_failures`` and reported by ``_execute_rules``."""
+        for file in sorted(Path(self.library_path).glob("rule_ddf*.py")):
+            try:
+                self.rules.extend(self._load_rule_file(file))
+            except Exception as e:
+                self.load_failures[self._rule_id(file.stem)] = (
+                    e,
+                    traceback.format_exc(),
+                )
 
-                    # Load module using absolute path
-                    spec = importlib.util.spec_from_file_location(
-                        module_name, str(file)
-                    )
-                    if spec is None or spec.loader is None:
-                        continue
+    def _load_rule_file(self, file: Path) -> List[Type[RuleTemplate]]:
+        # Create module name from file name, load using absolute path
+        module_name = f"{self.package_name}.{file.stem}"
+        spec = importlib.util.spec_from_file_location(module_name, str(file))
+        if spec is None or spec.loader is None:
+            raise ImportError(f"No module loader for '{file.name}'")
 
-                    module = importlib.util.module_from_spec(spec)
-                    sys.modules[spec.name] = module
-                    spec.loader.exec_module(module)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
 
-                    for name, obj in inspect.getmembers(module):
-                        if (
-                            inspect.isclass(obj)
-                            and issubclass(obj, RuleTemplate)
-                            and obj != RuleTemplate
-                            and obj.__module__.startswith(self.package_name)
-                        ):
-                            self.rules.append(obj)
+        rules = [
+            obj
+            for _, obj in inspect.getmembers(module, inspect.isclass)
+            if issubclass(obj, RuleTemplate)
+            and obj != RuleTemplate
+            and obj.__module__.startswith(self.package_name)
+        ]
+        if not rules:
+            raise ImportError(f"No rule class found in '{file.name}'")
+        return rules
 
-                except Exception:
-                    continue
+    @staticmethod
+    def _rule_id(module_name: str) -> str:
+        """The rule id from a rule's module name: ``rule_ddf00001`` -> ``DDF00001``."""
+        return module_name.rsplit(".", 1)[-1].removeprefix("rule_").upper()
 
     def _execute_rules(self, config: dict) -> RulesValidationResults:
         results = RulesValidationResults()
+        for rule_id, (e, trace) in self.load_failures.items():
+            results.add_exception(rule_id, e, trace)
         for rule_class in self.rules:
             try:
-                # Execute the rule
                 rule: RuleTemplate = rule_class()
+            except Exception as e:
+                results.add_exception(
+                    self._rule_id(rule_class.__module__), e, traceback.format_exc()
+                )
+                continue
+            try:
+                # Execute the rule
                 passed = rule.validate(config)
                 if passed:
                     results.add_success(rule._rule)

@@ -303,10 +303,10 @@ class TestPrepare:
 class TestCoreValidationResult:
     """Tests for CoreValidationResult data class."""
 
-    def test_empty_result_is_valid(self):
+    def test_result_without_findings_is_valid(self):
         from usdm4.core.core_validation_result import CoreValidationResult
 
-        result = CoreValidationResult()
+        result = CoreValidationResult(rules_executed=1)
         assert result.is_valid is True
         assert result.finding_count == 0
 
@@ -379,7 +379,7 @@ class TestCoreValidationResult:
     def test_to_errors_empty(self):
         from usdm4.core.core_validation_result import CoreValidationResult
 
-        result = CoreValidationResult()
+        result = CoreValidationResult(rules_executed=1)
         errors = result.to_errors()
         assert errors.count() == 0
 
@@ -403,7 +403,8 @@ class TestCoreValidationResult:
                     message="",
                     errors=[{"value": "issue"}],
                 ),
-            ]
+            ],
+            rules_executed=2,
         )
         errors = result.to_errors()
         assert errors.count() == 3
@@ -572,7 +573,8 @@ class TestCoreValidationResultFormatBranches:
                     message="Bad",
                     errors=["plain string error"],
                 )
-            ]
+            ],
+            rules_executed=1,
         )
         errors = result.to_errors()
         assert errors.count() == 1

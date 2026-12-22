@@ -151,7 +151,7 @@ def _make_finding(rule_id="R1", n=1):
 
 
 def test_is_valid_true_when_no_findings():
-    r = CoreValidationResult()
+    r = CoreValidationResult(rules_executed=1)
     assert r.is_valid is True
     assert r.finding_count == 0
     assert r.execution_error_count == 0
@@ -218,7 +218,7 @@ def test_format_text_failed_without_path():
         message="",
         errors=[{"value": {"custom": "xxx"}}],
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     text = r.format_text()
     # details are present; entity/id missing so line falls through to 'extras'
     assert "custom=xxx" in text
@@ -231,7 +231,7 @@ def test_format_text_truncates_errors_beyond_ten():
         message="",
         errors=[{"instance_id": f"i{i}", "entity": "X"} for i in range(15)],
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     text = r.format_text()
     assert "and 5 more" in text
 
@@ -253,7 +253,9 @@ def test_format_text_handles_empty_ct_packages():
 
 def test_format_text_failed_with_exec_errors():
     finding = _make_finding(n=1)
-    r = CoreValidationResult(findings=[finding], execution_errors=[{"x": 1}])
+    r = CoreValidationResult(
+        findings=[finding], execution_errors=[{"x": 1}], rules_executed=1
+    )
     text = r.format_text()
     assert "Plus 1 rule execution errors" in text
 
@@ -263,7 +265,7 @@ def test_format_text_failed_without_parts_shows_raw_error():
     finding = CoreRuleFinding(
         rule_id="R1", description="", message="", errors=[{"error": "boom"}]
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     text = r.format_text()
     # "error" field appears in the formatted error fallback
     assert "R1" in text
@@ -319,7 +321,7 @@ def test_to_errors_with_entity_and_path():
             }
         ],
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     errs = r.to_errors()
     messages = [e["message"] for e in errs.to_dict()]
     assert any("Study (i1)" in m and "$.study.name" in m for m in messages)
@@ -332,7 +334,7 @@ def test_to_errors_with_instance_only():
         message="",
         errors=[{"instance_id": "i1"}],  # no entity, no path
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     errs = r.to_errors()
     messages = [e["message"] for e in errs.to_dict()]
     assert any("i1" in m for m in messages)
@@ -346,7 +348,7 @@ def test_to_errors_with_detail_field():
         message="msg",
         errors=["scalar error"],
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     errs = r.to_errors()
     messages = [e["message"] for e in errs.to_dict()]
     # description + ": scalar error" (from detail key) — no location trailer
@@ -360,8 +362,51 @@ def test_to_errors_without_location_or_detail():
         message="simple",
         errors=[{"error": "boom"}],
     )
-    r = CoreValidationResult(findings=[finding])
+    r = CoreValidationResult(findings=[finding], rules_executed=1)
     errs = r.to_errors()
     messages = [e["message"] for e in errs.to_dict()]
     # Bare description comes through; no brackets
     assert any("simple" in m for m in messages)
+
+
+# ---------------------------------------------------------------------------
+# No rules ran / rules or CT not loaded
+# ---------------------------------------------------------------------------
+
+_RULES = {"rule_id": "", "error": "Rules not loaded", "detail": "timeout"}
+_CT = {"rule_id": "", "error": "CT not loaded", "detail": "sdtmct-1: timeout"}
+
+
+def test_no_rules_ran_is_not_valid():
+    r = CoreValidationResult(execution_errors=[_RULES])
+    assert r.is_valid is False
+    assert r.to_dict()["is_valid"] is False
+    assert r.to_dict()["load_errors"] == ["Rules not loaded: timeout"]
+    text = r.format_text()
+    assert "NOT VALIDATED - No rules ran." in text
+    assert "Rules not loaded: timeout" in text
+    assert "PASSED" not in text
+    assert [e["message"] for e in r.to_errors().to_dict()] == [
+        "Not validated: no rules ran",
+        "Rules not loaded: timeout",
+    ]
+
+
+def test_ct_not_loaded_is_reported_and_validity_follows_the_findings():
+    r = CoreValidationResult(execution_errors=[_CT], rules_executed=1)
+    assert r.is_valid is True
+    text = r.format_text()
+    assert "CT not loaded: sdtmct-1: timeout" in text
+    assert "Validation PASSED - No issues found." in text
+    assert [e["message"] for e in r.to_errors().to_dict()] == [
+        "CT not loaded: sdtmct-1: timeout"
+    ]
+
+
+def test_load_errors_are_not_counted_as_rule_execution_errors():
+    r = CoreValidationResult(
+        execution_errors=[_CT, {"rule_id": "CORE-1", "error": "crashed"}],
+        rules_executed=1,
+    )
+    assert r.load_errors == ["CT not loaded: sdtmct-1: timeout"]
+    assert "1 rule execution errors" in r.format_text()

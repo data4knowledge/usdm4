@@ -23,6 +23,7 @@ cuts over to a v4-only path).
 
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import ClassVar
 
 from simple_error_log.errors import Errors
 from usdm4.rules.rule_template import ValidationLocation
@@ -58,6 +59,8 @@ class RulesValidationResults:
     :class:`usdm4.core.core_validation_result.CoreValidationResult`.
     """
 
+    NO_RULES: ClassVar[str] = "Not validated: no rules ran"
+
     outcomes: dict[str, RuleOutcome] = field(default_factory=dict)
 
     # ---- writer API used by engine.py ---------------------------------------
@@ -91,10 +94,15 @@ class RulesValidationResults:
         return self.passed()
 
     def passed(self) -> bool:
-        return all(o.status == RuleStatus.SUCCESS for o in self.outcomes.values())
+        """True if every rule passed. False when there are no outcomes: a run
+        with no rules has checked nothing."""
+        return bool(self.outcomes) and all(
+            o.status == RuleStatus.SUCCESS for o in self.outcomes.values()
+        )
 
     def passed_or_not_implemented(self) -> bool:
-        return all(
+        """As ``passed``, but a rule that is not implemented is allowed."""
+        return bool(self.outcomes) and all(
             o.status in (RuleStatus.SUCCESS, RuleStatus.NOT_IMPLEMENTED)
             for o in self.outcomes.values()
         )
@@ -145,16 +153,24 @@ class RulesValidationResults:
 
     def to_errors(self) -> Errors:
         """
-        Flatten failure evidence into a single
-        :class:`simple_error_log.errors.Errors` instance.
+        Flatten failures and exceptions into a single
+        :class:`simple_error_log.errors.Errors` instance. A run with no
+        rules gives one error saying so.
 
         Bridge method for callers that speak ``Errors`` everywhere else
         in usdm4 (Builder, Assembler, load, loadd).
         """
         merged = Errors()
+        if not self.outcomes:
+            merged.error(self.NO_RULES)
         for outcome in self.outcomes.values():
             if outcome.status == RuleStatus.FAILURE:
                 merged.merge(outcome.errors)
+            elif outcome.status == RuleStatus.EXCEPTION:
+                merged.error(
+                    f"{outcome.rule_id} raised an exception: {outcome.exception}",
+                    ValidationLocation(outcome.rule_id, "", "", "", ""),
+                )
         return merged
 
     def format_text(self) -> str:
@@ -169,6 +185,10 @@ class RulesValidationResults:
             lines.append(f"  {status.value}: {len(self.by_status(status))}")
         lines.append(f"Finding count: {self.finding_count}")
         lines.append("")
+
+        if not self.outcomes:
+            lines.append(f"{self.NO_RULES}.")
+            return "\n".join(lines)
 
         if self.passed():
             lines.append("Validation PASSED.")

@@ -30,8 +30,6 @@ row.
 | N16 | CT refresh deletes the cache before fetching | tools / ct |
 | N17 | Typo in the sponsor approval date name | assembler |
 | N18 | Empty extensions always emitted | assembler |
-| N22 | Rule loader silently drops rules that fail to load | rules |
-| N23 | CORE reports a file valid when no rules ran | CORE |
 | N24 | Structural tidy-up (N24.1–N24.11, below) | package |
 | N24.1 | Tests import the package as both `src.usdm4` and `usdm4` | tests |
 | N24.2 | Assembler validates typed input then works on dicts | assembler |
@@ -234,32 +232,6 @@ are always true. Every assembled study gets a confidentiality extension with `va
 an original-protocol extension, and a sponsor-approval extension with `""` whenever no approval
 date was parsed. Test on value, not presence.
 
-## N22 — Rule loader silently drops rules that fail to load
-
-`RulesValidationEngine._load_rules` (`src/usdm4/rules/engine.py` ~lines 44-76) wraps each rule
-file in `except Exception: continue`. A rule file with an import or syntax error is left out of
-the run and nothing records it — the results look the same as if the rule were never in the
-library. `tests/usdm4/rules/test_engine.py::test_load_rules_skips_files_with_syntax_error`
-asserts this silence.
-
-In `_execute_rules` (~lines 78-93), `rule = rule_class()` sits inside the `try`. If a
-constructor raises, the `except` reports `rule._rule` — the previous iteration's rule, or
-`UnboundLocalError` on the first. The glob is unsorted, so run order is filesystem order.
-
-Needed: a load or construction failure recorded as an `EXCEPTION` outcome keyed by file name;
-construct outside the `try` that reports; sort the glob; a test that the loaded rule count
-equals the number of `rule_ddf*.py` files.
-
-## N23 — CORE reports a file valid when no rules ran
-
-`CoreValidator` (`src/usdm4/core/core_validator.py`): `_load_rules` (~line 545) and the CT
-package load (~line 452) catch every exception and return `[]`. `validate` then returns early
-when there are no rules (~line 373). `CoreValidationResult.is_valid` is `len(findings) == 0`,
-so the caller gets `is_valid=True` with `rules_executed=0` — a failed download or a bad cache
-reads as a clean file.
-
-Needed: record the failure as an execution error; `is_valid` false when no rules ran.
-
 ## N24 — Structural tidy-up
 
 From a structure and design review on 2026-09-27. The design holds; the problems are layers of
@@ -346,7 +318,7 @@ present, so `--force` never reaches them; fails on a read-only install). It down
 CT itself, duplicating `core_cache_manager.py`. Docstrings advertise async execution that does
 not exist. Cache resources come from GitHub `main`, unpinned. Needed: the validator reads only
 from the cache manager; side effects in one context manager, or the engine in a subprocess.
-Related: N8, N23.
+Related: N8.
 
 ### N24.9 — `StudyVersion` carries a query layer
 
@@ -359,10 +331,9 @@ query module with named constants; thin delegates on `StudyVersion` for downstre
 ### N24.10 — The two validation result types are not parallel
 
 `results.py` says `RulesValidationResults` and `CoreValidationResult` are parallel. They are
-not: `is_valid` means "every rule succeeded" in one and "no findings" in the other; `to_dict()`
-returns a list in one and a summary dict in the other; `RulesValidationResults.to_errors()`
-leaves out exceptions. `validate/` rebuilds serialisation in three places. Needed: one shared
-interface; move `validate/d4k.py`'s serialisation into `results.py`.
+not: `is_valid` means "every rule succeeded" in one and "rules ran, no findings" in the other;
+`to_dict()` returns a list in one and a summary dict in the other. `validate/` rebuilds
+serialisation in three places. Needed: one shared interface; move `validate/d4k.py`'s serialisation into `results.py`.
 
 ### N24.11 — Packaging, coverage-gate artefacts
 

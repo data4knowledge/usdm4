@@ -1786,8 +1786,8 @@ evidence: one ("the `in data` guards in `identification_assembler.py` are always
 wrong — those guards default harmlessly — and was dropped once the lines were read. Before a
 finding becomes an `N` row, open the cited lines and confirm the mechanism. And sort findings
 by effect, not by where they were found: the silent rule loader and the zero-rules CORE pass
-came up as "structure" but give wrong validation results, so they were logged as bugs (N22,
-N23), not parked in the tidy-up group.
+came up as "structure" but give wrong validation results, so they were logged as bugs
+(fixed in GitHub 117), not parked in the tidy-up group.
 
 ## `valueCode` takes a `BaseCode`, and a failed create is silent (2026-10-09)
 
@@ -1808,3 +1808,7 @@ The builder's cross reference refuses an object whose name it already holds, and
 ## Check the current mapping sheet before calling something a USDM gap (2026-12-22)
 
 `StudyAmendment.primaryReason` holding one reason was logged as a model gap because M11 says "Multiple values can be selected" for Primary Reason for Amendment and M11 to FHIR mapping sheet 03.13 said multiple. Sheets 04.01 and 04.04 say 0..1. The issue here cited another repo's issue; that one was closed on 2026-12-03 and ours stayed open. One primary reason is right; any others go in `secondaryReasons`. **How to apply:** state the evidence in the issue itself, never by another repo's issue number, and recheck it against the current sheet and M11 before raising anything with CDISC.
+
+## No findings is a pass only if something ran (2026-12-22)
+
+"No findings" and "nothing was checked" look the same unless the result says how much ran. The d4k loader, the CORE loader and the CORE crash handler each hid a failure behind an empty list, and each gave a clean result (GitHub 117). Existing tests had asserted that silence, so full coverage did not show it. Any code that catches an exception on the way to a verdict records what did not run, and the verdict is not a pass when the count that ran is zero.

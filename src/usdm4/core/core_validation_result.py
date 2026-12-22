@@ -94,6 +94,11 @@ class CoreRuleFinding:
         return formatted if formatted else {"raw": error}
 
 
+# ``error`` values of the execution errors that record a load failure
+RULES_NOT_LOADED = "Rules not loaded"
+CT_NOT_LOADED = "CT not loaded"
+
+
 @dataclass
 class CoreValidationResult:
     """
@@ -102,8 +107,10 @@ class CoreValidationResult:
     Attributes:
         findings: List of validation findings (real data issues).
         execution_errors: List of rule execution errors
-            (rules that don't apply to this file's structure).
-        rules_executed: Total number of rules that were executed.
+            (rules that don't apply to this file's structure), and of
+            failures to load the rules or the CT (see ``load_errors``).
+        rules_executed: Total number of rules that ran. A rule that crashed
+            is not counted; it is in ``execution_errors``.
         rules_skipped: Number of rules skipped (known bugs).
         ct_packages_available: Number of CT packages known to CDISC Library.
         ct_packages_loaded: List of CT package names actually loaded.
@@ -122,8 +129,8 @@ class CoreValidationResult:
 
     @property
     def is_valid(self) -> bool:
-        """True if no validation findings were reported."""
-        return len(self.findings) == 0
+        """True if rules ran and no validation findings were reported."""
+        return self.rules_executed > 0 and len(self.findings) == 0
 
     @property
     def finding_count(self) -> int:
@@ -133,6 +140,15 @@ class CoreValidationResult:
     @property
     def execution_error_count(self) -> int:
         return len(self.execution_errors)
+
+    @property
+    def load_errors(self) -> list[str]:
+        """The execution errors that record a failure to load the rules or the CT."""
+        return [
+            f"{e['error']}: {e['detail']}"
+            for e in self.execution_errors
+            if e.get("error") in (RULES_NOT_LOADED, CT_NOT_LOADED)
+        ]
 
     def format_text(self) -> str:
         """Format results as a human-readable text report."""
@@ -149,23 +165,31 @@ class CoreValidationResult:
             ", ".join(self.ct_packages_loaded) if self.ct_packages_loaded else "None"
         )
         lines.append(f"CT packages loaded: {loaded}")
+        lines.extend(self.load_errors)
         lines.append("")
 
-        if self.is_valid and self.execution_error_count == 0:
+        rule_errors = self.execution_error_count - len(self.load_errors)
+        if self.rules_executed == 0:
+            lines.append("NOT VALIDATED - No rules ran.")
+            if rule_errors > 0:
+                lines.append(f"({rule_errors} rule execution errors)")
+            return "\n".join(lines)
+
+        if self.is_valid and rule_errors == 0:
             lines.append("Validation PASSED - No issues found.")
             return "\n".join(lines)
 
         if self.is_valid:
             lines.append("Validation PASSED - No data issues found.")
             lines.append(
-                f"(Note: {self.execution_error_count} rule execution errors - "
+                f"(Note: {rule_errors} rule execution errors - "
                 "these rules may not apply to all entity types)"
             )
             return "\n".join(lines)
 
         lines.append(f"Found {self.finding_count} validation issue(s):")
-        if self.execution_error_count > 0:
-            lines.append(f"(Plus {self.execution_error_count} rule execution errors)")
+        if rule_errors > 0:
+            lines.append(f"(Plus {rule_errors} rule execution errors)")
         lines.append("-" * 60)
 
         for finding in self.findings:
@@ -207,6 +231,7 @@ class CoreValidationResult:
             "rules_skipped": self.rules_skipped,
             "finding_count": self.finding_count,
             "execution_error_count": self.execution_error_count,
+            "load_errors": self.load_errors,
             "ct_packages_available": self.ct_packages_available,
             "ct_packages_loaded": self.ct_packages_loaded,
             "findings": [
@@ -222,8 +247,13 @@ class CoreValidationResult:
         }
 
     def to_errors(self) -> Errors:
-        """Convert findings to an :class:`~simple_error_log.errors.Errors` instance."""
+        """Convert findings, and any failure to load the rules or the CT, to an
+        :class:`~simple_error_log.errors.Errors` instance."""
         errors = Errors()
+        if self.rules_executed == 0:
+            errors.error("Not validated: no rules ran")
+        for message in self.load_errors:
+            errors.error(message)
         for finding in self.findings:
             for error in finding.errors:
                 formatted = CoreRuleFinding._format_error(error)

@@ -145,3 +145,25 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** None.
 
 **Found, not this work.** None.
+
+## 2026-12-22 — GitHub 117: validators report rules that did not run
+
+**Repos.** usdm4 (this entry), branch `117-validators-hide-failed-rules`. Read only: usdm4_protocol and the other repos that use the validation results.
+
+**What it was.** Both validators could give a clean result for a check that never happened. The d4k rule loader dropped a rule file that failed to load; a rule that failed when created was recorded against the previous rule, or crashed the run if it was the first. CORE returned an empty list when the rules or the CT could not be loaded, and no findings meant valid. A CORE rule that crashed still counted as one that ran, so a file came back valid when every rule crashed; this had happened before, on an engine upgrade (`docs/cre_issues.md`).
+
+**What changed.**
+- `src/usdm4/rules/engine.py` — rule files load in name order. A file that does not load, or holds no rule class, and a rule that fails when created, are each an exception under their own rule id; the other rules run.
+- `src/usdm4/rules/results.py` — `to_errors()` includes exceptions; a result with no outcomes does not pass.
+- `src/usdm4/core/core_validator.py` — a failure to load the rules, the CT package list or a CT package goes into `execution_errors` with its reason (failed download, empty answer, no key and no cache). A rule that crashes is not counted in `rules_executed`.
+- `src/usdm4/core/core_validation_result.py` — `is_valid` is false when no rules ran; new `load_errors`, also in `to_dict()`, `to_errors()` and the text report ("NOT VALIDATED"). Missing CT alone does not make the result invalid; it is reported.
+- `validate/core.py`, `validate/d4k.py` — say "NOT VALIDATED" when no rules ran.
+- `README.md` — the CORE result properties.
+- Tests in `tests/usdm4/rules/` and `tests/usdm4/core/`: each fix, and that every `rule_ddf*.py` file loads. The tests that asserted the silence were replaced.
+- `docs/issues.md` — N22 and N23 closed; N24.10 no longer lists `to_errors()`.
+
+**Figures.** Dave's pytest passed, coverage 100%. All 213 d4k rule files load, so none was being dropped. Samples 1 to 7, both engines (Dave's runs): CORE ran 205 rules on each with no load errors and no crashes, and gave the same results before and after the crashed-rule change; d4k had no rule exceptions and the same finding counts as the old code. No CORE results from before this issue were kept to compare with. No assembler change, so udp_prism was not run.
+
+**Rejected.** Making a CORE result invalid when only the CT is missing: the rules did run, so the findings decide and the gap is reported. Treating a failure the CORE engine handles itself (an "execution error" result) as a rule that did not run: it also happens when a rule does not fit the file.
+
+**Found, not this work.** usdm4_protocol: `to_errors()` on its validation results leaves out exceptions, as the d4k one did. Not changed.

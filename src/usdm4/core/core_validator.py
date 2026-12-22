@@ -23,7 +23,12 @@ from pathlib import Path
 from typing import Optional
 
 from usdm4.core.core_cache_manager import CoreCacheManager
-from usdm4.core.core_validation_result import CoreRuleFinding, CoreValidationResult
+from usdm4.core.core_validation_result import (
+    CT_NOT_LOADED,
+    RULES_NOT_LOADED,
+    CoreRuleFinding,
+    CoreValidationResult,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +79,10 @@ _STATUS_SKIPPED = "skipped"
 _STATUS_ISSUE_REPORTED = "issue reported"
 _STATUS_EXECUTION_ERROR = "execution error"
 
+# Reasons recorded when the rules or the CT cannot be loaded
+_NO_KEY = "not in the cache and no CDISC Library API key"
+_EMPTY = "the CDISC Library returned nothing"
+
 
 class CoreValidator:
     """
@@ -101,6 +110,7 @@ class CoreValidator:
         api_key: Optional[str] = None,
     ):
         self._cache_manager = CoreCacheManager(cache_dir)
+        self._load_errors: list[dict] = []  # rule and CT load failures, per run
         self._api_key = api_key or os.environ.get("CDISC_LIBRARY_API_KEY", "")
         # Ensure the API key env var is set for the rules engine
         if self._api_key and "CDISC_LIBRARY_API_KEY" not in os.environ:
@@ -333,6 +343,8 @@ class CoreValidator:
         with open(abs_path, "r", encoding="utf-8") as f:
             usdm_data = json.load(f)
 
+        self._load_errors = []
+
         # --- CT Package Setup ---
         ct_packages = self._load_ct_packages(
             cache, CDISCLibraryService, PUBLISHED_CT_PACKAGES
@@ -368,12 +380,14 @@ class CoreValidator:
             version=version,
             ct_packages_available=len(ct_packages),
             ct_packages_loaded=loaded_packages,
+            execution_errors=list(self._load_errors),
         )
 
         if not rules:
             return result
 
         skipped = 0
+        crashed = 0
         for rule in rules:
             rule_id = rule.get("core_id", "unknown")
 
@@ -404,7 +418,8 @@ class CoreValidator:
                 result.execution_errors.extend(exec_errors)
 
             except Exception as exc:
-                # Rule crashed - treat as execution error
+                # Rule crashed - an execution error, and not a rule that ran
+                crashed += 1
                 result.execution_errors.append(
                     {
                         "rule_id": rule_id,
@@ -413,13 +428,17 @@ class CoreValidator:
                     }
                 )
 
-        result.rules_executed = len(rules) - skipped
+        result.rules_executed = len(rules) - skipped - crashed
         result.rules_skipped = skipped
         return result
 
     # ------------------------------------------------------------------
     # Helper methods
     # ------------------------------------------------------------------
+
+    def _load_error(self, error: str, detail: str) -> None:
+        """Record a rule or CT load failure for this run's result."""
+        self._load_errors.append({"rule_id": "", "error": error, "detail": detail})
 
     def _load_ct_packages(
         self, cache, CDISCLibraryService, PUBLISHED_CT_PACKAGES
@@ -437,6 +456,7 @@ class CoreValidator:
             return cached
 
         if not self._api_key:
+            self._load_error(CT_NOT_LOADED, f"CT package list: {_NO_KEY}")
             return []
 
         try:
@@ -448,8 +468,11 @@ class CoreValidator:
             cache.add(PUBLISHED_CT_PACKAGES, ct_packages)
             # Persist to disk
             self._cache_manager.cache_ct_packages(ct_packages)
+            if not ct_packages:
+                self._load_error(CT_NOT_LOADED, f"CT package list: {_EMPTY}")
             return ct_packages
-        except Exception:
+        except Exception as exc:
+            self._load_error(CT_NOT_LOADED, f"CT package list: {exc!r}")
             return []
 
     def _load_ct_data(
@@ -486,6 +509,7 @@ class CoreValidator:
                 # Download from CDISC Library
                 if library_service is None:
                     if not self._api_key:
+                        self._load_error(CT_NOT_LOADED, f"{package_name}: {_NO_KEY}")
                         continue
                     library_service = CDISCLibraryService(self._api_key, cache)
 
@@ -496,8 +520,10 @@ class CoreValidator:
                         loaded_packages.append(package_name)
                         # Persist to disk
                         self._cache_manager.cache_ct_package_data(package_name, ct_data)
-                except Exception:
-                    pass
+                    else:
+                        self._load_error(CT_NOT_LOADED, f"{package_name}: {_EMPTY}")
+                except Exception as exc:
+                    self._load_error(CT_NOT_LOADED, f"{package_name}: {exc!r}")
 
         return ct_package_metadata, loaded_packages
 
@@ -523,6 +549,7 @@ class CoreValidator:
 
         # Download from CDISC Library
         if not self._api_key:
+            self._load_error(RULES_NOT_LOADED, _NO_KEY)
             return []
 
         try:
@@ -541,8 +568,11 @@ class CoreValidator:
 
             # Persist to disk
             self._cache_manager.cache_rules("usdm", version, rules)
+            if not rules:
+                self._load_error(RULES_NOT_LOADED, _EMPTY)
             return rules
-        except Exception:
+        except Exception as exc:
+            self._load_error(RULES_NOT_LOADED, repr(exc))
             return []
 
     @staticmethod

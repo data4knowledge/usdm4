@@ -341,25 +341,31 @@ class TestRunValidationInner:
         assert fake_usdm_ds._instance is None
         assert isinstance(result, CoreValidationResult)
 
-    def test_returns_early_when_no_rules(self, validator, engine_mocks, usdm_file):
-        """When no rules are loaded, should return an empty result."""
+    def test_failed_load_is_not_valid_and_not_carried_over(
+        self, validator, engine_mocks, usdm_file
+    ):
+        """Nothing can be loaded: the result says why and is not valid. A second
+        run on the same validator starts with no load errors of its own."""
+        cache = engine_mocks["_cache"]
+        cache.get.return_value = None
+        cache.get_all_by_prefix.return_value = None
+        library = engine_mocks["CDISCLibraryService"].return_value
+        library.get_rules_by_catalog.side_effect = RuntimeError("down")
+        library.get_all_ct_packages.side_effect = RuntimeError("down")
         fake_usdm_ds = MagicMock()
         fake_usdm_ds._instance = None
 
-        with (
-            patch.object(validator, "_load_ct_packages", return_value=[]),
-            patch.object(validator, "_extract_ct_versions", return_value=set()),
-            patch.object(validator, "_load_ct_data", return_value=({}, [])),
-            patch.object(validator, "_load_rules", return_value=[]),
-            patch(
-                "cdisc_rules_engine.services.data_services.USDMDataService",
-                fake_usdm_ds,
-            ),
+        with patch(
+            "cdisc_rules_engine.services.data_services.USDMDataService", fake_usdm_ds
         ):
-            result = validator._run_validation_inner(usdm_file, "4-0", engine_mocks)
-
-        assert result.is_valid
-        assert result.finding_count == 0
+            for _ in range(2):
+                result = validator._run_validation_inner(usdm_file, "4-0", engine_mocks)
+                assert result.is_valid is False
+                assert result.rules_executed == 0
+                assert result.load_errors == [
+                    "CT not loaded: CT package list: RuntimeError('down')",
+                    "Rules not loaded: RuntimeError('down')",
+                ]
 
     def test_executes_rules_and_collects_findings(
         self, validator, engine_mocks, usdm_file
@@ -437,21 +443,22 @@ class TestRunValidationInner:
         assert result.rules_skipped == 1
         assert result.rules_executed == 1  # 2 rules - 1 skipped
 
-    def test_rule_crash_becomes_execution_error(
-        self, validator, engine_mocks, usdm_file
+    @pytest.mark.parametrize(
+        "outcomes, executed, valid",
+        [
+            ([RuntimeError("crash"), {}], 1, True),
+            ([RuntimeError("crash"), RuntimeError("crash")], 0, False),
+        ],
+        ids=["one of two crashes", "all crash"],
+    )
+    def test_crashed_rule_is_not_a_rule_that_ran(
+        self, validator, engine_mocks, usdm_file, outcomes, executed, valid
     ):
-        """If a rule raises an exception, it should be captured as an execution error."""
-        rules = [
-            {
-                "core_id": "CORE-099",
-                "description": "Crashing rule",
-                "actions": [{"params": {"message": "Crash"}}],
-            },
-        ]
-
-        engine_mocks["_rules_engine"].validate_single_rule.side_effect = RuntimeError(
-            "JSONata NoneType"
-        )
+        """A crash is an execution error, not a finding. When every rule
+        crashes nothing was checked, so the result is not valid."""
+        rules = [{"core_id": "CORE-098"}, {"core_id": "CORE-099"}]
+        engine_mocks["_rules_engine"].validate_single_rule.side_effect = outcomes
+        crashes = [o for o in outcomes if isinstance(o, Exception)]
         fake_usdm_ds = MagicMock()
         fake_usdm_ds._instance = None
 
@@ -467,9 +474,15 @@ class TestRunValidationInner:
         ):
             result = validator._run_validation_inner(usdm_file, "4-0", engine_mocks)
 
-        assert len(result.execution_errors) == 1
-        assert result.execution_errors[0]["rule_id"] == "CORE-099"
-        assert result.is_valid  # crash is not a finding
+        assert result.findings == []
+        assert result.execution_errors[0]["rule_id"] == "CORE-098"
+        assert result.execution_error_count == len(crashes)
+        assert result.rules_executed == executed
+        assert result.is_valid is valid
+        text = result.format_text()
+        assert ("NOT VALIDATED" in text) is not valid
+        assert ("PASSED" in text) is valid
+        assert f"{len(crashes)} rule execution errors" in text
 
     def test_separates_execution_errors_from_findings(
         self, validator, engine_mocks, usdm_file
@@ -619,6 +632,7 @@ class TestLoadCtPackages:
         )
         assert "sdtmct-2025-09-26" in result
         assert "ddfct-2025-09-26" in result
+        assert validator._load_errors == []
 
     def test_returns_empty_without_api_key(self, cache_dir):
         """Without an API key, should return empty list."""
@@ -631,6 +645,13 @@ class TestLoadCtPackages:
             cache.get.return_value = None
             result = v._load_ct_packages(cache, MagicMock, "published_ct_packages")
         assert result == []
+        assert v._load_errors == [
+            {
+                "rule_id": "",
+                "error": "CT not loaded",
+                "detail": "CT package list: not in the cache and no CDISC Library API key",
+            }
+        ]
 
     def test_handles_download_failure(self, validator):
         """Download failure should return empty list, not raise."""
@@ -645,6 +666,13 @@ class TestLoadCtPackages:
             cache, FakeLibraryService, "published_ct_packages"
         )
         assert result == []
+        assert validator._load_errors == [
+            {
+                "rule_id": "",
+                "error": "CT not loaded",
+                "detail": "CT package list: Exception('Network error')",
+            }
+        ]
 
 
 # ------------------------------------------------------------------
@@ -692,6 +720,7 @@ class TestLoadCtData:
         )
         assert "sdtmct-2025-09-26" in metadata
         assert "sdtmct-2025-09-26" in loaded
+        assert validator._load_errors == []
 
     def test_skips_non_matching_packages(self, validator):
         """Packages not in ct_packages list should be skipped."""
@@ -723,6 +752,13 @@ class TestLoadCtData:
         # First package failed, second succeeded
         assert "ddfct-2025-09-26" in loaded
         assert "sdtmct-2025-09-26" not in loaded
+        assert validator._load_errors == [
+            {
+                "rule_id": "",
+                "error": "CT not loaded",
+                "detail": "sdtmct-2025-09-26: Exception('timeout')",
+            }
+        ]
 
     def test_no_download_without_api_key(self, cache_dir):
         """Without API key, should skip download attempts."""
@@ -737,6 +773,13 @@ class TestLoadCtData:
             )
         assert metadata == {}
         assert loaded == []
+        assert v._load_errors == [
+            {
+                "rule_id": "",
+                "error": "CT not loaded",
+                "detail": "sdtmct-2025-09-26: not in the cache and no CDISC Library API key",
+            }
+        ]
 
 
 # ------------------------------------------------------------------
@@ -783,6 +826,7 @@ class TestLoadRules:
             cache, FakeLibraryService, get_rules_cache_key, "4-0"
         )
         assert len(result) == 2
+        assert validator._load_errors == []
         # Should persist to disk
         assert validator._cache_manager.load_cached_rules("usdm", "4-0") is not None
 
@@ -798,6 +842,13 @@ class TestLoadRules:
             get_rules_cache_key = MagicMock(return_value="usdm/4-0")
             result = v._load_rules(cache, MagicMock, get_rules_cache_key, "4-0")
         assert result == []
+        assert v._load_errors == [
+            {
+                "rule_id": "",
+                "error": "Rules not loaded",
+                "detail": "not in the cache and no CDISC Library API key",
+            }
+        ]
 
     def test_handles_download_failure(self, validator):
         """Download failure should return empty list."""
@@ -813,6 +864,33 @@ class TestLoadRules:
             cache, FakeLibraryService, get_rules_cache_key, "4-0"
         )
         assert result == []
+        assert validator._load_errors == [
+            {
+                "rule_id": "",
+                "error": "Rules not loaded",
+                "detail": "Exception('API error')",
+            }
+        ]
+
+    def test_empty_download_is_recorded(self, validator):
+        """The library answers but holds nothing: rules, CT list and CT package."""
+        cache = MagicMock()
+        cache.get.return_value = None
+        cache.get_all_by_prefix.return_value = None
+        library = MagicMock()
+        library.get_rules_by_catalog.return_value = {"rules": []}
+        library.get_all_ct_packages.return_value = []
+        library.get_codelist_terms_map.return_value = {}
+        service = MagicMock(return_value=library)
+
+        assert validator._load_rules(cache, service, MagicMock(), "4-0") == []
+        assert validator._load_ct_packages(cache, service, "published") == []
+        assert validator._load_ct_data(cache, service, ["ddfct-1"], {"1"}) == ({}, [])
+        assert [(e["error"], e["detail"]) for e in validator._load_errors] == [
+            ("Rules not loaded", "the CDISC Library returned nothing"),
+            ("CT not loaded", "CT package list: the CDISC Library returned nothing"),
+            ("CT not loaded", "ddfct-1: the CDISC Library returned nothing"),
+        ]
 
     def test_handles_non_dict_response(self, validator):
         """Should handle case where get_rules_by_catalog returns a list directly."""

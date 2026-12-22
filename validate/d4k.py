@@ -124,7 +124,9 @@ def main():
         yaml.dump(output, f, default_flow_style=False, sort_keys=False)
 
     print(f"Results written to {output_path}", file=sys.stderr)
-    if result.passed():
+    if result.count() == 0:
+        print("NOT VALIDATED: no rules ran", file=sys.stderr)
+    elif result.passed():
         print("Validation PASSED", file=sys.stderr)
     elif result.passed_or_not_implemented():
         not_impl = len(

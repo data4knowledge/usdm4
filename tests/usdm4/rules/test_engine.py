@@ -4,11 +4,12 @@ Uses heavy mocking to avoid loading every rule_ddf file, a real
 DataStore, or a CTLibrary with disk/API access.
 """
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-
+import usdm4
 from src.usdm4.rules.engine import RulesValidationEngine
 from src.usdm4.rules.results import RuleStatus
 from src.usdm4.rules.rule_template import RuleTemplate
@@ -211,51 +212,95 @@ def test_load_rules_picks_up_ddf_rules(tmp_path):
     assert not any("chk" in r.__name__.lower() for r in e.rules)
 
 
-def test_load_rules_skips_files_with_syntax_error(tmp_path):
-    library = tmp_path / "rules" / "library"
-    library.mkdir(parents=True)
-    (library / "rule_ddf00002.py").write_text("def broken(:\n")  # syntax error
-
+def _engine_over(library) -> RulesValidationEngine:
+    """An engine with the rule files of ``library`` loaded."""
     with patch.object(RulesValidationEngine, "_load_rules", lambda self: None):
-        e = RulesValidationEngine(str(tmp_path), "usdm4.rules.library")
-
-    e.root_path = str(tmp_path)
+        e = RulesValidationEngine("/root", "usdm4.rules.library")
     e.library_path = str(library)
-    e.package_name = "usdm4.rules.library"
-    e.rules = []
-    RulesValidationEngine._load_rules(e)
-
-    # Engine does not crash; rules list stays empty.
-    assert e.rules == []
+    e._load_rules()
+    return e
 
 
-def test_load_rules_handles_spec_none(tmp_path):
-    """Cover the 'spec is None or spec.loader is None' continue branch."""
-    library = tmp_path / "rules" / "library"
-    library.mkdir(parents=True)
-    # Create an apparently-valid file that we'll force spec_from_file_location
-    # to reject.
-    (library / "rule_ddf00003.py").write_text(
-        "from src.usdm4.rules.rule_template import RuleTemplate\n"
-        "class RuleDdf00003(RuleTemplate):\n"
+def _rule_file(number: int, init: str = "") -> str:
+    return (
+        "from usdm4.rules.rule_template import RuleTemplate\n"
+        f"class RuleDDF{number:05}(RuleTemplate):\n"
         "    def __init__(self):\n"
-        "        super().__init__('DDF00003', RuleTemplate.ERROR, 't')\n"
+        f"        {init or 'pass'}\n"
+        f"        super().__init__('DDF{number:05}', RuleTemplate.ERROR, 't')\n"
         "    def validate(self, config):\n"
         "        return True\n"
     )
 
-    with patch.object(RulesValidationEngine, "_load_rules", lambda self: None):
-        e = RulesValidationEngine(str(tmp_path), "usdm4.rules.library")
 
-    e.root_path = str(tmp_path)
-    e.library_path = str(library)
-    e.package_name = "usdm4.rules.library"
-    e.rules = []
+def test_broken_rule_files_are_reported_and_the_others_run(tmp_path):
+    (tmp_path / "rule_ddf90001.py").write_text("def broken(:\n")
+    (tmp_path / "rule_ddf90002.py").write_text("import no_such_module_xyz\n")
+    (tmp_path / "rule_ddf90003.py").write_text("X = 1\n")  # no rule class
+    (tmp_path / "rule_ddf90004.py").write_text(_rule_file(90004))
 
+    results = _engine_over(tmp_path)._execute_rules({})
+
+    assert {k: v.status for k, v in results.outcomes.items()} == {
+        "DDF90001": RuleStatus.EXCEPTION,
+        "DDF90002": RuleStatus.EXCEPTION,
+        "DDF90003": RuleStatus.EXCEPTION,
+        "DDF90004": RuleStatus.SUCCESS,
+    }
+    assert "invalid syntax" in results.outcomes["DDF90001"].exception
+    assert "no_such_module_xyz" in results.outcomes["DDF90002"].exception
+    assert "No rule class found" in results.outcomes["DDF90003"].exception
+    assert results.passed_or_not_implemented() is False
+
+
+def test_rule_that_fails_when_created_is_reported_under_its_own_name(tmp_path):
+    """First, where it used to crash the run, and after a rule that passed,
+    where it used to be recorded against that rule."""
+    broken = "raise RuntimeError('no start')"
+    (tmp_path / "rule_ddf90011.py").write_text(_rule_file(90011, broken))
+    (tmp_path / "rule_ddf90012.py").write_text(_rule_file(90012))
+    (tmp_path / "rule_ddf90013.py").write_text(_rule_file(90013, broken))
+
+    results = _engine_over(tmp_path)._execute_rules({})
+
+    assert {k: v.status for k, v in results.outcomes.items()} == {
+        "DDF90011": RuleStatus.EXCEPTION,
+        "DDF90012": RuleStatus.SUCCESS,
+        "DDF90013": RuleStatus.EXCEPTION,
+    }
+    assert "no start" in results.outcomes["DDF90011"].exception
+
+
+def test_rule_files_load_in_name_order(tmp_path):
+    numbers = [90023, 90021, 90022]
+    for number in numbers:
+        (tmp_path / f"rule_ddf{number}.py").write_text(_rule_file(number))
+    files = [tmp_path / f"rule_ddf{number}.py" for number in numbers]
+    with patch("src.usdm4.rules.engine.Path.glob", return_value=files):
+        e = _engine_over(tmp_path)
+    assert [r.__name__ for r in e.rules] == [
+        "RuleDDF90021",
+        "RuleDDF90022",
+        "RuleDDF90023",
+    ]
+
+
+def test_every_library_rule_file_loads():
+    root = Path(usdm4.__file__).parent
+    e = RulesValidationEngine(str(root), "usdm4.rules.library")
+    files = {f.stem for f in (root / "rules" / "library").glob("rule_ddf*.py")}
+    assert files
+    assert e.load_failures == {}
+    assert len(e.rules) == len(files)
+    assert {r.__module__.rsplit(".", 1)[-1] for r in e.rules} == files
+
+
+def test_rule_file_without_a_module_loader_is_reported(tmp_path):
+    (tmp_path / "rule_ddf90031.py").write_text(_rule_file(90031))
     with patch(
         "src.usdm4.rules.engine.importlib.util.spec_from_file_location",
         return_value=None,
     ):
-        RulesValidationEngine._load_rules(e)
-
+        e = _engine_over(tmp_path)
     assert e.rules == []
+    assert "No module loader" in str(e.load_failures["DDF90031"][0])
