@@ -1,10 +1,13 @@
 # USDM4 — open issues
 
 Problems that need solving. Open items only: when one is closed, delete its row and its
-section (the session log in `next_steps.md` records how it was closed). `next_steps.md` says
+section (the session log, `memory.md`, records how it was closed). `next_steps.md` says
 which of these is being worked and in what order.
 
-Numbered `N<n>`; numbers are never reused. A group of related issues shares one number with
+Two series. `N<n>` is `usdm4` itself. `M<n>` is a CDISC model issue: the USDM has to change, so it
+is to be raised with CDISC for v4.1, not fixed here.
+
+Numbers are never reused. A group of related issues shares one number with
 sub-issues `N<n>.<m>`, `m` from 1; the group closes when its last sub-issue does. A GitHub issue, when one is raised, is noted on the
 row.
 
@@ -44,16 +47,20 @@ row.
 | N24.9 | `StudyVersion` carries a query layer | api |
 | N24.10 | The two validation result types are not parallel | rules / CORE |
 | N24.11 | Packaging, stray file, coverage-gate artefacts | package |
-| N26 | A required string attribute accepts `""` (no minimum length): `StudyVersion.versionIdentifier` empty passes | schema / rules |
 | N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
-| N28 | `StudyAmendment.primaryReason` holds one reason; M11 lets Primary Reason for Amendment repeat | model |
 | N31 | Medical expert decode loses text: location lines joined with a literal `/n`; the lines after a name dropped | assembler |
+
+### CDISC model issues, to be raised for USDM v4.1
+
+| #  | Issue | Model element |
+|----|-------|---------------|
+| M1 | A required string attribute accepts `""` (no minimum length), so an empty version identifier passes | `StudyVersion.versionIdentifier`, `StudyDefinitionDocumentVersion.version` |
 
 ---
 
 ## N1 — Placeholder procedure code `12345`
 
-`src/usdm4/assembler/timeline/build.py` (~line 390) builds each activity's `Procedure` with
+`src/usdm4/assembler/timeline/build.py` (~line 470) builds each activity's `Procedure` with
 `Code(code="12345", codeSystem="LOINC", codeSystemVersion="1")`. Every assembled USDM carries a
 made-up code presented as real LOINC. Either a real code comes from the input, or the
 `Procedure` is not built without one.
@@ -159,7 +166,7 @@ which already covers what they exercise. Decide: give it its own frozen baseline
 ## N11 — Empty population label fails assembly
 
 The population input (`src/usdm4/assembler/schema/`) defaults `label` to `""`.
-`PopulationAssembler` (`population_assembler.py` ~line 92) builds the `StudyDesignPopulation`
+`PopulationAssembler` (`population_assembler.py` ~line 124) builds the `StudyDesignPopulation`
 `name` as `data["label"].upper()…`, and the API model requires `name` to have at least one
 character. An input with no population label therefore fails Pydantic validation instead of
 assembling with a warning. Seen on the 19 CORP* corpus protocols (2026-05-01). Decide: require
@@ -221,16 +228,16 @@ assembled study with an approval date.
 
 ## N18 — Empty extensions always emitted
 
-`StudyInput` (`assembler/schema/study_schema.py:19-21`) defaults `sponsor_approval_date`,
+`StudyInput` (`assembler/schema/study_schema.py:35-37`) defaults `sponsor_approval_date`,
 `confidentiality` and `original_protocol` to `""`. `Assembler.execute` dumps the model to a dict,
-so the `"key" in data` guards in `StudyAssembler.execute` (`study_assembler.py` ~lines 115-123)
+so the `"key" in data` guards in `StudyAssembler.execute` (`study_assembler.py` ~lines 145-153)
 are always true. Every assembled study gets a confidentiality extension with `valueString: ""`,
 an original-protocol extension, and a sponsor-approval extension with `""` whenever no approval
 date was parsed. Test on value, not presence.
 
 ## N19 — `errors.exception` called without the exception
 
-`identification_assembler.py` ~lines 461-469 and ~509-511 call
+`identification_assembler.py` ~lines 467-475 makes two calls to
 `self._errors.exception(message, KlassMethodLocation(...))`. The signature is
 `exception(message, e, location=None)`: the location lands in the exception slot and the
 recorded location is `None`. There is no exception at those points — use `error()`.
@@ -239,7 +246,7 @@ recorded location is `None`. There is no exception at those points — use `erro
 
 Missing `f` prefix:
 
-- `USDM4.load` (`src/usdm4/__init__.py` ~line 175): `"Failed to load file '{filepath}' …"`.
+- `USDM4.load` (`src/usdm4/__init__.py` ~line 215): `"Failed to load file '{filepath}' …"`.
   Also `loadd` records its location as `"from_dict"`.
 - `DataStore` (`data_store/data_store.py:90`): `"Duplicate id '{id}' detected"`.
 
@@ -286,7 +293,7 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 
 ### N24.1 — Tests import the package as both `src.usdm4` and `usdm4`
 
-65 test files import `src.usdm4`, the rest `usdm4`; some files mix both. `pytest.ini`
+73 test files import `src.usdm4`, the rest `usdm4`; some files mix both. `pytest.ini`
 `pythonpath = .` allows it. In one run every class exists twice: `patch("src.usdm4.X")` does
 not reach code that imported `usdm4.X`, and `isinstance`/`issubclass` depend on which copy
 (`test_engine.py` has a comment working round it). Some tests may not test what they appear
@@ -295,7 +302,7 @@ to. Needed: editable install, every import and patch target `usdm4`, `pythonpath
 
 ### N24.2 — Assembler validates typed input then works on dicts
 
-`Assembler.execute` (`assembler.py` ~lines 92-95) validates `AssemblerInput` then
+`Assembler.execute` (`assembler.py` ~lines 106-108) validates `AssemblerInput` then
 `model_dump()`s it; the sub-assemblers index raw dicts (~290 `["key"]` / `.get()` uses).
 The schema gives no type safety past the entry point, and guards like N18's look meaningful but
 are not. Needed: pass the typed sub-models into each `execute()`. While there: break up the
@@ -306,16 +313,16 @@ results object each step returns.
 
 ### N24.3 — Exception handling layered several deep
 
-47 `except Exception` blocks across 11 assembler files. `Builder.create` already catches, logs
+54 `except Exception` blocks across 11 assembler files. `Builder.create` already catches, logs
 and returns `None`; callers wrap it again per item, then per assembler, then in
 `Assembler.execute`. Some handlers cannot fire (`StudyAssembler._create_extension`), and a
 `None` from `create` can be appended to a list. Messages are copy-pasted
-(`timeline_assembler.py` ~line 88 says "study design"). Needed: catch once per item, check
+(`timeline_assembler.py` ~line 99 says "study design"). Needed: catch once per item, check
 `create()` for `None`.
 
 ### N24.4 — CT code tables scattered; `m11_phase_aliases` in the wrong package
 
-Hard-coded C-codes: ~112 in `encoder.py`, ~45 in `identification_assembler.py`, more in
+Hard-coded C-codes: ~200 in `encoder.py`, ~45 in `identification_assembler.py`, more in
 `m11_phase_aliases.py`, `document_assembler.py`, `study_assembler.py` (Global `C68846` written
 out three times). `Builder.cdisc_code` ignores `decode`, so every decode in these tables is dead
 data. `ROLE_ORGS` and `ROLE_CODES` use different keys (`co_sponsor` / `co-sponsor`).
@@ -325,7 +332,7 @@ label → code module under `ct/`, keyed by codelist, no decodes; move `m11_phas
 
 ### N24.5 — `encoder.py` is a lookup module and a parsing module in one
 
-813 lines: ~360 of lookup tables, the rest CT lookup plus `to_date`, `iso8601_duration`,
+1,202 lines: lookup tables, then CT lookup plus `to_date`, `iso8601_duration`,
 `to_boolean`. `MODULE` names a path that does not exist (`usdm4.encoder.encoder.Encoder`).
 Each assembler builds its own `Encoder`. Needed: split into the CT lookup (N24.4) and a small
 parsing module. `_create_date` is duplicated in `document_assembler.py` and
@@ -394,9 +401,17 @@ interface; move `validate/d4k.py`'s serialisation into `results.py`.
 - Tests use paths relative to the working directory; ~20 files each define their own
   `"src/usdm4"` root helper. One `conftest` fixture based on `__file__`.
 
-## N26 — A required string attribute accepts `""`: `versionIdentifier` empty passes
+## N27 — Epoch match table mistypes and misses
 
-Found 2026-10-06 in udp_prism (its N43). ICH M11 makes Version Number optional; a protocol
+Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match in `data/house_names.yaml` `epochs`. Some `match` entries name the wrong period: `randomisation` / `randomization` -> BASELINE (a randomisation visit sits in screening or at the start of treatment), `end of treatment` and `end of study` -> FOLLOW-UP (visits, not periods), `extension` -> LONG-TERM FOLLOW-UP (an extension is treatment). Common abbreviations are not listed: SCR, FU, SFU, EOT, EOS, ED, ET. Measured over the step 1 USDM epoch labels: udp_prism 31 of 78 unmatched, protocol_corpus 1,238 of 2,591 unmatched. Changing a match changes epoch names as well as types, so it ripples into names and references across the corpus; measure on its own. Many unmatched labels are visit columns, not periods (`E/D`, `Study Comp./ ET`, `EOT/ET Visit`), which is the SoA reader's question, not this table's.
+
+## N31 — Medical expert decode loses text
+
+Found 2026-12-06 with GitHub 113. `identification_assembler.py` joins the medical expert reference lines with the literal text `/n`, not a line break, so a multi-line location is stored as one line with `/n` in it. When a name is found, the lines after it (address, phone, email) are not stored: the AssignedPerson holds the name only, though `AssignedPerson.contact_details()` reads an extension (010) the assembler never writes. udp_prism: both IG Example documents lose "Mobile … eMail …" after "Dr Exemplar Consultant". The signatory decode (GitHub 113) joins with a line break.
+
+## M1 — A required string attribute accepts `""`: `versionIdentifier` empty passes
+
+Was N26. Found 2026-10-06 in udp_prism. ICH M11 makes Version Number optional; a protocol
 that prints none (ICH_M11 1776 / 2060, both amendments) has no version to give.
 usdm4_protocol stores `StudyVersion.versionIdentifier = ""` (and the protocol document
 version `""`) rather than invent one. usdm4_fhir's export wrote `"1"` in its place, so the
@@ -423,14 +438,5 @@ raise with DDF (`minLength: 1` on required identifier strings, or a rule that re
 strings are non-empty), and decide what a producer writes when the source has no version.
 Until then usdm4 accepts `""` and udp_prism keeps it.
 
-## N27 — Epoch match table mistypes and misses
-
-Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match in `data/house_names.yaml` `epochs`. Some `match` entries name the wrong period: `randomisation` / `randomization` -> BASELINE (a randomisation visit sits in screening or at the start of treatment), `end of treatment` and `end of study` -> FOLLOW-UP (visits, not periods), `extension` -> LONG-TERM FOLLOW-UP (an extension is treatment). Common abbreviations are not listed: SCR, FU, SFU, EOT, EOS, ED, ET. Measured over the step 1 USDM epoch labels: udp_prism 31 of 78 unmatched, protocol_corpus 1,238 of 2,591 unmatched. Changing a match changes epoch names as well as types, so it ripples into names and references across the corpus; measure on its own. Many unmatched labels are visit columns, not periods (`E/D`, `Study Comp./ ET`, `EOT/ET Visit`), which is the SoA reader's question, not this table's.
-
-## N28 — Primary Reason holds one, M11 lets it repeat
-
-Found 2026-11-04 with the M11 to FHIR mapping sheet 03.13 (usdm4_fhir M-42). M11 gives Primary Reason for Amendment "Multiple values can be selected" and one element to Amendment Details (Dave: the element repeats, so an amendment can have several). 03.13 says multiple. `StudyAmendment.primaryReason` holds one, so nothing above usdm4 can carry more. A model question for the USDM team.
-
-## N31 — Medical expert decode loses text
-
-Found 2026-12-06 with GitHub 113. `identification_assembler.py` joins the medical expert reference lines with the literal text `/n`, not a line break, so a multi-line location is stored as one line with `/n` in it. When a name is found, the lines after it (address, phone, email) are not stored: the AssignedPerson holds the name only, though `AssignedPerson.contact_details()` reads an extension (010) the assembler never writes. udp_prism: both IG Example documents lose "Mobile … eMail …" after "Dr Exemplar Consultant". The signatory decode (GitHub 113) joins with a line break.
+**v4.1 draft.** DDF-RA `release-4-1-0` (c2e8925, 2026-12-17): `versionIdentifier` is still a required
+`string` with no `minLength`.

@@ -24,7 +24,7 @@ USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Stu
   - `rules/` — d4k rule library + engine (one rule per file in `library/`, auto-discovered)
   - `utility/` — `TagResolver` (`usdm:ref` / `usdm:tag` in narrative text)
 - `tests/` — pytest test suite (mirrors `src/` structure)
-- `docs/` — project documentation: `aims.md` (what the package is for), `issues.md` (open problems, `N<n>`), `next_steps.md` (the plan only), `spec/` (designs), `cre_issues.md` (CORE vs d4k reference), `lessons_learned.md`
+- `docs/` — project documentation: `aims.md` (what the package is for), `issues.md` (open problems, `N<n>` and `M<n>`), `next_steps.md` (the plan only), `spec/` (designs), `cre_issues.md` (CORE vs d4k reference), `lessons_learned.md`
 - `validate/` — standalone CLIs to run the two engines, samples, and the corpus baseline (see `validate/README.md`)
 - `tools/` — developer utilities (CORE cache populator, CT/BC cache refresh)
 - `setup.py` — package metadata and dependencies
@@ -137,7 +137,8 @@ Session state lives in four files, as in `protocol_corpus`, written by the `save
   `## YYYY-MM-DD — title` and nothing else. Never retired.
 - `docs/next_steps.md` — the plan only. Rewritten wholesale, never appended to; a finished
   item is deleted.
-- `docs/issues.md` — open problems, `N<n>`, never reused.
+- `docs/issues.md` — open problems, never reused: `N<n>` for `usdm4` itself, `M<n>` for CDISC
+  model issues to be raised for USDM v4.1.
 - `docs/lessons_learned.md` — durable lessons.
 
 Every session that works a `usdm4` issue or branch writes a full entry in `memory.md`,

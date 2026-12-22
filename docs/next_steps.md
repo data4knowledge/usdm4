@@ -11,21 +11,24 @@ DDF00082's schema check).
 
 ## Next steps
 
-Release first: GitHub 102 (with usdm4_protocol 150, usdm4_fhir 62) and GitHub 103 (with usdm4_protocol 154, usdm4_fhir 63; both sides of the device contract changed). GitHub 105 (no enrollment built when none is given) goes with usdm4_protocol 158 and usdm4_fhir 64. GitHub 104 (ISO 11239 dose forms) is on its branch, Dave's pytest not yet reported; it changes step 1 only until usdm4_fhir I-13. GitHub 103 also carries the coverage work: Dave's full pytest after the last test fixes is not yet reported; the target is 100%. GitHub 106 (`USDM4().fix()`, `tools/fix_usdm.py`) and GitHub 107 (builder CT libraries load on first access) are being merged; Dave's full pytest passed on both.
+Release first: 0.31.0, GitHub 102 to 115. All of it is in the code; PyPI has 0.30.0, and usdm4_protocol and usdm4_fhir already require 0.31.0. It goes with their GitHub issues:
 
-GitHub 108 (several study designs in one assembly: `study_designs`, criteria shared, objectives per design) is built on `108-assembler-builds-multiple-studydesigns`, Dave's pytest passed at 100% coverage; it goes with usdm4_protocol 163. GitHub 109 (9.2 reporting rows as extension classes) is built, Dave's pytest passed; it goes with usdm4_protocol 165 and usdm4_fhir 65. Replace the extensions when USDM 4.1 publishes the class.
+| usdm4 | usdm4_protocol | usdm4_fhir |
+|---|---|---|
+| 102 amendment reason free text | 150 | 62 |
+| 103 devices (both sides of the contract changed) | 154 | 63 |
+| 105 no enrollment built when none is given | 158 | 64 |
+| 108 several study designs | 163 | |
+| 109 section 9.2 reporting rows | 165 | 65 |
+| 113 sponsor signatory | 169 | 75 |
+| 114 prior amendments details location | 170 | 75 |
+| 115 decimal enrolment percentage | 192 | 80 |
 
-GitHub 111 (a profile attached at the timepoints it runs from: `attaches_at`, `ScheduledActivityInstance.timelineId`) is built on `111-attach-profiles-at-timepoints`; Dave's full pytest passed; protocol_corpus builds against it.
+Before it: a full pytest on the code as it stands. Dave's run on GitHub 104 (ISO 11239 dose forms) was never reported; his runs on the later issues passed. The dose forms change step 1 only, until usdm4_fhir can send them.
 
-GitHub 112 (prior protocol amendments from M11 12.3: `prior_amendments`, chained by `previousId`, primary reason Other "Not in source document", Global scope) is built on `112-assemble-prior-protocol-amendments`; Dave's pytest passed; usdm4_protocol reads 12.3 into it next, then usdm4_fhir sends and reads it (mapping 04.01 rows 314 to 321).
+When CDISC publishes: drop the Signed By extra code (`tools/extra_ct.yaml`, GitHub 113) once there is a signatory role term; replace the section 9.2 extension classes (GitHub 109) once USDM 4.1 has the class.
 
-GitHub 113 (the M11 Sponsor Signatory as a person under an NCIt "Signed By" study role, its location in extension 034; extra codes from `tools/extra_ct.yaml`) is built on `113-sponsor-signatory-as-person`; Dave's pytest passed; goes with usdm4_protocol 169 and usdm4_fhir 75; udp_prism run 2026-12-06 clean. Drop the Signed By extra code when CDISC publishes a signatory role term.
-
-GitHub 114 (the M11 12.3 alternative location, extension 035 on the study version) is built on `114-prior-amendments-details-location`; Dave's pytest passed; goes with usdm4_protocol 170 and usdm4_fhir 75; udp_prism run 2026-12-06 clean.
-
-GitHub 110 (`RefResolver` replaced by `referencing`) is built on `110-replace-deprecated-jsonschema-refresolver`; Dave's full pytest passes with no warnings.
-
-Latest figures (NCT05676931, d4k, GitHub 106 fixer before the URI-safe pass): 3,259 → 1,538 findings; DDF00083 2,338 → 3; DDF00035 25 → 667, unmasked by unique ids (N30), now equal to CORE-000427's 667.
+Latest figures (NCT05676931, d4k, GitHub 106 fixer before the URI-safe pass): 3,259 → 1,538 findings; DDF00083 2,338 → 3; DDF00035 25 → 667, unmasked by unique ids (N24.7), now equal to CORE-000427's 667.
 
 Normal development: one issue at a time, gate is tests and pins. Test inputs are written here in `usdm4`'s structured form — nothing waits on
 `protocol_corpus` ground truth.
@@ -37,4 +40,6 @@ Normal development: one issue at a time, gate is tests and pins. Test inputs are
 4. N24.2–N24.11 in number order, one at a time; N24.4 and N24.5 together, N24.6 and N24.7
    together.
 5. Then N2 (from CORE-000938), N11, N3.
-6. Products, for usdm4_fhir P-17. Devices with an embedded product are done (GitHub 103).
+
+Outside the order: M1 is to be raised with CDISC for USDM v4.1. Dave to decide: N9 (drop?) and N7
+(retest on CORE engine 1.0.0 before raising).

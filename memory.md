@@ -97,3 +97,29 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** None.
 
 **Found, not this work.** usdm4_protocol N225 (non-AI reader and title page view cut the decimal); usdm4_fhir P-24 (export and import cut the decimal). Both fixed the same day (usdm4_protocol GitHub 192, usdm4_fhir GitHub 80), so the decimal survives the whole chain..
+
+## 2026-12-22 — Issue register weeded, M series added, cross-repo issue numbers dropped
+
+**Repos.** usdm4 (this entry), docs only. No GitHub issue. Read only: udp_prism (results of 2026-12-21), usdm4_fhir (issues, mapping sheets 04.01 and 04.04), DDF-RA (`release-4-1-0`).
+
+**What it was.** `docs/issues.md` still held finished work and old figures. References to other repos' issue numbers went dead when those issues were closed and deleted: roughly half of about 45 across the repos.
+
+**Closed.**
+- N10 (rule tests without fixtures) — done: no rule test is skipped, and all 210 rule test files call `validate`.
+- N25 (arm to intervention link lost) — built 2026-10-02 (that day's entry). In the udp_prism results every arm reaches its interventions in the step 1 and step 3 USDM. `validate/run.sh` on a step 3 file with the lone epoch was never recorded as run. The `StudyArm.studyInterventionIds` proposal is in the 2026-10-02 entry.
+- N30 (d4k rules miss findings on duplicate ids) — not fixed: same cause and fix as N24.7, its figures moved there.
+- N28, for a few minutes M2 (primary reason holds one) — not a model gap: the current mapping sheets say 0..1 and USDM has `secondaryReasons`. Now a lesson. The number M2 is used.
+
+**What changed.**
+- `docs/issues.md` — the closed rows and sections deleted. New `M<n>` series for CDISC model issues to be raised for USDM v4.1; `N<n>` is `usdm4` itself (Dave). N26 is now M1. N2, N4, N5 and N17 trimmed to what is left, with current figures. The header names `memory.md` as the log. Line numbers and counts corrected in N1, N11, N18, N19, N20 and N24.1 to N24.5.
+- `docs/next_steps.md` — rewritten: the release as one table, finished work and the products item removed (usdm4_fhir closed its side with GitHub 74).
+- `docs/lessons_learned.md` — new lesson on checking the current mapping sheet; N30 is now N24.7; a `protocol_corpus` issue number replaced by what was built.
+- `docs/spec/timeline_assembler.md` — U4-37 and U4-38 no longer cite `protocol_corpus` issue numbers.
+- `CLAUDE.md` — the two issue series.
+- The `save-session` skill (Dave saved it) — no doc cites another repo's local issue number: state the fact, or cite the GitHub issue where work depends on it. Older log entries are left alone.
+
+**Figures.** N2: 9 d4k rules, 10 findings. N5: 241 findings, 22 rules (was 339, about 30). Rule, integration and package tests run by Claude on a copy, with cdisc-rules-engine 1.0.0: 1,268 passed, 2 xfailed, 3 skipped (the CORE tests, no cache). CORE validation on 1.0.0, which the `>=0.16.0` pin allows, was not run.
+
+**Rejected.** Keeping a one-line stub for each closed issue, and renaming the M series: not needed once repos stop citing each other's numbers (Dave).
+
+**Found, not this work.** None.

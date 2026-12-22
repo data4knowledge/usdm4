@@ -244,7 +244,7 @@ validation needs it. New rules are written by hand — §9.
 
 - **Fix duplicate ids before trusting d4k counts.** `DataStore` keeps one object per id, so
   on a file with duplicate ids most rules see only one of each duplicate. On NCT05676931,
-  making ids unique moved DDF00035 from 25 to 667 (N30). A rise in findings after an id fix
+  making ids unique moved DDF00035 from 25 to 667 (N24.7). A rise in findings after an id fix
   is findings that were already there, not a regression; compare rule by rule, not totals.
 
 ## 7. Authoritative sources for CT codelist bindings
@@ -1657,7 +1657,7 @@ shared `Encounter` on it would have merged unrelated visits with no error.
 - **Before keying cross-scope identity on an id, find where uniqueness is enforced and how callers
   mint it.** The validator's scope is the id's scope; anything wider is a new contract.
 - **A silent merge is worse than a visible duplicate.** When the identity can't be trusted, build the safe interim (one `Encounter` each), pin it in a test, and log the real fix
-  (an explicit reference on the input — `protocol_corpus` `N78`).
+  (an explicit reference on the input, since built as `ColumnInput.copy_of`).
 
 ## A field the schema accepts is not a field the build reads (2026-09-26)
 
@@ -1804,3 +1804,7 @@ Dave's rule: a warning is fixed where it is caused, never hidden with a `filterw
 ## A second object of the same kind needs its own name (2026-12-03)
 
 The builder's cross reference refuses an object whose name it already holds, and `builder.create` then logs the failure and returns None, so the object silently goes missing. GitHub 112 built prior amendments with the same names as the current one ("CHANGE_1", "ENROLLMENT") and the same date name twice: the second date and every prior change were dropped. Anything built once per item in a list, beside one built once per study, needs a name that carries the item (`PRIOR_1_CHANGE_1`). Check by building two and counting what comes back.
+
+## Check the current mapping sheet before calling something a USDM gap (2026-12-22)
+
+`StudyAmendment.primaryReason` holding one reason was logged as a model gap because M11 says "Multiple values can be selected" for Primary Reason for Amendment and M11 to FHIR mapping sheet 03.13 said multiple. Sheets 04.01 and 04.04 say 0..1. The issue here cited another repo's issue; that one was closed on 2026-12-03 and ours stayed open. One primary reason is right; any others go in `secondaryReasons`. **How to apply:** state the evidence in the issue itself, never by another repo's issue number, and recheck it against the current sheet and M11 before raising anything with CDISC.
