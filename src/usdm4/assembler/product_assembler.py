@@ -130,7 +130,7 @@ class ProductAssembler(BaseAssembler):
         result: list[Ingredient] = []
         for substance_item in item.get("substances", []):
             try:
-                ingredient = self._build_ingredient(substance_item)
+                ingredient = self._build_ingredient(substance_item, item["name"])
                 if ingredient is not None:
                     result.append(ingredient)
             except Exception as e:
@@ -142,12 +142,13 @@ class ProductAssembler(BaseAssembler):
                 )
         return result
 
-    def _build_ingredient(self, item: dict) -> Ingredient | None:
-        strength = self._build_strength(item)
+    def _build_ingredient(self, item: dict, product_name: str) -> Ingredient | None:
+        name = self._substance_name(item, product_name)
+        strength = self._build_strength(item, name)
         substance = self._builder.create(
             Substance,
             {
-                "name": self._label_to_name(item["name"]),
+                "name": name,
                 "label": item.get("label") or item["name"],
                 "description": item.get("description") or "",
                 "strengths": [strength] if strength is not None else [],
@@ -162,7 +163,16 @@ class ProductAssembler(BaseAssembler):
         )
         return self._builder.create(Ingredient, {"role": role, "substance": substance})
 
-    def _build_strength(self, item: dict) -> Strength | None:
+    def _substance_name(self, item: dict, product_name: str) -> str:
+        """The substance's name, with the product's in front when an earlier
+        product holds the same substance (a 10 mg and a 20 mg tablet), because
+        names are unique per class (GitHub 124)."""
+        name = self._label_to_name(item["name"])
+        if self._builder.cross_reference.get_by_name(Substance, name) is None:
+            return name
+        return f"{self._label_to_name(product_name)}-{name}"
+
+    def _build_strength(self, item: dict, substance_name: str) -> Strength | None:
         """Parse a substance's ``strength`` text into a ``Strength``.
         Unparseable input is dropped with a warning."""
         text = item.get("strength")
@@ -172,14 +182,14 @@ class ProductAssembler(BaseAssembler):
         if numerator is None:
             self._errors.warning(
                 f"Could not parse strength '{text}' for substance "
-                f"'{item.get('name', '?')}'; dropping.",
+                f"'{item['name']}'; dropping.",
                 KlassMethodLocation(self.MODULE, "_build_strength"),
             )
             return None
         return self._builder.create(
             Strength,
             {
-                "name": f"STR-{self._label_to_name(item['name'])}",
+                "name": f"STR-{substance_name}",
                 "label": text,
                 "description": "",
                 "numerator": numerator,

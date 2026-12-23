@@ -367,6 +367,31 @@ class TestIngredientsAndStrengths:
         )
         assert product.ingredients[0].substance.strengths == []
 
+    def test_substance_shared_by_two_products(
+        self, assembler, population_assembler, timeline_assembler
+    ):  # GitHub 124
+        a = _execute(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            products=[
+                {
+                    "name": f"Drug A {strength}",
+                    "substances": [{"name": "Drug A", "strength": strength}],
+                }
+                for strength in ("10 mg", "20 mg")
+            ],
+        )
+        substances = [p.ingredients[0].substance for p in a.administrable_products]
+        assert [s.name for s in substances] == ["DRUG-A", "DRUG-A-20-MG-DRUG-A"]
+        assert [s.label for s in substances] == ["Drug A", "Drug A"]
+        strengths = [s.strengths[0] for s in substances]
+        assert [s.name for s in strengths] == [
+            "STR-DRUG-A",
+            "STR-DRUG-A-20-MG-DRUG-A",
+        ]
+        assert [s.numerator.value for s in strengths] == [10.0, 20.0]
+
 
 class TestAdministrationProductLink:
     def test_administration_linked_by_name(
