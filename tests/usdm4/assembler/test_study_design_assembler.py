@@ -192,6 +192,19 @@ class TestStudyDesign:
         assert design.label == text
         assert design.rationale == text
 
+    def test_no_label_takes_a_default_name(
+        self, study_design_assembler, population_assembler, timeline_assembler, errors
+    ):
+        """The name comes from the label, and a design must have one."""
+        study_design_assembler.execute(
+            _data(label=""), population_assembler, timeline_assembler
+        )
+        design = study_design_assembler.study_design
+        assert (design.name, design.label) == ("STUDY-DESIGN", None)
+        assert "No label stated; the name 'STUDY-DESIGN' is used" in [
+            e["message"] for e in errors.to_dict(Errors.WARNING)
+        ]
+
     def test_second_study_replaces_the_first(
         self, study_design_assembler, population_assembler, timeline_assembler
     ):
@@ -227,15 +240,6 @@ class TestStudyDesign:
 
 class TestNoStudyDesign:
     """Input or parts a design cannot be built from."""
-
-    def test_empty_label(
-        self, study_design_assembler, population_assembler, timeline_assembler
-    ):
-        """The name comes from the label, and a design must have one."""
-        study_design_assembler.execute(
-            _data(label=""), population_assembler, timeline_assembler
-        )
-        assert study_design_assembler.study_design is None
 
     def test_population_not_built(
         self, study_design_assembler, builder, errors, timeline_assembler

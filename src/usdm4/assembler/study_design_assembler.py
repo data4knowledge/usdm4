@@ -164,8 +164,7 @@ class StudyDesignAssembler(BaseAssembler):
         and is always Interventional Study: this assembler builds no other.
         """
         return {
-            "name": self._label_to_name(data.label),
-            "label": data.label,
+            **self._name_and_label(data.label, "STUDY-DESIGN"),
             "description": "A study design",
             "rationale": data.rationale,
             "model": self._encoder.intervention_model(data.intervention_model or ""),

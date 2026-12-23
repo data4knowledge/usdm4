@@ -113,8 +113,7 @@ class PopulationAssembler(BaseAssembler):
             self._cohorts = self._build_cohorts(data.cohorts, includes_healthy)
 
             params = {
-                "name": self._label_to_name(data.label),
-                "label": data.label,
+                **self._name_and_label(data.label, "POPULATION"),
                 "description": "The study population, currently blank",
                 "includesHealthySubjects": includes_healthy,
                 "criterionIds": [x.id for x in population_criteria],

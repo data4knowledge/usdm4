@@ -56,6 +56,18 @@ class BaseAssembler:
     def _label_to_name(self, text: str) -> str:
         return text.upper().replace(" ", "-")
 
+    def _name_and_label(self, label: str, default: str) -> dict[str, str | None]:
+        """The ``name`` and ``label`` of an object that is named from its
+        label. A name is required, so with no label it is ``default``, which
+        is warned."""
+        if label.strip():
+            return {"name": self._label_to_name(label), "label": label}
+        self._errors.warning(
+            f"No label stated; the name '{default}' is used",
+            KlassMethodLocation(self.MODULE, "_name_and_label"),
+        )
+        return {"name": default, "label": None}
+
     def _global_scope(self) -> GeographicScope | None:
         return self._builder.create(
             GeographicScope, {"type": self._builder.cdisc_code(codes.GLOBAL)}

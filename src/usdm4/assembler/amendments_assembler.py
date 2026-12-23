@@ -511,8 +511,8 @@ class AmendmentsAssembler(BaseAssembler):
         country that resolves, else the first region. The unparsed ``unknown``
         names are tried as well, because a bare "France" arrives there.
 
-        Known gap: a purely site-scoped amendment has no area code, so it
-        falls back to global with a warning.
+        An amendment for sites only has no area: the input gives a site's
+        identifier, not its country. It is global, with a warning.
         """
         if scope is None or scope.global_:
             return self._global_scope()

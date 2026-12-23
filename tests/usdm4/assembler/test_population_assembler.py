@@ -147,16 +147,15 @@ class TestPopulationAssembler:
         assert population_assembler.population.name == "PHASE-II/III-STUDY-POPULATION"
         assert population_assembler.population.label == "Phase II/III Study Population"
 
-    def test_execute_without_label(self, population_assembler, builder):
-        """The population name comes from the label, so none is built."""
-        errors_before = builder.errors.error_count()
-
-        population_assembler.execute(
-            PopulationInput(inclusion_exclusion={"inclusion": ["Age >= 18"]})
-        )
-
-        assert builder.errors.error_count() > errors_before
-        assert population_assembler.population is None
+    @pytest.mark.parametrize("label", ["", "  "])
+    def test_no_label_takes_a_default_name(self, population_assembler, errors, label):
+        """The name comes from the label, and a population must have one."""
+        population_assembler.execute(PopulationInput(label=label))
+        population = population_assembler.population
+        assert (population.name, population.label) == ("POPULATION", None)
+        assert "No label stated; the name 'POPULATION' is used" in [
+            e["message"] for e in errors.to_dict(Errors.WARNING)
+        ]
 
     def test_execute_empty_strings(self, population_assembler):
         """Test execute method with empty string criteria."""

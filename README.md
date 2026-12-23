@@ -405,7 +405,7 @@ Population definitions and eligibility criteria.
 
 - `planned_enrollment`, on the population, a cohort or an entry of `study_designs`, is a number when it is a target. When it has an upper limit ("Maximum 300 participants") it is `{ "maximum": 300 }`, with a `minimum` when one is stated. Without one on the population, the cohorts' are added up.
 - Each inclusion and exclusion item is a text string describing the criterion.
-- The `label` is used to generate the internal name (uppercased, spaces replaced with hyphens).
+- The `label` is used to generate the internal name (uppercased, spaces replaced with hyphens). With no label the name is `POPULATION`, with a warning. A study design is named from its `label` in the same way, and is `STUDY-DESIGN` without one.
 
 ---
 
