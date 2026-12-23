@@ -1,3 +1,6 @@
+import pytest
+from pydantic import ValidationError
+
 from usdm4.assembler.schema.document_schema import (
     DocumentInput,
     DocumentMetadata,
@@ -55,3 +58,17 @@ class TestDocumentInput:
         result = DocumentInput.model_validate(data)
         assert len(result.sections) == 2
         assert result.sections[0].text == "Hello"
+
+    @pytest.mark.parametrize(
+        "data",
+        [
+            {"document": "not a dict"},
+            {"sections": "not a list"},
+            {"document": {"label": None}},
+            {"sections": [{"section_title": "No number"}]},
+            {"sections": [{"section_number": "1", "section_title": None}]},
+        ],
+    )
+    def test_malformed_rejected(self, data):
+        with pytest.raises(ValidationError):
+            DocumentInput.model_validate(data)

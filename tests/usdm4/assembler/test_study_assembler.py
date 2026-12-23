@@ -10,6 +10,7 @@ from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.assembler.schema import DocumentInput
 from usdm4.builder.builder import Builder
 
 
@@ -148,7 +149,7 @@ def prepared_assemblers(
             }
         ],
     }
-    document_assembler.execute(document_data)
+    document_assembler.execute(DocumentInput.model_validate(document_data))
 
     # Prepare amendments assembler with minimal data
     amendments_data = {
@@ -1290,18 +1291,24 @@ class TestStudyAssemblerExtensions:
             {"label": "Design", "rationale": "Rat", "trial_phase": "phase-1"}, pa, ta
         )
         da.execute(
-            {
-                "document": {
-                    "label": "Doc",
-                    "version": "1.0",
-                    "status": "final",
-                    "template": "T",
-                    "version_date": "2024-01-01",
-                },
-                "sections": [
-                    {"section_number": "1", "section_title": "Intro", "text": "Text"}
-                ],
-            }
+            DocumentInput.model_validate(
+                {
+                    "document": {
+                        "label": "Doc",
+                        "version": "1.0",
+                        "status": "final",
+                        "template": "T",
+                        "version_date": "2024-01-01",
+                    },
+                    "sections": [
+                        {
+                            "section_number": "1",
+                            "section_title": "Intro",
+                            "text": "Text",
+                        }
+                    ],
+                }
+            )
         )
         aa.execute(None, da)
 
@@ -1389,18 +1396,24 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
             {"label": "Design", "rationale": "Rat", "trial_phase": "phase-1"}, pa, ta
         )
         da.execute(
-            {
-                "document": {
-                    "label": "Doc",
-                    "version": "1.0",
-                    "status": "final",
-                    "template": "T",
-                    "version_date": "2024-01-01",
-                },
-                "sections": [
-                    {"section_number": "1", "section_title": "Intro", "text": "Text"}
-                ],
-            }
+            DocumentInput.model_validate(
+                {
+                    "document": {
+                        "label": "Doc",
+                        "version": "1.0",
+                        "status": "final",
+                        "template": "T",
+                        "version_date": "2024-01-01",
+                    },
+                    "sections": [
+                        {
+                            "section_number": "1",
+                            "section_title": "Intro",
+                            "text": "Text",
+                        }
+                    ],
+                }
+            )
         )
         aa.execute(None, da)
         # The prior amendments details location (GitHub 114)

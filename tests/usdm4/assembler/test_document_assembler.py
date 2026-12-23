@@ -3,6 +3,11 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.assembler.schema.document_schema import (
+    DocumentInput,
+    DocumentMetadata,
+    Section,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
@@ -103,7 +108,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have created document and document version
         assert document_assembler.document is not None
@@ -156,7 +161,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have created all sections
         assert len(document_assembler.contents) == 3
@@ -207,7 +212,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have created all sections
         assert len(document_assembler.contents) == 5
@@ -248,7 +253,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have wrapped HTML content in div with namespace
         content_item = document_assembler.contents[0]
@@ -279,7 +284,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle empty fields
         assert len(document_assembler.contents) == 2
@@ -343,7 +348,7 @@ class TestDocumentAssemblerValidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have created all sections
         assert len(document_assembler.contents) == 6
@@ -377,101 +382,6 @@ class TestDocumentAssemblerValidData:
 class TestDocumentAssemblerInvalidData:
     """Test DocumentAssembler with invalid data."""
 
-    def test_execute_with_empty_data(self, document_assembler):
-        """Test execute with empty data dictionary."""
-        data = {}
-
-        # Should handle empty data gracefully (may raise exception)
-        try:
-            document_assembler.execute(data)
-        except KeyError:
-            # Expected behavior - missing required keys
-            pass
-
-        # Should not have created objects
-        assert document_assembler.document is None
-        assert document_assembler.document_version is None
-
-    def test_execute_with_missing_document_key(self, document_assembler):
-        """Test execute with missing document key."""
-        data = {
-            "sections": [
-                {
-                    "section_number": "1",
-                    "section_title": "Test Section",
-                    "text": "Test content.",
-                }
-            ]
-        }
-
-        # Should handle missing document key (may raise exception)
-        try:
-            document_assembler.execute(data)
-        except KeyError:
-            # Expected behavior - missing document key
-            pass
-
-    def test_execute_with_missing_sections_key(self, document_assembler):
-        """Test execute with missing sections key."""
-        data = {
-            "document": {
-                "label": "Test Protocol",
-                "version": "1.0",
-                "status": "Draft",
-                "template": "Test Template",
-                "version_date": "2024-01-01",
-            }
-        }
-
-        # Should handle missing sections key (may raise exception)
-        try:
-            document_assembler.execute(data)
-        except KeyError:
-            # Expected behavior - missing sections key
-            pass
-
-    def test_execute_with_invalid_document_fields(self, document_assembler):
-        """Test execute with missing required document fields."""
-        data = {
-            "document": {
-                "label": "Test Protocol"
-                # Missing version, status, template, version_date
-            },
-            "sections": [],
-        }
-
-        # Should handle missing document fields (may raise exception)
-        try:
-            document_assembler.execute(data)
-        except KeyError:
-            # Expected behavior - missing required fields
-            pass
-
-    def test_execute_with_invalid_section_fields(self, document_assembler):
-        """Test execute with missing required section fields."""
-        data = {
-            "document": {
-                "label": "Test Protocol",
-                "version": "1.0",
-                "status": "Draft",
-                "template": "Test Template",
-                "version_date": "2024-01-01",
-            },
-            "sections": [
-                {
-                    "section_number": "1"
-                    # Missing section_title and text
-                }
-            ],
-        }
-
-        # Should handle missing section fields (may raise exception)
-        try:
-            document_assembler.execute(data)
-        except KeyError:
-            # Expected behavior - missing required fields
-            pass
-
     def test_execute_with_invalid_date_format(self, document_assembler):
         """Test execute with invalid date format."""
         data = {
@@ -491,7 +401,7 @@ class TestDocumentAssemblerInvalidData:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle invalid date format gracefully
         # Document and version should still be created
@@ -499,28 +409,6 @@ class TestDocumentAssemblerInvalidData:
         assert document_assembler.document_version is not None
         # Date creation may fail, resulting in empty dates list
         assert len(document_assembler.dates) == 0
-
-    def test_execute_with_none_values(self, document_assembler):
-        """Test execute with None values in data."""
-        data = {
-            "document": {
-                "label": None,
-                "version": "1.0",
-                "status": "Draft",
-                "template": "Test Template",
-                "version_date": "2024-01-01",
-            },
-            "sections": [
-                {"section_number": "1", "section_title": None, "text": "Test content."}
-            ],
-        }
-
-        # Should handle None values (may raise exception or handle gracefully)
-        try:
-            document_assembler.execute(data)
-        except (TypeError, AttributeError):
-            # Expected behavior - None values cause issues
-            pass
 
     def test_execute_with_empty_sections_list(self, document_assembler):
         """Test execute with empty sections list."""
@@ -535,7 +423,7 @@ class TestDocumentAssemblerInvalidData:
             "sections": [],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle empty sections list
         assert document_assembler.document is not None
@@ -566,7 +454,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle unicode content
         assert document_assembler.document.label == "Unicode Protocol 测试"
@@ -593,7 +481,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle very long content
         assert document_assembler.document is not None
@@ -626,7 +514,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle special characters in section numbers
         # Note: These sections may not be processed if they don't match the expected hierarchy
@@ -660,7 +548,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle section numbers with trailing dots
         assert len(document_assembler.contents) == 2
@@ -720,7 +608,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle mixed formats
         assert len(document_assembler.contents) == 5
@@ -766,7 +654,7 @@ class TestDocumentAssemblerEdgeCases:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should process sections in the order provided
         assert len(document_assembler.contents) == 4
@@ -779,23 +667,23 @@ class TestDocumentAssemblerPrivateMethods:
     def test_section_level_calculation(self, document_assembler):
         """Test _section_level method with various section numbers."""
         # Test simple section numbers
-        assert document_assembler._section_level({"section_number": "1"}) == 1
-        assert document_assembler._section_level({"section_number": "1.1"}) == 2
-        assert document_assembler._section_level({"section_number": "1.1.1"}) == 3
-        assert document_assembler._section_level({"section_number": "1.1.1.1"}) == 4
+        assert document_assembler._section_level(Section(section_number="1")) == 1
+        assert document_assembler._section_level(Section(section_number="1.1")) == 2
+        assert document_assembler._section_level(Section(section_number="1.1.1")) == 3
+        assert document_assembler._section_level(Section(section_number="1.1.1.1")) == 4
 
         # Test section numbers with trailing dots
-        assert document_assembler._section_level({"section_number": "1."}) == 1
-        assert document_assembler._section_level({"section_number": "1.1."}) == 2
-        assert document_assembler._section_level({"section_number": "1.1.1."}) == 3
+        assert document_assembler._section_level(Section(section_number="1.")) == 1
+        assert document_assembler._section_level(Section(section_number="1.1.")) == 2
+        assert document_assembler._section_level(Section(section_number="1.1.1.")) == 3
 
         # Test section numbers with letters
-        assert document_assembler._section_level({"section_number": "1.a"}) == 2
-        assert document_assembler._section_level({"section_number": "1.1.a"}) == 3
+        assert document_assembler._section_level(Section(section_number="1.a")) == 2
+        assert document_assembler._section_level(Section(section_number="1.1.a")) == 3
 
     def test_create_date_with_valid_date(self, document_assembler):
         """Test _create_date with valid date."""
-        data = {"version_date": "2024-01-15"}
+        data = DocumentMetadata(version_date="2024-01-15")
 
         document_assembler._create_date(data)
 
@@ -809,23 +697,12 @@ class TestDocumentAssemblerPrivateMethods:
 
     def test_create_date_with_invalid_date(self, document_assembler, errors):
         """Test _create_date with invalid date format."""
-        data = {"version_date": "invalid-date"}
+        data = DocumentMetadata(version_date="invalid-date")
         document_assembler._create_date(data)
 
         # Should have logged a warning and not created a date
         assert len(document_assembler.dates) == 0
         # Warning should have been logged (warnings don't increment error_count)
-
-    def test_create_date_with_missing_date(self, document_assembler, errors):
-        """Test _create_date with missing version_date."""
-        data = {}
-
-        # Should handle missing date gracefully (may raise exception)
-        try:
-            document_assembler._create_date(data)
-        except KeyError:
-            # Expected behavior - missing version_date key
-            pass
 
     def test_section_to_narrative_with_simple_sections(self, document_assembler):
         """Test _section_to_narrative with simple flat sections."""
@@ -850,7 +727,9 @@ class TestDocumentAssemblerPrivateMethods:
             },
         ]
 
-        result_index = document_assembler._section_to_narrative(None, sections, 0, 1)
+        result_index = document_assembler._section_to_narrative(
+            None, [Section(**s) for s in sections], 0, 1
+        )
 
         # Should have processed all sections
         assert result_index == 2
@@ -885,7 +764,9 @@ class TestDocumentAssemblerPrivateMethods:
             },
         ]
 
-        result_index = document_assembler._section_to_narrative(None, sections, 0, 1)
+        result_index = document_assembler._section_to_narrative(
+            None, [Section(**s) for s in sections], 0, 1
+        )
 
         # Should have processed all sections
         assert result_index == 3
@@ -925,7 +806,7 @@ class TestDocumentAssemblerPrivateMethods:
             ],
         }
 
-        assembler.execute(data)
+        assembler.execute(DocumentInput.model_validate(data))
 
         contents = assembler.document_version.contents
         by_number = {nc.sectionNumber: nc for nc in contents}
@@ -958,7 +839,7 @@ class TestDocumentAssemblerPrivateMethods:
             ],
         }
 
-        assembler.execute(data)
+        assembler.execute(DocumentInput.model_validate(data))
 
         numbers = [nc.sectionNumber for nc in assembler.document_version.contents]
         assert numbers == ["1.1", "2"]
@@ -991,7 +872,7 @@ class TestDocumentAssemblerStateManagement:
                 }
             ],
         }
-        document_assembler.execute(data1)
+        document_assembler.execute(DocumentInput.model_validate(data1))
         assert document_assembler.document.label == "First Protocol"
         assert len(document_assembler.contents) == 1
 
@@ -1015,7 +896,7 @@ class TestDocumentAssemblerStateManagement:
                 }
             ],
         }
-        document_assembler.execute(data2)
+        document_assembler.execute(DocumentInput.model_validate(data2))
         assert document_assembler.document.label == "Second Protocol"
         # DocumentAssembler accumulates content, so we should have 2 items total
         assert len(document_assembler.contents) == 2
@@ -1039,7 +920,7 @@ class TestDocumentAssemblerStateManagement:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Properties should reflect current state
         assert document_assembler.document is not None
@@ -1078,7 +959,7 @@ class TestDocumentAssemblerBuilderIntegration:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should use Builder's cdisc_code method for document type and status
         document = document_assembler.document
@@ -1107,7 +988,7 @@ class TestDocumentAssemblerBuilderIntegration:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should integrate with Builder's language code functionality
         document = document_assembler.document
@@ -1132,7 +1013,7 @@ class TestDocumentAssemblerBuilderIntegration:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should use Builder's create method to create objects
         document = document_assembler.document
@@ -1176,7 +1057,7 @@ class TestDocumentAssemblerBuilderIntegration:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should use Builder's double_link method to create sequential links
         narrative_contents = document_assembler.document_version.contents
@@ -1190,24 +1071,6 @@ class TestDocumentAssemblerBuilderIntegration:
 
 class TestDocumentAssemblerErrorHandling:
     """Test DocumentAssembler error handling (without mocking Errors)."""
-
-    def test_error_handling_with_malformed_data(self, document_assembler):
-        """Test error handling with malformed data structures."""
-        malformed_data = {
-            "document": "not_a_dict",  # Should be a dict
-            "sections": "not_a_list",  # Should be a list
-        }
-
-        # Should handle malformed data gracefully without crashing
-        try:
-            document_assembler.execute(malformed_data)
-        except (TypeError, AttributeError, KeyError):
-            # Expected behavior - the method doesn't handle malformed data gracefully
-            pass
-
-        # Should not have created any objects
-        assert document_assembler.document is None
-        assert document_assembler.document_version is None
 
     def test_error_handling_with_exception_in_execute(self, document_assembler, errors):
         """Test error handling when exceptions occur during execute."""
@@ -1230,7 +1093,7 @@ class TestDocumentAssemblerErrorHandling:
         }
 
         # Execute should handle exceptions gracefully
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should have logged an error if exception occurred
         # The exact behavior depends on whether the status causes an exception
@@ -1254,7 +1117,7 @@ class TestDocumentAssemblerErrorHandling:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle encoder failures gracefully
         # Document should still be created even if date parsing fails
@@ -1282,7 +1145,7 @@ class TestDocumentAssemblerErrorHandling:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle Builder failures gracefully
         # The exact behavior depends on what Builder operations might fail
@@ -1326,7 +1189,7 @@ class TestDocumentAssemblerAdditionalCoverage:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Verify DIV constants are used in content wrapping
         content_item = document_assembler.contents[0]
@@ -1367,7 +1230,7 @@ class TestDocumentAssemblerAdditionalCoverage:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         narrative_contents = document_assembler.document_version.contents
         assert len(narrative_contents) == 4
@@ -1412,7 +1275,7 @@ class TestDocumentAssemblerAdditionalCoverage:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Verify naming patterns
         narrative_contents = document_assembler.document_version.contents
@@ -1445,7 +1308,7 @@ class TestDocumentAssemblerAdditionalCoverage:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Verify content item references
         narrative_content = document_assembler.document_version.contents[0]
@@ -1492,7 +1355,7 @@ class TestDocumentAssemblerAdditionalCoverage:
                 }
             ],
         }
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should still be references to the same objects
         assert document_assembler.document is document_assembler._document
@@ -1541,7 +1404,7 @@ class TestDocumentAssemblerAdditionalCoverage:
             ],
         }
 
-        document_assembler.execute(data)
+        document_assembler.execute(DocumentInput.model_validate(data))
 
         # Should handle all complex scenarios
         assert document_assembler.document.label == "Complex Mixed Protocol 🧬"

@@ -4,6 +4,7 @@ import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.assembler.schema import DocumentInput
 from usdm4.builder.builder import Builder
 
 
@@ -46,7 +47,7 @@ def document_assembler(builder, errors):
             }
         ],
     }
-    assembler.execute(document_data)
+    assembler.execute(DocumentInput.model_validate(document_data))
     return assembler
 
 

@@ -72,11 +72,10 @@ class Assembler:
         Executes the assembly process to build a complete Study object from structured data.
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
-        In both cases the input is validated against ``AssemblerInput`` and
-        the **fully-defaulted** dict (schema-injected defaults included) is
-        forwarded to the sub-assemblers. This means a sub-assembler can rely
-        on every optional key being present (with its declared default value)
-        rather than having to ``"key" in data`` everywhere.
+        In both cases the input is validated against ``AssemblerInput``. The
+        document assembler takes its typed part of it; the others still take
+        the **fully-defaulted** dict (schema-injected defaults included), so
+        they can rely on every optional key being present (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
         ``amendments.impact.global`` aliased from ``global_``) are emitted
@@ -103,9 +102,8 @@ class Assembler:
                     msg = f"Schema validation: {field_path} — {error['msg']}"
                     self._errors.error(msg, location)
                 return
-            data = validated.model_dump(by_alias=True)
         elif isinstance(data, AssemblerInput):
-            data = data.model_dump(by_alias=True)
+            validated = data
         else:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.error(
@@ -114,6 +112,7 @@ class Assembler:
                 location,
             )
             return
+        data = validated.model_dump(by_alias=True)
 
         # --- assembly ---------------------------------------------------------
         try:
@@ -121,7 +120,7 @@ class Assembler:
             self._identification_assembler.execute(data["identification"])
 
             # Process document data - sets up protocol documents
-            self._document_assembler.execute(data["document"])
+            self._document_assembler.execute(validated.document)
 
             if data.get("study_designs"):
                 # Amendments first, as for one design they follow the

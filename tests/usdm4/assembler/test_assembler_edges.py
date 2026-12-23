@@ -2,7 +2,8 @@
 reference line, an enrollment that fails to build, a role party or an
 identifier that fails to build, a male-only population, and the study design exception handlers
 for indications, control type, a plain create and model provenance, plus a
-participation duration with nothing to record."""
+participation duration with nothing to record, and a document or its date that
+fails to build."""
 
 import os
 import pathlib
@@ -12,11 +13,15 @@ import pytest
 from simple_error_log.errors import Errors
 
 from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.indication import Indication
+from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
+from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.document_schema import DocumentInput, DocumentMetadata
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.builder.builder import Builder
 
@@ -70,6 +75,28 @@ class TestAmendments:
             m.startswith("Failed during creation of enrollments")
             for m in _messages(errors)
         )
+
+
+class TestDocument:
+    @pytest.mark.parametrize(
+        "klass, message",
+        [
+            (StudyDefinitionDocument, "Failed during creation of document"),
+            (
+                GovernanceDate,
+                "Failed during creation of governance date '2024-01-01'",
+            ),
+        ],
+    )
+    def test_failure_logged(self, builder, errors, klass, message):
+        builder.clear()
+        assembler = DocumentAssembler(builder, errors)
+        data = DocumentInput(
+            document=DocumentMetadata(label="Protocol", version_date="2024-01-01")
+        )
+        with patch.object(builder, "create", side_effect=_raising(builder, klass)):
+            assembler.execute(data)
+        assert any(m.startswith(message) for m in _messages(errors))
 
 
 class TestIdentification:
