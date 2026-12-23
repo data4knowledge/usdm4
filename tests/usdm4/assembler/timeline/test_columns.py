@@ -13,6 +13,14 @@ from simple_error_log.errors import Errors
 
 from usdm4.assembler.schema.schedule_timeline_schema import ColumnInput, HeaderNote
 from usdm4.assembler.timeline.columns import parse_column, parse_timeline
+from usdm4.assembler.timeline.values import (
+    CycleLength,
+    Delay,
+    Window,
+    render_cycle_length,
+    render_delay,
+    render_window,
+)
 from tests.usdm4.assembler.timeline.helpers import activity, timeline
 
 DAY_1 = {"text": "Day 1", "value": 1, "unit": "days"}
@@ -317,3 +325,23 @@ class TestTimeline:
         assert parsed.column_index == {"c1": 0, "c2": 1}
         assert parsed.activities[0].name == "Consent"
         assert parsed.footnotes[0].marker == "a"
+
+
+class TestRenderedText:
+    """What a value reads as when it has no printed text of its own."""
+
+    @pytest.mark.parametrize(
+        "rendered, expected",
+        [
+            (render_window(Window(1, 1, "day")), "-1..+1 day"),
+            (render_window(Window(3, 1, "day")), "-3..+1 days"),
+            (render_window(Window(0, 0, "day")), "-0..+0 days"),
+            (render_cycle_length(CycleLength(1, "month")), "1 month"),
+            (render_cycle_length(CycleLength(21, "day")), "21 days"),
+            (render_delay(Delay(0, 1, "week")), "0 to 1 week"),
+            (render_delay(Delay(1, 4, "week")), "1 to 4 weeks"),
+            (render_delay(Delay(1, None, "week")), "1+ weeks"),
+        ],
+    )
+    def test_one_is_singular(self, rendered, expected):
+        assert rendered == expected

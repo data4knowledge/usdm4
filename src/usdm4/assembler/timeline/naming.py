@@ -49,8 +49,10 @@ class Naming:
     def __init__(self):
         # SAI names are derived from timing/visit text (D1, W12, SCREENING) so
         # the timing sheet's from/to references are human-readable. The
-        # registry keeps them unique across every timeline in the study.
+        # registry keeps them unique across every timeline in the study; a
+        # name belongs to the first timeline that uses it.
         self._sai_name_registry: dict[str, int] = {}
+        self._sai_name_timeline: dict[str, int] = {}
         self._activity_name_registry: dict[str, str] = {}
         # Epoch names come from the CT epoch terms, which are deliberately
         # many-to-one: two screening periods, or three treatment cycles, all
@@ -269,15 +271,15 @@ class Naming:
         day (``cycle=2``, ``Day 8`` → ``C2D8``, issue 66); otherwise derived
         from the timing text (``Day 1`` → ``D1``, ``Week 12`` → ``W12``,
         ``Cycle 2 Day 1`` → ``C2D1``), else an upper-cased slug of the timing
-        or visit text, else the positional fallback ``T{t}-SAI-{n}``. Uniqued
-        across the study with a numeric suffix."""
+        or visit text, else the positional fallback ``T{t}-SAI-{n}``. Unique
+        across the study (``_register_sai``)."""
         if cycle is not None and timing_value is not None and timing_unit == "day":
             base = f"C{cycle}D{timing_value}"
         else:
             base = self._sai_base_name(
                 timing_text, timing_value, timing_unit, visit_text
             )
-        return self._register_sai(base or f"T{t}-SAI-{index + 1}")
+        return self._register_sai(base or f"T{t}-SAI-{index + 1}", t)
 
     def decision_name(self, cycle: str | int | None, t: int) -> str:
         """A cycle range's decision (issue 69): ``C3+DEC``. Uniqued across
@@ -288,32 +290,37 @@ class Naming:
         """A cycle's loop instance (issues 69, 95): ``C3+ENTRY``, ``C3+PAD``,
         ``C3+DEC``; ``T1-PAD`` with no cycle."""
         return self._register_sai(
-            f"C{cycle}{suffix}" if cycle is not None else f"T{t}-{suffix}"
+            f"C{cycle}{suffix}" if cycle is not None else f"T{t}-{suffix}", t
         )
 
     def start_name(self, t: int) -> str:
         """The start instance of a timeline whose first column is a delay
         from it (issue 92): ``T1-START``."""
-        return self._register_sai(f"T{t}-START")
+        return self._register_sai(f"T{t}-START", t)
 
     def end_name(self, t: int) -> str:
         """The end instance after a range that is the last column (issue
         69): ``T1-END``."""
-        return self._register_sai(f"T{t}-END")
+        return self._register_sai(f"T{t}-END", t)
 
-    def gate_name(self, n: int, suffix: str = "") -> str:
+    def gate_name(self, n: int, t: int, suffix: str = "") -> str:
         """A gate's instances (issue 74, R8): ``GATE1`` (its column),
         ``GATE1ENTRY`` and ``GATE1PAD`` (issue 95), ``GATE1DEC`` (its
         decision), ``GATE1END`` (its end node)."""
-        return self._register_sai(f"GATE{n}{suffix}")
+        return self._register_sai(f"GATE{n}{suffix}", t)
 
-    def repeat_name(self, n: int, suffix: str = "") -> str:
+    def repeat_name(self, n: int, t: int, suffix: str = "") -> str:
         """An open repeat's loop (issue 84): ``REPEAT1ENTRY`` and
         ``REPEAT1PAD`` (issue 95), ``REPEAT1DEC`` (its decision),
         ``REPEAT1END`` (its end node)."""
-        return self._register_sai(f"REPEAT{n}{suffix}")
+        return self._register_sai(f"REPEAT{n}{suffix}", t)
 
-    def _register_sai(self, base: str) -> str:
+    def _register_sai(self, base: str, t: int) -> str:
+        """``base``, unique in the study: a name another timeline has takes this
+        one's number (``T2-D1``), and a repeat within a timeline a numeric
+        suffix (``D1-2``)."""
+        if self._sai_name_timeline.setdefault(base, t) != t:
+            base = f"T{t}-{base}"
         count = self._sai_name_registry.get(base, 0) + 1
         self._sai_name_registry[base] = count
         return base if count == 1 else f"{base}-{count}"

@@ -286,7 +286,7 @@ class TestGateCondition:
         [
             (Delay(7, 28, "day"), "≥ 7 days and washed out, or 28 days"),
             (Delay(2, None, "day"), "≥ 2 days and washed out"),
-            (Delay(1, 2, "week"), "≥ 1 weeks and washed out, or 2 weeks"),
+            (Delay(1, 2, "week"), "≥ 1 week and washed out, or 2 weeks"),
         ],
     )
     def test_filled_from_the_delay(self, delay, expected):

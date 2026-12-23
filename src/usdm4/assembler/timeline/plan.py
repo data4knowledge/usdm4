@@ -89,6 +89,8 @@ from usdm4.assembler.timeline.values import (
     TimingPoint,
     Window,
     convert,
+    quantity_text,
+    render_cycle_length,
     render_timing,
 )
 
@@ -161,6 +163,9 @@ PAD = "pad"
 # from it. Its key, and what that column's ``from`` names.
 START = "start"
 START_KEY = "START"
+# What a node timed from the one before it is measured from while the plan is
+# built; ``_resolve_previous`` puts in the key once every loop is in place.
+PREVIOUS = "PREVIOUS"
 
 
 @dataclass
@@ -295,20 +300,19 @@ class Planner:
                 first.anchor_point = None
         gates = repeats = 0
         for column in columns:
-            previous = self._previous(nodes)
             if self.is_gate(column):
                 gates += 1
                 nodes.extend(
                     self._gate_nodes(
-                        column, gates, previous, column is columns[-1], where
+                        column, gates, not nodes, column is columns[-1], where
                     )
                 )
                 continue
             ctx = context_of[column.index]
             start = markers.get(column.index)
             if start is not None:
-                nodes.append(self._marker_node(ctx, start, previous))
-            node = self._node(ctx, column, self._previous(nodes))
+                nodes.append(self._marker_node(ctx, start))
+            node = self._node(ctx, column)
             if column.repeat is not None and not column.repeat.explicit:
                 repeats += 1
                 loop = self._repeat_nodes(column, repeats, column is columns[-1], where)
@@ -322,21 +326,31 @@ class Planner:
             else:
                 nodes.append(node)
         if first is None:
+            self._resolve_previous(nodes, 0)
             return TimelinePlan(anchor=0, nodes=nodes, anchors=[])
         anchor = first.anchor
         nodes = self._add_loops(first, nodes)
+        self._resolve_previous(nodes, first.anchor)
         # A range's entry takes the anchor from its Day 1 (U4-39).
         anchors = [first.anchor if a == anchor else a for a in anchors]
         return TimelinePlan(anchor=first.anchor, nodes=nodes, anchors=anchors)
 
     @staticmethod
-    def _previous(nodes: list[InstanceNode]) -> int | str | None:
-        """The key of the last node a timing can be measured from: a decision
-        has no timing (U4-39), so the node before it — its pad."""
-        for node in reversed(nodes):
-            if node.kind != DECISION:
-                return node.key
-        return None
+    def _resolve_previous(nodes: list[InstanceNode], anchor: int | str) -> None:
+        """Measure each ``PREVIOUS`` node from the node before it. After a loop
+        that is the loop's pad, where the pass ends: the decision between them
+        has no timing (U4-39). A single cycle's pad is passed over. With no
+        node before it, the node is zero ``Before`` the anchor."""
+        previous: int | str | None = None
+        for node, following in zip(nodes, [*nodes[1:], None]):
+            if node.relative_to == PREVIOUS:
+                if previous is None:
+                    node.timing_type, node.relative_to = BEFORE, anchor
+                else:
+                    node.relative_to = previous
+            closes_loop = following is not None and following.kind == DECISION
+            if node.kind != DECISION and (node.kind != PAD or closes_loop):
+                previous = node.key
 
     # ------------------------------------------------------------------
     # Gates — issue 74 (R8)
@@ -361,7 +375,7 @@ class Planner:
         self,
         column: Column,
         n: int,
-        previous: int | str | None,
+        is_first: bool,
         is_last: bool,
         where: str,
     ) -> list[InstanceNode]:
@@ -372,7 +386,7 @@ class Planner:
         entry = InstanceNode(
             column=None,
             timing_type=AFTER,
-            relative_to=previous,
+            relative_to=PREVIOUS,
             duration=0,
             unit="day",
             marker=f"G{n}ENTRY",
@@ -380,7 +394,7 @@ class Planner:
             kind=ENTRY,
             gate=n,
         )
-        if previous is None:
+        if is_first:
             self._warn(
                 f"{where}, column '{column.id}': a gate with no column before it; "
                 "it is the anchor",
@@ -596,13 +610,13 @@ class Planner:
             offset = self._collapse(day.value, day.unit, ctx.has_zero) - 1
             if converted is None:
                 reason = (
-                    f"the range's length {length.n} {length.unit}s does not "
+                    f"the range's length {render_cycle_length(length)} does not "
                     f"convert exactly to {start.unit}s"
                 )
             elif converted - 1 < offset:
                 reason = (
                     f"the last day ({day.value}) is beyond the length "
-                    f"({converted} {start.unit}s)"
+                    f"({quantity_text(converted, start.unit)})"
                 )
         if reason and not looped:
             return None
@@ -650,7 +664,7 @@ class Planner:
             lengths[n] = CycleLength(day.value, day.unit)
             self._warn(
                 f"{where}, cycle {n}: the range has no readable length; the "
-                f"largest day printed in it is used ({day.value} {day.unit}s)",
+                f"largest day printed in it is used ({quantity_text(day.value, day.unit)})",
                 "plan",
             )
 
@@ -680,9 +694,7 @@ class Planner:
             "anchor_point": anchor_point,
         }
 
-    def _node(
-        self, ctx: "_Context", column: Column, previous: int | str | None = None
-    ) -> InstanceNode:
+    def _node(self, ctx: "_Context", column: Column) -> InstanceNode:
         window, window_from = column.window, column.window_from
         if window is None and column.time_range is not None:
             window, window_from = (
@@ -734,12 +746,12 @@ class Planner:
             if column.index < ctx.anchor_position:
                 timing_type, relative_to = BEFORE, column.index + 1
             else:
-                timing_type, relative_to = AFTER, column.index - 1
+                timing_type, relative_to = AFTER, PREVIOUS
             return InstanceNode(
                 column, timing_type, relative_to, 0, "day", window, window_from, False
             )
         elif column.index in ctx.slots:
-            return self._cycle_node(ctx, column, window, window_from, previous)
+            return self._cycle_node(ctx, column, window, window_from)
         else:
             timing_type = BEFORE if column.index < ctx.anchor_position else AFTER
             relative_to = anchor
@@ -828,8 +840,8 @@ class Planner:
                 return abs(gap), unit
         self._warn(
             f"{ctx.where}, {what}: {render_timing(point)} cannot be measured from "
-            f"the anchor, {render_timing(anchor)}; using {abs(point.value)} "
-            f"{point.unit}s",
+            f"the anchor, {render_timing(anchor)}; using "
+            f"{quantity_text(abs(point.value), point.unit)}",
             "plan",
         )
         return abs(point.value), point.unit
@@ -933,7 +945,7 @@ class Planner:
             elif column.cycle_length != lengths[n]:
                 self._warn(
                     f"{where}, column '{column.id}': cycle {n} prints a second "
-                    f"length ({column.cycle_length.n} {column.cycle_length.unit}s); "
+                    f"length ({render_cycle_length(column.cycle_length)}); "
                     "the first is used",
                     "plan",
                 )
@@ -948,7 +960,7 @@ class Planner:
         return value
 
     def _start_timing(
-        self, ctx: "_Context", start: _CycleStart, previous: int | str | None
+        self, ctx: "_Context", start: _CycleStart
     ) -> tuple[str, int | str, int, str, bool]:
         """How cycle ``n``'s ``Day 1`` node is timed: (type, relative to,
         duration, unit, timed). The anchor is fixed. Cycle *n* > 1 is timed
@@ -974,29 +986,23 @@ class Planner:
                 converted = convert(length.n, length.unit, start.unit)
                 if converted is None:
                     reason = (
-                        f"cycle {start.n - 1}'s length {length.n} {length.unit}s "
+                        f"cycle {start.n - 1}'s length {render_cycle_length(length)} "
                         f"does not convert exactly to {start.unit}s"
                     )
                 else:
                     return AFTER, before.key, converted, start.unit, True
             self._warn(f"{ctx.where}, {what}: {reason}; a zero timing is used", "plan")
-            if previous is None:
-                return BEFORE, ctx.anchor, 0, start.unit, False
-            return AFTER, previous, 0, start.unit, False
+            return AFTER, PREVIOUS, 0, start.unit, False
         timing_type = BEFORE if start.first < ctx.anchor_position else AFTER
         duration, unit = self._interval(
             TimingPoint(start.unit, 1), ctx, what, timing_type
         )
         return timing_type, ctx.anchor, duration, unit, True
 
-    def _marker_node(
-        self, ctx: "_Context", start: _CycleStart, previous: int | str | None
-    ) -> InstanceNode:
+    def _marker_node(self, ctx: "_Context", start: _CycleStart) -> InstanceNode:
         """A cycle's start marker (U4-22): its ``Day 1`` when none is
         printed. Not a visit — no column, so no encounter and no cells."""
-        timing_type, relative_to, duration, unit, timed = self._start_timing(
-            ctx, start, previous
-        )
+        timing_type, relative_to, duration, unit, timed = self._start_timing(ctx, start)
         return InstanceNode(
             column=None,
             timing_type=timing_type,
@@ -1015,7 +1021,6 @@ class Planner:
         column: Column,
         window: Window | None,
         window_from: str | None,
-        previous: int | str | None,
     ) -> InstanceNode:
         """A single-cycle column: its cycle's ``Day 1`` is timed by the chain;
         any other column from its cycle's ``Day 1`` node."""
@@ -1023,7 +1028,7 @@ class Planner:
         start = ctx.starts[slot.n]
         if start.column == column.index:
             timing_type, relative_to, duration, unit, timed = self._start_timing(
-                ctx, start, previous
+                ctx, start
             )
         else:
             unit = slot.day.unit

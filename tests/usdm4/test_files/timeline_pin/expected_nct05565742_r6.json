@@ -973,7 +973,7 @@
         {
           "id": "ScheduledActivityInstance_15",
           "extensionAttributes": [],
-          "name": "ED-2",
+          "name": "T2-ED",
           "label": "ED",
           "description": null,
           "defaultConditionId": null,

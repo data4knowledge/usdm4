@@ -52,7 +52,13 @@ from usdm4.assembler.timeline.plan import (
     Planner,
     TimelinePlan,
 )
-from usdm4.assembler.timeline.values import CycleNumber, CycleRange, Delay
+from usdm4.assembler.timeline.values import (
+    CycleNumber,
+    CycleRange,
+    Delay,
+    quantity_text,
+    render_window,
+)
 from usdm4.builder.builder import Builder
 
 
@@ -562,10 +568,9 @@ class TimelineBuild:
         """U4-10 (b), (c): a gate's exit condition, filled from its delay —
         ``≥ 7 days and washed out, or 28 days``; with no maximum, no
         ``, or …``."""
-        unit = f"{delay.unit}s"
-        text = f"≥ {delay.min} {unit} and washed out"
+        text = f"≥ {quantity_text(delay.min, delay.unit)} and washed out"
         if delay.max is not None:
-            text += f", or {delay.max} {unit}"
+            text += f", or {quantity_text(delay.max, delay.unit)}"
         return text
 
     def _repeat_condition(self, node) -> str:
@@ -586,7 +591,7 @@ class TimelineBuild:
         return self._builder.create(
             ScheduledActivityInstance,
             {
-                "name": self._naming.gate_name(node.gate),
+                "name": self._naming.gate_name(node.gate, self._t),
                 "description": f"Gate {node.gate}: {column.delay_label}",
                 "label": column.delay_label or "",
                 "timelineExitId": None,
@@ -604,10 +609,10 @@ class TimelineBuild:
         what = "Entry to" if node.kind == ENTRY else "Pad for a pass of"
         suffix = "ENTRY" if node.kind == ENTRY else "PAD"
         if node.gate is not None:
-            name = self._naming.gate_name(node.gate, suffix)
+            name = self._naming.gate_name(node.gate, self._t, suffix)
             description = f"{what} gate {node.gate}"
         elif node.repeat is not None:
-            name = self._naming.repeat_name(node.repeat, suffix)
+            name = self._naming.repeat_name(node.repeat, self._t, suffix)
             description = f"{what} repeat {node.repeat}"
         else:
             label = self._cycle_label(node) or node.cycle
@@ -632,10 +637,10 @@ class TimelineBuild:
         repeat's: after the loop's pad, in its epoch, with no timing (U4-39).
         Wired once every instance exists."""
         if node.gate is not None:
-            name = self._naming.gate_name(node.gate, "DEC")
+            name = self._naming.gate_name(node.gate, self._t, "DEC")
             description = f"End of gate {node.gate}"
         elif node.repeat is not None:
-            name = self._naming.repeat_name(node.repeat, "DEC")
+            name = self._naming.repeat_name(node.repeat, self._t, "DEC")
             description = f"End of a pass of repeat {node.repeat}"
         else:
             name = self._naming.decision_name(self._cycle_label(node), self._t)
@@ -675,10 +680,10 @@ class TimelineBuild:
         R8): a decision cannot target the timeline exit, so this carries it.
         Not a visit — no encounter, no activities."""
         if node.gate is not None:
-            name = self._naming.gate_name(node.gate, "END")
+            name = self._naming.gate_name(node.gate, self._t, "END")
             description = f"End of gate {node.gate}"
         elif node.repeat is not None:
-            name = self._naming.repeat_name(node.repeat, "END")
+            name = self._naming.repeat_name(node.repeat, self._t, "END")
             description = f"End of repeat {node.repeat}"
         else:
             name = self._naming.end_name(self._t)
@@ -853,7 +858,7 @@ class TimelineBuild:
         if window is None:
             return column.window_label or None
         if node.window_from == "range":
-            return f"-{window.lower}..+{window.upper} {window.unit}s"
+            return render_window(window)
         if window.lower == 0 and window.upper == 0:
             return ""
         return column.window_label

@@ -15,6 +15,15 @@ def singular(unit: str) -> str:
     return unit.removesuffix("s")
 
 
+def unit_text(n: int, unit: str) -> str:
+    """The unit as printed after ``n``: ``1 day``, ``2 days``."""
+    return unit if n == 1 else f"{unit}s"
+
+
+def quantity_text(n: int, unit: str) -> str:
+    return f"{n} {unit_text(n, unit)}"
+
+
 @dataclass(frozen=True)
 class TimingPoint:
     """A timing point, ``Day -7`` → ``TimingPoint(unit="day", value=-7)``."""
@@ -134,7 +143,8 @@ def render_time_range(time_range: TimeRange) -> str:
 
 
 def render_window(window: Window) -> str:
-    return f"-{window.lower}..+{window.upper} {window.unit}s"
+    unit = unit_text(max(window.lower, window.upper), window.unit)
+    return f"-{window.lower}..+{window.upper} {unit}"
 
 
 def render_cycle(cycle: CycleNumber | CycleRange) -> str:
@@ -146,10 +156,10 @@ def render_cycle(cycle: CycleNumber | CycleRange) -> str:
 
 
 def render_cycle_length(length: CycleLength) -> str:
-    return f"{length.n} {length.unit}s"
+    return quantity_text(length.n, length.unit)
 
 
 def render_delay(delay: Delay) -> str:
     if delay.max is None:
         return f"{delay.min}+ {delay.unit}s"
-    return f"{delay.min} to {delay.max} {delay.unit}s"
+    return f"{delay.min} to {quantity_text(delay.max, delay.unit)}"

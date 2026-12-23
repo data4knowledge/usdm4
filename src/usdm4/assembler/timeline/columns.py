@@ -358,7 +358,7 @@ def _expand(
         reason = (
             "no period is given"
             if repeat.period is None or column.timing is None
-            else f"its period ({repeat.period.n} {repeat.period.unit}s) does not "
+            else f"its period ({render_cycle_length(repeat.period)}) does not "
             f"convert exactly to {column.timing.unit}s"
         )
         errors.warning(

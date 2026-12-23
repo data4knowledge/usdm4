@@ -1,7 +1,6 @@
 """Planner and TimelineBuild branches the timeline fixtures do not reach,
 driven directly on the private helpers with stubs: a delay measured from a
-column that is not in the timeline, an interval with no timing point, a
-later cycle whose previous cycle is missing with no previous node, a window
+column that is not in the timeline, an interval with no timing point, a window
 label with no column / no window / a zero window, and an epoch term that the
 epoch type code list does not hold."""
 
@@ -36,14 +35,6 @@ class TestPlanner:
             0,
             "day",
         )
-
-    def test_later_cycle_without_previous_cycle_or_node(self):
-        errors = Errors()
-        ctx = NS(anchor="a", starts={}, lengths={}, where="Timeline 1")
-        start = NS(key="k", n=2, unit="day")
-        result = Planner(errors)._start_timing(ctx, start, None)
-        assert result == (BEFORE, "a", 0, "day", False)
-        assert "cycle 1 is not in the timeline" in _warnings(errors)[0]
 
 
 class TestWindowLabel:

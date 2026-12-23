@@ -25,6 +25,7 @@ from usdm4.assembler.timeline.plan import (
     START_KEY,
     Planner,
 )
+from usdm4.assembler.timeline.values import quantity_text
 from tests.usdm4.assembler.timeline.helpers import column, timeline, value
 
 
@@ -168,7 +169,7 @@ class TestIntervals:
         assert _summary(plan)[1] == (AFTER, *expected)
         assert _messages(errors) == [
             f"Timeline 1, column 'c2': {point} cannot be measured from the "
-            f"anchor, {anchor}; using {expected[0]} {expected[1]}s"
+            f"anchor, {anchor}; using {quantity_text(*expected)}"
         ]
 
     def test_a_column_with_no_parsed_timing_is_zero(self):
@@ -393,7 +394,7 @@ class TestSingleCycles:
         assert _links(plan)[1] == (AFTER, 0, 0)
         assert not plan.nodes[1].timed
         assert (
-            "Timeline 1, cycle 2 Day 1: cycle 1's length 1 months does not convert "
+            "Timeline 1, cycle 2 Day 1: cycle 1's length 1 month does not convert "
             "exactly to days; a zero timing is used"
         ) in _messages(errors)
 
@@ -517,6 +518,45 @@ class TestSingleCycles:
             ]
         )
         assert _links(plan) == [(FIXED, 0, 0), (AFTER, 0, 0), (AFTER, 1, 7)]
+
+    @pytest.mark.parametrize(
+        "cycle, relative_to",
+        [
+            # A repeating cycle ends at its pad.
+            ("Cycle 1+", "C1PAD"),
+            # A single cycle's pad is passed over.
+            ("Cycle 1", 1),
+        ],
+    )
+    def test_no_timing_after_a_cycle(self, cycle, relative_to):
+        plan = _cycle_plan(
+            [
+                ("Day 1", cycle, "21 days"),
+                ("Day 15", cycle, "21 days"),
+                (None, None, None),
+                (None, None, None),
+            ]
+        )
+        assert _links(plan)[-2:] == [(AFTER, relative_to, 0), (AFTER, 2, 0)]
+
+    def test_no_timing_after_an_open_repeat_is_from_its_pad(self):
+        repeat = {"text": "Q12W", "period": {"value": 12, "unit": "weeks"}}
+        columns = [
+            column("c1", visit="1", timing="Week 1", repeat=repeat),
+            column("c2", visit="ET"),
+        ]
+        plan = Planner(Errors()).plan(parse_timeline(timeline(columns)), 1)
+        assert _links(plan)[-1] == (AFTER, "R1PAD", 0)
+
+    def test_a_cycle_that_cannot_be_timed_with_nothing_before_it(self):
+        """Cycle 2 is not in the timeline and Cycle 3 comes first, so its start
+        marker is zero before the anchor."""
+        errors = Errors()
+        plan = _cycle_plan(
+            [("Day -1", "Cycle 3", None), ("Day 1", "Cycle 1", None)], errors
+        )
+        assert _links(plan)[0] == (BEFORE, 1, 0)
+        assert any("cycle 2 is not in the timeline" in m for m in _messages(errors))
 
     def test_an_anchor_with_no_timing(self):
         columns = [
@@ -1095,6 +1135,22 @@ class TestGates:
         assert (
             "Timeline 1, column 'c1': a gate with no column before it; it is the anchor"
         ) in _messages(errors)
+
+    def test_a_gate_after_a_loop_is_timed_from_its_pad(self):
+        """The pass ends at the pad, not at the range's last visit."""
+        columns = [
+            _cycle_column("c1", "Day 1", "Cycle 1+", "21 days"),
+            _cycle_column("c2", "Day 15", "Cycle 1+", "21 days"),
+            column("c3", delay=value("7 to 28 days")),
+            column("c4", timing=_text("Baseline")),
+        ]
+        plan = Planner(Errors()).plan(parse_timeline(timeline(columns)), 1)
+        entry = next(n for n in plan.nodes if n.key == "G1ENTRY")
+        assert (entry.timing_type, entry.relative_to, entry.duration) == (
+            AFTER,
+            "C1PAD",
+            0,
+        )
 
     def test_two_gates_three_periods(self):
         plan = _gated(["Day 1", self.WASHOUT, "Day 1", ("delay", "3+ days"), "Day 1"])

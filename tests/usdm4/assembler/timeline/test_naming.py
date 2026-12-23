@@ -244,19 +244,26 @@ class TestSaiNames:
             "PRE-DOSE"
         )
 
-    def test_names_are_unique_across_timelines(self, naming):
-        assert naming.sai_name("Day 1", 1, "day", None, 1, 0) == "D1"
-        assert naming.sai_name("Day 1", 1, "day", None, 2, 0) == "D1-2"
+    def test_a_name_another_timeline_has_takes_the_timeline(self, naming):
+        """The first timeline to use a name keeps it; a repeat within one
+        timeline is numbered."""
+        assert self._names(naming, [("Day 1", 1, "day", None)] * 2) == ["D1", "D1-2"]
+        assert self._names(naming, [("Day 1", 1, "day", None)] * 2, t=2) == [
+            "T2-D1",
+            "T2-D1-2",
+        ]
+        assert naming.sai_name("Day 1", 1, "day", None, 1, 2) == "D1-3"
+        assert naming.sai_name("Day 1", 1, "day", None, 3, 0) == "T3-D1"
 
     def test_gate_names(self, naming):
         """Issue 74 (R8): a gate's instance, decision and end node; issue 95:
         its entry and pad."""
-        assert naming.gate_name(1) == "GATE1"
-        assert naming.gate_name(1, "ENTRY") == "GATE1ENTRY"
-        assert naming.gate_name(1, "PAD") == "GATE1PAD"
-        assert naming.gate_name(1, "DEC") == "GATE1DEC"
-        assert naming.gate_name(1, "END") == "GATE1END"
-        assert naming.gate_name(1) == "GATE1-2"
+        assert naming.gate_name(1, 1) == "GATE1"
+        assert naming.gate_name(1, 1, "ENTRY") == "GATE1ENTRY"
+        assert naming.gate_name(1, 1, "PAD") == "GATE1PAD"
+        assert naming.gate_name(1, 1, "DEC") == "GATE1DEC"
+        assert naming.gate_name(1, 1, "END") == "GATE1END"
+        assert naming.gate_name(1, 2) == "T2-GATE1"
 
     def test_cycle_loop_names(self, naming):
         """Issue 95: a cycle's entry, pad and decision; a timeline-level name

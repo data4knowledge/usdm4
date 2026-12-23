@@ -249,8 +249,8 @@ once by its children (DDF00161), and a child of several parents follows the firs
 otherwise they are in input order. A cell's printed text stays on the input
 (U4-9); its markers link to footnotes (R9). A redacted timing or visit is never
 used in an instance name; with both redacted the name is positional (`T1-SAI-3`).
-Instances in a second period or a copied timeline are named by de-duplication
-(`D1-2`, `ED-2`) — `docs/issues.md` N3.
+A name an earlier timeline has takes the timeline's number (`T2-D1`); a repeat within a
+timeline, such as a second period's `Day 1`, is numbered (`D1-2`).
 
 ### R4 — timing
 
@@ -275,7 +275,7 @@ Instances in a second period or a copied timeline are named by de-duplication
 4. **Windows** from the structured window: `windowLower`, `windowUpper` as ISO 8601
    durations, `windowLabel` the printed text (rendered when there is none).
 5. **Timing sent as text only, or redacted** (U4-3): a zero timing (`PT0M`, `After`
-   the previous column — `Before` the next when it precedes the anchor), `valueLabel`
+   the previous column, or the pad of a loop just before it — `Before` the next when it precedes the anchor), `valueLabel`
    the printed text or `""`, and a warning naming the column. Never a guessed number.
    In a timeline with no readable timing the first column is the Fixed Reference.
 6. **Mixed units.** A column whose timing unit differs from the anchor's. An anchor at
