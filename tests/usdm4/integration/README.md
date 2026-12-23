@@ -25,6 +25,7 @@ deterministic.
 | `test_assembler_to_core.py` | CDISC CORE | yes, if the CORE cache is populated; marked `slow` |
 | `test_assembler_protocol_inputs.py` | — | yes — the assembler on input saved from two usdm4_protocol M11 imports (`test_files/integration/assembler_input_*.json`); checks the values in the USDM (GitHub 119) |
 | `test_assembler_saved_output.py` | — | yes — the whole USDM for each saved input, compared with the saved output in `test_files/assembler_output` (GitHub 124); to re-save, see `tests/usdm4/helpers/saved_output.py` |
+| `test_saved_studies.py` | d4k (Python rules) | yes — the quality of each saved output: references, chains, d4k findings, placeholders, and nothing in the input lost (GitHub 124); what is accepted is in `tests/usdm4/helpers/accepted_findings.py` |
 | `test_fixer_d4k.py` | d4k (Python rules) | yes — `USDM4().fix()` on sample 7 with injected duplicate ids and CT faults; the fixed file must fail only what the sample fails (GitHub 106) |
 
 ## The full study and the minimum study
