@@ -1382,9 +1382,6 @@ rule_id, status, message, level, klass, attribute, path, exception
 The status values are the strings of `RuleStatus` (`"Failure"`, `"Exception"`,
 etc.). It is a `str` enum, so a caller can compare it with a plain string.
 
-The `tests/usdm4/test_files/convert/*_errors.yaml` baselines pin the shape too,
-but they are regenerated, so a renamed key can pass the tests unseen.
-
 **How to apply.**
 
 - Adding a key to the rows is safe; removing or renaming one is not.

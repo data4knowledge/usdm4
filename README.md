@@ -4,7 +4,7 @@ A Python library for the CDISC TransCelerate Unified Study Data Model (USDM) Ver
 
 ## Overview
 
-USDM4 provides tools for building, assembling, validating, converting, and expanding clinical study definitions using the USDM Version 4 specification. It enables programmatic creation and manipulation of machine-readable study definitions that conform to CDISC standards.
+USDM4 provides tools for building, assembling, validating, and expanding clinical study definitions using the USDM Version 4 specification. It enables programmatic creation and manipulation of machine-readable study definitions that conform to CDISC standards.
 
 ## Features
 
@@ -12,7 +12,6 @@ USDM4 provides tools for building, assembling, validating, converting, and expan
 - **Assemble** - Orchestrate complete study assembly from structured input data
 - **Validate** - Validate USDM4 JSON files via two complementary engines (the bundled d4k Python rule library and the CDISC CORE engine)
 - **Load** - Load USDM4 data from JSON files or dictionaries
-- **Convert** - Transform USDM data structures between formats
 - **Expand** - Expand schedule timelines for study designs
 
 ## Installation
@@ -640,18 +639,19 @@ Core study information and metadata.
 
 ---
 
-### Converting Studies
-
-```python
-converter = USDM4().convert()
-# Transform data structures as needed
-```
-
 ### Expanding Timelines
 
 ```python
-expander = USDM4().expander(wrapper)
-# Process schedule timeline expansion
+from simple_error_log.errors import Errors
+from usdm4 import USDM4
+from usdm4.expander.expander import Expander
+
+errors = Errors()
+wrapper = USDM4().load("study.json", errors)
+study_design = wrapper.study.versions[0].studyDesigns[0]
+expander = Expander(study_design, study_design.scheduleTimelines[0], errors)
+expander.process()
+timepoints = [node.to_dict() for node in expander.nodes]  # in time order
 ```
 
 ## API Classes
@@ -688,7 +688,7 @@ ruff check
 ### Building the Package
 
 ```bash
-python3 -m build --sdist --wheel
+rm -rf build && python3 -m build --sdist --wheel
 ```
 
 ### Publishing

@@ -21,8 +21,6 @@ row.
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
 | N11 | Empty population label fails assembly | assembler |
 | N12 | Timings in a unit other than the anchor's are not converted | assembler |
-| N13 | Convert is USDM3 → USDM4 but nothing says or checks so | convert |
-| N14 | Convert fails on more than one study design and emits duplicate ids | convert |
 | N24 | Structural tidy-up (N24.2–N24.11, below) | package |
 | N24.2 | Assembler validates typed input then works on dicts | assembler |
 | N24.3 | Exception handling layered several deep | assembler |
@@ -139,32 +137,6 @@ exact (weeks to days, hours to minutes). It never was: `plan.py` (`_interval`,
 the anchor sits and the crossing-zero rule. `_convert` exists and is used only for cycle
 lengths.
 Spec: `docs/spec/timeline_assembler.md` R4.6.
-
-## N13 — Convert is USDM3 → USDM4 but nothing says or checks so
-
-`Convert.convert` (`src/usdm4/convert/convert.py`) rewrites a USDM3 study into USDM4 shape
-and stamps `usdmVersion` with the v4 model version. It never reads the input's
-`usdmVersion`, so any file is converted as if it were USDM3. The README calls it "transform
-USDM data structures between formats". The test inputs (`tests/usdm4/test_files/convert/`)
-say `usdmVersion` `2.11.0` in two files (a pre-release number for what became USDM3) and
-`3.0.0` in two. Needed: say it is USDM3 → USDM4 (README, docstring), check the input version
-(accept 3.x and 2.11, warn otherwise), and label the fixtures `3.0.0`.
-
-## N14 — Convert fails on more than one study design and emits duplicate ids
-
-`src/usdm4/convert/convert.py`:
-
-- The second design loop runs `version.pop("studyPhase")` and `version.pop("studyType")` per
-  design (~line 156). The second design raises `KeyError`.
-- `version["eligibilityCriterionItems"] = ec_items` (~line 146) takes the last design's items,
-  not the accumulated `version_ec_items`.
-- Fixed ids: `documentType` and `type` both get `DocumentTypeCode_1` (lines 28, 36) — a
-  duplicate id in every converted study. Also `LangaugeCode_1` (typo, line 20) and
-  `Population_Empty` (line 126), which repeats if more than one design has an empty population.
-- `convert` mutates the caller's dict.
-
-No test has two designs. Needed: a two-design fixture, the fixes above, ids from `IdManager`.
-Related: N13.
 
 ## N24 — Structural tidy-up
 

@@ -7,7 +7,6 @@ from simple_error_log.error_location import KlassMethodLocation
 from usdm4.rules.rules_validation import RulesValidation4
 from usdm4.rules.results import RulesValidationResults
 from usdm4.api.wrapper import Wrapper
-from usdm4.convert.convert import Convert
 from usdm4.builder.builder import Builder
 from usdm4.assembler.assembler import Assembler
 from usdm4.core.core_validator import CoreValidator
@@ -124,11 +123,6 @@ class USDM4:
                 cache_dir=effective_cache_dir, api_key=api_key
             )
         return self._core_validator
-
-    def convert(self, file_path: str) -> Wrapper:
-        with open(file_path, "r") as file:
-            data = json.load(file)
-        return Convert.convert(data)
 
     def tag_resolver(self, file_path: str, errors: Errors) -> TagResolver:
         """

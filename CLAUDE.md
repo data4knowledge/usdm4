@@ -4,7 +4,7 @@ A Python package for using the CDISC TransCelerate Unified Study Data Model (USD
 
 ## Project overview
 
-USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Study Data Model (USDM) v4: API model classes, validation (the bundled d4k Python rule engine plus a wrapper around CDISC CORE), format conversion, study building, and assembly. (Earlier in the project's life the package depended on `usdm3` for shared infrastructure; that was folded in during the v3→v4 merge — see `docs/lessons_learned.md` §4 — and there is now zero `usdm3` dependency.)
+USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Study Data Model (USDM) v4: API model classes, validation (the bundled d4k Python rule engine plus a wrapper around CDISC CORE), study building, and assembly. (Earlier in the project's life the package depended on `usdm3` for shared infrastructure; that was folded in during the v3→v4 merge — see `docs/lessons_learned.md` §4 — and there is now zero `usdm3` dependency.)
 
 ## Structure
 
@@ -14,7 +14,6 @@ USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Stu
   - `base/` — id manager and API instance helpers used by the builder
   - `bc/cdisc/` — Biomedical concept library and cache
   - `builder/` — Programmatic study construction
-  - `convert/` — USDM3 → USDM4 conversion
   - `core/` — CDISC CORE validation (wraps `cdisc-rules-engine`)
   - `ct/` — Controlled terminology (CDISC CT, ISO 3166/639)
   - `data_store/` — a loaded study indexed by id, class and parent
@@ -106,7 +105,7 @@ The CT and BC caches are committed `library_cache_*.yaml` files under `src/usdm4
 - Format: `ruff format`
 - Lint: `ruff check`
 - Test: `pytest` (run in VSCode, not in Cowork — see Testing note below)
-- Build: `python3 -m build --sdist --wheel`
+- Build: `rm -rf build && python3 -m build --sdist --wheel`
 - Publish: `twine upload dist/*`
 
 ## Testing

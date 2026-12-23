@@ -125,9 +125,8 @@ class RulesValidationResults:
         / ``include_not_implemented=True`` to restore the pre-refactor
         full-shape output.
 
-        Row keys for a Failure/Exception are identical to the
-        pre-refactor output so YAML baselines in
-        ``tests/usdm4/test_files/convert/*_errors.yaml`` do not churn.
+        Callers read the rows by key, so the keys of a
+        Failure/Exception row must not change.
 
         Warnings are preserved — we pass ``level=Errors.DEBUG`` through
         so rules constructed at ``RuleTemplate.WARNING`` still surface.

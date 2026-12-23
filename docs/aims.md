@@ -19,9 +19,8 @@ no dependency on `usdm3` or any other USDM package.
 
 **Handling USDM4 files.** The API model: one Pydantic class per USDM4 class (`api/`). Load
 USDM4 JSON from a file or a dict into those classes and write it back out (`USDM4.load`,
-`loadd`, `from_json`), and convert USDM3 JSON to USDM4 (`convert/`). A data
-store for walking a loaded study by id, class and parent, and resolution of the standard
-`usdm:ref` / `usdm:tag` references in narrative text (`TagResolver`).
+`loadd`, `from_json`). A data store for walking a loaded study by id, class and parent, and
+resolution of the standard `usdm:ref` / `usdm:tag` references in narrative text (`TagResolver`).
 
 **Building, two ways.**
 

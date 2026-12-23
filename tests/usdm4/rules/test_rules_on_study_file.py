@@ -588,6 +588,7 @@ CASES = [
     ("DDF00164", put("Content_1", sectionNumber=None), 1),
     ("DDF00165", put("Content_1", sectionTitle=None), 1),
     ("DDF00187", text("<p>Text"), 1),
+    ("DDF00187", text("<ul><p>A</p></ul>" * 4), 1),  # Four errors, one finding
     (
         "DDF00198",
         add(
