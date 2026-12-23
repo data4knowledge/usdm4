@@ -81,7 +81,7 @@ class ObjectivesAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "execute"),
             )
             return
-        try:
+        with self._catch("objectives", "execute"):
             self._objectives = self._build_objectives(data.objectives)
             self._build_estimands(
                 data.estimands, interventions, study_design.population
@@ -89,12 +89,6 @@ class ObjectivesAssembler(BaseAssembler):
             study_design.objectives = self._objectives
             study_design.estimands = self._estimands
             study_design.analysisPopulations = self._analysis_populations
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of objectives",
-                e,
-                KlassMethodLocation(self.MODULE, "execute"),
-            )
 
     @property
     def objectives(self) -> list[Objective]:
@@ -120,7 +114,7 @@ class ObjectivesAssembler(BaseAssembler):
         """
         result: list[Objective] = []
         for index, item in enumerate(items, start=1):
-            try:
+            with self._catch(f"objective {index}", "_build_objectives"):
                 endpoints = self._build_endpoints(item.endpoints, index)
                 params = {
                     "name": self._object_name(item, f"OBJECTIVE-{index}"),
@@ -133,12 +127,6 @@ class ObjectivesAssembler(BaseAssembler):
                 obj = self._builder.create(Objective, params)
                 if obj is not None:
                     result.append(obj)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of objective {index}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_objectives"),
-                )
         return result
 
     def _build_endpoints(
@@ -148,7 +136,7 @@ class ObjectivesAssembler(BaseAssembler):
         gives it, which is how an estimand refers to it."""
         result: list[Endpoint] = []
         for index, item in enumerate(items, start=1):
-            try:
+            with self._catch(f"endpoint {objective_index}-{index}", "_build_endpoints"):
                 params = {
                     "name": item.name.strip() or f"ENDPOINT-{objective_index}-{index}",
                     "label": item.label,
@@ -161,12 +149,6 @@ class ObjectivesAssembler(BaseAssembler):
                 if obj is not None:
                     result.append(obj)
                     self._endpoints_by_name[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of endpoint {objective_index}-{index}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_endpoints"),
-                )
         return result
 
     # ------------------------------------------------------------------
@@ -182,13 +164,12 @@ class ObjectivesAssembler(BaseAssembler):
         """Build one ``Estimand`` and its ``AnalysisPopulation`` per item. The
         analysis population is kept only when the estimand is built."""
         for index, item in enumerate(items, start=1):
-            try:
+            with self._catch(f"estimand {index}", "_build_estimands"):
                 endpoint = self._endpoints_by_name.get(item.endpoint_name)
                 if endpoint is None:
-                    # Declared (ObjectivesInput checks that) but not built.
                     self._errors.warning(
-                        f"Estimand {index} references unknown endpoint "
-                        f"'{item.endpoint_name}'; skipping.",
+                        f"Estimand {index} references endpoint "
+                        f"'{item.endpoint_name}', which was not built; skipping.",
                         KlassMethodLocation(self.MODULE, "_build_estimands"),
                     )
                     continue
@@ -217,12 +198,6 @@ class ObjectivesAssembler(BaseAssembler):
                 if obj is not None:
                     self._estimands.append(obj)
                     self._analysis_populations.append(analysis_population)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of estimand {index}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_estimands"),
-                )
 
     def _build_analysis_population(
         self, item: EstimandInput, population: StudyDesignPopulation, index: int
@@ -233,40 +208,35 @@ class ObjectivesAssembler(BaseAssembler):
         population itself; when empty, the analysis population subsets the
         whole study population.
         """
-        try:
-            subset_ids = (
-                self._resolve(
-                    item.population_subset_names,
-                    "population subset",
-                    index,
-                    population.cohorts,
-                    [population],
-                )
-                if item.population_subset_names
-                else [population.id]
+        subset_ids = (
+            self._resolve(
+                item.population_subset_names,
+                "population subset",
+                index,
+                population.cohorts,
+                [population],
             )
-            params = {
-                "name": f"AP-{index}",
-                "label": item.label,
-                "description": "",
-                "text": item.population_text,
-                "subsetOfIds": subset_ids,
-            }
-            return self._builder.create(AnalysisPopulation, params)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of analysis population {index}",
-                e,
-                KlassMethodLocation(self.MODULE, "_build_analysis_population"),
-            )
-            return None
+            if item.population_subset_names
+            else [population.id]
+        )
+        params = {
+            "name": f"AP-{index}",
+            "label": item.label,
+            "description": "",
+            "text": item.population_text,
+            "subsetOfIds": subset_ids,
+        }
+        return self._builder.create(AnalysisPopulation, params)
 
     def _build_intercurrent_events(
         self, items: list[IntercurrentEventInput], estimand_index: int
     ) -> list[IntercurrentEvent]:
         result: list[IntercurrentEvent] = []
         for index, item in enumerate(items, start=1):
-            try:
+            with self._catch(
+                f"intercurrent event {estimand_index}-{index}",
+                "_build_intercurrent_events",
+            ):
                 params = {
                     "name": self._object_name(item, f"ICE-{estimand_index}-{index}"),
                     "label": item.label,
@@ -277,13 +247,6 @@ class ObjectivesAssembler(BaseAssembler):
                 obj = self._builder.create(IntercurrentEvent, params)
                 if obj is not None:
                     result.append(obj)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of intercurrent event "
-                    f"{estimand_index}-{index}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_intercurrent_events"),
-                )
         return result
 
     # ------------------------------------------------------------------

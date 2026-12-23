@@ -12,11 +12,18 @@ tests target the lower-traffic branches:
 
 import os
 import pathlib
-from unittest.mock import patch
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.characteristic import Characteristic
+from usdm4.api.eligibility_criterion import (
+    EligibilityCriterion,
+    EligibilityCriterionItem,
+)
+from usdm4.api.population_definition import StudyCohort, StudyDesignPopulation
+from usdm4.api.quantity_range import Quantity
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.builder.builder import Builder
@@ -50,14 +57,7 @@ def _problems(assembler) -> list[str]:
 
 def test_execute_failure_is_logged(assembler):
     """A population whose create raises is logged at the execute() boundary."""
-    original_create = assembler._builder.create
-
-    def maybe_raise(cls, params):
-        if cls.__name__ == "StudyDesignPopulation":
-            raise RuntimeError("forced population failure")
-        return original_create(cls, params)
-
-    with patch.object(assembler._builder, "create", side_effect=maybe_raise):
+    with create_fails(assembler._builder, StudyDesignPopulation):
         assembler.execute(_population())
 
     assert assembler.population is None
@@ -67,14 +67,7 @@ def test_execute_failure_is_logged(assembler):
 
 def test_criterion_failure_is_logged(assembler):
     """A criterion that fails to build is logged and the rest still build."""
-    original_create = assembler._builder.create
-
-    def maybe_raise(cls, params):
-        if cls.__name__ == "EligibilityCriterion" and params["name"] == "INC1":
-            raise RuntimeError("forced criterion failure")
-        return original_create(cls, params)
-
-    with patch.object(assembler._builder, "create", side_effect=maybe_raise):
+    with create_fails(assembler._builder, EligibilityCriterion, "INC1"):
         assembler.execute(_population(inclusion_exclusion={"inclusion": ["A", "B"]}))
 
     assert [c.name for c in assembler.criteria] == ["INC2"]
@@ -155,70 +148,47 @@ def test_cohort_with_empty_name_is_skipped_with_warning(assembler):
 def test_planned_age_returns_none_when_quantity_builder_fails(assembler):
     """_build_planned_age returns None when the builder can't create its
     Quantity objects."""
-    original_create = assembler._builder.create
-
-    def maybe_none(cls, params):
-        if cls.__name__ == "Quantity":
-            return None
-        return original_create(cls, params)
-
-    with patch.object(assembler._builder, "create", side_effect=maybe_none):
+    with create_fails(assembler._builder, Quantity, raises=False):
         assembler.execute(_population(demographics={"age_min": 18, "age_max": 65}))
 
     assert assembler.population is not None
     assert assembler.population.plannedAge is None
 
 
-def test_build_cohorts_exception_handler(assembler):
-    """A cohort whose StudyCohort.create raises should be logged via
-    _build_cohorts' except and the loop continues."""
-    errors_before = assembler._errors.count()
-    original_create = assembler._builder.create
-
-    def maybe_raise(cls, params):
-        if cls.__name__ == "StudyCohort":
-            raise RuntimeError("forced cohort failure")
-        return original_create(cls, params)
-
-    with patch.object(assembler._builder, "create", side_effect=maybe_raise):
-        assembler.execute(_population(cohorts=[{"name": "BadCohort"}]))
-
-    assert assembler._errors.count() > errors_before
+def test_cohort_failure_is_logged(assembler):
+    """A cohort that fails is logged and the rest are still built."""
+    with create_fails(assembler._builder, StudyCohort, "BAD"):
+        assembler.execute(_population(cohorts=[{"name": "Bad"}, {"name": "Good"}]))
+    assert [c.name for c in assembler.cohorts] == ["GOOD"]
+    [message] = _problems(assembler)
+    assert message.startswith("Failed during creation of cohort 'Bad'")
 
 
-def test_build_characteristics_exception_handler(assembler):
-    """A characteristic whose create raises is logged by
-    _build_characteristics."""
-    errors_before = assembler._errors.count()
-    original_create = assembler._builder.create
-
-    def maybe_raise(cls, params):
-        if cls.__name__ == "Characteristic":
-            raise RuntimeError("forced characteristic failure")
-        return original_create(cls, params)
-
-    with patch.object(assembler._builder, "create", side_effect=maybe_raise):
-        assembler.execute(
-            _population(
-                cohorts=[{"name": "A", "characteristics": ["c1", "c2"]}],
-            )
-        )
-
-    assert assembler._errors.count() > errors_before
+def test_cohort_not_built_is_left_out(assembler):
+    with create_fails(assembler._builder, StudyCohort, "BAD", raises=False):
+        assembler.execute(_population(cohorts=[{"name": "Bad"}, {"name": "Good"}]))
+    assert [c.name for c in assembler.cohorts] == ["GOOD"]
 
 
-def test_build_cohorts_filters_none_results(assembler):
-    """When builder.create returns None for a StudyCohort, the cohort is
-    silently dropped (the `if cohort is not None` branch)."""
-    original_create = assembler._builder.create
+def test_characteristic_not_built_is_left_out(assembler):
+    cohorts = [{"name": "A", "characteristics": ["c1", "c2"]}]
+    with create_fails(assembler._builder, Characteristic, "A-CHAR-1", raises=False):
+        assembler.execute(_population(cohorts=cohorts))
+    assert [c.text for c in assembler.cohorts[0].characteristics] == ["c2"]
 
-    def maybe_none(cls, params):
-        if cls.__name__ == "StudyCohort":
-            return None
-        return original_create(cls, params)
 
-    with patch.object(assembler._builder, "create", side_effect=maybe_none):
-        assembler.execute(_population(cohorts=[{"name": "A"}, {"name": "B"}]))
-
-    # No cohorts collected despite being present in input.
-    assert len(assembler.cohorts) == 0
+@pytest.mark.parametrize(
+    "klass, name, items",
+    [
+        # The text is kept: another design may share it.
+        (EligibilityCriterion, "INC1", ["A", "B"]),
+        # A criterion is nothing without its item.
+        (EligibilityCriterionItem, "INC-I1", ["B"]),
+    ],
+)
+def test_criterion_not_built_is_left_out(assembler, klass, name, items):
+    with create_fails(assembler._builder, klass, name, raises=False):
+        assembler.execute(_population(inclusion_exclusion={"inclusion": ["A", "B"]}))
+    assert [c.name for c in assembler.criteria] == ["INC2"]
+    assert [i.text for i in assembler.criteria_items] == items
+    assert assembler.population.criterionIds == [assembler.criteria[0].id]

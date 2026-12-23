@@ -3,6 +3,10 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.address import Address as UsdmAddress
+from usdm4.api.assigned_person import AssignedPerson
+from usdm4.api.organization import Organization
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.schema.identification_schema import (
     Address,
@@ -10,6 +14,30 @@ from usdm4.assembler.schema.identification_schema import (
     NonStandardOrganization,
 )
 from usdm4.builder.builder import Builder
+
+
+SPONSOR_IDENTIFIER = {
+    "identifier": "SPONSOR-001",
+    "scope": {
+        "non_standard": {
+            "type": "pharma",
+            "role": "sponsor",
+            "name": "Test Pharma",
+            "label": "Test Pharmaceutical Inc",
+            "identifier": "TEST-PHARMA-123",
+            "identifierScheme": "DUNS",
+        }
+    },
+}
+SPONSOR_IDENTIFIER_WITH_ADDRESS = {
+    "identifier": "SPONSOR-001",
+    "scope": {
+        "non_standard": {
+            **SPONSOR_IDENTIFIER["scope"]["non_standard"],
+            "legalAddress": {"city": "Basel"},
+        }
+    },
+}
 
 
 def root_path():
@@ -752,15 +780,6 @@ class TestIdentificationAssemblerPrivateMethods:
         assert len(identification_assembler.roles) == 1
         assert identification_assembler.roles[0] is role
 
-    def test_create_role_with_invalid_type(self, identification_assembler):
-        """Test _create_role with invalid role type."""
-        role = identification_assembler._create_role("invalid_role_type")
-
-        # Should return None due to invalid type
-        assert role is None
-        # No role should be added to the list
-        assert len(identification_assembler.roles) == 0
-
     def test_create_role_multiple_roles(self, identification_assembler):
         """Test _create_role creates roles with incrementing names."""
         role1 = identification_assembler._create_role("sponsor")
@@ -1089,17 +1108,14 @@ class TestIdentificationAssemblerAdditionalCoverage:
         """No fields, blank lines, or only a country that is not known."""
         assert identification_assembler._create_address(address) is None
 
-    def test_create_address_failure_is_logged(
-        self, identification_assembler, builder, errors, monkeypatch
-    ):
-        def fail(text):
-            raise RuntimeError("forced")
-
-        monkeypatch.setattr(builder, "iso3166_code_or_decode", fail)
-        errors_before = errors.error_count()
-        address = identification_assembler._create_address(Address(country="USA"))
-        assert address is None
-        assert errors.error_count() == errors_before + 1
+    def test_address_not_built_organization_kept(self, identification_assembler):
+        builder = identification_assembler._builder
+        with create_fails(builder, UsdmAddress, raises=False):
+            identification_assembler.execute(
+                IdentificationInput(identifiers=[SPONSOR_IDENTIFIER_WITH_ADDRESS])
+            )
+        (organization,) = identification_assembler.organizations
+        assert organization.legalAddress is None
 
     def test_create_address_with_empty_lines(self, identification_assembler):
         """Test _create_address with empty address lines."""
@@ -1117,24 +1133,49 @@ class TestIdentificationAssemblerAdditionalCoverage:
             assert address.lines == []
             assert address.city == "New York"
 
-    def test_create_organization_with_invalid_type(self, identification_assembler):
-        """Test _create_organization with invalid organization type."""
-        org_data = {
-            "type": "invalid_org_type",
-            "role": None,
-            "name": "Test Org",
-            "description": "Test organization",
-            "label": "Test Organization",
-            "identifier": "TEST-ORG-ID",
-            "identifierScheme": "Test Scheme",
-            "legalAddress": None,
+    @pytest.mark.parametrize("field", ["type", "role"])
+    def test_identifier_with_a_value_not_known(
+        self, identification_assembler, errors, field
+    ):
+        """It is logged and left out, and the next one is built."""
+        organization = SPONSOR_IDENTIFIER["scope"]["non_standard"]
+        bad = {
+            "identifier": "BAD-001",
+            "scope": {"non_standard": {**organization, "name": "Bad", field: "no"}},
         }
-
-        organization = identification_assembler._create_organization(
-            NonStandardOrganization(**org_data)
+        errors_before = errors.error_count()
+        identification_assembler.execute(
+            IdentificationInput(identifiers=[bad, SPONSOR_IDENTIFIER])
         )
-        # Should return None due to invalid type
-        assert organization is None
+        assert [i.text for i in identification_assembler.identifiers] == ["SPONSOR-001"]
+        assert errors.error_count() == errors_before + 1
+        assert "Failed during creation of identifier 'BAD-001'" in errors.dump(0)
+
+    def test_organization_not_built_has_no_role(self, identification_assembler):
+        """Its role goes with it; the next party gets one of its own."""
+        builder = identification_assembler._builder
+        parties = [{"name": "Bad Corp"}, {"name": "Good Corp"}]
+        with create_fails(builder, Organization, "BAD-CORP", raises=False):
+            identification_assembler.execute(
+                IdentificationInput(roles={"co_sponsor": parties})
+            )
+        (organization,) = identification_assembler.organizations
+        (role,) = identification_assembler.roles
+        assert organization.label == "Good Corp"
+        assert role.organizationIds == [organization.id]
+
+    def test_execute_failure_is_logged(
+        self, identification_assembler, errors, monkeypatch
+    ):
+        def fail(data):
+            raise RuntimeError("forced")
+
+        monkeypatch.setattr(identification_assembler, "_medical_expert", fail)
+        identification_assembler.execute(
+            IdentificationInput(identifiers=[SPONSOR_IDENTIFIER])
+        )
+        assert len(identification_assembler.identifiers) == 1
+        assert "Failed during creation of identification" in errors.dump(0)
 
     def test_create_organization_with_all_org_types(self, identification_assembler):
         """Test _create_organization with all valid organization types."""
@@ -1170,20 +1211,6 @@ class TestIdentificationAssemblerAdditionalCoverage:
                     organization.name == org_data["name"]
                 )  # Uses name field from org_data
                 assert organization.label == org_data["label"]
-
-    def test_create_identifier_with_none_organization(self, identification_assembler):
-        """Test _create_identifier with None organization."""
-        identifier = identification_assembler._create_identifier(
-            "other", "TEST-001", None
-        )
-        # Should return None due to None organization
-        assert identifier is None
-
-    def test_create_title_with_invalid_type(self, identification_assembler):
-        """Test _create_title with invalid title type."""
-        title = identification_assembler._create_title("invalid_type", "Test Title")
-        # Should return None due to invalid type
-        assert title is None
 
     def test_create_title_with_empty_text(self, identification_assembler):
         """Test _create_title with empty text."""
@@ -2123,25 +2150,15 @@ class TestIdentificationAssemblerCoverageGaps:
             result.valueCode.decode == "Other Regulatory or Clinical Trial Identifier"
         )
 
-    def test_create_assigned_person_exception(self, builder, errors):
-        """Test _create_assigned_person exception handling (lines 667-673)."""
-        assembler = IdentificationAssembler(builder, errors)
+    def test_assigned_person_not_built(self, builder, errors):
+        """The role is there to hold the person, so there is none either."""
         builder.clear()
-        initial_error_count = errors.error_count()
-
-        # The builder raising takes the exception path
-        def raise_error(*args, **kwargs):
-            raise ValueError("builder failed")
-
-        original = builder.create
-        builder.create = raise_error
-        try:
-            result = assembler._create_assigned_person("Dr A", "")
-        finally:
-            builder.create = original
-
-        assert result is None
-        assert errors.error_count() > initial_error_count
+        assembler = IdentificationAssembler(builder, errors)
+        with create_fails(builder, AssignedPerson, raises=False):
+            assembler.execute(
+                IdentificationInput(other={"medical_expert": {"name": "Dr A"}})
+            )
+        assert assembler.roles == []
 
 
 class TestIdentificationAssemblerScopeOrgCache:
@@ -2414,21 +2431,6 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
         assert [x.label for x in identification_assembler.organizations] == [
             "Good Corp"
         ]
-
-
-SPONSOR_IDENTIFIER = {
-    "identifier": "SPONSOR-001",
-    "scope": {
-        "non_standard": {
-            "type": "pharma",
-            "role": "sponsor",
-            "name": "Test Pharma",
-            "label": "Test Pharmaceutical Inc",
-            "identifier": "TEST-PHARMA-123",
-            "identifierScheme": "DUNS",
-        }
-    },
-}
 
 
 class TestSponsorSignatory:

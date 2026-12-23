@@ -101,7 +101,7 @@ class StudyDesignAssembler(BaseAssembler):
             intervention list is additionally exposed via ``self.study_interventions``
             so ``StudyAssembler`` can thread it onto ``StudyVersion.studyInterventions``.
         """
-        try:
+        with self._catch("study design", "execute"):
             interventions_by_name = self._build_interventions(data)
             elements_by_name = self._build_elements(
                 data.elements, interventions_by_name
@@ -140,11 +140,6 @@ class StudyDesignAssembler(BaseAssembler):
             self._roles = self._build_roles(data)
             self._set_participation_duration(
                 data.participation_duration, timeline_assembler.timelines
-            )
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception(
-                "Failed during creation of study design", e, location
             )
 
     def _build_interventions(
@@ -214,25 +209,18 @@ class StudyDesignAssembler(BaseAssembler):
             text = text.strip()
             if not text:
                 continue
-            try:
-                indication = self._builder.create(
-                    Indication,
-                    {
-                        "name": f"INDICATION_{index + 1}",
-                        "label": text,
-                        "description": "",
-                        "codes": [],
-                        "isRareDisease": False,
-                    },
-                )
-                if indication:
-                    result.append(indication)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of indication '{text}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_indications"),
-                )
+            indication = self._builder.create(
+                Indication,
+                {
+                    "name": f"INDICATION_{index + 1}",
+                    "label": text,
+                    "description": "",
+                    "codes": [],
+                    "isRareDisease": False,
+                },
+            )
+            if indication:
+                result.append(indication)
         return result
 
     def _control_type_extensions(self, text: str | None) -> list[ExtensionAttribute]:
@@ -242,19 +230,11 @@ class StudyDesignAssembler(BaseAssembler):
         code = self._encoder.control_type(text)
         if code is None:
             return []
-        try:
-            extension = self._builder.create(
-                ExtensionAttribute,
-                {"url": CT_EXT_URL, "valueCode": self._base_code(code)},
-            )
-            return [extension] if extension else []
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of control type '{text}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_control_type_extensions"),
-            )
-            return []
+        extension = self._builder.create(
+            ExtensionAttribute,
+            {"url": CT_EXT_URL, "valueCode": self._base_code(code)},
+        )
+        return self._created([extension])
 
     def _stratified(self, data: StudyDesignInput) -> bool | None:
         """As stated; when not stated, True if the method text says stratified,
@@ -287,43 +267,34 @@ class StudyDesignAssembler(BaseAssembler):
         """The M11 intervention assignment values as one IA_EXT_URL extension
         holding a child for each stated value, or none when nothing is stated
         (GitHub 98)."""
-        try:
-            method = self._encoder.intervention_assignment_term(
-                data.intervention_assignment_method
-            )
-            stratified = self._stratified(data)
-            other = self._assignment_text(
-                data.other_assignment_method, method, "C17649", "Other method"
-            )
-            randomisation = self._assignment_text(
-                data.randomisation_type, method, "C25196", "Randomisation type"
-            )
-            values = [
-                (IAM_EXT_URL, "valueCode", self._base_code(method) if method else None),
-                (IAS_EXT_URL, "valueBoolean", stratified),
-                (IAO_EXT_URL, "valueString", other),
-                (IAR_EXT_URL, "valueString", randomisation),
-            ]
-            children = [
-                self._builder.create(ExtensionAttribute, {"url": url, name: value})
-                for url, name, value in values
-                if value is not None
-            ]
-            children = [child for child in children if child]
-            if not children:
-                return []
-            extension = self._builder.create(
-                ExtensionAttribute,
-                {"url": IA_EXT_URL, "extensionAttributes": children},
-            )
-            return [extension] if extension else []
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of intervention assignment",
-                e,
-                KlassMethodLocation(self.MODULE, "_intervention_assignment_extensions"),
-            )
+        method = self._encoder.intervention_assignment_term(
+            data.intervention_assignment_method
+        )
+        stratified = self._stratified(data)
+        other = self._assignment_text(
+            data.other_assignment_method, method, "C17649", "Other method"
+        )
+        randomisation = self._assignment_text(
+            data.randomisation_type, method, "C25196", "Randomisation type"
+        )
+        values = [
+            (IAM_EXT_URL, "valueCode", self._base_code(method) if method else None),
+            (IAS_EXT_URL, "valueBoolean", stratified),
+            (IAO_EXT_URL, "valueString", other),
+            (IAR_EXT_URL, "valueString", randomisation),
+        ]
+        children = self._created(
+            self._builder.create(ExtensionAttribute, {"url": url, name: value})
+            for url, name, value in values
+            if value is not None
+        )
+        if not children:
             return []
+        extension = self._builder.create(
+            ExtensionAttribute,
+            {"url": IA_EXT_URL, "extensionAttributes": children},
+        )
+        return self._created([extension])
 
     def _build_characteristics(self, data: StudyDesignInput) -> list[Code]:
         """Site distribution, geographic scope and assignment method, each
@@ -344,7 +315,7 @@ class StudyDesignAssembler(BaseAssembler):
                     self.ADAPTIVE_DESIGN["code"], self.ADAPTIVE_DESIGN["decode"]
                 )
             )
-        return [c for c in codes if c is not None]
+        return self._created(codes)
 
     def _build_roles(self, data: StudyDesignInput) -> list[StudyRole]:
         """Blinded roles (masked) and committees, as StudyRoles.
@@ -354,7 +325,7 @@ class StudyDesignAssembler(BaseAssembler):
         """
         roles: list[StudyRole] = []
         for code, label, masking in self._stated_roles(data):
-            role = self._create(
+            role = self._builder.create(
                 StudyRole,
                 {
                     "name": f"DESIGN_ROLE_{len(roles) + 1}",
@@ -375,7 +346,7 @@ class StudyDesignAssembler(BaseAssembler):
         for text in data.blinded_roles:
             code = self._encoder.blinded_role(text)
             if code:
-                masking = self._create(
+                masking = self._builder.create(
                     Masking, {"text": f"{code.decode} blinded", "isMasked": True}
                 )
                 yield code, text, masking
@@ -393,17 +364,6 @@ class StudyDesignAssembler(BaseAssembler):
                     self.OTHER_COMMITTEE["code"], self.OTHER_COMMITTEE["decode"]
                 )
                 yield code, text, None
-
-    def _create(self, klass, params: dict):
-        try:
-            return self._builder.create(klass, params)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of {klass.__name__}",
-                e,
-                KlassMethodLocation(self.MODULE, "_create"),
-            )
-            return None
 
     def _set_participation_duration(
         self,
@@ -441,25 +401,16 @@ class StudyDesignAssembler(BaseAssembler):
         reported with the label, because "the caller said something we could
         not read" is a different fact from "the caller said nothing".
         """
-        try:
-            if not (text or "").strip():
-                value = self.MODEL_NOT_SUPPLIED
-            elif self._encoder.decodes_intervention_model(text):
-                return []
-            else:
-                value = self.MODEL_NOT_DECODED + text.strip()
-            return [
-                self._builder.create(
-                    ExtensionAttribute, {"url": IMP_EXT_URL, "valueString": value}
-                )
-            ]
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of intervention model provenance",
-                e,
-                KlassMethodLocation(self.MODULE, "_model_extensions"),
-            )
+        if not (text or "").strip():
+            value = self.MODEL_NOT_SUPPLIED
+        elif self._encoder.decodes_intervention_model(text):
             return []
+        else:
+            value = self.MODEL_NOT_DECODED + text.strip()
+        extension = self._builder.create(
+            ExtensionAttribute, {"url": IMP_EXT_URL, "valueString": value}
+        )
+        return self._created([extension])
 
     # Provenance for a synthesised epoch, and its name / label.
     EPOCH_SYNTHESISED = (
@@ -501,38 +452,30 @@ class StudyDesignAssembler(BaseAssembler):
         )
         if not wanted:
             return []
-        try:
-            extension = self._builder.create(
-                ExtensionAttribute,
-                {"url": EPP_EXT_URL, "valueString": self.EPOCH_SYNTHESISED},
-            )
-            epoch = self._builder.create(
-                StudyEpoch,
-                {
-                    "name": self._label_to_name(self.SYNTHESISED_EPOCH_LABEL),
-                    "description": None,
-                    "label": self.SYNTHESISED_EPOCH_LABEL,
-                    "type": self._builder.klass_and_attribute_value(
-                        StudyEpoch, "type", "Treatment Epoch"
-                    ),
-                    "extensionAttributes": [extension] if extension else [],
-                },
-            )
-            if epoch is None:
-                return []
-            self._errors.info(
-                "No epochs supplied; synthesised one Treatment Epoch to hold "
-                "the arm to intervention link",
-                KlassMethodLocation(self.MODULE, "_synthesised_epochs"),
-            )
-            return [epoch]
-        except Exception as e:
-            self._errors.exception(
-                "Failed during synthesis of the treatment epoch",
-                e,
-                KlassMethodLocation(self.MODULE, "_synthesised_epochs"),
-            )
+        extension = self._builder.create(
+            ExtensionAttribute,
+            {"url": EPP_EXT_URL, "valueString": self.EPOCH_SYNTHESISED},
+        )
+        epoch = self._builder.create(
+            StudyEpoch,
+            {
+                "name": self._label_to_name(self.SYNTHESISED_EPOCH_LABEL),
+                "description": None,
+                "label": self.SYNTHESISED_EPOCH_LABEL,
+                "type": self._builder.klass_and_attribute_value(
+                    StudyEpoch, "type", "Treatment Epoch"
+                ),
+                "extensionAttributes": self._created([extension]),
+            },
+        )
+        if epoch is None:
             return []
+        self._errors.info(
+            "No epochs supplied; synthesised one Treatment Epoch to hold "
+            "the arm to intervention link",
+            KlassMethodLocation(self.MODULE, "_synthesised_epochs"),
+        )
+        return [epoch]
 
     @property
     def study_design(self) -> InterventionalStudyDesign:
@@ -576,7 +519,7 @@ class StudyDesignAssembler(BaseAssembler):
         """
         result: dict[str, StudyElement] = {}
         for item in items:
-            try:
+            with self._catch(f"element '{item.name}'", "_build_elements"):
                 params = {
                     "name": self._label_to_name(item.name),
                     "label": item.label or item.name,
@@ -590,12 +533,6 @@ class StudyDesignAssembler(BaseAssembler):
                 obj = self._builder.create(StudyElement, params)
                 if obj is not None:
                     result[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of element '{item.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_elements"),
-                )
         return result
 
     def _intervention_ids(
@@ -611,8 +548,8 @@ class StudyDesignAssembler(BaseAssembler):
             intervention = interventions_by_name.get(name)
             if intervention is None:
                 self._errors.warning(
-                    f"{owner} references undeclared intervention '{name}'; "
-                    "skipping reference.",
+                    f"{owner} references intervention '{name}', which was "
+                    "not built; skipping reference.",
                     KlassMethodLocation(self.MODULE, "_intervention_ids"),
                 )
                 continue
@@ -631,7 +568,7 @@ class StudyDesignAssembler(BaseAssembler):
         """
         result: dict[str, StudyArm] = {}
         for item in items:
-            try:
+            with self._catch(f"arm '{item.name}'", "_build_arms"):
                 # Build a fresh dataOriginType Code per arm. Sharing one
                 # Code instance across arms produces the same ``id`` at
                 # every arm's ``dataOriginType`` path, which DDF00083 /
@@ -651,12 +588,6 @@ class StudyDesignAssembler(BaseAssembler):
                 obj = self._builder.create(StudyArm, params)
                 if obj is not None:
                     result[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of arm '{item.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_arms"),
-                )
         return result
 
     # ------------------------------------------------------------------
@@ -686,7 +617,7 @@ class StudyDesignAssembler(BaseAssembler):
 
         result: list[StudyCell] = []
         for item in items:
-            try:
+            with self._catch(f"cell ({item.arm}, {item.epoch})", "_build_cells"):
                 arm = arms_ci.get(item.arm.upper())
                 epoch = epochs_ci.get(item.epoch.upper())
                 if arm is None:
@@ -706,10 +637,10 @@ class StudyDesignAssembler(BaseAssembler):
                 for ref in item.elements:
                     element = elements_ci.get(ref.upper())
                     if element is None:
-                        # Declared (StudyDesignInput checks that) but not built.
                         self._errors.warning(
                             f"Cell ({item.arm}, {item.epoch}) references "
-                            f"unknown element '{ref}'; skipping reference.",
+                            f"element '{ref}', which was not built; skipping "
+                            "reference.",
                             KlassMethodLocation(self.MODULE, "_build_cells"),
                         )
                         continue
@@ -724,12 +655,6 @@ class StudyDesignAssembler(BaseAssembler):
                 )
                 if cell is not None:
                     result.append(cell)
-            except Exception as e:
-                self._errors.exception(
-                    "Failed during creation of cell",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_cells"),
-                )
         return result
 
     def _synthesise_cell_grid(
@@ -746,23 +671,16 @@ class StudyDesignAssembler(BaseAssembler):
         cells: list[StudyCell] = []
         for arm in arms_by_name.values():
             for epoch in epochs:
-                try:
-                    cell = self._builder.create(
-                        StudyCell,
-                        {
-                            "armId": arm.id,
-                            "epochId": epoch.id,
-                            "elementIds": [],
-                        },
-                    )
-                    if cell is not None:
-                        cells.append(cell)
-                except Exception as e:
-                    self._errors.exception(
-                        "Failed during synthesis of arm×epoch cell",
-                        e,
-                        KlassMethodLocation(self.MODULE, "_synthesise_cell_grid"),
-                    )
+                cell = self._builder.create(
+                    StudyCell,
+                    {
+                        "armId": arm.id,
+                        "epochId": epoch.id,
+                        "elementIds": [],
+                    },
+                )
+                if cell is not None:
+                    cells.append(cell)
         return cells
 
     # ------------------------------------------------------------------
@@ -852,29 +770,22 @@ class StudyDesignAssembler(BaseAssembler):
         elements_by_name: dict[str, StudyElement],
     ) -> None:
         """Synthesise the per-arm element and place it on the arm's cells."""
-        try:
-            element_name = f"EL-{self._label_to_name(arm_name)}"
-            element = self._builder.create(
-                StudyElement,
-                {
-                    "name": element_name,
-                    "label": f"{arm_name} interventions",
-                    "description": f"Interventions administered in arm '{arm_name}'",
-                    "studyInterventionIds": intervention_ids,
-                },
-            )
-            if element is None:
-                return
-            elements_by_name[element_name] = element
-            for cell in arm_cells:
-                if element.id not in cell.elementIds:
-                    cell.elementIds.append(element.id)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of arm element for '{arm_name}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_attach_arm_element"),
-            )
+        element_name = f"EL-{self._label_to_name(arm_name)}"
+        element = self._builder.create(
+            StudyElement,
+            {
+                "name": element_name,
+                "label": f"{arm_name} interventions",
+                "description": f"Interventions administered in arm '{arm_name}'",
+                "studyInterventionIds": intervention_ids,
+            },
+        )
+        if element is None:
+            return
+        elements_by_name[element_name] = element
+        for cell in arm_cells:
+            if element.id not in cell.elementIds:
+                cell.elementIds.append(element.id)
 
     # ------------------------------------------------------------------
     # Cohort → arm wiring

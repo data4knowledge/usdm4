@@ -84,7 +84,7 @@ class AmendmentsAssembler(BaseAssembler):
             document: The protocol document that the changed sections refer to.
             cohorts: The study's cohorts, which an enrollment may be for.
         """
-        try:
+        with self._catch("amendments", "execute"):
             self._document = document
             self._cohorts = cohorts
             self._prior_amendments_location = (
@@ -97,9 +97,6 @@ class AmendmentsAssembler(BaseAssembler):
             self._amendment = self._create_amendment(
                 data, previous.id if previous else None
             )
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception("Failed during creation of amendments", e, location)
 
     @property
     def amendment(self) -> StudyAmendment:
@@ -125,12 +122,6 @@ class AmendmentsAssembler(BaseAssembler):
         prior one, each prior one's the next older."""
         return ([self._amendment] if self._amendment else []) + self._prior_amendments
 
-    @staticmethod
-    def _created(items: list) -> list:
-        """The objects that were built: the builder gives None for one that
-        failed, and logs why."""
-        return [item for item in items if item is not None]
-
     def _create_amendment(
         self, data: AmendmentsInput, previous_id: str | None = None
     ) -> StudyAmendment | None:
@@ -142,31 +133,26 @@ class AmendmentsAssembler(BaseAssembler):
             previous_id: The id of the most recent prior amendment, if any.
 
         Returns:
-            A StudyAmendment object, or None if creation fails.
+            A StudyAmendment object, or None if the builder cannot create it.
         """
-        try:
-            self._errors.info(f"Amendment assembler source data {data}")
-            primary, secondary = self._create_reasons(data.reasons)
-            geo_scopes, site_scopes = self._create_scopes(data.scope)
-            params = {
-                "name": "AMENDMENT 1",
-                "number": data.identifier,
-                "summary": data.summary,
-                "impacts": self._create_impacts(data.impact),
-                "primaryReason": primary,
-                "secondaryReasons": secondary,
-                # No enrollment stated: no SubjectEnrollment (GitHub 105).
-                "enrollments": self._create_enrollments(data.enrollment, data.scope),
-                "geographicScopes": geo_scopes,
-                "changes": self._create_changes(data.changes),
-                "extensionAttributes": self._created([site_scopes]),
-                "previousId": previous_id,
-            }
-            return self._builder.create(StudyAmendment, params)
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception("Failed during creation of amendments", e, location)
-            return None
+        self._errors.info(f"Amendment assembler source data {data}")
+        primary, secondary = self._create_reasons(data.reasons)
+        geo_scopes, site_scopes = self._create_scopes(data.scope)
+        params = {
+            "name": "AMENDMENT 1",
+            "number": data.identifier,
+            "summary": data.summary,
+            "impacts": self._create_impacts(data.impact),
+            "primaryReason": primary,
+            "secondaryReasons": secondary,
+            # No enrollment stated: no SubjectEnrollment (GitHub 105).
+            "enrollments": self._create_enrollments(data.enrollment, data.scope),
+            "geographicScopes": geo_scopes,
+            "changes": self._create_changes(data.changes),
+            "extensionAttributes": self._created([site_scopes]),
+            "previousId": previous_id,
+        }
+        return self._builder.create(StudyAmendment, params)
 
     # M11 12.3 states no reason or scope for a prior amendment; USDM requires
     # both (Dave, 2026-12-03, GitHub 112).
@@ -203,7 +189,9 @@ class AmendmentsAssembler(BaseAssembler):
     def _create_prior_amendment(
         self, item: PriorAmendmentInput, index: int, previous_id: str | None
     ) -> StudyAmendment | None:
-        try:
+        with self._catch(
+            f"prior amendment '{item.identifier}'", "_create_prior_amendment"
+        ):
             scope = self._global_scope()
             # M11 12.3 gives no scope, so an enrollment for no cohort is global.
             enrollments = self._create_enrollments(
@@ -224,13 +212,7 @@ class AmendmentsAssembler(BaseAssembler):
                 "previousId": previous_id,
             }
             return self._builder.create(StudyAmendment, params)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of prior amendment '{item.identifier}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_prior_amendment"),
-            )
-            return None
+        return None
 
     def _prior_approval_date(self, text: str, index: int) -> GovernanceDate | None:
         """The sponsor approval date as a GovernanceDate, type Approval Date,
@@ -307,7 +289,15 @@ class AmendmentsAssembler(BaseAssembler):
     def _extract_section_number_and_title(
         self, text: str
     ) -> list[DocumentContentReference]:
+        """A reference into the protocol document for each section the text
+        names; none when the document was not built."""
         results = []
+        if self._document is None:
+            self._errors.warning(
+                f"No document to refer to; changed sections not recorded: '{text}'",
+                KlassMethodLocation(self.MODULE, "_extract_section_number_and_title"),
+            )
+            return results
         for line in text.strip().split("\n"):
             for number, title in self._parse_section_line(line):
                 title = self._section_title(number, title)
@@ -475,7 +465,7 @@ class AmendmentsAssembler(BaseAssembler):
             (with a warning) or creation fails: never a quantity of 0 the
             protocol did not state (GitHub 105, 115).
         """
-        try:
+        with self._catch(f"enrollment '{name}'", "_create_enrollment"):
             percentage = enrollment.unit in self.PERCENTAGE_UNITS
             value = self._enrollment_value(enrollment.value, percentage)
             if value is None:
@@ -498,10 +488,7 @@ class AmendmentsAssembler(BaseAssembler):
                 "quantity": quantity,
             }
             return self._builder.create(SubjectEnrollment, params)
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "_create_enrollment")
-            self._errors.exception("Failed during creation of enrollments", e, location)
-            return None
+        return None
 
     def _enrolled_in(
         self, enrollment: AmendmentEnrollment, scope: AmendmentScope | None

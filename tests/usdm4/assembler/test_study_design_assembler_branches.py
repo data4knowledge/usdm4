@@ -110,7 +110,7 @@ class TestReferences:
             assembler.study_interventions[0].id
         ]
         assert (
-            "Element 'ElemX' references undeclared intervention 'Phantom'; "
+            "Element 'ElemX' references intervention 'Phantom', which was not built; "
             "skipping reference."
         ) in _warnings(errors)
 
@@ -156,8 +156,8 @@ class TestReferences:
         design = assembler.study_design
         assert design.studyCells[0].elementIds == [design.elements[0].id]
         assert (
-            "Cell (Active, Treatment) references unknown element 'Failed'; "
-            "skipping reference."
+            "Cell (Active, Treatment) references element 'Failed', which was not "
+            "built; skipping reference."
         ) in _warnings(errors)
 
     def test_cohort_names_an_unknown_arm(
@@ -267,13 +267,7 @@ class TestFlatAdministration:
             StudyCell,
             {"arms": [ARM], "cells": [CELL]},
             "studyCells",
-            "Failed during creation of cell",
-        ),
-        (
-            StudyCell,
-            {"arms": [ARM]},
-            "studyCells",
-            "Failed during synthesis of arm×epoch cell",
+            "Failed during creation of cell (Active, Treatment)",
         ),
     ],
 )
@@ -292,3 +286,11 @@ def test_object_that_fails_is_logged_and_left_out(
         assembler.execute(_data(**values), population_assembler, timeline_with_epoch)
     assert getattr(assembler.study_design, attribute) == []
     assert any(e["message"].startswith(message) for e in errors.to_dict(Errors.ERROR))
+
+
+def test_a_default_cell_that_fails_is_left_out(
+    assembler, population_assembler, timeline_with_epoch, builder
+):
+    with create_fails(builder, StudyCell, raises=False):
+        assembler.execute(_data(arms=[ARM]), population_assembler, timeline_with_epoch)
+    assert assembler.study_design.studyCells == []

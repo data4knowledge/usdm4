@@ -353,20 +353,6 @@ class TestInterventionAssignment:  # GitHub 98
         assert self.values(design) == {"method": "C25196", "stratified": True}
         assert codes(design.characteristics) == ["C147145"]
 
-    def test_failure_logged(self, monkeypatch):
-        def fail(self, text):
-            raise ValueError("boom")
-
-        monkeypatch.setattr(
-            "usdm4.assembler.encoder.Encoder.intervention_assignment_term", fail
-        )
-        _, design, errors = assemble(
-            {"intervention_assignment_method": "Randomisation"}
-        )
-        assert self.values(design) == {}
-        message = "Failed during creation of intervention assignment"
-        assert message in str(errors.dump(0))
-
     def test_control_type_kept_beside(self):
         from usdm4.api.extensions_d4k import CT_EXT_URL
 

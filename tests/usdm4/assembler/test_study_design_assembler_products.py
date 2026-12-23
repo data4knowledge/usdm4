@@ -468,7 +468,9 @@ class TestAdministrationProductLink:
             )
         admin = a.study_interventions[0].administrations[0]
         assert admin.administrableProductId is None
-        assert "undeclared product 'Tablet'" in str(errors.to_dict(Errors.WARNING))
+        assert "product 'Tablet', which was not built" in str(
+            errors.to_dict(Errors.WARNING)
+        )
 
     def test_no_product_reference_stays_null(
         self, assembler, population_assembler, timeline_assembler

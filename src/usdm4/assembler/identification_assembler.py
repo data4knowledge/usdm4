@@ -273,6 +273,7 @@ class IdentificationAssembler(BaseAssembler):
         self._organizations: list[Organization] = []
         self._identifiers: list[StudyIdentifier] = []
         self._roles: list[StudyRole] = []
+        self._role_count = 0
         self._sponsor_signatory_location: str | None = None
         self._compound_names: str | None = None
         self._compound_codes: str | None = None
@@ -288,13 +289,14 @@ class IdentificationAssembler(BaseAssembler):
         Args:
             data (IdentificationInput): The validated identification.
         """
-        self._create_titles(data.titles)
-        self._create_identifiers(data.identifiers)
-        self._create_role_organizations(data.roles)
-        self._medical_expert(data.other.medical_expert)
-        self._sponsor_signatory(data.other.sponsor_signatory)
-        self._compound_names = data.other.compound_names
-        self._compound_codes = data.other.compound_codes
+        with self._catch("identification", "execute"):
+            self._create_titles(data.titles)
+            self._create_identifiers(data.identifiers)
+            self._create_role_organizations(data.roles)
+            self._medical_expert(data.other.medical_expert)
+            self._sponsor_signatory(data.other.sponsor_signatory)
+            self._compound_names = data.other.compound_names
+            self._compound_codes = data.other.compound_codes
 
     @property
     def titles(self) -> list[StudyTitle]:
@@ -353,41 +355,48 @@ class IdentificationAssembler(BaseAssembler):
         """
         by_name: dict[str, Organization] = {}
         for entry in identifiers:
-            location = KlassMethodLocation(self.MODULE, "_create_identifiers")
-            # A non-standard organization has the "other" identifier type
-            scope = entry.scope.standard or "other"
-            source = (
-                self.STANDARD_ORGS.get(scope)
-                if entry.scope.standard
-                else entry.scope.non_standard
+            with self._catch(f"identifier '{entry.identifier}'", "_create_identifiers"):
+                self._add_identifier(entry, by_name)
+
+    def _add_identifier(
+        self, entry: StudyIdentifierInput, by_name: dict[str, Organization]
+    ) -> None:
+        """Build one identifier, and its organization unless ``by_name``, the
+        organizations built so far, has it."""
+        location = KlassMethodLocation(self.MODULE, "_add_identifier")
+        # A non-standard organization has the "other" identifier type
+        scope = entry.scope.standard or "other"
+        source = (
+            self.STANDARD_ORGS.get(scope)
+            if entry.scope.standard
+            else entry.scope.non_standard
+        )
+        if source is None:
+            self._errors.error(
+                f"No organization for identifier {entry.identifier} "
+                f"with scope '{scope}'",
+                location,
             )
-            if source is None:
-                self._errors.error(
-                    f"No organization for identifier {entry.identifier} "
-                    f"with scope '{scope}'",
-                    location,
-                )
-                continue
-            org = by_name.get(source.name)
+            return
+        org = by_name.get(source.name)
+        if org is None:
+            org = self._create_organization(source)
             if org is None:
-                org = self._create_organization(source)
-                if org is None:
-                    self._errors.error(
-                        f"Failed to create organization for scope '{scope}'",
-                        location,
-                    )
-                    continue
-                self._organizations.append(org)
-                by_name[source.name] = org
-            identifier = self._create_identifier(scope, entry.identifier, org)
-            if identifier:
-                self._identifiers.append(identifier)
-            else:
                 self._errors.error(
-                    f"Failed to create identifier {entry.identifier} "
-                    f"with scope '{scope}'",
+                    f"Failed to create organization for scope '{scope}'",
                     location,
                 )
+                return
+            self._organizations.append(org)
+            by_name[source.name] = org
+        identifier = self._create_identifier(scope, entry.identifier, org)
+        if identifier:
+            self._identifiers.append(identifier)
+        else:
+            self._errors.error(
+                f"Failed to create identifier {entry.identifier} with scope '{scope}'",
+                location,
+            )
 
     def _create_role_organizations(
         self, roles: dict[str, RoleOrganization | list[RoleOrganization] | None]
@@ -458,91 +467,68 @@ class IdentificationAssembler(BaseAssembler):
         """The address, or ``None`` when it holds nothing."""
         if address is None:
             return None
-        try:
-            self._errors.debug(
-                f"Creating address, source data: {address}",
-                KlassMethodLocation(self.MODULE, "_create_address"),
-            )
-            params = address.model_dump()
-            params["country"] = (
-                self._builder.iso3166_code_or_decode(address.country)
-                if address.country
-                else None
-            )
-            if not any({**params, "lines": any(params["lines"])}.values()):
-                return None
-            addr: Address = self._builder.create(Address, params)
-            addr.set_text()
-            self._errors.info(
-                f"Address set to {addr.text}",
-                KlassMethodLocation(self.MODULE, "_create_address"),
-            )
-            return addr
-        except Exception as e:
-            self._errors.exception(
-                "Failed to create address object",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_address"),
-            )
+        self._errors.debug(
+            f"Creating address, source data: {address}",
+            KlassMethodLocation(self.MODULE, "_create_address"),
+        )
+        params = address.model_dump()
+        params["country"] = (
+            self._builder.iso3166_code_or_decode(address.country)
+            if address.country
+            else None
+        )
+        if not any({**params, "lines": any(params["lines"])}.values()):
             return None
+        addr: Address | None = self._builder.create(Address, params)
+        if addr is None:
+            return None
+        addr.set_text()
+        self._errors.info(
+            f"Address set to {addr.text}",
+            KlassMethodLocation(self.MODULE, "_create_address"),
+        )
+        return addr
 
     def _create_organization(
         self, source: NonStandardOrganization
     ) -> Organization | None:
-        """The organization, with its role when it has one. One without a name
-        is named from its label."""
-        try:
-            address = self._create_address(source.legalAddress)
-            role = self._create_role(source.role) if source.role else None
-            org_type = self.ORG_CODES[source.type]
-            org = self._builder.create(
-                Organization,
-                {
-                    "name": source.name or self._label_to_name(source.label),
-                    "label": source.label,
-                    "type": self._builder.cdisc_code(
-                        org_type["code"], org_type["decode"]
-                    ),
-                    "identifier": source.identifier,
-                    "identifierScheme": source.identifierScheme,
-                    "legalAddress": address,
-                },
-            )
-            if role:
-                role.organizationIds = [org.id]
-            return org
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of organization",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_organization"),
-            )
-            return None
+        """The organization, with its role when it has one; neither when the
+        organization cannot be built. One without a name is named from its
+        label."""
+        address = self._create_address(source.legalAddress)
+        role = self._create_role(source.role) if source.role else None
+        org_type = self.ORG_CODES[source.type]
+        org = self._builder.create(
+            Organization,
+            {
+                "name": source.name or self._label_to_name(source.label),
+                "label": source.label,
+                "type": self._builder.cdisc_code(org_type["code"], org_type["decode"]),
+                "identifier": source.identifier,
+                "identifierScheme": source.identifierScheme,
+                "legalAddress": address,
+            },
+        )
+        if role and org:
+            role.organizationIds = [org.id]
+        elif role:
+            self._roles.remove(role)
+        return org
 
     def _create_identifier(
         self, scope: str, identifier: str, org: Organization
     ) -> StudyIdentifier | None:
-        try:
-            type_code = self._identifier_type(scope)
-            identifier = self._builder.create(
-                StudyIdentifier,
-                {
-                    "text": identifier,
-                    "scopeId": org.id,
-                    "extensionAttributes": [type_code],
-                },
-            )
-            return identifier
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of identifier '{identifier}' with scope "
-                f"type '{scope}' and organisation {org}",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_identifier"),
-            )
-            return None
+        type_code = self._identifier_type(scope)
+        return self._builder.create(
+            StudyIdentifier,
+            {
+                "text": identifier,
+                "scopeId": org.id,
+                "extensionAttributes": self._created([type_code]),
+            },
+        )
 
-    def _identifier_type(self, scope: str) -> ExtensionAttribute:
+    def _identifier_type(self, scope: str) -> ExtensionAttribute | None:
         entry = self.IDENTIFIER_CODES.get(scope, self.IDENTIFIER_CODES["other"])
         code: Code = self._builder.create(
             Code,
@@ -562,18 +548,10 @@ class IdentificationAssembler(BaseAssembler):
         )
 
     def _create_title(self, type: str, text: str) -> StudyTitle | None:
-        try:
-            title_type = self._builder.cdisc_code(
-                self.TITLE_CODES[type]["code"], self.TITLE_CODES[type]["decode"]
-            )
-            return self._builder.create(StudyTitle, {"text": text, "type": title_type})
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of title '{text}' of type '{type}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_title"),
-            )
-            return None
+        title_type = self._builder.cdisc_code(
+            self.TITLE_CODES[type]["code"], self.TITLE_CODES[type]["decode"]
+        )
+        return self._builder.create(StudyTitle, {"text": text, "type": title_type})
 
     def _role_of(self, organization: Organization) -> StudyRole | None:
         return next(
@@ -581,24 +559,17 @@ class IdentificationAssembler(BaseAssembler):
         )
 
     def _create_role(self, type: str) -> StudyRole | None:
-        try:
-            role_type = self._builder.cdisc_code(
-                self.ROLE_CODES[type]["code"], self.ROLE_CODES[type]["decode"]
-            )
-            index = len(self._roles)
-            study_role: StudyRole = self._builder.create(
-                StudyRole, {"name": f"ROLE_{index + 1}", "code": role_type}
-            )
-            if study_role:
-                self._roles.append(study_role)
-            return study_role
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of role of type '{type}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_role"),
-            )
-            return None
+        role_type = self._builder.cdisc_code(
+            self.ROLE_CODES[type]["code"], self.ROLE_CODES[type]["decode"]
+        )
+        # Counted here, because a role that is dropped keeps its name.
+        self._role_count += 1
+        study_role: StudyRole | None = self._builder.create(
+            StudyRole, {"name": f"ROLE_{self._role_count}", "code": role_type}
+        )
+        if study_role:
+            self._roles.append(study_role)
+        return study_role
 
     def _sponsor_signatory(self, data: SponsorSignatory | None) -> None:
         """M11 Title Page Sponsor Signatory (GitHub 113). A name: a Sponsor
@@ -661,22 +632,13 @@ class IdentificationAssembler(BaseAssembler):
     def _create_assigned_person(
         self, name: str, job_title: str, organization_id: str | None = None
     ) -> AssignedPerson | None:
-        try:
-            person_name: PersonName = self._builder.create(PersonName, {"text": name})
-            ap: AssignedPerson = self._builder.create(
-                AssignedPerson,
-                {
-                    "name": name,
-                    "personName": person_name,
-                    "jobTitle": job_title,
-                    "organizationId": organization_id,
-                },
-            )
-            return ap
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of assigned person '{name}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_assigned_person"),
-            )
-            return None
+        person_name = self._builder.create(PersonName, {"text": name})
+        return self._builder.create(
+            AssignedPerson,
+            {
+                "name": name,
+                "personName": person_name,
+                "jobTitle": job_title,
+                "organizationId": organization_id,
+            },
+        )

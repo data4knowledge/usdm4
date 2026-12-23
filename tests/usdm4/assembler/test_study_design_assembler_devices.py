@@ -139,7 +139,7 @@ class TestDevices:
                 devices=DEVICES,
             )
         assert a.medical_devices[0].embeddedProductId is None
-        assert "embeds undeclared product 'Ace Powder'" in str(
+        assert "embeds product 'Ace Powder', which was not built" in str(
             errors.to_dict(Errors.WARNING)
         )
 
@@ -239,7 +239,9 @@ class TestAdministrationDeviceLink:
         admin = a.study_interventions[0].administrations[0]
         assert admin.medicalDeviceId is None
         assert admin.administrableProductId == a.administrable_products[0].id
-        assert "undeclared device 'Ace Inhaler'" in str(errors.to_dict(Errors.WARNING))
+        assert "device 'Ace Inhaler', which was not built" in str(
+            errors.to_dict(Errors.WARNING)
+        )
 
     def test_no_device_reference_stays_null(
         self, assembler, population_assembler, timeline_assembler

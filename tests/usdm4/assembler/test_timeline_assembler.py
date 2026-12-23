@@ -13,6 +13,9 @@ import types
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.activity import Activity
+from usdm4.api.encounter import Encounter
 from usdm4.api.extensions_d4k import (
     TLF_EXT_URL,
     TLO_EXT_URL,
@@ -20,6 +23,9 @@ from usdm4.api.extensions_d4k import (
     TLT_EXT_URL,
     TLU_EXT_URL,
 )
+from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
+from usdm4.api.scheduled_instance import ScheduledActivityInstance
+from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.schema.schedule_timeline_schema import FAMILY
 from usdm4.assembler import timeline_assembler as timeline_assembler_module
 from usdm4.assembler.timeline_assembler import TimelineAssembler
@@ -111,7 +117,7 @@ class TestDispatch:
 
         monkeypatch.setattr(assembler._builder, "double_link", boom)
         assembler.execute([simple()])
-        assert any("creation of study design" in m for m in messages(errors))
+        assert any("creation of timelines" in m for m in messages(errors))
 
     def test_a_timeline_that_fails_to_build_adds_nothing(
         self, assembler, errors, monkeypatch
@@ -128,6 +134,52 @@ class TestDispatch:
         assert assembler.timelines == []
         assert assembler.epochs == []
         assert any("creation of timeline 1" in m for m in messages(errors))
+
+    def test_no_timeline_without_its_exit(self, assembler, builder, errors):
+        with create_fails(builder, ScheduleTimelineExit, raises=False):
+            assembler.execute([simple()])
+        assert assembler.timelines == []
+        assert any("creation of timeline 1" in m for m in messages(errors))
+
+    def test_no_timeline_without_all_its_instances(self, assembler, builder, errors):
+        """They are a chain. The next timeline is built, with its own encounter
+        for the column it copies from the one that was not."""
+        first = timeline(
+            [column("c1", timing="Day 1"), column("c2", timing="Day 8")],
+            [activity("Vitals", ["c1"])],
+            id="first",
+        )
+        copy = {"timeline": "first", "column": "c1"}
+        second = timeline([column("c1", copy_of=copy)], [activity("Vitals", ["c1"])])
+        with create_fails(builder, ScheduledActivityInstance, "D8", raises=False):
+            assembler.execute([first, second])
+        assert [t.name for t in assembler.timelines] == ["TIMELINE-2"]
+        assert len(assembler.encounters) == 1
+        (instance,) = assembler.timelines[0].instances
+        assert instance.encounterId == assembler.encounters[0].id
+        assert any("creation of timeline 1" in m for m in messages(errors))
+
+    def test_an_epoch_or_encounter_not_built_is_left_out(self, assembler, builder):
+        with create_fails(builder, StudyEpoch, raises=False):
+            with create_fails(builder, Encounter, raises=False):
+                assembler.execute([simple()])
+        (tl,) = assembler.timelines
+        assert assembler.epochs == assembler.encounters == []
+        assert [(i.epochId, i.encounterId) for i in tl.instances] == [(None, None)] * 2
+
+    def test_an_activity_not_built_is_left_out(self, assembler, builder):
+        tl = timeline(
+            [column("c1")],
+            [
+                activity("Bad", ["c1"], markers=["a"]),
+                activity("Child", ["c1"], parent="Bad"),
+            ],
+        )
+        with create_fails(builder, Activity, "BAD", raises=False):
+            assembler.execute([tl])
+        (child,) = assembler.activities
+        assert child.label == "Child"
+        assert assembler.timelines[0].instances[0].activityIds == [child.id]
 
 
 # ----------------------------------------------------------------------

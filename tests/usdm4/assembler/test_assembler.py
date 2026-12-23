@@ -1004,26 +1004,19 @@ class TestAssemblerExecuteExceptionHandling:
         assert errors.error_count() > 0
 
 
-class TestAssemblerWrapperExceptionHandling:
-    """Test wrapper method exception handling (covers lines 157-160)."""
+class TestAssemblerWrapperFailure:
+    """A wrapper that cannot be built."""
 
-    def test_wrapper_exception_returns_none(self):
-        """Test that wrapper returns None when builder.create raises exception."""
+    def test_wrapper_not_built_returns_none(self):
+        """The builder logs why, a study that is not one here."""
         assembler = get_global_assembler()
-        initial_error_count = global_errors.error_count()
-
-        # Monkey-patch builder.create to raise an exception
-        original_create = assembler._builder.create
-
-        def raise_error(cls, params):
-            raise RuntimeError("Simulated wrapper creation failure")
-
-        assembler._builder.create = raise_error
+        initial_error_count = assembler._builder.errors.error_count()
+        assembler._study_assembler._study = "not a study"
 
         try:
             result = assembler.wrapper("TestSystem", "1.0.0")
         finally:
-            assembler._builder.create = original_create
+            assembler._study_assembler.clear()
 
         assert result is None
-        assert global_errors.error_count() > initial_error_count
+        assert assembler._builder.errors.error_count() > initial_error_count

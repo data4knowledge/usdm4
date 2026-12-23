@@ -18,7 +18,7 @@ from simple_error_log.errors import Errors
 
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extension import ExtensionAttribute
-from usdm4.api.extensions_d4k import CS_EXT_URL, OV_EXT_URL
+from usdm4.api.extensions_d4k import OV_EXT_URL
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.study_version import StudyVersion
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
@@ -265,14 +265,11 @@ class TestSponsorApprovalDate:
         assert assemble(sponsor_approval_date=text).versions[0].dateValues == []
         assert "No sponsor approval date detected" in _messages(errors, Errors.WARNING)
 
-    def test_failure_logged_and_text_kept(self, assemble, builder, errors):
-        with create_fails(builder, GovernanceDate):
+    def test_not_built_text_kept(self, assemble, builder):
+        with create_fails(builder, GovernanceDate, raises=False):
             version = assemble(sponsor_approval_date="2024-03-15").versions[0]
         assert version.dateValues == []
         assert version.sponsor_approval_location() == "2024-03-15"
-        assert _messages(errors, Errors.ERROR)[0].startswith(
-            "Failed during creation of governance date"
-        )
 
 
 class TestExtensions:
@@ -343,21 +340,24 @@ class TestExtensions:
         assert version.sponsor_signatory() is None
         assert version.prior_amendments_location() == "In the Clinical Study Report"
 
-    def test_failure_logged_and_left_out(self, assemble, builder, errors):
-        with create_fails(builder, ExtensionAttribute):
+    def test_not_built_left_out(self, assemble, builder):
+        with create_fails(builder, ExtensionAttribute, raises=False):
             version = assemble(confidentiality="Top Secret").versions[0]
         assert version.extensionAttributes == []
-        # The identifier holds an extension too, so its failure is logged first.
-        assert any(
-            m.startswith(f"Failed during creation of extension '{CS_EXT_URL}'")
-            for m in _messages(errors, Errors.ERROR)
-        )
+        # The identifier's type is an extension too.
+        assert version.studyIdentifiers[0].extensionAttributes == []
 
 
 class TestFailures:
     def test_version_not_built_no_study(self, assemble, builder):
         with create_fails(builder, StudyVersion, raises=False):
             assert assemble() is None
+
+    def test_design_not_built_study_kept(self, assemble, design):
+        design.study_design.clear()
+        version = assemble().versions[0]
+        assert version.studyDesigns == []
+        assert len(version.eligibilityCriterionItems) == 2
 
     def test_failure_logged(self, assemble, builder, errors):
         with create_fails(builder, StudyVersion):

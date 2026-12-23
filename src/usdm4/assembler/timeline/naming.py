@@ -9,6 +9,8 @@ assembly; ``TimelineAssembler.clear`` makes a fresh one.
 import re
 from pathlib import Path
 
+import yaml
+
 _HOUSE_NAMES_PATH = Path(__file__).parent.parent / "data" / "house_names.yaml"
 
 
@@ -76,10 +78,8 @@ class Naming:
         rather than failing the assembly."""
         if cls._house_names is None:
             try:
-                import yaml
-
                 cls._house_names = yaml.safe_load(_HOUSE_NAMES_PATH.read_text()) or {}
-            except Exception:
+            except (OSError, yaml.YAMLError):
                 cls._house_names = {}
         return cls._house_names
 

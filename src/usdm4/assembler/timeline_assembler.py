@@ -63,7 +63,7 @@ class TimelineAssembler(BaseAssembler):
         the input, so a skipped one leaves a gap (``TIMELINE-1``,
         ``TIMELINE-3``) rather than renaming the others.
         """
-        try:
+        with self._catch("timelines", "execute"):
             parsed = self._parse_all(timelines)
             keep = [i for i, p in enumerate(parsed) if p is not None]
             main = self._main_ordinal(parsed, keep)
@@ -93,12 +93,6 @@ class TimelineAssembler(BaseAssembler):
             # per design is what DDF00088 expects.
             self._builder.double_link(self._epochs, "previousId", "nextId")
             self._builder.double_link(self._encounters, "previousId", "nextId")
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of study design",
-                e,
-                KlassMethodLocation(self.MODULE, "execute"),
-            )
 
     def _parse_all(
         self, timelines: list[ScheduleTimelineInput]
@@ -132,7 +126,7 @@ class TimelineAssembler(BaseAssembler):
     def _build_one(
         self, timeline: ParsedTimeline, planner: Planner, t: int, is_main: bool
     ) -> ScheduleTimeline | None:
-        try:
+        with self._catch(f"timeline {t}", "_build_one"):
             plan = planner.plan(timeline, t)
             built = TimelineBuild(
                 self._builder,
@@ -152,13 +146,7 @@ class TimelineAssembler(BaseAssembler):
                 if timeline.id is not None:
                     self._instances[timeline.id] = built.instances
             return built.timeline
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of timeline {t}",
-                e,
-                KlassMethodLocation(self.MODULE, "_build_one"),
-            )
-            return None
+        return None
 
     # ------------------------------------------------------------------
     # R7 — profile attachment

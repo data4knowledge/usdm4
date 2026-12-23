@@ -1,9 +1,7 @@
 """Assembler branches the scenario tests do not reach: an empty section
-reference line, an enrollment that fails to build, a role party or an
-identifier that fails to build, a male-only population, and the study design exception handlers
-for indications, control type, a plain create and model provenance, plus a
-participation duration with nothing to record, and a document or its date that
-fails to build."""
+reference line, a male-only population, a participation duration with nothing to
+record, and objects that fail to build. An object that fails is left out and
+everything else is still built."""
 
 import os
 import pathlib
@@ -16,8 +14,11 @@ from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.indication import Indication
+from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
 from usdm4.api.study_definition_document import StudyDefinitionDocument
-from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.study_definition_document_version import (
+    StudyDefinitionDocumentVersion,
+)
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
@@ -68,31 +69,66 @@ class TestAmendments:
                 is None
             )
         assert any(
-            m.startswith("Failed during creation of enrollments")
+            m.startswith("Failed during creation of enrollment 'ENROLLMENT'")
             for m in _messages(errors)
         )
 
 
 class TestDocument:
-    @pytest.mark.parametrize(
-        "klass, message",
-        [
-            (StudyDefinitionDocument, "Failed during creation of document"),
-            (
-                GovernanceDate,
-                "Failed during creation of governance date '2024-01-01'",
-            ),
+    @pytest.fixture
+    def assembler(self, builder, errors):
+        builder.clear()
+        return DocumentAssembler(builder, errors)
+
+    DATA = DocumentInput(
+        document=DocumentMetadata(label="Protocol", version_date="2024-01-01"),
+        sections=[
+            {"section_number": "1", "section_title": "One", "text": "First"},
+            {"section_number": "2", "section_title": "Two", "text": "Second"},
+            {"section_number": "3", "section_title": "Three", "text": "Third"},
         ],
     )
-    def test_failure_logged(self, builder, errors, klass, message):
-        builder.clear()
-        assembler = DocumentAssembler(builder, errors)
-        data = DocumentInput(
-            document=DocumentMetadata(label="Protocol", version_date="2024-01-01")
+
+    def test_failure_logged(self, assembler, builder, errors):
+        with create_fails(builder, StudyDefinitionDocument):
+            assembler.execute(self.DATA)
+        assert any(
+            m.startswith("Failed during creation of document")
+            for m in _messages(errors)
         )
-        with create_fails(builder, klass):
-            assembler.execute(data)
-        assert any(m.startswith(message) for m in _messages(errors))
+
+    @pytest.mark.parametrize(
+        "klass", [StudyDefinitionDocument, StudyDefinitionDocumentVersion]
+    )
+    def test_no_document_no_content(self, assembler, builder, errors, klass):
+        with create_fails(builder, klass, raises=False):
+            assembler.execute(self.DATA)
+        assert assembler.document_version is None
+        assert assembler.contents == []
+        assert _messages(errors, Errors.ERROR) == []
+
+    def test_date_left_out(self, assembler, builder):
+        with create_fails(builder, GovernanceDate, raises=False):
+            assembler.execute(self.DATA)
+        assert assembler.document_version.dateValues == []
+        assert len(assembler.document_version.contents) == 3
+
+    def test_text_not_built(self, assembler, builder):
+        """The section keeps its place in the document, with no text."""
+        with create_fails(builder, NarrativeContentItem, "NCI-1", raises=False):
+            assembler.execute(self.DATA)
+        contents = assembler.document_version.contents
+        assert [c.sectionNumber for c in contents] == ["1", "2", "3"]
+        assert contents[1].contentItemId is None
+        assert [i.name for i in assembler.contents] == ["NCI-0", "NCI-2"]
+
+    def test_section_not_built(self, assembler, builder):
+        """The sections either side of it are linked."""
+        with create_fails(builder, NarrativeContent, "NC-1", raises=False):
+            assembler.execute(self.DATA)
+        first, third = assembler.document_version.contents
+        assert (first.sectionNumber, third.sectionNumber) == ("1", "3")
+        assert first.nextId == third.id
 
 
 class TestIdentification:
@@ -144,7 +180,7 @@ class TestIdentification:
             assembler.execute(data)
         found = [e for e in errors.to_dict() if e["message"] == message]
         assert len(found) == 1
-        assert found[0]["location"]["method_name"] == "_create_identifiers"
+        assert found[0]["location"]["method_name"] == "_add_identifier"
 
 
 class TestPopulation:
@@ -161,29 +197,14 @@ class TestStudyDesign:
         builder.clear()
         return StudyDesignAssembler(builder, errors)
 
-    def test_indication_failure_logged(self, assembler, builder, errors):
-        with create_fails(builder, Indication):
-            assert assembler._build_indications(["Asthma"]) == []
-        assert any(
-            m.startswith("Failed during creation of indication 'Asthma'")
-            for m in _messages(errors)
-        )
+    def test_indication_left_out(self, assembler, builder):
+        with create_fails(builder, Indication, "INDICATION_1", raises=False):
+            result = assembler._build_indications(["Asthma", "COPD"])
+        assert [i.label for i in result] == ["COPD"]
 
-    def test_control_type_failure_logged(self, assembler, builder, errors):
-        with create_fails(builder, ExtensionAttribute):
+    def test_control_type_left_out(self, assembler, builder):
+        with create_fails(builder, ExtensionAttribute, raises=False):
             assert assembler._control_type_extensions("Placebo") == []
-        assert any(
-            m.startswith("Failed during creation of control type 'Placebo'")
-            for m in _messages(errors)
-        )
-
-    def test_create_failure_logged(self, assembler, builder, errors):
-        with create_fails(builder, StudyEpoch):
-            assert assembler._create(StudyEpoch, {}) is None
-        assert any(
-            m.startswith("Failed during creation of StudyEpoch")
-            for m in _messages(errors)
-        )
 
     def test_participation_duration_with_nothing_to_record(self, assembler, errors):
         assembler._set_participation_duration(
@@ -191,10 +212,6 @@ class TestStudyDesign:
         )
         assert _messages(errors, Errors.WARNING) == []
 
-    def test_model_provenance_failure_logged(self, assembler, builder, errors):
-        with create_fails(builder, ExtensionAttribute):
+    def test_model_provenance_left_out(self, assembler, builder):
+        with create_fails(builder, ExtensionAttribute, raises=False):
             assert assembler._model_extensions(None) == []
-        assert any(
-            m.startswith("Failed during creation of intervention model provenance")
-            for m in _messages(errors)
-        )

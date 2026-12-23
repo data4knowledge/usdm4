@@ -88,7 +88,7 @@ class StudyAssembler(BaseAssembler):
             None: The created study is exposed via the ``study`` property.
         """
         self.clear()
-        try:
+        with self._catch("study", "execute"):
             approval_date = self._create_date(data.sponsor_approval_date)
             study_version = self._builder.create(
                 StudyVersion,
@@ -115,8 +115,9 @@ class StudyAssembler(BaseAssembler):
                     **self._design_params(designs, identification_assembler.roles),
                 },
             )
-            if study_version is not None:
-                self._apply_roles(study_version, designs)
+            if study_version is None:
+                return
+            self._apply_roles(study_version, designs)
             study_name, study_label = self._get_study_name_label(data.name)
             self._study = self._builder.create(
                 Study,
@@ -131,9 +132,6 @@ class StudyAssembler(BaseAssembler):
                     else [],
                 },
             )
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception("Failed during creation of study", e, location)
 
     def _design_params(
         self, designs: list[DesignAssemblers], identification_roles: list[StudyRole]
@@ -145,7 +143,9 @@ class StudyAssembler(BaseAssembler):
             return [x for design in designs for x in read(design)]
 
         return {
-            "studyDesigns": [d.study_design.study_design for d in designs],
+            "studyDesigns": self._created(
+                gather(lambda d: [d.study_design.study_design])
+            ),
             "eligibilityCriterionItems": gather(lambda d: d.population.criteria_items),
             "conditions": gather(lambda d: d.timeline.conditions),
             "biomedicalConcepts": gather(lambda d: d.timeline.biomedical_concepts),
@@ -173,11 +173,10 @@ class StudyAssembler(BaseAssembler):
         """
         design_ids = {}
         if len(designs) > 1:
-            # Every design was built: a failed one would have failed the
-            # StudyVersion.
             design_ids = {
                 role.id: design.study_design.study_design.id
                 for design in designs
+                if design.study_design.study_design is not None
                 for role in design.study_design.roles
             }
         for role in study_version.roles:
@@ -211,9 +210,9 @@ class StudyAssembler(BaseAssembler):
             (PADL_EXT_URL, amendments_assembler.prior_amendments_location),
         ]
         result = [self._create_extension(url, text) for url, text in texts if text]
-        return [
-            extension for extension in result if extension
-        ] + self._safety_event_reporting_extensions(data.safety_event_reporting)
+        return self._created(result) + self._safety_event_reporting_extensions(
+            data.safety_event_reporting
+        )
 
     def _create_extension(self, url: str, text: str) -> ExtensionAttribute | None:
         """The text as an extension. The original protocol answer is a boolean."""
@@ -222,31 +221,21 @@ class StudyAssembler(BaseAssembler):
             if url == OV_EXT_URL
             else {"valueString": text}
         )
-        try:
-            return self._builder.create(ExtensionAttribute, {"url": url, **value})
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of extension '{url}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_extension"),
-            )
-            return None
+        return self._builder.create(ExtensionAttribute, {"url": url, **value})
 
     def _safety_event_reporting_extensions(
         self, rows: list[SafetyEventReportingInput]
     ) -> list[ExtensionAttribute]:
         """The M11 9.2 reporting table as one SER_EXT_URL extension per row, or
         none when there are no rows (GitHub 109)."""
-        try:
-            result = [self._safety_event_row(row) for row in rows]
-            return [extension for extension in result if extension]
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of safety event reporting",
-                e,
-                KlassMethodLocation(self.MODULE, "_safety_event_reporting_extensions"),
-            )
-            return []
+        result = []
+        for index, row in enumerate(rows, start=1):
+            with self._catch(
+                f"safety event reporting row {index}",
+                "_safety_event_reporting_extensions",
+            ):
+                result.append(self._safety_event_row(row))
+        return self._created(result)
 
     def _safety_event_row(
         self, row: SafetyEventReportingInput
@@ -289,9 +278,11 @@ class StudyAssembler(BaseAssembler):
             ExtensionClass,
             {
                 "url": SERC_EXT_URL,
-                "extensionAttributes": [x for x in attributes if x],
+                "extensionAttributes": self._created(attributes),
             },
         )
+        if row_class is None:
+            return None
         return self._builder.create(
             ExtensionAttribute,
             {"url": SER_EXT_URL, "valueExtensionClass": row_class},
@@ -300,28 +291,22 @@ class StudyAssembler(BaseAssembler):
     def _create_date(self, text: str) -> GovernanceDate | None:
         """The sponsor approval date, or ``None`` when the text is not a date."""
         location = KlassMethodLocation(self.MODULE, "_create_date")
-        try:
-            date = self._encoder.to_date(text)
-            if date is None:
-                self._errors.warning("No sponsor approval date detected", location)
-                return None
-            type_code = self._builder.cdisc_code("C71476", "Approval Date")
-            global_code = self._builder.cdisc_code("C68846", "Global")
-            scope = self._builder.create(GeographicScope, {"type": global_code})
-            return self._builder.create(
-                GovernanceDate,
-                {
-                    "name": "SPONSOR-APPROVAL-DATE",
-                    "type": type_code,
-                    "dateValue": date,
-                    "geographicScopes": [scope],
-                },
-            )
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of governance date", e, location
-            )
+        date = self._encoder.to_date(text)
+        if date is None:
+            self._errors.warning("No sponsor approval date detected", location)
             return None
+        type_code = self._builder.cdisc_code("C71476", "Approval Date")
+        global_code = self._builder.cdisc_code("C68846", "Global")
+        scope = self._builder.create(GeographicScope, {"type": global_code})
+        return self._builder.create(
+            GovernanceDate,
+            {
+                "name": "SPONSOR-APPROVAL-DATE",
+                "type": type_code,
+                "dateValue": date,
+                "geographicScopes": self._created([scope]),
+            },
+        )
 
     SPONSOR_ROLE = "C70793"
 

@@ -168,6 +168,7 @@ class TimelineBuild:
             for column in self._timeline.columns
             if column.index in self._sai_for
         }
+        self._share_encounters()
         return BuiltTimeline(timeline, epochs, encounters, conditions, by_column)
 
     def _qualify(self, name: str) -> str:
@@ -219,7 +220,8 @@ class TimelineBuild:
                         "type": self._epoch_type(label, redacted),
                     },
                 )
-                results.append(epoch)
+                if epoch is not None:
+                    results.append(epoch)
                 by_identity[key] = epoch
             self._epoch_for[column.index] = by_identity[key]
         self._errors.info(
@@ -302,17 +304,24 @@ class TimelineBuild:
                     "scheduledAtId": None,
                 },
             )
-            results.append(encounter)
-            self._encounter_for[column.index] = encounter
-            if self._timeline.id is not None:
-                self._state.encounter_by_column[(self._timeline.id, column.id)] = (
-                    encounter
-                )
+            if encounter is not None:
+                results.append(encounter)
+                self._encounter_for[column.index] = encounter
         self._errors.info(
             f"Encounters: {len(results)}",
             KlassMethodLocation(self.MODULE, "_add_encounters"),
         )
         return results
+
+    def _share_encounters(self) -> None:
+        """Let later timelines copy this one's columns, now it is built."""
+        if self._timeline.id is None:
+            return
+        for column in self._timeline.columns:
+            encounter = self._encounter_for.get(column.index)
+            if encounter is not None:
+                key = (self._timeline.id, column.id)
+                self._state.encounter_by_column[key] = encounter
 
     def _copied_encounter(self, column) -> Encounter | None:
         """The original's ``Encounter`` for a copied column (issue 75, U4-5),
@@ -351,6 +360,8 @@ class TimelineBuild:
         rows = self._timeline.activities
         for index, row in enumerate(rows):
             activity = self._get_or_create_activity(row, created, self._own_group(row))
+            if activity is None:
+                continue
             for marker in row.markers:
                 self._link(marker, activity=activity.id)
             self._activity_for[index] = activity
@@ -358,16 +369,16 @@ class TimelineBuild:
         # A child named as its own group is not the group (issue 88), so it
         # never answers for the group's name.
         by_name = {
-            row.name: self._activity_for[i]
-            for i, row in enumerate(rows)
-            if not self._own_group(row)
+            rows[index].name: activity
+            for index, activity in self._activity_for.items()
+            if not self._own_group(rows[index])
         }
         for index, row in enumerate(rows):
-            parent_name = row.parent
-            if parent_name is None:
+            # A row with no parent, or either of the two not built.
+            parent = by_name.get(row.parent)
+            child = self._activity_for.get(index)
+            if parent is None or child is None:
                 continue
-            parent = by_name[parent_name]
-            child = self._activity_for[index]
             if child.id != parent.id and child.id not in parent.childIds:
                 parent.childIds.append(child.id)
         self._errors.info(
@@ -386,7 +397,7 @@ class TimelineBuild:
 
     def _get_or_create_activity(
         self, row: ActivityInput, created: list[Activity], own_group: bool = False
-    ) -> Activity:
+    ) -> Activity | None:
         """The shared Activity for ``row``, created on first sighting.
         The registry is keyed by identity (trimmed, case-folded), so the same
         label on two timelines gives one Activity referenced by both. A child
@@ -406,7 +417,7 @@ class TimelineBuild:
             )
         bc_ids, sbc_ids, procedures = self._biomedical_concepts(row)
         seq = len(self._state.activity_by_name) + 1
-        activity: Activity = self._builder.create(
+        activity: Activity | None = self._builder.create(
             Activity,
             {
                 "name": self._naming.activity_name(
@@ -421,6 +432,8 @@ class TimelineBuild:
                 "timelineId": None,
             },
         )
+        if activity is None:
+            return None
         self._state.activity_by_name[key] = activity
         self._state.activities.append(activity)
         created.append(activity)
@@ -544,6 +557,9 @@ class TimelineBuild:
             f"SAI: {len(results)}",
             KlassMethodLocation(self.MODULE, "_add_instances"),
         )
+        # The instances are a chain, so one missing leaves no timeline.
+        if None in results:
+            raise ValueError("a scheduled instance was not built")
         for index, sai in enumerate(results[:-1]):
             sai.defaultConditionId = results[index + 1].id
         self._wire_decisions(results)
@@ -881,7 +897,9 @@ class TimelineBuild:
         in, and link the cell's footnote markers."""
         index_of = self._timeline.column_index
         for row_index, row in enumerate(self._timeline.activities):
-            activity = self._activity_for[row_index]
+            activity = self._activity_for.get(row_index)
+            if activity is None:
+                continue
             for cell in row.cells:
                 column_index = index_of[cell.column]
                 self._sai_for[column_index].activityIds.append(activity.id)
@@ -996,6 +1014,8 @@ class TimelineBuild:
         self, instances: list[ScheduledActivityInstance], timings: list[Timing]
     ) -> ScheduleTimeline | None:
         exit = self._builder.create(ScheduleTimelineExit, {})
+        if exit is None:
+            raise ValueError("the timeline exit was not built")
         last = instances[-1]
         last.timelineExitId = exit.id
         last.defaultConditionId = None
@@ -1041,7 +1061,6 @@ class TimelineBuild:
         return default
 
     def _extensions(self) -> list[ExtensionAttribute]:
-        extensions: list[ExtensionAttribute] = []
         values: list[tuple[str, str]] = []
         if self._timeline.family == "profile":
             values.append((TLF_EXT_URL, "profile"))
@@ -1050,10 +1069,8 @@ class TimelineBuild:
             if value not in (None, ""):
                 values.append((url, str(value)))
         values.append((TLT_EXT_URL, self._timeline.type))
-        for url, value in values:
-            extensions.append(
-                self._builder.create(
-                    ExtensionAttribute, {"url": url, "valueString": value}
-                )
-            )
-        return extensions
+        extensions = [
+            self._builder.create(ExtensionAttribute, {"url": url, "valueString": value})
+            for url, value in values
+        ]
+        return [extension for extension in extensions if extension is not None]

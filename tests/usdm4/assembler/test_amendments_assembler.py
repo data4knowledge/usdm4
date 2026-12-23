@@ -608,6 +608,14 @@ class TestAmendmentsAssemblerEnrollment:
 
 
 class TestAmendmentsAssemblerErrorHandling:
+    def test_no_document_no_sections(self, amendments_assembler, errors):
+        """The change is kept without them."""
+        change = {"section": "1 Introduction", "description": "d", "rationale": "r"}
+        amendments_assembler.execute(AmendmentsInput(changes=[change]), None)
+        (built,) = amendments_assembler.amendment.changes
+        assert built.changedSections == []
+        assert "changed sections not recorded: '1 Introduction'" in errors.dump(0)
+
     def test_failed_amendment_logged(
         self, amendments_assembler, document, errors, monkeypatch
     ):

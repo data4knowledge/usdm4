@@ -57,7 +57,7 @@ class ProductAssembler(BaseAssembler):
         """
         result: dict[str, AdministrableProduct] = {}
         for item in items:
-            try:
+            with self._catch(f"product '{item.name}'", "_build_products"):
                 params = {
                     "ingredients": self._build_ingredients(item),
                     "name": self._label_to_name(item.name),
@@ -72,12 +72,6 @@ class ProductAssembler(BaseAssembler):
                 obj = self._builder.create(AdministrableProduct, params)
                 if obj is not None:
                     result[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of product '{item.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_products"),
-                )
         return result
 
     def _build_devices(
@@ -88,12 +82,12 @@ class ProductAssembler(BaseAssembler):
         """Build one ``MedicalDevice`` per input item; return ``{name: obj}``.
 
         ``embedded_product`` names a product and sets ``embeddedProductId``
-        (a drug/device combination product). A name that does not resolve is
-        warned and the device built without it.
+        (a drug/device combination product). A product that was not
+        built is warned and the device built without it.
         """
         result: dict[str, MedicalDevice] = {}
         for item in items:
-            try:
+            with self._catch(f"device '{item.name}'", "_build_devices"):
                 params = {
                     "name": self._label_to_name(item.name),
                     "label": item.label or item.name,
@@ -106,12 +100,6 @@ class ProductAssembler(BaseAssembler):
                 obj = self._builder.create(MedicalDevice, params)
                 if obj is not None:
                     result[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of device '{item.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_devices"),
-                )
         return result
 
     def _embedded_product_id(
@@ -122,8 +110,8 @@ class ProductAssembler(BaseAssembler):
         product = products_by_name.get(item.embedded_product)
         if product is None:
             self._errors.warning(
-                f"Device '{item.name}' embeds undeclared product "
-                f"'{item.embedded_product}'; skipping reference.",
+                f"Device '{item.name}' embeds product "
+                f"'{item.embedded_product}', which was not built; skipping reference.",
                 KlassMethodLocation(self.MODULE, "_embedded_product_id"),
             )
             return None
@@ -133,16 +121,10 @@ class ProductAssembler(BaseAssembler):
         """One Active-Ingredient ``Ingredient`` per input substance."""
         result: list[Ingredient] = []
         for substance in product.substances:
-            try:
+            with self._catch(f"ingredient '{substance.name}'", "_build_ingredients"):
                 ingredient = self._build_ingredient(substance, product.name)
                 if ingredient is not None:
                     result.append(ingredient)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of ingredient '{substance.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_ingredients"),
-                )
         return result
 
     def _build_ingredient(

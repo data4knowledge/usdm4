@@ -313,23 +313,25 @@ class TestFailures:
         assert _messages(errors, Errors.ERROR)[0].startswith(
             "Failed during creation of endpoint 1-1"
         )
-        assert "Estimand 1 references unknown endpoint 'END1'; skipping." in _messages(
-            errors, Errors.WARNING
-        )
+        assert (
+            "Estimand 1 references endpoint 'END1', which was not built; skipping."
+        ) in _messages(errors, Errors.WARNING)
 
-    @pytest.mark.parametrize(
-        "klass, message",
-        [
-            (Estimand, "Failed during creation of estimand 1"),
-            (AnalysisPopulation, "Failed during creation of analysis population 1"),
-        ],
-    )
-    def test_estimand(self, assemble, builder, errors, klass, message):
-        with create_fails(builder, klass):
+    def test_estimand(self, assemble, builder, errors):
+        with create_fails(builder, Estimand):
             assembler = assemble(_objectives_data())
         assert assembler.estimands == []
         assert assembler.analysis_populations == []
-        assert _messages(errors, Errors.ERROR)[0].startswith(message)
+        assert _messages(errors, Errors.ERROR)[0].startswith(
+            "Failed during creation of estimand 1"
+        )
+
+    def test_analysis_population(self, assemble, builder):
+        """An estimand needs one."""
+        with create_fails(builder, AnalysisPopulation, raises=False):
+            assembler = assemble(_objectives_data())
+        assert assembler.estimands == []
+        assert assembler.analysis_populations == []
 
     def test_intercurrent_event(self, assemble, builder, errors):
         with create_fails(builder, IntercurrentEvent):

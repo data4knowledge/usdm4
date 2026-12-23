@@ -55,13 +55,16 @@ class DocumentAssembler(BaseAssembler):
         Sections are nested by the depth of their section number (``1`` is level
         1, ``1.1`` level 2), then linked in order (previousId/nextId).
 
+        A document that cannot be built has no version and no content either:
+        nothing would hold them.
+
         Args:
             data: The document's metadata and its sections, in document order.
         """
-        try:
+        with self._catch("document", "execute"):
             document = data.document
             self._create_date(document)
-            self._document_version = self._builder.create(
+            version = self._builder.create(
                 StudyDefinitionDocumentVersion,
                 {
                     "version": document.version,
@@ -78,19 +81,14 @@ class DocumentAssembler(BaseAssembler):
                     "language": self._language(document.language),
                     "type": self._builder.cdisc_code("C70817", "Protocol"),
                     "templateName": document.template,
-                    "versions": [self._document_version],
+                    "versions": self._created([version]),
                 },
             )
+            if self._document is None or version is None:
+                return
+            self._document_version = version
             self._section_to_narrative(None, data.sections, 0, 1)
-            self._builder.double_link(
-                self._document_version.contents, "previousId", "nextId"
-            )
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of document",
-                e,
-                KlassMethodLocation(self.MODULE, "execute"),
-            )
+            self._builder.double_link(version.contents, "previousId", "nextId")
 
     @property
     def document(self) -> StudyDefinitionDocument:
@@ -136,30 +134,7 @@ class DocumentAssembler(BaseAssembler):
             section = sections[local_index]
             section_level = self._section_level(section)
             if section_level == level:
-                nc_text = f"{self.DIV_OPEN_NS}{section.text}{self.DIV_CLOSE}"
-                nci = self._builder.create(
-                    NarrativeContentItem,
-                    {"name": f"NCI-{local_index}", "text": nc_text},
-                )
-                nc = self._builder.create(
-                    NarrativeContent,
-                    {
-                        "name": f"NC-{local_index}",
-                        "sectionNumber": section.section_number,
-                        "displaySectionNumber": bool(section.section_number),
-                        "sectionTitle": section.section_title,
-                        "displaySectionTitle": bool(section.section_title),
-                        "contentItemId": nci.id,
-                        "childIds": [],
-                        "previousId": None,
-                        "nextId": None,
-                    },
-                )
-                self._document_version.contents.append(nc)
-                self._contents.append(nci)
-                if parent:
-                    parent.childIds.append(nc.id)
-                previous = nc
+                previous = self._create_narrative(section, local_index, parent)
                 local_index += 1
             elif section_level > level:
                 if previous:
@@ -185,6 +160,40 @@ class DocumentAssembler(BaseAssembler):
                 process = False
         return local_index
 
+    def _create_narrative(
+        self, section: Section, index: int, parent: NarrativeContent | None
+    ) -> NarrativeContent | None:
+        """The section's text and the entry that places it in the document,
+        under ``parent`` when it has one."""
+        item = self._builder.create(
+            NarrativeContentItem,
+            {
+                "name": f"NCI-{index}",
+                "text": f"{self.DIV_OPEN_NS}{section.text}{self.DIV_CLOSE}",
+            },
+        )
+        content = self._builder.create(
+            NarrativeContent,
+            {
+                "name": f"NC-{index}",
+                "sectionNumber": section.section_number,
+                "displaySectionNumber": bool(section.section_number),
+                "sectionTitle": section.section_title,
+                "displaySectionTitle": bool(section.section_title),
+                "contentItemId": item.id if item else None,
+                "childIds": [],
+                "previousId": None,
+                "nextId": None,
+            },
+        )
+        self._contents += self._created([item])
+        if content is None:
+            return None
+        self._document_version.contents.append(content)
+        if parent:
+            parent.childIds.append(content.id)
+        return content
+
     @staticmethod
     def _section_level(section: Section) -> int:
         return len(section.section_number.removesuffix(".").split("."))
@@ -192,35 +201,26 @@ class DocumentAssembler(BaseAssembler):
     def _create_date(self, document: DocumentMetadata) -> None:
         """Creates the protocol's approval date, of global scope, from the
         version date. The study assembler adds it to the study version."""
-        try:
-            if actual_date := self._encoder.to_date(document.version_date):
-                protocol_date_code = self._builder.cdisc_code(
-                    "C71476",
-                    "Approval Date",
-                )
-                global_code = self._builder.cdisc_code("C68846", "Global")
-                global_scope = self._builder.create(
-                    GeographicScope, {"type": global_code}
-                )
-                protocol_date = self._builder.create(
-                    GovernanceDate,
-                    {
-                        "name": "PROTOCOL-DATE",  # Internal name for the date
-                        "type": protocol_date_code,  # CDISC code for date type
-                        "dateValue": actual_date,
-                        "geographicScopes": [global_scope],  # Global scope application
-                    },
-                )
-                if protocol_date:
-                    self._dates.append(protocol_date)
-            else:
-                self._errors.warning(
-                    "No document approval date detected",
-                    KlassMethodLocation(self.MODULE, "_create_date"),
-                )
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of governance date '{document.version_date}'",
-                e,
+        if actual_date := self._encoder.to_date(document.version_date):
+            protocol_date_code = self._builder.cdisc_code(
+                "C71476",
+                "Approval Date",
+            )
+            global_code = self._builder.cdisc_code("C68846", "Global")
+            global_scope = self._builder.create(GeographicScope, {"type": global_code})
+            protocol_date = self._builder.create(
+                GovernanceDate,
+                {
+                    "name": "PROTOCOL-DATE",  # Internal name for the date
+                    "type": protocol_date_code,  # CDISC code for date type
+                    "dateValue": actual_date,
+                    "geographicScopes": self._created([global_scope]),
+                },
+            )
+            if protocol_date:
+                self._dates.append(protocol_date)
+        else:
+            self._errors.warning(
+                "No document approval date detected",
                 KlassMethodLocation(self.MODULE, "_create_date"),
             )

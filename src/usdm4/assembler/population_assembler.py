@@ -92,7 +92,7 @@ class PopulationAssembler(BaseAssembler):
             cohort objects and the input cohorts are additionally exposed so
             ``StudyDesignAssembler`` can complete the cohort→arm wiring.
         """
-        try:
+        with self._catch("population", "execute"):
             population_criteria = self._ie(
                 data.inclusion_exclusion,
                 reuse=shared.shared_items if shared else None,
@@ -126,12 +126,6 @@ class PopulationAssembler(BaseAssembler):
             }
 
             self._population = self._builder.create(StudyDesignPopulation, params)
-        except Exception as e:
-            self._errors.exception(
-                "Failed during creation of population",
-                e,
-                KlassMethodLocation(self.MODULE, "execute"),
-            )
 
     @property
     def population(self) -> StudyDesignPopulation:
@@ -174,7 +168,9 @@ class PopulationAssembler(BaseAssembler):
     def _build_planned_sex(self, demographics: DemographicsInput) -> list[Code]:
         """Build the ``plannedSex`` list: both codes for ``"ALL"``, one for
         ``"MALE"`` / ``"FEMALE"``."""
-        return [self._encoder.sex(sex) for sex in self.PLANNED_SEX[demographics.sex]]
+        return self._created(
+            self._encoder.sex(sex) for sex in self.PLANNED_SEX[demographics.sex]
+        )
 
     def _build_planned_age(self, demographics: DemographicsInput) -> Range | None:
         """Build ``plannedAge`` (``Range``) from ``age_min`` / ``age_max``.
@@ -295,7 +291,7 @@ class PopulationAssembler(BaseAssembler):
         result: list[StudyCohort] = []
         for c in cohorts:
             name = c.name
-            try:
+            with self._catch(f"cohort '{name}'", "_build_cohorts"):
                 if not name:
                     self._errors.warning(
                         "Cohort is missing 'name'; skipping.",
@@ -329,12 +325,6 @@ class PopulationAssembler(BaseAssembler):
                 )
                 if cohort is not None:
                     result.append(cohort)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of cohort '{name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_cohorts"),
-                )
         return result
 
     def _build_characteristics(
@@ -342,25 +332,17 @@ class PopulationAssembler(BaseAssembler):
     ) -> list[Characteristic]:
         result: list[Characteristic] = []
         for idx, text in enumerate(texts):
-            try:
-                ch = self._builder.create(
-                    Characteristic,
-                    {
-                        "name": f"{self._label_to_name(cohort_name)}-CHAR-{idx + 1}",
-                        "label": f"{cohort_name} characteristic {idx + 1}",
-                        "description": "",
-                        "text": text,
-                    },
-                )
-                if ch is not None:
-                    result.append(ch)
-            except Exception as e:
-                self._errors.exception(
-                    "Failed during creation of characteristic for cohort "
-                    f"'{cohort_name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_characteristics"),
-                )
+            ch = self._builder.create(
+                Characteristic,
+                {
+                    "name": f"{self._label_to_name(cohort_name)}-CHAR-{idx + 1}",
+                    "label": f"{cohort_name} characteristic {idx + 1}",
+                    "description": "",
+                    "text": text,
+                },
+            )
+            if ch is not None:
+                result.append(ch)
         return result
 
     # ------------------------------------------------------------------
@@ -458,7 +440,7 @@ class PopulationAssembler(BaseAssembler):
         for index, entry in enumerate(criteria):
             item = CriterionInput(text=entry) if isinstance(entry, str) else entry
             eci_item = None
-            try:
+            with self._catch(f"criterion '{item.text}'", "_collection"):
                 category = self._builder.cdisc_code(code, decode)
                 custom_name = item.name.strip()
                 ec_name = (
@@ -477,24 +459,21 @@ class PopulationAssembler(BaseAssembler):
                     eci_item = reused
                 else:
                     eci_item = self._builder.create(EligibilityCriterionItem, params)
-                    self._eci_items.append(eci_item)
-                params = {
-                    "name": ec_name,
-                    "label": item.label or f"{label} criterion {index + 1} ",
-                    "description": item.description,
-                    "criterionItemId": eci_item.id,
-                    "category": category,
-                    "identifier": item.identifier or f"{index + 1}",
-                }
-                criterion = self._builder.create(EligibilityCriterion, params)
-                self._ec_items.append(criterion)
-                if criterion is not None:
-                    batch.append(criterion)
-            except Exception as e:
-                location = KlassMethodLocation(self.MODULE, "_collection")
-                self._errors.exception(
-                    f"Failed during creation of criterion '{item.text}'", e, location
-                )
+                    self._eci_items += self._created([eci_item])
+                # A criterion is nothing without its item, which has the text.
+                if eci_item is not None:
+                    params = {
+                        "name": ec_name,
+                        "label": item.label or f"{label} criterion {index + 1} ",
+                        "description": item.description,
+                        "criterionItemId": eci_item.id,
+                        "category": category,
+                        "identifier": item.identifier or f"{index + 1}",
+                    }
+                    criterion = self._builder.create(EligibilityCriterion, params)
+                    if criterion is not None:
+                        self._ec_items.append(criterion)
+                        batch.append(criterion)
             if items_out is not None:
                 items_out.append(eci_item)
         # Chain the category's criteria in input order; a single criterion

@@ -193,7 +193,7 @@ class TestArmInterventionWiring:
         # The arm's only intervention is missing → no synthetic element at all.
         assert assembler.study_design.elements == []
         assert (
-            "Arm 'Active Arm' references undeclared intervention 'Drug A'; "
+            "Arm 'Active Arm' references intervention 'Drug A', which was not built; "
             "skipping reference."
         ) in str(errors.to_dict(Errors.WARNING))
 
@@ -205,14 +205,7 @@ class TestArmInterventionWiring:
         # No arms → no wiring, and no crash.
         assert assembler.study_design.arms == []
 
-    def test_element_synthesis_exception_logged(
-        self, assembler, population_assembler, timeline_with_epoch, builder
-    ):
-        with create_fails(builder, StudyElement):
-            assembler.execute(_base_data(), population_assembler, timeline_with_epoch)
-        assert assembler.study_design.elements == []
-
-    def test_element_synthesis_none_return_handled(
+    def test_element_not_built_left_out(
         self, assembler, population_assembler, timeline_with_epoch, builder
     ):
         with create_fails(builder, StudyElement, raises=False):
@@ -284,19 +277,10 @@ class TestSynthesisedEpoch:
         assembler.execute(data, population_assembler, timeline_empty)
         assert assembler.study_design.epochs == []
 
-    def test_epoch_synthesis_exception_logged(
-        self, assembler, population_assembler, timeline_empty, builder, errors
-    ):
-        with create_fails(builder, StudyEpoch):
-            assembler.execute(_base_data(), population_assembler, timeline_empty)
-        design = assembler.study_design
-        assert design.epochs == []
-        assert design.studyCells == []
-        assert "synthesis of the treatment epoch" in str(errors.to_dict())
-
-    def test_epoch_synthesis_none_return_handled(
+    def test_epoch_not_built_no_cells(
         self, assembler, population_assembler, timeline_empty, builder
     ):
         with create_fails(builder, StudyEpoch, raises=False):
             assembler.execute(_base_data(), population_assembler, timeline_empty)
         assert assembler.study_design.epochs == []
+        assert assembler.study_design.studyCells == []

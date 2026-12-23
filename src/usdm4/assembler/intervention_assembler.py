@@ -43,7 +43,7 @@ class InterventionAssembler(BaseAssembler):
         """
         result: dict[str, StudyIntervention] = {}
         for item in items:
-            try:
+            with self._catch(f"intervention '{item.name}'", "execute"):
                 params = {
                     "administrations": self._build_administrations(
                         item, products_by_name, devices_by_name
@@ -57,12 +57,6 @@ class InterventionAssembler(BaseAssembler):
                 obj = self._builder.create(StudyIntervention, params)
                 if obj is not None:
                     result[item.name] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of intervention '{item.name}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
         return result
 
     def _build_administrations(
@@ -115,7 +109,9 @@ class InterventionAssembler(BaseAssembler):
         One with no name is named after its intervention, with ``suffix`` to
         tell several apart.
         """
-        try:
+        with self._catch(
+            f"administration for '{item.name}'", "_build_one_administration"
+        ):
             input_name = admin.name.strip()
             name = (
                 self._label_to_name(input_name)
@@ -140,13 +136,7 @@ class InterventionAssembler(BaseAssembler):
                 "medicalDeviceId": device_id,
             }
             return self._builder.create(Administration, params)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of administration for '{item.name}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_build_one_administration"),
-            )
-            return None
+        return None
 
     def _dose(self, admin: AdministrationInput) -> tuple[Quantity | None, str]:
         """The dose, and the administration's description.
@@ -192,14 +182,15 @@ class InterventionAssembler(BaseAssembler):
         by_name: dict[str, AdministrableProduct] | dict[str, MedicalDevice],
         intervention_name: str,
     ) -> AdministrableProduct | MedicalDevice | None:
-        """The product or device of that name; one not declared is warned."""
+        """The product or device of that name; one that was not built is
+        warned."""
         if not name:
             return None
         found = by_name.get(name)
         if found is None:
             self._errors.warning(
                 f"Administration for '{intervention_name}' references "
-                f"undeclared {kind} '{name}'; skipping reference.",
+                f"{kind} '{name}', which was not built; skipping reference.",
                 KlassMethodLocation(self.MODULE, "_named"),
             )
         return found

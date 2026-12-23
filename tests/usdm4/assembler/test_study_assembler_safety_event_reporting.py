@@ -4,6 +4,7 @@ import os
 import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api import extensions_d4k as d4k
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.study_version import StudyVersion
@@ -129,13 +130,26 @@ class TestEventType:
 
 
 class TestFailure:
-    def test_exception(self, assembler, monkeypatch):
+    ROWS = ({"event_type": "Misuse"}, {"event_type": "Adverse Event"})
+
+    def test_failed_row_left_out(self, assembler, monkeypatch):
+        decode = assembler._encoder.safety_event_type
+
         def fail(text):
-            raise ValueError("no")
+            if text == "Misuse":
+                raise ValueError("no")
+            return decode(text)
 
         monkeypatch.setattr(assembler._encoder, "safety_event_type", fail)
-        assert extensions(assembler, {"event_type": "Other"}) == []
-        assert "safety event reporting" in str(assembler._errors.dump(0))
+        (row,) = rows(assembler, *self.ROWS)
+        assert row["event_type"].code == "C41331"
+        assert "creation of safety event reporting row 1" in str(
+            assembler._errors.dump(0)
+        )
+
+    def test_row_not_built(self, assembler):
+        with create_fails(assembler._builder, ExtensionClass, raises=False):
+            assert extensions(assembler, *self.ROWS) == []
 
 
 class TestAccessor:

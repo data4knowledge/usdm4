@@ -180,7 +180,7 @@ class Assembler:
             )
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception("Failed during assembler", e, location)
+            self._errors.exception("Failed during assembly of the study", e, location)
 
     def _execute_amendments(
         self, amendments: AmendmentsInput | None, cohorts: list[StudyCohort]
@@ -251,15 +251,14 @@ class Assembler:
         return self._study_assembler.study
 
     def wrapper(self, name: str, version: str) -> Wrapper | None:
-        try:
-            params = {
+        """The study in its USDM file wrapper, or ``None`` when it cannot be
+        built, because there is no study for example; the builder logs why."""
+        return self._builder.create(
+            Wrapper,
+            {
                 "study": self._study_assembler.study,
                 "usdmVersion": usdm_version,
                 "systemVersion": version,
                 "systemName": name,
-            }
-            return self._builder.create(Wrapper, params)
-        except Exception as e:
-            location = KlassMethodLocation(self.MODULE, "execute")
-            self._errors.exception("Failed during assembler", e, location)
-            return None
+            },
+        )
