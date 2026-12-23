@@ -1,8 +1,14 @@
-from typing import Union
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.schema.population_schema import (
+    CohortInput,
+    CriterionInput,
+    DemographicsInput,
+    InclusionExclusion,
+    PopulationInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.population_definition import StudyDesignPopulation, StudyCohort
 from usdm4.api.eligibility_criterion import (
@@ -11,15 +17,13 @@ from usdm4.api.eligibility_criterion import (
 )
 from usdm4.api.quantity_range import Quantity, Range
 from usdm4.api.characteristic import Characteristic
+from usdm4.api.code import Code
 
 
 class PopulationAssembler(BaseAssembler):
     """
-    Assembler responsible for processing population-related data and creating StudyDesignPopulation objects.
-
-    This assembler handles the creation of study population definitions, including population criteria,
-    cohort definitions, and subject enrollment information. It processes population data from the
-    input structure and creates the appropriate USDM population objects.
+    Builds the ``StudyDesignPopulation``, its cohorts and the eligibility
+    criteria from a validated ``PopulationInput``.
     """
 
     MODULE = "usdm4.assembler.population_assembler.PopulationAssembler"
@@ -27,6 +31,12 @@ class PopulationAssembler(BaseAssembler):
     # model requires both). Interim until the model allows an open Range.
     AGE_MIN_DEFAULT = 0
     AGE_MAX_DEFAULT = 200
+    # ``plannedSex`` entries for each ``DemographicsInput.sex`` value.
+    PLANNED_SEX = {
+        "ALL": ("FEMALE", "MALE"),
+        "MALE": ("MALE",),
+        "FEMALE": ("FEMALE",),
+    }
 
     def __init__(self, builder: Builder, errors: Errors):
         """
@@ -45,7 +55,7 @@ class PopulationAssembler(BaseAssembler):
         self._cohorts: list[StudyCohort] = []
         self._ec_items: list[EligibilityCriterion] = []
         self._eci_items: list[EligibilityCriterionItem] = []
-        self._raw_cohorts: list[dict] = []
+        self._raw_cohorts: list[CohortInput] = []
         # The items built for the population-level criteria, per category
         # ("INC" / "EXC") in input order, so another design's population can
         # share them (GitHub 108).
@@ -53,82 +63,63 @@ class PopulationAssembler(BaseAssembler):
 
     def execute(
         self,
-        data: dict,
+        data: PopulationInput,
         shared: "PopulationAssembler | None" = None,
-        design_criteria: dict | None = None,
+        design_criteria: InclusionExclusion | None = None,
         design_prefix: str = "",
     ) -> None:
         """
         Processes population data and creates a StudyDesignPopulation object.
 
         Args:
-            data (dict): A dictionary containing population definition data.
-                        See ``PopulationInput`` (``usdm4.assembler.schema``) for
-                        the full structure. The assembler now consumes:
-
-                        - "label": required display name (used for internal name)
-                        - "inclusion_exclusion": dict with "inclusion" / "exclusion"
-                        - "demographics": dict with age_min/age_max/age_unit/sex/
-                          healthy_volunteers
-                        - "cohorts": list[dict] with per-cohort characteristics /
-                          planned_enrollment / arm_names
-                        - "planned_enrollment": overall study enrollment count
-
+            data (PopulationInput): The validated population.
             shared (PopulationAssembler | None): For a study with several
                 designs (GitHub 108), another design's population assembler
                 whose population-level criteria this one shares: the
                 criteria here reference that assembler's criterion items
                 instead of building new ones, so the text is held once at
                 StudyVersion level. ``None`` builds the items.
-            design_criteria (dict | None): Criteria for this design only,
-                an ``inclusion_exclusion``-shaped dict, added after the
-                shared ones in each category's chain.
+            design_criteria (InclusionExclusion | None): Criteria for this
+                design only, added after the shared ones in each category's
+                chain.
             design_prefix (str): Prefix for the names of the design-only
                 criteria, so they cannot collide with the shared ones.
 
         Returns:
             None: The created population is stored in ``self._population``;
-            cohort objects and the raw input cohort list are additionally
-            exposed so ``StudyDesignAssembler`` can complete the cohort→arm
-            wiring.
+            cohort objects and the input cohorts are additionally exposed so
+            ``StudyDesignAssembler`` can complete the cohort→arm wiring.
         """
         try:
-            if not data:
-                self._errors.info(
-                    "No population to build, no data",
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-                return
-
             population_criteria = self._ie(
-                data["inclusion_exclusion"],
+                data.inclusion_exclusion,
                 reuse=shared.shared_items if shared else None,
                 record=True,
                 extra=design_criteria,
                 extra_prefix=design_prefix,
             )
 
-            demographics = data.get("demographics") or {}
-            includes_healthy = bool(demographics.get("healthy_volunteers", True))
+            demographics = data.demographics
+            includes_healthy = demographics.healthy_volunteers
             planned_sex = self._build_planned_sex(demographics)
             planned_age = self._build_planned_age(demographics)
-            planned_enrollment_qty = self._build_planned_enrollment(data)
+            planned_enrollment = self._build_planned_enrollment(data)
 
-            # Cohorts — persist raw input so cohort→arm wiring (which needs
+            # Cohorts — keep the input so cohort→arm wiring (which needs
             # ``arm_names``, a field that does not survive onto the API
             # StudyCohort) can happen later in StudyDesignAssembler.
-            self._raw_cohorts = list(data.get("cohorts") or [])
-            self._cohorts = self._build_cohorts(self._raw_cohorts, includes_healthy)
+            self._raw_cohorts = data.cohorts
+            self._cohorts = self._build_cohorts(data.cohorts, includes_healthy)
 
             params = {
-                "name": data["label"].upper().replace(" ", "-"),
-                "label": data["label"],
+                "name": self._label_to_name(data.label),
+                "label": data.label,
                 "description": "The study population, currently blank",
                 "includesHealthySubjects": includes_healthy,
                 "criterionIds": [x.id for x in population_criteria],
                 "plannedSex": planned_sex,
                 "plannedAge": planned_age,
-                "plannedEnrollmentNumber": planned_enrollment_qty,
+                "plannedEnrollmentNumber": planned_enrollment,
                 "cohorts": self._cohorts,
             }
 
@@ -165,8 +156,8 @@ class PopulationAssembler(BaseAssembler):
         return self._cohorts
 
     @property
-    def raw_cohorts(self) -> list[dict]:
-        """Raw input cohort dicts (preserving ``arm_names``).
+    def raw_cohorts(self) -> list[CohortInput]:
+        """The input cohorts (preserving ``arm_names``).
 
         ``StudyCohort`` has no back-reference to arms, so cohort→arm wiring
         has to read the original input. ``StudyDesignAssembler`` consumes
@@ -178,24 +169,12 @@ class PopulationAssembler(BaseAssembler):
     # Demographics → population fields
     # ------------------------------------------------------------------
 
-    def _build_planned_sex(self, demographics: dict):
-        """Build the ``plannedSex`` list from a ``sex`` label.
+    def _build_planned_sex(self, demographics: DemographicsInput) -> list[Code]:
+        """Build the ``plannedSex`` list: both codes for ``"ALL"``, one for
+        ``"MALE"`` / ``"FEMALE"``."""
+        return [self._encoder.sex(sex) for sex in self.PLANNED_SEX[demographics.sex]]
 
-        ``"ALL"`` yields both codes, ``"MALE"`` / ``"FEMALE"`` yield a single
-        entry each. Missing / unknown values default to the ALL pair, which
-        is the least surprising behaviour for an unspecified trial.
-        """
-        sex = str(demographics.get("sex", "ALL")).upper()
-        if sex == "ALL":
-            return [self._encoder.sex("FEMALE"), self._encoder.sex("MALE")]
-        if sex == "MALE":
-            return [self._encoder.sex("MALE")]
-        if sex == "FEMALE":
-            return [self._encoder.sex("FEMALE")]
-        # Fall through — the encoder will log a warning for unknown values.
-        return [self._encoder.sex(sex)]
-
-    def _build_planned_age(self, demographics: dict) -> Union[Range, None]:
+    def _build_planned_age(self, demographics: DemographicsInput) -> Range | None:
         """Build ``plannedAge`` (``Range``) from ``age_min`` / ``age_max``.
 
         Returns ``None`` when neither bound is supplied. The model requires
@@ -205,38 +184,19 @@ class PopulationAssembler(BaseAssembler):
         supplied bound across (the old behaviour) turned "18 or over" into
         "exactly 18". Interim until the model allows an open-ended Range.
         """
-        age_min = demographics.get("age_min")
-        age_max = demographics.get("age_max")
+        age_min, age_max = demographics.age_min, demographics.age_max
         if age_min is None and age_max is None:
             return None
-
-        # Range requires both minValue and maxValue; fill a missing bound
-        # with an open-ended default (in years) and log the compromise.
-        unit = demographics.get("age_unit", "Years")
-        min_unit = unit if age_min is not None else "Years"
-        max_unit = unit if age_max is not None else "Years"
-        effective_min = age_min if age_min is not None else self.AGE_MIN_DEFAULT
-        effective_max = age_max if age_max is not None else self.AGE_MAX_DEFAULT
         if age_min is None or age_max is None:
+            default = self.AGE_MIN_DEFAULT if age_min is None else self.AGE_MAX_DEFAULT
             self._errors.warning(
-                f"Planned age range partially supplied (min={age_min}, max={age_max}); "
-                f"missing bound set to {self.AGE_MIN_DEFAULT if age_min is None else self.AGE_MAX_DEFAULT} years.",
+                f"Planned age range partially supplied (min={age_min}, "
+                f"max={age_max}); missing bound set to {default} years.",
                 KlassMethodLocation(self.MODULE, "_build_planned_age"),
             )
-
-        # Build separate unit Code+AliasCode pairs for min and max. Sharing
-        # one AliasCode (and its standardCode) between min and max
-        # Quantities produces the same ``id`` at both paths, which
-        # DDF00083 / CORE-001015 flag as a uniqueness violation.
-        min_unit_alias = self._builder.alias_code(self._encoder.age_unit(min_unit))
-        max_unit_alias = self._builder.alias_code(self._encoder.age_unit(max_unit))
-
-        min_qty = self._builder.create(
-            Quantity, {"value": float(effective_min), "unit": min_unit_alias}
-        )
-        max_qty = self._builder.create(
-            Quantity, {"value": float(effective_max), "unit": max_unit_alias}
-        )
+        unit = demographics.age_unit
+        min_qty = self._age_quantity(age_min, unit, self.AGE_MIN_DEFAULT)
+        max_qty = self._age_quantity(age_max, unit, self.AGE_MAX_DEFAULT)
         if min_qty is None or max_qty is None:
             return None
         return self._builder.create(
@@ -248,89 +208,83 @@ class PopulationAssembler(BaseAssembler):
             },
         )
 
-    def _build_planned_enrollment(self, data: dict) -> Union[Quantity, None]:
+    def _age_quantity(
+        self, value: float | None, unit: str, default: int
+    ) -> Quantity | None:
+        """One age bound; a missing one is ``default``, in years.
+
+        Each bound gets its own unit Code + AliasCode. Sharing one between
+        min and max produces the same ``id`` at both paths, which DDF00083 /
+        CORE-001015 flag as a uniqueness violation.
+        """
+        if value is None:
+            value, unit = default, "Years"
+        unit_alias = self._builder.alias_code(self._encoder.age_unit(unit))
+        return self._builder.create(
+            Quantity, {"value": float(value), "unit": unit_alias}
+        )
+
+    def _build_planned_enrollment(self, data: PopulationInput) -> Quantity | None:
         """Build the overall ``plannedEnrollmentNumber`` ``Quantity``.
 
         Explicit ``planned_enrollment`` wins; otherwise sum the per-cohort
         planned enrollment values. ``None`` is returned if neither source
-        has a usable number so the field degrades rather than emitting a
-        bogus zero.
+        has a number so the field degrades rather than emitting a bogus
+        zero.
         """
-        explicit = data.get("planned_enrollment")
-        if explicit is None and data.get("cohorts"):
-            total = 0
-            seen = False
-            for cohort in data["cohorts"]:
-                pe = (
-                    cohort.get("planned_enrollment")
-                    if isinstance(cohort, dict)
-                    else None
-                )
-                if pe is not None:
-                    seen = True
-                    try:
-                        total += int(pe)
-                    except (TypeError, ValueError):
-                        self._errors.warning(
-                            f"Cohort '{cohort.get('name', '?')}' has non-numeric "
-                            f"planned_enrollment '{pe}'; skipping in total.",
-                            KlassMethodLocation(
-                                self.MODULE, "_build_planned_enrollment"
-                            ),
-                        )
-            explicit = total if seen else None
-        if explicit is None:
+        total = data.planned_enrollment
+        if total is None:
+            planned = [
+                cohort.planned_enrollment
+                for cohort in data.cohorts
+                if cohort.planned_enrollment is not None
+            ]
+            total = sum(planned) if planned else None
+        return self._enrollment_quantity(total)
+
+    def _enrollment_quantity(self, value: int | None) -> Quantity | None:
+        if value is None:
             return None
-        try:
-            value = float(explicit)
-        except (TypeError, ValueError):
-            self._errors.warning(
-                f"Planned enrollment '{explicit}' not numeric; dropping.",
-                KlassMethodLocation(self.MODULE, "_build_planned_enrollment"),
-            )
-            return None
-        return self._builder.create(Quantity, {"value": value, "unit": None})
+        return self._builder.create(Quantity, {"value": float(value), "unit": None})
 
     # ------------------------------------------------------------------
     # Cohorts
     # ------------------------------------------------------------------
 
     def _build_cohorts(
-        self, raw_cohorts: list, parent_includes_healthy: bool
+        self, cohorts: list[CohortInput], parent_includes_healthy: bool
     ) -> list[StudyCohort]:
         result: list[StudyCohort] = []
-        for c in raw_cohorts:
-            if not isinstance(c, dict):
-                continue
+        for c in cohorts:
+            name = c.name
             try:
-                name = c.get("name")
                 if not name:
                     self._errors.warning(
                         "Cohort is missing 'name'; skipping.",
                         KlassMethodLocation(self.MODULE, "_build_cohorts"),
                     )
                     continue
-                characteristics = self._build_characteristics(
-                    name, c.get("characteristics", [])
-                )
+                characteristics = self._build_characteristics(name, c.characteristics)
                 # Cohort-level criteria (M11 maps criteria to population OR
                 # cohort level). Names are prefixed with the cohort name;
                 # the objects join the design-wide registry, the ids attach
                 # here only.
                 cohort_criteria: list[EligibilityCriterion] = []
-                if c.get("inclusion_exclusion"):
+                if c.inclusion_exclusion is not None:
                     cohort_criteria = self._ie(
-                        c["inclusion_exclusion"],
+                        c.inclusion_exclusion,
                         prefix=f"{self._label_to_name(name)}-",
                     )
                 cohort = self._builder.create(
                     StudyCohort,
                     {
                         "name": self._label_to_name(name),
-                        "label": c.get("label") or name,
-                        "description": c.get("description") or "",
+                        "label": c.label or name,
+                        "description": c.description,
                         "includesHealthySubjects": parent_includes_healthy,
-                        "plannedEnrollmentNumber": self._cohort_enrollment(c),
+                        "plannedEnrollmentNumber": self._enrollment_quantity(
+                            c.planned_enrollment
+                        ),
                         "characteristics": characteristics,
                         "criterionIds": [x.id for x in cohort_criteria],
                     },
@@ -339,14 +293,14 @@ class PopulationAssembler(BaseAssembler):
                     result.append(cohort)
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of cohort '{c.get('name', '?')}'",
+                    f"Failed during creation of cohort '{name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_cohorts"),
                 )
         return result
 
     def _build_characteristics(
-        self, cohort_name: str, texts: list
+        self, cohort_name: str, texts: list[str]
     ) -> list[Characteristic]:
         result: list[Characteristic] = []
         for idx, text in enumerate(texts):
@@ -357,36 +311,22 @@ class PopulationAssembler(BaseAssembler):
                         "name": f"{self._label_to_name(cohort_name)}-CHAR-{idx + 1}",
                         "label": f"{cohort_name} characteristic {idx + 1}",
                         "description": "",
-                        "text": str(text) if text is not None else "",
+                        "text": text,
                     },
                 )
                 if ch is not None:
                     result.append(ch)
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of characteristic for cohort '{cohort_name}'",
+                    "Failed during creation of characteristic for cohort "
+                    f"'{cohort_name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_characteristics"),
                 )
         return result
 
-    def _cohort_enrollment(self, c: dict) -> Union[Quantity, None]:
-        pe = c.get("planned_enrollment")
-        if pe is None:
-            return None
-        try:
-            value = float(pe)
-        except (TypeError, ValueError):
-            self._errors.warning(
-                f"Cohort '{c.get('name', '?')}' has non-numeric "
-                f"planned_enrollment '{pe}'; dropping.",
-                KlassMethodLocation(self.MODULE, "_cohort_enrollment"),
-            )
-            return None
-        return self._builder.create(Quantity, {"value": value, "unit": None})
-
     # ------------------------------------------------------------------
-    # Inclusion / Exclusion (unchanged logic)
+    # Inclusion / Exclusion
     # ------------------------------------------------------------------
 
     CATEGORIES = (
@@ -396,11 +336,11 @@ class PopulationAssembler(BaseAssembler):
 
     def _ie(
         self,
-        criteria: dict,
+        criteria: InclusionExclusion,
         prefix: str = "",
-        reuse: dict | None = None,
+        reuse: dict[str, list[EligibilityCriterionItem | None]] | None = None,
         record: bool = False,
-        extra: dict | None = None,
+        extra: InclusionExclusion | None = None,
         extra_prefix: str = "",
     ) -> list[EligibilityCriterion]:
         """Build both criteria categories; return the created criteria.
@@ -423,7 +363,7 @@ class PopulationAssembler(BaseAssembler):
         for key, code, decode, tag, label in self.CATEGORIES:
             items: list[EligibilityCriterionItem | None] = []
             batch = self._collection(
-                criteria[key],
+                getattr(criteria, key),
                 code,
                 decode,
                 f"{prefix}{tag}",
@@ -436,7 +376,7 @@ class PopulationAssembler(BaseAssembler):
                 self._shared_items[tag] = items
             if extra is not None:
                 batch += self._collection(
-                    extra.get(key) or [],
+                    getattr(extra, key),
                     code,
                     decode,
                     f"{extra_prefix}{tag}",
@@ -449,20 +389,20 @@ class PopulationAssembler(BaseAssembler):
 
     def _collection(
         self,
-        criteria: list[str | dict],
+        criteria: list[CriterionInput | str],
         code: str,
         decode: str,
         prefix: str,
         label: str,
         reuse: list[EligibilityCriterionItem | None] | None = None,
-        items_out: list | None = None,
+        items_out: list[EligibilityCriterionItem | None] | None = None,
         link: bool = True,
     ) -> list[EligibilityCriterion]:
         """Build criterion + item pairs from plain-string or structured input.
 
         Each entry is either the criterion text (legacy form — names,
         labels and identifiers are generated exactly as before) or a
-        ``CriterionInput``-shaped dict whose ``identifier`` / ``name`` /
+        ``CriterionInput`` whose ``identifier`` / ``name`` /
         ``label`` / ``description`` override the generated defaults.
         Source identifiers are honoured verbatim — M11 numbering gaps
         (deleted criteria are not reused) must survive assembly.
@@ -478,12 +418,11 @@ class PopulationAssembler(BaseAssembler):
         """
         batch: list[EligibilityCriterion] = []
         for index, entry in enumerate(criteria):
-            item = {"text": entry} if isinstance(entry, str) else entry
-            text = item.get("text") or ""
+            item = CriterionInput(text=entry) if isinstance(entry, str) else entry
             eci_item = None
             try:
                 category = self._builder.cdisc_code(code, decode)
-                custom_name = (item.get("name") or "").strip()
+                custom_name = item.name.strip()
                 ec_name = (
                     self._label_to_name(custom_name)
                     if custom_name
@@ -491,9 +430,9 @@ class PopulationAssembler(BaseAssembler):
                 )
                 params = {
                     "name": f"{ec_name}-I" if custom_name else f"{prefix}-I{index + 1}",
-                    "label": item.get("label") or f"{label} item {index + 1} ",
-                    "description": item.get("description") or "",
-                    "text": text,
+                    "label": item.label or f"{label} item {index + 1} ",
+                    "description": item.description,
+                    "text": item.text,
                 }
                 reused = reuse[index] if reuse and index < len(reuse) else None
                 if reused is not None:
@@ -503,11 +442,11 @@ class PopulationAssembler(BaseAssembler):
                     self._eci_items.append(eci_item)
                 params = {
                     "name": ec_name,
-                    "label": item.get("label") or f"{label} criterion {index + 1} ",
-                    "description": item.get("description") or "",
+                    "label": item.label or f"{label} criterion {index + 1} ",
+                    "description": item.description,
                     "criterionItemId": eci_item.id,
                     "category": category,
-                    "identifier": item.get("identifier") or f"{index + 1}",
+                    "identifier": item.identifier or f"{index + 1}",
                 }
                 criterion = self._builder.create(EligibilityCriterion, params)
                 self._ec_items.append(criterion)
@@ -516,7 +455,7 @@ class PopulationAssembler(BaseAssembler):
             except Exception as e:
                 location = KlassMethodLocation(self.MODULE, "_collection")
                 self._errors.exception(
-                    f"Failed during creation of criterion '{text}", e, location
+                    f"Failed during creation of criterion '{item.text}'", e, location
                 )
             if items_out is not None:
                 items_out.append(eci_item)

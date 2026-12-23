@@ -3,6 +3,10 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.population_schema import (
+    InclusionExclusion,
+    PopulationInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.population_definition import StudyDesignPopulation
 from usdm4.api.eligibility_criterion import (
@@ -79,7 +83,7 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         # Check that population was created
         assert population_assembler.population is not None
@@ -95,7 +99,7 @@ class TestPopulationAssembler:
             population_assembler.population.description
             == "The study population, currently blank"
         )
-        assert population_assembler.population.includesHealthySubjects is True
+        assert population_assembler.population.includesHealthySubjects is False
 
         # Check that criteria were created
         assert len(population_assembler._ec_items) == 4  # 2 inclusion + 2 exclusion
@@ -108,7 +112,7 @@ class TestPopulationAssembler:
             "inclusion_exclusion": {"inclusion": [], "exclusion": []},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population is not None
         assert population_assembler.population.name == "EMPTY-CRITERIA-POPULATION"
@@ -123,7 +127,7 @@ class TestPopulationAssembler:
             "inclusion_exclusion": {"inclusion": ["Adult"], "exclusion": []},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population.name == "POPULATION"
         assert population_assembler.population.label == "Population"
@@ -138,88 +142,23 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population.name == "PHASE-II/III-STUDY-POPULATION"
         assert population_assembler.population.label == "Phase II/III Study Population"
 
-    def test_execute_invalid_data_missing_label(self, population_assembler, errors):
-        """Test execute method with missing label field."""
-        data = {"inclusion_exclusion": {"inclusion": ["Age >= 18"], "exclusion": []}}
+    def test_execute_without_label(self, population_assembler, builder):
+        """The population name comes from the label, so none is built."""
+        errors_before = builder.errors.error_count()
 
-        population_assembler.execute(data)
+        population_assembler.execute(
+            PopulationInput(inclusion_exclusion={"inclusion": ["Age >= 18"]})
+        )
 
-        # Should have logged an error
-        assert errors.error_count() > 0
+        assert builder.errors.error_count() > errors_before
         assert population_assembler.population is None
 
-    def test_execute_invalid_data_missing_inclusion_exclusion(
-        self, population_assembler, errors
-    ):
-        """Test execute method with missing inclusion_exclusion field."""
-        data = {"label": "Test Population"}
-
-        population_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > 0
-        assert population_assembler.population is None
-
-    def test_execute_invalid_data_malformed_inclusion_exclusion(
-        self, population_assembler, errors
-    ):
-        """Test execute method with malformed inclusion_exclusion structure."""
-        data = {
-            "label": "Test Population",
-            "inclusion_exclusion": {"inclusion": "not a list", "exclusion": []},
-        }
-
-        population_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > 0
-
-    def test_execute_invalid_data_missing_inclusion(self, population_assembler, errors):
-        """Test execute method with missing inclusion field."""
-        data = {
-            "label": "Test Population",
-            "inclusion_exclusion": {"exclusion": ["Pregnancy"]},
-        }
-
-        population_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > 0
-
-    def test_execute_invalid_data_missing_exclusion(self, population_assembler, errors):
-        """Test execute method with missing exclusion field."""
-        data = {
-            "label": "Test Population",
-            "inclusion_exclusion": {"inclusion": ["Age >= 18"]},
-        }
-
-        population_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > 0
-
-    def test_execute_invalid_data_none_values(self, population_assembler, errors):
-        """Test execute method with None values in criteria."""
-        data = {
-            "label": "Test Population",
-            "inclusion_exclusion": {
-                "inclusion": [None, "Valid criterion"],
-                "exclusion": ["Valid exclusion", None],
-            },
-        }
-
-        population_assembler.execute(data)
-
-        # Should handle None values gracefully or log errors
-        # The exact behavior depends on implementation
-        assert errors.error_count() >= 0  # May or may not generate errors
-
-    def test_execute_invalid_data_empty_strings(self, population_assembler):
+    def test_execute_empty_strings(self, population_assembler):
         """Test execute method with empty string criteria."""
         data = {
             "label": "Test Population",
@@ -229,30 +168,12 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         # Should create population and criteria, including empty strings
         assert population_assembler.population is not None
         assert len(population_assembler._ec_items) == 4
         assert len(population_assembler._eci_items) == 4
-
-    def test_execute_invalid_data_non_string_criteria(
-        self, population_assembler, errors
-    ):
-        """Test execute method with non-string criteria values."""
-        data = {
-            "label": "Test Population",
-            "inclusion_exclusion": {
-                "inclusion": [123, {"invalid": "criterion"}],
-                "exclusion": [True, ["nested", "list"]],
-            },
-        }
-
-        population_assembler.execute(data)
-
-        # Should handle non-string values or log errors
-        # The exact behavior depends on implementation
-        assert errors.error_count() >= 0
 
     def test_population_property(self, population_assembler):
         """Test population property getter."""
@@ -264,7 +185,7 @@ class TestPopulationAssembler:
             "label": "Test Population",
             "inclusion_exclusion": {"inclusion": ["Age >= 18"], "exclusion": []},
         }
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         population = population_assembler.population
         assert population is not None
@@ -283,7 +204,7 @@ class TestPopulationAssembler:
                 "exclusion": ["Pregnancy"],
             },
         }
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         criteria_items = population_assembler.criteria_items
         assert len(criteria_items) == 3
@@ -294,7 +215,7 @@ class TestPopulationAssembler:
         """Test _ie method with inclusion criteria only."""
         criteria = {"inclusion": ["Age >= 18", "Signed consent"], "exclusion": []}
 
-        population_assembler._ie(criteria)
+        population_assembler._ie(InclusionExclusion(**criteria))
 
         assert len(population_assembler._ec_items) == 2
         assert len(population_assembler._eci_items) == 2
@@ -308,7 +229,7 @@ class TestPopulationAssembler:
         """Test _ie method with exclusion criteria only."""
         criteria = {"inclusion": [], "exclusion": ["Pregnancy", "Severe illness"]}
 
-        population_assembler._ie(criteria)
+        population_assembler._ie(InclusionExclusion(**criteria))
 
         assert len(population_assembler._ec_items) == 2
         assert len(population_assembler._eci_items) == 2
@@ -325,7 +246,7 @@ class TestPopulationAssembler:
             "exclusion": ["Pregnancy", "Severe illness"],
         }
 
-        population_assembler._ie(criteria)
+        population_assembler._ie(InclusionExclusion(**criteria))
 
         assert len(population_assembler._ec_items) == 3
         assert len(population_assembler._eci_items) == 3
@@ -395,7 +316,7 @@ class TestPopulationAssembler:
             "label": "Population 1",
             "inclusion_exclusion": {"inclusion": ["Age >= 18"], "exclusion": []},
         }
-        population_assembler.execute(data1)
+        population_assembler.execute(PopulationInput.model_validate(data1))
 
         first_population = population_assembler.population
         first_criteria_count = len(population_assembler._ec_items)
@@ -408,7 +329,7 @@ class TestPopulationAssembler:
                 "exclusion": ["Pregnancy"],
             },
         }
-        population_assembler.execute(data2)
+        population_assembler.execute(PopulationInput.model_validate(data2))
 
         # Should have new population but accumulated criteria
         assert population_assembler.population != first_population
@@ -422,7 +343,7 @@ class TestPopulationAssembler:
             "inclusion_exclusion": {"inclusion": ["Test criterion"], "exclusion": []},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         # Verify actual Builder was used by checking created objects
         assert population_assembler.population is not None
@@ -431,21 +352,6 @@ class TestPopulationAssembler:
         assert isinstance(population_assembler._ec_items[0], EligibilityCriterion)
         assert len(population_assembler._eci_items) == 1
         assert isinstance(population_assembler._eci_items[0], EligibilityCriterionItem)
-
-    def test_errors_integration_no_mocking(self, population_assembler, errors):
-        """Test that Errors class is used without mocking for error handling."""
-        # Test with invalid data that should trigger error handling
-        data = {
-            "label": "Error Test Population"
-            # Missing inclusion_exclusion
-        }
-
-        initial_error_count = errors.error_count()
-        population_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > initial_error_count
-        assert population_assembler.population is None
 
     def test_inheritance_from_base_assembler(self, population_assembler):
         """Test that PopulationAssembler properly inherits from BaseAssembler."""
@@ -469,7 +375,7 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population is not None
         assert len(population_assembler._ec_items) == 150
@@ -485,7 +391,7 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population is not None
         assert len(population_assembler._ec_items) == 4
@@ -504,7 +410,7 @@ class TestPopulationAssembler:
             "inclusion_exclusion": {"inclusion": ["Test"], "exclusion": []},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         assert population_assembler.population is not None
         assert population_assembler.population.label == long_label
@@ -522,7 +428,7 @@ class TestPopulationAssembler:
             },
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         # Check that CDISC codes were properly created and assigned
         inclusion_criterion = None
@@ -579,7 +485,7 @@ class TestPopulationAssemblerWiring:
             ],
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         population = population_assembler.population
         assert population is not None
@@ -611,16 +517,15 @@ class TestPopulationAssemblerWiring:
             "demographics": {"sex": "FEMALE"},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         population = population_assembler.population
         assert population is not None
         assert len(population.plannedSex) == 1
         assert population.plannedSex[0].code == "C16576"  # Female
         assert population.plannedAge is None
-        # Default healthy_volunteers defaults to True in our assembler when
-        # the input dict doesn't carry it.
-        assert population.includesHealthySubjects is True
+        # healthy_volunteers is False unless the input says otherwise.
+        assert population.includesHealthySubjects is False
 
     def test_explicit_planned_enrollment_wins_over_cohort_sum(
         self, population_assembler
@@ -636,7 +541,7 @@ class TestPopulationAssemblerWiring:
             ],
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         population = population_assembler.population
         assert population.plannedEnrollmentNumber.value == 999.0
@@ -651,25 +556,26 @@ class TestPopulationAssemblerWiring:
             ],
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         raw = population_assembler.raw_cohorts
         assert len(raw) == 1
-        assert raw[0]["arm_names"] == ["A1", "A2"]
+        assert raw[0].arm_names == ["A1", "A2"]
 
     def test_legacy_payload_without_demographics(self, population_assembler):
-        """Pre-scope-C payloads (no demographics, no cohorts) keep the old
-        defaults: includesHealthySubjects=True, empty plannedSex/Age/cohorts."""
+        """No demographics and no cohorts: both sexes, no healthy subjects,
+        no age, enrollment or cohorts."""
         data = {
             "label": "Legacy Pop",
             "inclusion_exclusion": {"inclusion": [], "exclusion": []},
         }
 
-        population_assembler.execute(data)
+        population_assembler.execute(PopulationInput.model_validate(data))
 
         population = population_assembler.population
         assert population is not None
-        assert population.includesHealthySubjects is True
+        assert population.includesHealthySubjects is False
+        assert [s.decode for s in population.plannedSex] == ["Female", "Male"]
         assert population.plannedAge is None
         assert population.plannedEnrollmentNumber is None
         assert population.cohorts == []
@@ -684,13 +590,15 @@ class TestPopulationAssemblerWiring:
 class TestStructuredCriteria:
     def _execute(self, population_assembler, inclusion, exclusion=None):
         population_assembler.execute(
-            {
-                "label": "Pop",
-                "inclusion_exclusion": {
-                    "inclusion": inclusion,
-                    "exclusion": exclusion or [],
-                },
-            }
+            PopulationInput.model_validate(
+                {
+                    "label": "Pop",
+                    "inclusion_exclusion": {
+                        "inclusion": inclusion,
+                        "exclusion": exclusion or [],
+                    },
+                }
+            )
         )
         return population_assembler
 
@@ -761,13 +669,15 @@ class TestStructuredCriteria:
 class TestCriterionOrdering:
     def _execute(self, population_assembler, inclusion, exclusion):
         population_assembler.execute(
-            {
-                "label": "Pop",
-                "inclusion_exclusion": {
-                    "inclusion": inclusion,
-                    "exclusion": exclusion,
-                },
-            }
+            PopulationInput.model_validate(
+                {
+                    "label": "Pop",
+                    "inclusion_exclusion": {
+                        "inclusion": inclusion,
+                        "exclusion": exclusion,
+                    },
+                }
+            )
         )
         return population_assembler.criteria
 
@@ -818,14 +728,16 @@ class TestCriterionOrdering:
 class TestCohortCriteria:
     def _execute(self, population_assembler, cohorts):
         population_assembler.execute(
-            {
-                "label": "Main population",
-                "inclusion_exclusion": {
-                    "inclusion": ["Pop inc"],
-                    "exclusion": ["Pop exc"],
-                },
-                "cohorts": cohorts,
-            }
+            PopulationInput.model_validate(
+                {
+                    "label": "Main population",
+                    "inclusion_exclusion": {
+                        "inclusion": ["Pop inc"],
+                        "exclusion": ["Pop exc"],
+                    },
+                    "cohorts": cohorts,
+                }
+            )
         )
         return population_assembler
 

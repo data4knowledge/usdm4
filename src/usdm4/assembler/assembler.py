@@ -73,9 +73,10 @@ class Assembler:
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
         In both cases the input is validated against ``AssemblerInput``. The
-        document assembler takes its typed part of it; the others still take
-        the **fully-defaulted** dict (schema-injected defaults included), so
-        they can rely on every optional key being present (GitHub 124).
+        document and population assemblers take their typed part of it; the
+        others still take the **fully-defaulted** dict (schema-injected
+        defaults included), so they can rely on every optional key being
+        present (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
         ``amendments.impact.global`` aliased from ``global_``) are emitted
@@ -129,10 +130,10 @@ class Assembler:
                     self._amendments_assembler.execute(
                         data["amendments"], self._document_assembler
                     )
-                self._execute_designs(data)
+                self._execute_designs(validated, data)
             else:
                 # Process population data - defines subject populations and analysis sets
-                self._population_assembler.execute(data["population"])
+                self._population_assembler.execute(validated.population)
 
                 # Process amendments data — truthy check, not key presence:
                 # ``amendments`` is always present on the validated dict (Pydantic
@@ -186,7 +187,7 @@ class Assembler:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception("Failed during assembler", e, location)
 
-    def _execute_designs(self, data: dict) -> None:
+    def _execute_designs(self, validated: AssemblerInput, data: dict) -> None:
         """Build one study design per ``study_designs`` entry (GitHub 108),
         each with its own population, timeline, study design and objectives
         assemblers, run in the single-design order.
@@ -203,19 +204,23 @@ class Assembler:
         """
         cross_reference = self._builder.cross_reference
         shared = None
-        for index, design in enumerate(data["study_designs"]):
+        designs = zip(validated.study_designs, data["study_designs"])
+        for index, (typed, design) in enumerate(designs):
             assemblers = DesignAssemblers.create(self._builder, self._errors)
             self._designs.append(assemblers)
-            label = design["study_design"]["label"]
+            label = typed.study_design.label
             cross_reference.scope = f"DESIGN-{index + 1}"
             try:
-                population = dict(data["population"])
-                population["cohorts"] = design["cohorts"]
-                population["planned_enrollment"] = design["planned_enrollment"]
+                population = validated.population.model_copy(
+                    update={
+                        "cohorts": typed.cohorts,
+                        "planned_enrollment": typed.planned_enrollment,
+                    }
+                )
                 assemblers.population.execute(
                     population,
                     shared=shared,
-                    design_criteria=design["eligibility"],
+                    design_criteria=typed.eligibility,
                     design_prefix=f"{assemblers.population._label_to_name(label)}-",
                 )
                 if shared is None:

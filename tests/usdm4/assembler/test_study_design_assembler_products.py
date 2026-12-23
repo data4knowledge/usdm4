@@ -19,6 +19,7 @@ import pytest
 from simple_error_log.errors import Errors
 
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -44,9 +45,7 @@ def errors():
 def population_assembler(builder, errors):
     builder.clear()  # Root of the per-test fixture chain — reset cross-refs.
     pa = PopulationAssembler(builder, errors)
-    pa.execute(
-        {"label": "Pop", "inclusion_exclusion": {"inclusion": [], "exclusion": []}}
-    )
+    pa.execute(PopulationInput(label="Pop"))
     return pa
 
 

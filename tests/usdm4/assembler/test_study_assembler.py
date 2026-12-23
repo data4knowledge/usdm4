@@ -3,6 +3,7 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 from usdm4.api.extensions_d4k import OV_EXT_URL
+from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
@@ -104,7 +105,7 @@ def prepared_assemblers(
             "exclusion": ["Not pregnant", "No serious medical conditions"],
         },
     }
-    population_assembler.execute(population_data)
+    population_assembler.execute(PopulationInput.model_validate(population_data))
 
     # Verify population was created successfully
     if population_assembler.population is None:
@@ -1274,13 +1275,13 @@ class TestStudyAssemblerExtensions:
         )
 
         pa.execute(
-            {
-                "label": "Pop",
-                "inclusion_exclusion": {
+            PopulationInput(
+                label="Pop",
+                inclusion_exclusion={
                     "inclusion": ["Age >= 18"],
                     "exclusion": ["Pregnant"],
                 },
-            }
+            )
         )
         ta._timelines = []
         ta._epochs = []
@@ -1379,13 +1380,13 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
             }
         )
         pa.execute(
-            {
-                "label": "Pop",
-                "inclusion_exclusion": {
+            PopulationInput(
+                label="Pop",
+                inclusion_exclusion={
                     "inclusion": ["Age >= 18"],
                     "exclusion": ["Pregnant"],
                 },
-            }
+            )
         )
         ta._timelines = []
         ta._epochs = []

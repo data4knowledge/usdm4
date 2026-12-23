@@ -9,7 +9,7 @@ paths. These hit the lower-traffic warning branches:
 - execute() top-level exception handler
 - _build_administrations with dose/route/frequency + exception paths
 - _synthesise_cell_grid exception handler
-- _wire_cohorts_to_arms — raw cohort without name / cohort obj not found
+- _wire_cohorts_to_arms — input cohort that was not built
 """
 
 import os
@@ -21,6 +21,7 @@ from simple_error_log.errors import Errors
 
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -46,12 +47,7 @@ def errors():
 @pytest.fixture
 def population_assembler(builder, errors):
     pa = PopulationAssembler(builder, errors)
-    pa.execute(
-        {
-            "label": "Pop",
-            "inclusion_exclusion": {"inclusion": [], "exclusion": []},
-        }
-    )
+    pa.execute(PopulationInput(label="Pop"))
     return pa
 
 
@@ -212,14 +208,13 @@ def test_cohort_references_unknown_arm_logs_warning(
 ):
     pa = PopulationAssembler(builder, errors)
     pa.execute(
-        {
-            "label": "Pop",
-            "inclusion_exclusion": {"inclusion": [], "exclusion": []},
-            "cohorts": [
+        PopulationInput(
+            label="Pop",
+            cohorts=[
                 # Valid arm_name + one unknown
                 {"name": "CohortA", "arm_names": ["Active", "Phantom"]},
             ],
-        }
+        )
     )
 
     errors_before = errors.count()
@@ -389,25 +384,24 @@ def test_synthesise_cell_grid_exception_logged(
 
 
 # ---------------------------------------------------------------------------
-# _wire_cohorts_to_arms — raw cohort without name / unknown cohort
+# _wire_cohorts_to_arms — input cohort that was not built
 # ---------------------------------------------------------------------------
 
 
-def test_wire_cohorts_nameless_raw_is_skipped(builder, errors, timeline_with_epochs):
-    """A raw cohort entry with no 'name' key should be silently skipped
-    (line 461 early-continue)."""
+def test_wire_cohorts_without_a_built_cohort_is_skipped(
+    builder, errors, timeline_with_epochs
+):
+    """An input cohort no cohort was built for (an empty name) is skipped."""
     pa = PopulationAssembler(builder, errors)
     pa.execute(
-        {
-            "label": "Pop",
-            "inclusion_exclusion": {"inclusion": [], "exclusion": []},
-            "cohorts": [{"name": "Real", "arm_names": ["Active"]}],
-        }
+        PopulationInput(
+            label="Pop",
+            cohorts=[
+                {"name": "", "arm_names": ["Active"]},
+                {"name": "Real", "arm_names": ["Active"]},
+            ],
+        )
     )
-    # Slip a nameless entry in directly — PopulationAssembler doesn't
-    # surface this shape, but _wire_cohorts_to_arms is defensive against
-    # it and the defence needs exercising.
-    pa._raw_cohorts.append({"arm_names": ["Active"]})  # no 'name'
 
     sda = StudyDesignAssembler(builder, errors)
     sda.execute(
@@ -422,43 +416,9 @@ def test_wire_cohorts_nameless_raw_is_skipped(builder, errors, timeline_with_epo
     )
 
     study_design = sda.study_design
-    # Nameless raw is skipped; the named "Real" cohort still wires through.
+    # The nameless cohort is skipped; "Real" still wires through.
     assert study_design is not None
     assert len(study_design.arms[0].populationIds) == 1
-
-
-def test_wire_cohorts_unknown_cohort_object_is_skipped(
-    builder, errors, timeline_with_epochs
-):
-    """A raw cohort whose label doesn't match any assembled cohort object
-    should be silently skipped (line 466 `if cohort is None: continue`)."""
-    pa = PopulationAssembler(builder, errors)
-    pa.execute(
-        {
-            "label": "Pop",
-            "inclusion_exclusion": {"inclusion": [], "exclusion": []},
-            "cohorts": [{"name": "Real", "arm_names": ["Active"]}],
-        }
-    )
-    # Append a raw entry whose _label_to_name transformation won't match
-    # anything in pa.cohorts — simulates a PopulationAssembler that
-    # diverged from its raw input.
-    pa._raw_cohorts.append({"name": "Phantom", "arm_names": ["Active"]})
-
-    sda = StudyDesignAssembler(builder, errors)
-    sda.execute(
-        {
-            "label": "Phantom cohort",
-            "rationale": "r",
-            "trial_phase": "Phase II",
-            "arms": [{"name": "Active", "type": "Experimental"}],
-        },
-        pa,
-        timeline_with_epochs,
-    )
-
-    # Only the real cohort wires — phantom is silently dropped.
-    assert len(sda.study_design.arms[0].populationIds) == 1
 
 
 # ---------------------------------------------------------------------------

@@ -18,6 +18,7 @@ from simple_error_log.errors import Errors
 
 from usdm4.assembler.objectives_assembler import ObjectivesAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -46,11 +47,11 @@ def population_assembler(builder, errors):
     builder.clear()  # Root of the per-test fixture chain — reset cross-refs.
     pa = PopulationAssembler(builder, errors)
     pa.execute(
-        {
-            "label": "Main population",
-            "inclusion_exclusion": {"inclusion": ["Age >= 21"], "exclusion": []},
-            "cohorts": [{"name": "Cohort A", "label": "Cohort A Label"}],
-        }
+        PopulationInput(
+            label="Main population",
+            inclusion_exclusion={"inclusion": ["Age >= 21"]},
+            cohorts=[{"name": "Cohort A", "label": "Cohort A Label"}],
+        )
     )
     return pa
 

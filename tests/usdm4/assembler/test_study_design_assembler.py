@@ -6,6 +6,7 @@ from simple_error_log.errors import Errors
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 
@@ -48,7 +49,7 @@ def population_assembler(builder, errors):
             "exclusion": ["Pregnancy", "Severe medical condition"],
         },
     }
-    assembler.execute(population_data)
+    assembler.execute(PopulationInput.model_validate(population_data))
     return assembler
 
 
@@ -1013,11 +1014,9 @@ class TestStudyDesignAssemblerAdditionalCoverage:
         """Test execute with a population that has no criteria."""
         # Create a population assembler with minimal data
         minimal_population_assembler = PopulationAssembler(builder, errors)
-        minimal_population_data = {
-            "label": "Minimal Population",
-            "inclusion_exclusion": {"inclusion": [], "exclusion": []},
-        }
-        minimal_population_assembler.execute(minimal_population_data)
+        minimal_population_assembler.execute(
+            PopulationInput(label="Minimal Population")
+        )
 
         data = {
             "label": "Test Study",
@@ -1356,7 +1355,7 @@ class TestStudyDesignAssemblerModelProvenance:
                 {"name": "CohortA", "arm_names": ["Active"]},
             ],
         }
-        population_assembler.execute(population_data)
+        population_assembler.execute(PopulationInput.model_validate(population_data))
 
         data = {
             "label": "Cohort Wiring Study",

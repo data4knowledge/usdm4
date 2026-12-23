@@ -36,6 +36,21 @@ class TestPopulationInput:
         assert p.cohorts == []
         assert p.planned_enrollment is None
 
+    @pytest.mark.parametrize(
+        "data",
+        [
+            {"planned_enrollment": "not-a-number"},
+            {"cohorts": ["not a cohort"]},
+            {"cohorts": [None]},
+            {"cohorts": [{"label": "No name"}]},
+            {"cohorts": [{"name": "A", "planned_enrollment": "broken"}]},
+            {"cohorts": [{"name": "A", "characteristics": [None]}]},
+        ],
+    )
+    def test_rejects_wrong_values(self, data):
+        with pytest.raises(ValidationError):
+            PopulationInput.model_validate(data)
+
     def test_full_input_with_demographics_and_cohorts(self):
         data = {
             "label": "Adults 18-65",
@@ -165,6 +180,18 @@ class TestInclusionExclusionMixedForms:
         )
         assert ie.inclusion[0] == "Plain"
         assert isinstance(ie.inclusion[1], CriterionInput)
+
+
+    def test_missing_category_is_empty(self):
+        assert InclusionExclusion(inclusion=["Age >= 18"]).exclusion == []
+        assert InclusionExclusion(exclusion=["Pregnant"]).inclusion == []
+
+    @pytest.mark.parametrize(
+        "criteria", ["not a list", [None], [123], [True], [["nested"]], [{"a": "b"}]]
+    )
+    def test_rejects_wrong_criteria(self, criteria):
+        with pytest.raises(ValidationError):
+            InclusionExclusion(inclusion=criteria)
 
 
 class TestCohortInclusionExclusion:

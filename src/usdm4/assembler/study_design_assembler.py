@@ -1464,28 +1464,22 @@ class StudyDesignAssembler(BaseAssembler):
     ) -> None:
         """Append each cohort id onto the arms named in its ``arm_names``.
 
-        The PopulationAssembler preserves the raw input cohort list so the
-        arm mapping can be reconstructed here — the API-level ``StudyCohort``
-        does not carry a back-reference to arms, so wiring has to live at a
-        point with visibility into both sides of the cross-reference.
+        The PopulationAssembler keeps the input cohorts so the arm mapping
+        can be reconstructed here — the API-level ``StudyCohort`` does not
+        carry a back-reference to arms, so wiring has to live at a point with
+        visibility into both sides of the cross-reference.
         """
-        raw_cohorts = getattr(population_assembler, "raw_cohorts", None) or []
-        cohort_objs = {c.name: c for c in getattr(population_assembler, "cohorts", [])}
+        cohort_objs = {c.name: c for c in population_assembler.cohorts}
         arms_ci = {name.upper(): arm for name, arm in arms_by_name.items()}
-        for raw in raw_cohorts:
-            cohort_name = raw.get("name") if isinstance(raw, dict) else None
-            if not cohort_name:
-                continue
-            cohort_obj_name = self._label_to_name(cohort_name)
-            cohort = cohort_objs.get(cohort_obj_name)
+        for raw in population_assembler.raw_cohorts:
+            cohort = cohort_objs.get(self._label_to_name(raw.name))
             if cohort is None:
                 continue
-            arm_names = raw.get("arm_names", []) if isinstance(raw, dict) else []
-            for arm_name in arm_names:
+            for arm_name in raw.arm_names:
                 arm = arms_ci.get(arm_name.upper())
                 if arm is None:
                     self._errors.warning(
-                        f"Cohort '{cohort_name}' references unknown arm "
+                        f"Cohort '{raw.name}' references unknown arm "
                         f"'{arm_name}'; skipping reference.",
                         KlassMethodLocation(self.MODULE, "_wire_cohorts_to_arms"),
                     )

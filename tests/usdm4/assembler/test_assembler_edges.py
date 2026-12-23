@@ -22,6 +22,7 @@ from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.document_schema import DocumentInput, DocumentMetadata
+from usdm4.assembler.schema.population_schema import DemographicsInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.builder.builder import Builder
 
@@ -151,7 +152,8 @@ class TestIdentification:
 class TestPopulation:
     def test_male_only(self, builder, errors):
         builder.clear()
-        sex = PopulationAssembler(builder, errors)._build_planned_sex({"sex": "male"})
+        assembler = PopulationAssembler(builder, errors)
+        sex = assembler._build_planned_sex(DemographicsInput(sex="MALE"))
         assert [s.decode for s in sex] == ["Male"]
 
 
