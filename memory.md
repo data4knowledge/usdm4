@@ -288,3 +288,24 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Accepting a new term in an extensible codelist in silence, as CORE does: a code and name that are both wrong would pass unseen. Keeping the DDF-RA schema file for the four rules: it does not say which lists must not be empty.
 
 **Found, not this work.** None.
+
+## 2026-12-23 — GitHub 123: v3 to v4 conversion removed
+
+**Repos.** usdm4 (this entry), branch `123-remove-v3-to-v4-conversion`. The Python in the other repos of the github folder was searched: none calls the conversion.
+
+**What it was.** `USDM4.convert()` turned USDM v3 JSON into v4. It is no longer needed (Dave). N13 and N14 were both about it.
+
+**What changed.**
+- `src/usdm4/convert/`, `USDM4.convert()` — removed, with `tests/usdm4/convert/` and `tests/usdm4/test_files/convert/`.
+- `tests/usdm4/helpers/` — `rule_error.py` and the two YAML functions in `files.py` removed; only the convert tests used them.
+- `tests/usdm4/rules/test_rules_on_study_file.py` — a DDF00187 case with four XHTML errors in one text. Only the convert tests reached the rule's "and N more" line.
+- `src/usdm4/rules/results.py` — a docstring named the deleted baselines.
+- `README.md` — the expander example called `USDM4().expander()`, which does not exist; it now uses `Expander`.
+- `README.md`, `CLAUDE.md` — the build command deletes `build/` first. `build/lib` still held the convert package, and `python3 -m build --sdist --wheel` builds the wheel in the repo folder, so deleted modules could ship.
+- `docs/aims.md`, `docs/lessons_learned.md`, `docs/next_steps.md`, `docs/issues.md` — mentions removed, N13 and N14 closed.
+
+**Figures.** Dave's full pytest after the last change: no failures, coverage 100% (read from its coverage and cache files). The rule code and the assembler did not change, so the samples and udp_prism were not run.
+
+**Rejected.** Keeping the four convert tests that pinned the whole d4k output on converted files: every rule has its own cases on a real study file. Validating v3 files with CORE (`version="3-0"`) is separate and stays.
+
+**Found, not this work.** None.
