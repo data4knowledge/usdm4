@@ -254,22 +254,29 @@ class Library:
         not loaded or is loaded with no terms. See :meth:`is_in_codelist`
         for the ``by`` parameter semantics.
         """
-        return self.find_in_terms(self.terms(codelist_id), value, by)
+        return self.find_in_terms(
+            self.required_codelist(codelist_id)["terms"], value, by
+        )
 
-    def terms(self, codelist_id: str) -> list[dict]:
-        """The terms of a codelist. Raises :class:`MissingCodelistError` when it
-        is not loaded or has none."""
+    def required_codelist(self, codelist_id: str) -> dict:
+        """A codelist to check codes against. Raises :class:`MissingCodelistError`
+        when it is not loaded or has no terms."""
         cl = self._by_code_list.get(codelist_id)
         if cl is None:
             raise MissingCodelistError(
                 f"Codelist {codelist_id!r} is not loaded in the CT cache"
             )
-        terms = cl.get("terms") or []
-        if not terms:
+        if not cl.get("terms"):
             raise MissingCodelistError(
                 f"Codelist {codelist_id!r} is loaded but has no terms"
             )
-        return terms
+        return cl
+
+    @staticmethod
+    def is_extensible(codelist: dict) -> bool:
+        """True if a sponsor may add terms to the codelist. The caches hold the
+        flag as text, ``m11_codelists.yaml`` as a boolean."""
+        return str(codelist.get("extensible", "")).lower() == "true"
 
     @staticmethod
     def find_in_terms(
@@ -509,7 +516,7 @@ class Library:
                 f"Extension in missing_ct.yaml targets codelist {target_id!r} "
                 f"which is not loaded from the CDISC cache"
             )
-        if str(target.get("extensible", "")).lower() != "true":
+        if not self.is_extensible(target):
             raise ConfigurationError(
                 f"Cannot extend non-extensible codelist {target_id!r}"
             )

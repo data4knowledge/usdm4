@@ -10,15 +10,9 @@ a consistent contract to callers:
     CDISC CORE (JSONata)   CoreValidationResult      .to_errors()
     usdm4 library (Py)     RulesValidationResults    .to_errors()
 
-The external consumer (``study_definitions_workbench``) reads two things
-off this class: ``passed_or_not_implemented()`` as a gate, and
-``to_dict()`` as a flat row-per-error list fed into a Jinja template
-at ``validate/partials/results.html``. The row keys the template
-consumes are contract: ``rule_id``, ``status``, ``message``, ``level``,
-``klass``, ``attribute``, ``path``, ``exception``. Any simplification
-of ``_row()`` must preserve these keys for as long as that template
-still renders rows from this engine (currently until the workbench
-cuts over to a v4-only path).
+``to_dict()`` gives one flat row per finding. Its keys are a contract with
+callers: ``rule_id``, ``status``, ``message``, ``level``, ``klass``,
+``attribute``, ``path``, ``exception``.
 """
 
 from dataclasses import dataclass, field
@@ -48,6 +42,14 @@ class RuleOutcome:
     @property
     def error_count(self) -> int:
         return self.errors.count()
+
+    @property
+    def passed(self) -> bool:
+        """True if the rule found nothing, or only warnings."""
+        only_warnings = self.error_count > 0 and self.errors.error_count() == 0
+        return self.status == RuleStatus.SUCCESS or (
+            self.status == RuleStatus.FAILURE and only_warnings
+        )
 
 
 @dataclass
@@ -94,16 +96,14 @@ class RulesValidationResults:
         return self.passed()
 
     def passed(self) -> bool:
-        """True if every rule passed. False when there are no outcomes: a run
-        with no rules has checked nothing."""
-        return bool(self.outcomes) and all(
-            o.status == RuleStatus.SUCCESS for o in self.outcomes.values()
-        )
+        """True if every rule passed. Warnings do not fail a file. False when
+        there are no outcomes: a run with no rules has checked nothing."""
+        return bool(self.outcomes) and all(o.passed for o in self.outcomes.values())
 
     def passed_or_not_implemented(self) -> bool:
         """As ``passed``, but a rule that is not implemented is allowed."""
         return bool(self.outcomes) and all(
-            o.status in (RuleStatus.SUCCESS, RuleStatus.NOT_IMPLEMENTED)
+            o.passed or o.status == RuleStatus.NOT_IMPLEMENTED
             for o in self.outcomes.values()
         )
 
@@ -190,11 +190,14 @@ class RulesValidationResults:
             lines.append(f"{self.NO_RULES}.")
             return "\n".join(lines)
 
-        if self.passed():
+        if self.passed() and not self.finding_count:
             lines.append("Validation PASSED.")
             return "\n".join(lines)
 
-        lines.append(f"Validation FAILED ({self.finding_count} finding(s)).")
+        if self.passed():
+            lines.append(f"Validation PASSED ({self.finding_count} warning(s)).")
+        else:
+            lines.append(f"Validation FAILED ({self.finding_count} finding(s)).")
         lines.append("-" * 60)
         for outcome in self.by_status(RuleStatus.FAILURE):
             lines.append(f"\n{outcome.rule_id}:")
@@ -204,7 +207,9 @@ class RulesValidationResults:
                     x for x in (loc.get("klass", ""), loc.get("attribute", "")) if x
                 )
                 tail = f" @ {loc.get('path')}" if loc.get("path") else ""
-                lines.append(f"  - {head}{tail}: {error.get('message', '')}")
+                lines.append(
+                    f"  - {error.get('level', '')} {head}{tail}: {error.get('message', '')}"
+                )
         for outcome in self.by_status(RuleStatus.EXCEPTION):
             lines.append(f"\n{outcome.rule_id}: EXCEPTION")
             lines.append(f"  {outcome.exception}")

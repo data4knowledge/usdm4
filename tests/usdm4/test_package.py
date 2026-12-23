@@ -36,8 +36,8 @@ def test_example_1():
 
 @pytest.mark.xfail(
     reason=(
-        "The V4 rule library fires 241 findings against example_2.json across "
-        "22 rules. See docs/issues.md N5."
+        "The V4 rule library fires 243 findings against example_2.json across "
+        "23 rules. See docs/issues.md N5."
     ),
     strict=True,
 )

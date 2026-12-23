@@ -127,7 +127,7 @@ def main():
     if result.count() == 0:
         print("NOT VALIDATED: no rules ran", file=sys.stderr)
     elif result.passed():
-        print("Validation PASSED", file=sys.stderr)
+        print(f"Validation PASSED, {result.finding_count} warning(s)", file=sys.stderr)
     elif result.passed_or_not_implemented():
         not_impl = len(
             [

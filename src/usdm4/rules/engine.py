@@ -46,7 +46,7 @@ class RulesValidationEngine:
     def _load_rules(self) -> None:
         """Load every rule file, in name order. A file that cannot be loaded is
         kept in ``load_failures`` and reported by ``_execute_rules``."""
-        for file in sorted(Path(self.library_path).glob("rule_ddf*.py")):
+        for file in sorted(Path(self.library_path).glob("rule_*.py")):
             try:
                 self.rules.extend(self._load_rule_file(file))
             except Exception as e:

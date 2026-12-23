@@ -83,9 +83,10 @@ reference, not once per instance. d4k is correct; no d4k change.
 | DDF00227 | —           |   234 | d4k rule fault, fixed       | *Changed since the 0.16.0 baseline* |
 | DDF00259 | —           |   227 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 
-The CT-membership rules (DDF00110, 166, 200, 259) report a code and name that are both missing
-from an extensible codelist. CORE accepts them as an extension of the list. The rest of the check
-is the same in the two engines; see *Defensibly d4k-stricter*.
+The CT-membership rules (DDF00166, 200, 259 above) give a warning for a code and name that are both
+missing from an extensible codelist. CORE accepts them as an extension of the list. The rest of the
+check is the same in the two engines; see *Defensibly d4k-stricter*. The codelist of DDF00110
+(C66797) is not extensible, and both engines now report a new term in it.
 
 ### Workarounds in place (corpus shows aligned)
 
@@ -827,11 +828,23 @@ divergences on these rules.
   exit of another timeline but not an unknown id. d4k reports both.
 
 - **CT-membership rules — terms that are not in the codelist.** For an extensible codelist CORE
-  accepts a code when neither the code nor the name is in the list. d4k reports it, unless the term
-  is added in `ct/cdisc/missing/missing_ct.yaml`.
+  accepts a code when neither the code nor the name is in the list. d4k gives a warning, unless the
+  term is added in `ct/cdisc/missing/missing_ct.yaml`. A warning does not make the file invalid.
 
 - **CT-membership rules — upper and lower case.** The other way round: CORE wants the name exactly
   as in the codelist, d4k ignores case.
+
+- **CT-membership rules — a code that states an old release.** The other way round: CORE looks the
+  codelist up in the release the code states, and reports the code when that release does not have the
+  codelist. d4k holds one release and checks against that. In sample 1 the codes state 2023-12-15, which
+  has no C207412, C207413, C207415, C207419 or C215477, so CORE reports DDF00142, 143, 144, 146 and 166.
+
+- **DDF00098 — one finding for a population.** When neither the population nor any cohort has a planned
+  sex, CORE-000875 gives a finding for each cohort. d4k gives one for the population.
+
+- **DDF00125 — more findings on one instance.** In sample 1 d4k gives every missing attribute of a study
+  amendment. CORE-000937 leaves out `name` and `changes`, although both are required in its schema. The
+  file fails in both.
 
 - **DDF00237 — a planned age that is one quantity.** CORE-001061 checks the unit of a range only.
   d4k checks both.

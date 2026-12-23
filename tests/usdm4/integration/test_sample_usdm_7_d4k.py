@@ -62,16 +62,16 @@ SAMPLE_PATH: pathlib.Path = (
 #
 #   DDF00101   — Interventional design with no Procedure→Intervention link
 #   DDF00153   — main ScheduleTimeline has no plannedDuration
-#   DDFSDW001  — wrapper usdmVersion is '4.0', rule expects '4.0.0'
+#   D4K00001   — wrapper usdmVersion is '4.0', rule expects '4.0.0'
 #
 # Adjust this set if a rule is intentionally retired or the underlying
 # protocol is regenerated. New rules failing here are a regression unless
 # you can point at why.
 _EXPECTED_FAILING_RULES = frozenset(
     {
+        "D4K00001",
         "DDF00101",
         "DDF00153",
-        "DDFSDW001",
     }
 )
 

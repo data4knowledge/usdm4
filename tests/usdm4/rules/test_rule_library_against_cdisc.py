@@ -20,7 +20,7 @@ CDISC_RULES = json.loads(RULES_FILE.read_text(encoding="utf-8"))
 LEVELS = {"ERROR": RuleTemplate.ERROR, "WARNING": RuleTemplate.WARNING}
 
 # The check of the wrapper's usdmVersion, which CDISC has no rule for.
-D4K_RULES = {"DDFSDW001"}
+D4K_RULES = {"D4K00001"}
 
 
 @pytest.fixture(scope="module")

@@ -182,8 +182,8 @@ def test_load_rules_picks_up_ddf_rules(tmp_path):
         "    def validate(self, config):\n"
         "        return True\n"
     )
-    # File that doesn't match rule_ddf* pattern should be ignored
-    (library / "rule_chk00001.py").write_text("# noop\n")
+    # A file that is not named as a rule is ignored
+    (library / "chk00001.py").write_text("# noop\n")
 
     with patch.object(RulesValidationEngine, "_load_rules", lambda self: None):
         e = RulesValidationEngine(str(tmp_path), "usdm4.rules.library")
@@ -276,7 +276,7 @@ def test_rule_files_load_in_name_order(tmp_path):
 def test_every_library_rule_file_loads():
     root = Path(usdm4.__file__).parent
     e = RulesValidationEngine(str(root), "usdm4.rules.library")
-    files = {f.stem for f in (root / "rules" / "library").glob("rule_ddf*.py")}
+    files = {f.stem for f in (root / "rules" / "library").glob("rule_*.py")}
     assert files
     assert e.load_failures == {}
     assert len(e.rules) == len(files)

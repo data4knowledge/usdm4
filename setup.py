@@ -21,7 +21,6 @@ setuptools.setup(
         "cdisc-rules-engine>=1.0.0",
         "platformdirs>=3.0",
         "jsonschema>=4.18",
-        "referencing>=0.28.4",
         "lxml>=4.9",
         "beautifulsoup4>=4.13.1",
         "pyyaml>=6.0",

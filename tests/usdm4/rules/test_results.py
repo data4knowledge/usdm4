@@ -122,6 +122,28 @@ def test_passed_false_when_any_failure(results):
     assert results.is_valid is False
 
 
+def test_warnings_alone_do_not_fail_a_file(results):
+    warnings = Errors()
+    warnings.warning("minor")
+    results.add_success("R1")
+    results.add_failure("R2", warnings)
+    assert results.is_valid is True
+    assert results.passed_or_not_implemented() is True
+    assert [row["message"] for row in results.to_dict()] == ["minor"]
+    text = results.format_text()
+    assert "Validation PASSED (1 warning(s))." in text
+    assert "Warning" in text and "minor" in text
+
+    warnings.error("major")
+    assert results.is_valid is False
+    assert results.passed_or_not_implemented() is False
+
+
+def test_failure_with_nothing_logged_is_not_a_pass(results):
+    results.add_failure("R1", Errors())
+    assert results.passed() is False
+
+
 def test_passed_or_not_implemented_allows_ni(results):
     results.add_success("R1")
     results.add_not_implemented("R2")

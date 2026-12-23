@@ -78,6 +78,9 @@ else:
     print("Validation failed")
 ```
 
+A file with only warnings passes. `result.to_dict()` and `result.format_text()` give the
+warnings as well as the errors, so read them after a pass too.
+
 The CDISC CORE engine — wrapping the `cdisc-rules-engine` package — runs the
 same catalogue in JSONata against authoritative CDISC sources. Use it as an
 independent cross-check; it needs a CDISC Library API key and downloads

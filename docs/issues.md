@@ -17,7 +17,7 @@ row.
 | N2 | Minimum assembled study fails CORE and d4k rules | assembler |
 | N3 | Small timeline output defects | assembler |
 | N4 | Site- or cohort-scoped amendment gets a Global enrollment scope | assembler |
-| N5 | `test_example_2` xfail — 241 findings on `example_2.json` | rules / fixtures |
+| N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
 | N11 | Empty population label fails assembly | assembler |
 | N12 | Timings in a unit other than the anchor's are not converted | assembler |
@@ -61,8 +61,8 @@ failures, not conformance tests.
 
 **d4k.** `tests/usdm4/integration/test_assembler_to_d4k.py` pins ceilings — at most 12 failing
 rules, 15 findings, 0 rule exceptions — and fails if any is exceeded. The strict "all rules
-pass" test is `xfail(strict=False)`. On 2026-12-22: 9 rules, 10 findings, 0 exceptions —
-DDF00041, 00075, 00084, 00097, 00101, 00153, 00172, 00201, 00213. The ceilings can come down to
+pass" test is `xfail(strict=False)`. On 2026-12-23: 10 rules, 13 findings, 0 exceptions —
+DDF00041, 00075, 00084, 00097, 00101, 00126, 00153, 00172, 00201, 00213. The ceilings can come down to
 that now; drop them and the xfail when the rules clear.
 
 **CORE.** `tests/usdm4/integration/test_assembler_to_core.py` pins the failing rule ids as
@@ -104,7 +104,7 @@ errors — look at that before any fixture references BCs.
 ## N5 — `test_example_2` xfail
 
 `tests/usdm4/test_package.py::test_example_2` is `xfail(strict=True)`: the V4 rule library
-fires 241 findings on `example_2.json` across 22 rules (2026-12-22). When the file produces none, the
+fires 243 findings on `example_2.json` across 23 rules (2026-12-23). When the file produces none, the
 xfail turns XPASS and the run fails — the signal to remove the marker.
 
 - **Fixture drift** — DDF00157 (50), DDF00199 (2) (invalid CT codes/decodes), DDF00075 (33,
@@ -114,7 +114,7 @@ xfail turns XPASS and the run fails — the signal to remove the marker.
   JSONata; the rule text says "same parent class", and `SubjectEnrollment` names repeat across
   amendments. The mirror-CORE policy (`cre_issues.md`) says keep it; the question is whether
   this is a case for a spec change.
-- **The rest** — 48 findings: DDF00006, 00035, 00039, 00101, 00153, 00164, 00165, 00172, 00181,
+- **The rest** — 50 findings: DDF00006, 00035, 00039, 00101, 00126, 00153, 00164, 00165, 00172, 00181,
   00182, 00185, 00187, 00188, 00189, 00201, 00236, 00247, 00259. Triage per finding before
   working it.
 
@@ -254,7 +254,7 @@ query module with named constants; thin delegates on `StudyVersion` for downstre
 ### N24.10 — The two validation result types are not parallel
 
 `results.py` says `RulesValidationResults` and `CoreValidationResult` are parallel. They are
-not: `is_valid` means "every rule succeeded" in one and "rules ran, no findings" in the other;
+not: `is_valid` means "no errors, warnings allowed" in one and "rules ran, no findings" in the other;
 `to_dict()` returns a list in one and a summary dict in the other. `validate/` rebuilds
 serialisation in three places. Needed: one shared interface; move `validate/d4k.py`'s serialisation into `results.py`.
 

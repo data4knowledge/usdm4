@@ -28,11 +28,11 @@ class RuleDDF00237(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        terms = config["ct"].terms(AGE_UNIT)
+        age_units = config["ct"].required_codelist(AGE_UNIT)
         for klass in KLASSES:
             for instance in data.instances_by_klass(klass):
                 for quantity in _quantities(instance.get("plannedAge") or {}):
                     self._codes_check(
-                        config, instance, "plannedAge", quantity.get("unit"), terms
+                        config, instance, "plannedAge", quantity.get("unit"), age_units
                     )
         return self._result()

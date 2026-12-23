@@ -263,3 +263,28 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **What it was.** N9 asked whether to give 21 udp_prism protocols their own frozen baseline under `validate/`. The plan was older than the 234-protocol corpus baseline, which covers what those protocols exercise. Dave dropped it.
 
 **What changed.** `docs/issues.md`, `docs/next_steps.md` — N9 removed. udp_prism runs are still used to check a change to the assembler's input or output.
+
+## 2026-12-23 — GitHub 122: d4k rules checked against CDISC v4.0 and CORE
+
+**Repos.** usdm4 (this entry), branch `122-core-validation`. Read only: CDISC DDF-RA, tag v4.0.0.
+
+**What it was.** N6 and N8 were open. Settling N6 raised the question whether the d4k rules do what CDISC's rules say, and many did not. 25 rules did not check what their text says: 13 read a class or attribute the model does not have and never fired, 6 checked the wrong thing, 5 looked at one of the two study design classes only, and 1 used the wrong codelist. Another 32 were wrong mostly in edge cases, such as null ids and references to ids not in the file, and running every rule against CORE showed more. DDF00081, 125 and 126 always passed and DDF00082 stopped at its first error, because of the way they read the schema. The codelist check did not look at the code system or the version. The tests did not show it: they used mocks given the same wrong names. Loading a file also turned an observational study into an interventional one, and the converter left v3 class names and wrote the code system as `cdisc.org`.
+
+**What changed.**
+- `src/usdm4/rules/library/` — the rules corrected. DDF00045 and DDF00140 removed: they are v3 rules, not in CDISC's v4.0 list. DDFSDW001, our own check of the wrapper version, is now D4K00001, so it does not look like a CDISC rule; the engine loads every `rule_*.py`.
+- `src/usdm4/rules/rule_template.py`, `primitives.py`, `usdm_ref.py` — the checks that rules share, in one place each. The codelist check covers system, version, code and name.
+- `src/usdm4/rules/schema/schema_validation.py` — the four schema rules read CORE's schema (`core/data/usdm-4-0-schema.json`), which is the DDF-RA v4.0.0 API schema plus "no extra attributes" and 22 lists that must not be empty. The copy in `rules/library/schema/` is gone, and with it the direct dependency on `referencing`.
+- `src/usdm4/rules/results.py` — a rule with only warnings does not make a file invalid. A new term in an extensible codelist is a warning.
+- `src/usdm4/ct/cdisc/releases.py` — new: the CDISC release dates, used by the rules and the fixer. `library.py` — `release_dates()`, `required_codelist()`, `is_extensible()`.
+- `src/usdm4/convert/convert.py` — v4 class names, and the right code system.
+- `src/usdm4/api/` and the load — a study design keeps its class.
+- `src/usdm4/core/core_validator.py`, `src/usdm4/__init__.py`, `validate/core.py` — `verbose` / `--verbose` shows the engine's own output.
+- Tests: `tests/usdm4/rules/study_file.py` (a study built from the API classes) and `test_rules_on_study_file.py` (615 cases, a passing and a failing one for every rule). `test_rule_library_against_cdisc.py` holds the library to CDISC's rule list. Mocked rule tests that the study cases replace are gone; 55 are kept (N24.6).
+- `docs/cre_issues.md` — issues 5, 6 and 7 are gone in engine 1.0.0; the differences kept, each with its reason.
+- `docs/issues.md` — N6 and N8 closed.
+
+**Figures.** Dave's pytest passed after the last change: 4,682 passed, 2 xfailed, coverage 100%. Samples 1 to 7, both engines (Dave's run): CORE's findings are unchanged; d4k's went from 25, 24, 87, 40, 21, 87, 3 to 48, 25, 94, 42, 21, 94, 6: one on sample 1 from a corrected rule, the rest from the schema rules. The differences left are explained in `docs/cre_issues.md`. The corpus was not run, so its counts there are still those of CORE 0.16.0. No assembler change, so udp_prism was not run.
+
+**Rejected.** Accepting a new term in an extensible codelist in silence, as CORE does: a code and name that are both wrong would pass unseen. Keeping the DDF-RA schema file for the four rules: it does not say which lists must not be empty.
+
+**Found, not this work.** None.

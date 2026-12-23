@@ -77,29 +77,6 @@ def _codes(value: dict | list | None) -> list[dict]:
     return [code for code in codes if code]
 
 
-def _ct_problem(code: dict, terms: list[dict], releases: set[str]) -> str | None:
-    """What is wrong with a code that must come from these codelist terms."""
-    value, decode = code.get("code"), code.get("decode")
-    system, version = code.get("codeSystem"), code.get("codeSystemVersion")
-    if system != CDISC:
-        return f"Invalid code system '{system}', it must be {CDISC}"
-    if version not in releases:
-        return f"Invalid code system version '{version}', it is not a CDISC release"
-    code_term, _ = CTLibrary.find_in_terms(terms, value, by="concept_id")
-    decode_term, _ = CTLibrary.find_in_terms(terms, decode)
-    if code_term and CTLibrary.is_former_name(code_term, decode, version):
-        decode_term = code_term
-    if not code_term and not decode_term:
-        return f"Invalid code and decode '{value}' and '{decode}', neither the code and decode are in the codelist"
-    if not code_term:
-        return f"Invalid code '{value}', the code is not in the codelist"
-    if not decode_term:
-        return f"Invalid decode '{decode}', the decode is not in the codelist"
-    if code_term["conceptId"] != decode_term["conceptId"]:
-        return f"Invalid code and decode pair '{value}' and '{decode}', the code and decode do not match"
-    return None
-
-
 class RuleTemplate:
     """
     Base class for rule templates
@@ -361,27 +338,71 @@ class RuleTemplate:
             )
         for instance in data.instances_by_klass(klass):
             self._codes_check(
-                config, instance, attribute, instance.get(attribute), codelist["terms"]
+                config, instance, attribute, instance.get(attribute), codelist
             )
         return self._result()
 
     def _codes_check(
-        self, config: dict, instance: dict, attribute: str, value, terms: list[dict]
+        self, config: dict, instance: dict, attribute: str, value, codelist: dict
     ) -> None:
-        """The codes in the value must come from the terms. A finding is on the
+        """The codes in the value must come from the codelist. A finding is on the
         attribute of the instance."""
         releases = config["ct"].release_dates()
         for code in _codes(value):
-            problem = _ct_problem(code, terms, releases)
+            problem = self._ct_problem(code, codelist, releases)
             if problem:
+                message, level = problem
                 self._add_failure(
-                    problem,
+                    message,
                     instance["instanceType"],
                     attribute,
                     config["data"].path_by_id(instance["id"]),
-                    self._ct_level(code),
+                    level,
                 )
 
-    def _ct_level(self, code: dict) -> int:
-        """The level of a finding on a code that does not fit its codelist."""
+    def _ct_problem(
+        self, code: dict, codelist: dict, releases: set[str]
+    ) -> tuple[str, int] | None:
+        """What is wrong with a code that must come from the codelist, and the level
+        of the finding. A new term in an extensible codelist is allowed, so it is a
+        warning."""
+        value, decode = code.get("code"), code.get("decode")
+        system, version = code.get("codeSystem"), code.get("codeSystemVersion")
+        if system != CDISC:
+            return f"Invalid code system '{system}', it must be {CDISC}", self._level
+        if version not in releases:
+            return (
+                f"Invalid code system version '{version}', it is not a CDISC release",
+                self._level,
+            )
+        terms = codelist["terms"]
+        code_term, _ = CTLibrary.find_in_terms(terms, value, by="concept_id")
+        decode_term, _ = CTLibrary.find_in_terms(terms, decode)
+        if code_term and CTLibrary.is_former_name(code_term, decode, version):
+            decode_term = code_term
+        if not code_term and not decode_term:
+            return (
+                f"Invalid code and decode '{value}' and '{decode}', neither the code nor the decode is in the codelist",
+                self.WARNING if CTLibrary.is_extensible(codelist) else self._level,
+            )
+        if not code_term:
+            return (
+                f"Invalid code '{value}', the code is not in the codelist",
+                self._level,
+            )
+        if not decode_term:
+            return (
+                f"Invalid decode '{decode}', the decode is not in the codelist",
+                self._unknown_name_level(value, decode),
+            )
+        if code_term["conceptId"] != decode_term["conceptId"]:
+            return (
+                f"Invalid code and decode pair '{value}' and '{decode}', the code and decode do not match",
+                self._level,
+            )
+        return None
+
+    def _unknown_name_level(self, value: str, decode: str | None) -> int:
+        """The level of a finding on a code of the codelist with a name that is not
+        in the codelist."""
         return self._level

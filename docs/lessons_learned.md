@@ -417,11 +417,9 @@ means a rule is one file and its test another — no registry.
    the same predicate shape is the shortest path. The
    `# MANUAL: do not regenerate` line on many files is informational only:
    it marks a rule written deliberately by hand.
-5. **Write `tests/usdm4/rules/test_rule_<id>.py`.** `DataStore` is a
-   `MagicMock` with those four methods set; `test_rule_ddf00035.py` is a
-   typical example (metadata test, a `_data()` helper, pass and fail
-   cases). For WARNING-level rules assert with `count()`, not substring
-   matching on `dump()`.
+5. **Add cases to `tests/usdm4/rules/test_rules_on_study_file.py`.** One that
+   passes and one that fails, each a change to the study in `study_file.py`.
+   No mocks: see *A mocked rule test cannot show a wrong attribute name*.
 6. **Run the tests locally.** The engine's `_load_rules` registers the new
    class on the next instantiation; `validate/d4k.py` or
    `USDM4.validate(...)` exercises it.
@@ -1372,62 +1370,34 @@ up remaining stubs, read the rule body, not just whether the file
 has `NotImplementedError`. Cross-check against the rule text and
 CORE JSONata.
 
-## 24. `RulesValidationResults.to_dict()` row shape is a downstream contract
+## 24. `RulesValidationResults.to_dict()` row shape is a contract
 
-`usdm4.rules.results.RulesValidationResults` was rewritten in April
-2026 as a `RuleStatus` enum plus a `RuleOutcome` dataclass, mirroring
-the shape of `usdm4.core.core_validation_result.CoreValidationResult`.
-The two sibling engines (CDISC CORE JSONata, usdm4 Python library)
-now expose a consistent contract: dataclass results, `Errors` only as
-an edge-serialisation target via `to_errors()`.
-
-What's worth recording here is the **implicit contract on `to_dict()`
-row keys** — one that lives in a Jinja template in a different repo,
-so the coupling is invisible from this codebase.
-
-**The contract.** `study_definitions_workbench` at
-`app/templates/validate/partials/results.html` iterates the
-`to_dict()` list and reads these row keys by name:
+`to_dict()` gives one flat row per finding. Callers read the rows by key, so
+the keys and the status values are part of the public interface:
 
 ```
 rule_id, status, message, level, klass, attribute, path, exception
 ```
 
-It also filters with `{% if item['status'] not in ['Not Implemented',
-'Success'] %}`, so the status string values (`"Failure"`,
-`"Exception"`, etc.) are contract too. `RuleStatus(str, Enum)` keeps
-bare-string equality working, so the template doesn't need to change.
+The status values are the strings of `RuleStatus` (`"Failure"`, `"Exception"`,
+etc.). It is a `str` enum, so a caller can compare it with a plain string.
 
-**Why this lives in two places.** The row shape is produced by
-`_row()` in `results.py` and consumed by the template in the
-workbench repo. Neither file references the other. The `tests/usdm4/
-test_files/convert/*_errors.yaml` baselines also pin the shape, but
-those will regenerate silently if row keys change — the workbench
-template won't. It'll just render blank cells.
+The `tests/usdm4/test_files/convert/*_errors.yaml` baselines pin the shape too,
+but they are regenerated, so a renamed key can pass the tests unseen.
 
 **How to apply.**
 
-- Do not simplify `_row()`'s key set until the workbench cuts over
-  to a v4-only path (at which point both engines produce the same
-  row shape and the template can be reconsidered).
-- Adding new keys to rows is safe; removing or renaming existing ones
-  is not.
-- If you ever replace ValidationLocation with a richer location type,
-  keep the five `ValidationLocation.headers()` keys populated in the
-  row (even if empty strings) for back-compat. `_row()` does this by
-  default — don't remove the initialisation loop without also
-  checking the template.
-- `to_dict()` takes `include_success` / `include_not_implemented`
-  flags. Default is False for both, which matches what every current
-  caller wants (template filters phantom rows anyway; tests filter by
-  status). Flipping the defaults is a behavioural change to every
-  caller — don't.
+- Adding a key to the rows is safe; removing or renaming one is not.
+- Keep the five `ValidationLocation.headers()` keys in every row, empty when a
+  finding has no location. The initialisation loop in `_row()` does this.
+- `include_success` and `include_not_implemented` default to False. Changing a
+  default changes the result for every caller, so don't.
 
-**Warning-level findings.** A second subtle trap: `Errors.to_dict()`
-defaults to `level=ERROR`, which drops warnings. `_row()` calls it
-with `level=Errors.DEBUG` explicitly so rules constructed at
+**Warning-level findings.** `Errors.to_dict()` defaults to `level=ERROR`, which
+drops warnings. `RulesValidationResults.to_dict()` calls it with `level=Errors.DEBUG` explicitly so rules constructed at
 `RuleTemplate.WARNING` (e.g. `rule_ddf00088.py`) still surface. Don't
-remove the level argument.
+remove the level argument. A rule with only warnings keeps the status
+`Failure`, but it does not make the file invalid (`RuleOutcome.passed`).
 
 ## 24. Missing codelist must raise — one predicate, one contract
 
@@ -1450,7 +1420,8 @@ membership predicate — `Library.find_in_codelist` (with
 that previously lived on `RuleTemplate` (`_check_codelist`,
 `_codes_and_decodes`, `_find_index`) and the public `has_codelist`
 method are gone. `RuleTemplate._ct_check` delegates to the predicate.
-DDF00229 only sets its own level for an M11 name (`_ct_level`), and
+A new term in an extensible codelist is a warning, set in `_ct_problem`.
+DDF00229 only sets its own level for an M11 name (`_unknown_name_level`), and
 DDF00237 passes the nested codes to the same check (`_codes_check`).
 
 `MissingCodelistError` is raised on two conditions:
@@ -1763,13 +1734,13 @@ came up as "structure" but give wrong validation results, so they were logged as
 
 Tests import `usdm4`, never `src.usdm4`: the second name loads a second copy of every class, so `cls is klass` is false, a patch misses the code under test and pydantic refuses the other copy's instances. Until GitHub 118 the suite used both, and two document assembler tests had skipped themselves on the clash, with a message that blamed the builder. `tests/usdm4/test_import_path.py` now refuses the second name. A test asserts its own setup; it never skips because the setup failed.
 
-The rule engine loads each `rule_ddf*.py` with `spec_from_file_location` under the module name already in `sys.modules`, replacing it, so `patch("usdm4.rules.library.rule_x.name")` can patch a module the test's imported class no longer uses. **How to apply:** patch a rule's dependency through `RuleX.validate.__globals__`.
+The rule engine loads each `rule_*.py` with `spec_from_file_location` under the module name already in `sys.modules`, replacing it, so `patch("usdm4.rules.library.rule_x.name")` can patch a module the test's imported class no longer uses. **How to apply:** patch a rule's dependency through `RuleX.validate.__globals__`.
 
 Coverage is measured on `src`, not `usdm4`: the name also counts the fake rule files the engine tests write to a temporary folder.
 
 ## Warnings are fixed, never filtered (2026-11-25)
 
-Dave's rule: a warning is fixed where it is caused, never hidden with a `filterwarnings` entry. A test that calls deprecated code on purpose checks the warning with `pytest.warns`, so the test fails if the warning goes. With `referencing`, enter a component by `$ref` into the registered file: handing the bare component to a validator reads its `#/components/...` references against the component. Found by GitHub 110.
+Dave's rule: a warning is fixed where it is caused, never hidden with a `filterwarnings` entry. A test that calls deprecated code on purpose checks the warning with `pytest.warns`, so the test fails if the warning goes. Found by GitHub 110.
 
 ## A second object of the same kind needs its own name (2026-12-03)
 
@@ -1802,3 +1773,7 @@ The first BC refresh of GitHub 121 completed and the tests passed, but comparing
 ## Retest a workaround when the engine moves (2026-12-23)
 
 CORE-000955 and CORE-000956 were left out of every run because an early engine crashed on them. They already ran on 0.16.0, so two rules were not checked for longer than needed (GitHub 121). **How to apply:** at each engine upgrade, take each workaround in `docs/cre_issues.md` out and see whether the fault is still there.
+
+## A mocked rule test cannot show a wrong attribute name (2026-12-23)
+
+13 d4k rules read a class or attribute USDM 4.0 does not have, so they never fired, and 12 more checked the wrong thing, the wrong codelist or only one of the two study design classes. Their tests passed at 100% coverage, because they used mocks with the same wrong names (GitHub 122). Reading a rule beside its CORE rule did not find everything either; running both engines on one real study with one thing changed at a time did. **How to apply:** test a rule in `tests/usdm4/rules/test_rules_on_study_file.py`, on the study built from the API classes, with a case that passes and one that fails, and run the change through CORE as well before setting the expected count.

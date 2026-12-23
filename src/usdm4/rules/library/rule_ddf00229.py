@@ -25,6 +25,6 @@ class RuleDDF00229(RuleTemplate):
         self._ct_check(config, "ObservationalStudyDesign", "studyPhase")
         return self._result()
 
-    def _ct_level(self, code: dict) -> int:
-        m11_name = M11_TRIAL_PHASE_PTS.get(code.get("code"))
-        return self.WARNING if m11_name == code.get("decode") else self._level
+    def _unknown_name_level(self, value: str, decode: str | None) -> int:
+        is_m11_name = decode and decode == M11_TRIAL_PHASE_PTS.get(value)
+        return self.WARNING if is_m11_name else self._level

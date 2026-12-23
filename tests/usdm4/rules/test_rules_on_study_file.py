@@ -9,6 +9,7 @@ import importlib
 from pathlib import Path
 
 import pytest
+from simple_error_log.errors import Errors
 
 import usdm4
 from tests.usdm4.rules.study_file import (
@@ -402,7 +403,7 @@ CASES = [
     ("DDF00211", put("ProductRole", appliesToIds=["Unknown"]), 1),
     ("DDF00211", put("ProductRole", appliesToIds=["Device", "Unknown"]), 0),
     # The file and its ids
-    ("DDFSDW001", lambda file: file.update(usdmVersion="3.0.0"), 1),
+    ("D4K00001", lambda file: file.update(usdmVersion="3.0.0"), 1),
     ("DDF00010", put("SDI_Epoch_2", name="SDI_Epoch_1"), 2),
     ("DDF00010", put("SDO_Arm", name="SDI_Arm"), 2),
     ("DDF00010", put("SDI_Epoch_2", name="SDI_Arm"), 0),
@@ -668,23 +669,56 @@ def test_product_and_device_sourcing_have_their_own_codelists(ct):
     assert (device["conceptId"], product["conceptId"]) == ("C215482", "C215483")
 
 
-def findings(rule_id: str, file: dict, folder, ct) -> int:
+def findings(rule_id: str, file: dict, folder, ct) -> list[dict]:
     module = importlib.import_module(f"usdm4.rules.library.rule_{rule_id.lower()}")
     rule = getattr(module, f"Rule{rule_id}")()
     passed = rule.validate({"data": data_store(file, folder), "ct": ct})
-    count = rule.errors().count()
+    found = rule.errors().to_dict(level=Errors.DEBUG)
     assert rule._rule == rule_id
-    assert passed is (count == 0)
-    return count
+    assert passed is (not found)
+    return found
 
 
 @pytest.mark.parametrize("rule_id", sorted({rule_id for rule_id, _, _ in CASES}))
 def test_unchanged_study_passes(rule_id, tmp_path, ct):
-    assert findings(rule_id, study(), tmp_path, ct) == 0
+    assert findings(rule_id, study(), tmp_path, ct) == []
 
 
 @pytest.mark.parametrize("rule_id, change, expected", CASES)
 def test_changed_study(rule_id, change, expected, tmp_path, ct):
     file = study()
     change(file)
-    assert findings(rule_id, file, tmp_path, ct) == expected
+    assert len(findings(rule_id, file, tmp_path, ct)) == expected
+
+
+# A new term is a warning when the codelist is extensible, if all else is right
+NEW_TERM = {"code": "C99999", "decode": "Wrong name"}
+# The ICH M11 name of the study phase, a warning on the same condition
+M11_PHASE = {"decode": "Phase 2"}
+
+
+@pytest.mark.parametrize(
+    "rule_id, id, fields, level",
+    [
+        ("DDF00200", "Organization_Type", NEW_TERM, "Warning"),
+        ("DDF00233", "SDI_Age_Min_Unit_Code", NEW_TERM, "Warning"),
+        ("DDF00200", "Organization_Type", NEW_TERM | {"codeSystem": "Other"}, "Error"),
+        ("DDF00200", "Organization_Type", {"code": "C99999"}, "Error"),
+        ("DDF00200", "Organization_Type", {"decode": "Wrong name"}, "Error"),
+        ("DDF00237", "SDI_Age_Max_Unit_Code", NEW_TERM, "Error"),
+        ("DDF00229", "SDI_Phase_Code", M11_PHASE, "Warning"),
+        ("DDF00229", "SDI_Phase_Code", {"decode": "Phase 1"}, "Error"),
+        ("DDF00229", "SDI_Phase_Code", M11_PHASE | {"codeSystem": "Other"}, "Error"),
+        (
+            "DDF00229",
+            "SDI_Phase_Code",
+            M11_PHASE | {"codeSystemVersion": "2000-01-01"},
+            "Error",
+        ),
+    ],
+)
+def test_level_of_a_code_finding(rule_id, id, fields, level, tmp_path, ct):
+    file = study()
+    put(id, **fields)(file)
+    found = findings(rule_id, file, tmp_path, ct)
+    assert [finding["level"] for finding in found] == [level]
