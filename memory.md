@@ -231,3 +231,27 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Keeping what did arrive when part of a refresh fails: a cache with gaps looks complete. It means one BC that cannot be fetched stops the BC refresh; the error names it.
 
 **Found, not this work.** None.
+
+## 2026-12-23 — GitHub 121: CORE engine 1.0.0, CT and BC caches of 2026-09-25
+
+**Repos.** usdm4 (this entry), branch `121-update-caches-and-core-engine`. Read only: udp_prism (results of a new run), usdm4_protocol, usdm4_fhir, study_definitions_workbench.
+
+**What it was.** The CORE engine was 0.16.0 and the CDISC caches held the 2026-03-27 release. The refreshes brought out four faults. `ct_cache.py` refreshed only the file with the code lists USDM uses, not the file with every list. Where a code list is in two CT packages, the one read last won, even if older. The BC reader ignored a value CDISC fixes for a property (`assignedTerm`, now used in place of a one-value list), and looked values up only in the code lists USDM uses, so values were lost without a failure. CDISC had also renamed two objective levels, so a file that used the old name correctly was reported as wrong.
+
+**What changed.**
+- `setup.py`, `requirements.txt` — `cdisc-rules-engine>=1.0.0`. It needs pandas 3.
+- `src/usdm4/core/core_validator.py`, `core_validation_result.py`, `validate/compare.py` — CORE-000955 and CORE-000956 run; the exclusion list and `rules_skipped` are gone.
+- `src/usdm4/ct/cdisc/library.py`, `config/` — the later release of a code list is kept; `former_names` in `ct_config.yaml` lists the names CDISC has replaced and the release that replaced them.
+- `src/usdm4/rules/rule_template.py`, `src/usdm4/fixer/ct_fixer.py` — a former name is accepted in a file that states an earlier release.
+- `src/usdm4/rules/library/rule_ddf00155.py` — 2026-09-25 is a release date.
+- `src/usdm4/bc/cdisc/library.py`, `library_api.py` — values are looked up in the code list CDISC names, from the file with every list; a fixed value is the property's one response code, except on the topic variable, where it is the BC's own code. The first stage of the refresh shows a heading and a count.
+- `tools/ct_cache.py` — refreshes both CT files, each on its own.
+- The three cache files, and the CT date in the expected test files.
+- `docs/cre_issues.md` — issue 6 resolved, *CRE 1.0.0 upgrade notes* added. `README.md`, `CLAUDE.md` — the version, the refreshes, no `rules_skipped`.
+- Tests for each change, and one that CORE reports a repeated study identifier (CORE-000955, CORE-000956).
+
+**Figures.** Dave's pytest passed after the last change, coverage 100%. Engine: the same findings on samples 1 to 7 with 0.16.0 and 1.0.0. CT: 59 lists in the USDM file, 4,139 to 4,157 terms, none removed; the full file 1,273 to 1,371 lists, 10 removed (RACE and ETHNIC among them), none used in usdm4_protocol, usdm4_fhir or udp_prism. BC: 1,487 to 1,659, none removed. CORE cache: 207 rules, 214 CT packages. Samples 1 to 7 gave the same findings in both engines before and after the CT, BC and CORE refreshes. udp_prism, 27 protocols: the only change in the USDM is the CT date; the check results are the same.
+
+**Rejected.** Accepting an old name whatever release the file states: it is wrong in a file that states the new one. Putting back "Total-Body Irradiation" on two radiation therapy BCs (PRDECOD): CDISC names code list C101858 there, which does not hold it.
+
+**Found, not this work.** study_definitions_workbench still shows "Rules skipped" for a CORE run; it falls back to 0. Not changed.

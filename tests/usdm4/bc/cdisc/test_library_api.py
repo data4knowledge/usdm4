@@ -730,6 +730,16 @@ def test_refresh_returns_bcs_raw(api):
     assert result["FOO"] == {"id": "FOO"}
 
 
+def test_get_package_items_shows_how_far_it_is(api, capsys):
+    api._package_metadata = {"sdtm": [{}] * 11, "generic": [{}]}
+    with patch.object(api, "_get_package") as get_package:
+        api._get_package_items()
+    assert get_package.call_count == 12
+    assert capsys.readouterr().out == (
+        "\n\nPackages, sdtm: 11\n.........[10].\n\nPackages, generic: 1\n."
+    )
+
+
 def test_get_sdtm_bcs_pops_the_parent_generic(api):
     """An SDTM BC's parent generic BC is removed from the generic map, so it
     is not loaded again as a generic BC."""

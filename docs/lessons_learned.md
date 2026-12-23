@@ -1825,3 +1825,11 @@ The CT, BC and CORE refreshes each deleted the cache and then downloaded, so one
 ## A test for "no key" must clear the developer's own key (2026-12-22)
 
 Five CORE tests cleared `CDISC_LIBRARY_API_KEY` only. They passed on a machine with no key and failed on Dave's, where the old name `CDISC_API_KEY` is set, and pytest printed the key in the failure output (GitHub 120). `tests/conftest.py` now removes both names for the whole run; a test that needs a key sets a made-up one. **How to apply:** when code starts to read a new environment variable, run its tests with that variable set as well as without.
+
+## After a cache refresh, compare the content; passing tests do not show a loss (2026-12-23)
+
+The first BC refresh of GitHub 121 completed and the tests passed, but comparing the old and new files property by property showed that fixed values had gone, because CDISC had moved them from `valueList` to `assignedTerm`. The CT comparison showed two renamed terms and an older package winning over a newer one. **How to apply:** after a CT or BC refresh, compare old and new by list, term and value, explain everything that went, and run the samples in both engines. Add a renamed term to `former_names` in `ct_config.yaml` if its code list is in `klass_attribute_mapping`.
+
+## Retest a workaround when the engine moves (2026-12-23)
+
+CORE-000955 and CORE-000956 were left out of every run because an early engine crashed on them. They already ran on 0.16.0, so two rules were not checked for longer than needed (GitHub 121). **How to apply:** at each engine upgrade, take each workaround in `docs/cre_issues.md` out and see whether the fault is still there.

@@ -83,8 +83,13 @@ class LibraryAPI:
 
     def _get_package_items(self) -> dict:
         for package_type in ["sdtm", "generic"]:
+            packages = self._package_metadata[package_type]
+            print(f"\n\nPackages, {package_type}: {len(packages)}")
             self._package_items[package_type] = {}
-            for package in self._package_metadata[package_type]:
+            for count, package in enumerate(packages, start=1):
+                print(f"[{count}]", end="", flush=True) if count % 10 == 0 else print(
+                    ".", end="", flush=True
+                )
                 self._get_package(package, package_type)
 
     def _get_package(self, package, package_type):
@@ -96,7 +101,6 @@ class LibraryAPI:
             api_url = self._url(package["href"]) if "href" in package else "not set"
             self._errors.info(f"Processing package for '{api_url}'")
             items = self._get_links(api_url, response_field[package_type])
-            print("#", end="", flush=True)
             for item in items:
                 key = item["title"].upper()
                 if package_type == "sdtm":
@@ -350,8 +354,9 @@ class LibraryAPI:
     def _assigned_code(self, sdtm_property: dict) -> dict | None:
         """The one value CDISC fixes for a property in place of a value list,
         e.g. URINE for a specimen. The decode is the preferred term, as for a
-        value list, or CDISC's own value if the code list is not loaded. The
-        topic variable's fixed value is not asked for: it is the BC's code."""
+        value list, or CDISC's own value if no loaded code list has it with this
+        code. The topic variable's fixed value is not asked for: it is the BC's
+        code."""
         assigned = sdtm_property.get("assignedTerm", {})
         concept_id, value = assigned.get("conceptId"), assigned.get("value")
         if not concept_id or not value:
