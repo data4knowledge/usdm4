@@ -30,7 +30,7 @@ class RuleDDF00195(RuleTemplate):
         # Build id lookup sets once
         site_ids = {
             s.get("id")
-            for s in data.instances_by_klass("ManagedSite")
+            for s in data.instances_by_klass("StudySite")
             if isinstance(s, dict)
         }
         cohort_ids = {
@@ -53,7 +53,7 @@ class RuleDDF00195(RuleTemplate):
                 continue
             if site_id and site_id not in site_ids:
                 self._add_failure(
-                    f"SubjectEnrollment.forStudySiteId {site_id!r} does not resolve to an existing ManagedSite",
+                    f"SubjectEnrollment.forStudySiteId {site_id!r} does not resolve to an existing StudySite",
                     "SubjectEnrollment",
                     "forStudySiteId",
                     data.path_by_id(enrollment["id"]),

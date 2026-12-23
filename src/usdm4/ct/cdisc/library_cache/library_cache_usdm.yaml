@@ -1509,6 +1509,27 @@ C215481:
     submissionValue: Study Subject Safety
     synonyms:
     - Participant Safety
+C215482:
+  conceptId: C215482
+  definition: The terminology relevant to the medical device sourcing value set.
+  extensible: 'true'
+  name: Medical Device Sourcing Value Set Terminology
+  preferredTerm: CDISC DDF Medical Device Sourcing Value Set Terminology
+  source:
+    effective_date: '2026-09-25'
+    package: ddfct
+  submissionValue: Medical Device Sourcing Value Set Terminology
+  synonyms:
+  - Medical Device Sourcing Value Set Terminology
+  terms:
+  - conceptId: C215659
+    definition: An indication that the entity is obtained from a central source.
+    preferredTerm: Centrally Sourced Indicator
+    submissionValue: Centrally Sourced
+  - conceptId: C215660
+    definition: An indication that the entity is obtained from a local source.
+    preferredTerm: Locally Sourced Indicator
+    submissionValue: Locally Sourced
 C215483:
   conceptId: C215483
   definition: The terminology relevant to the administrable product sourcing value

@@ -46,13 +46,13 @@ All CLIs are invoked from the repo root.
 ### `core.py` — CORE engine
 
 ```bash
-python validate/core.py samples/sample_usdm_1.json [-o out.yaml] [--cache-dir /path/to/cache]
+python validate/core.py samples/sample_usdm_1.json [-o out.yaml] [--cache-dir /path/to/cache] [--verbose]
 ```
 
 Output is a structured YAML file with findings grouped by rule, each error
 showing entity, instance_id, path, and relevant details. Execution errors
 (rules that don't apply to a given entity type) are counted but excluded
-from findings.
+from findings. `--verbose` shows the engine's own output, for diagnosing a run.
 
 ### `d4k.py` — d4k engine
 

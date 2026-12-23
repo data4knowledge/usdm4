@@ -1,3 +1,5 @@
+# MANUAL: do not regenerate
+from usdm4.rules.primitives import STUDY_DESIGN_KLASSES, children, ids_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -5,8 +7,8 @@ class RuleDDF00158(RuleTemplate):
     """
     DDF00158: Each defined eligibility criterion must be used by at least one study population or cohort within the same study design.
 
-    Applies to: ObservationalStudyDesign, InterventionalStudyDesign
-    Attributes: criteria
+    Applies to: EligibilityCriterion (within each study design)
+    Attributes: criterionIds
     """
 
     def __init__(self):
@@ -18,12 +20,20 @@ class RuleDDF00158(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for item in data.instances_by_klass("ObservationalStudyDesign"):
-            if not item.get("criteria"):
-                self._add_failure(
-                    "Required attribute 'criteria' is missing or empty",
-                    "ObservationalStudyDesign",
-                    "criteria",
-                    data.path_by_id(item["id"]),
-                )
+        for klass in STUDY_DESIGN_KLASSES:
+            for design in data.instances_by_klass(klass):
+                population = design.get("population") or {}
+                used = {
+                    criterion_id
+                    for group in [population, *children(population, "cohorts")]
+                    for criterion_id in ids_of(group, "criterionIds")
+                }
+                for criterion in children(design, "eligibilityCriteria"):
+                    if criterion["id"] not in used:
+                        self._add_failure(
+                            "Eligibility criterion is not used by the study population or a cohort",
+                            "EligibilityCriterion",
+                            "id",
+                            data.path_by_id(criterion["id"]),
+                        )
         return self._result()

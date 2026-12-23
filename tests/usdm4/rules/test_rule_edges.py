@@ -1,7 +1,6 @@
 """Rule branches the per-rule tests do not reach: non-string values counted
-as set, non-dict entries skipped, an address with no attributes, a summary
-of more than three XHTML errors, a loaded codelist with no terms, and a
-missing XHTML schema."""
+as set, non-dict entries skipped, a summary of more than three XHTML errors,
+a loaded codelist with no terms, and a missing XHTML schema."""
 
 from types import SimpleNamespace as NS
 from unittest.mock import MagicMock, patch
@@ -17,8 +16,6 @@ from usdm4.rules.library import (
     rule_ddf00133,
     rule_ddf00194,
 )
-from usdm4.rules.library.rule_ddf00045 import RuleDDF00045
-from usdm4.rules.library.rule_ddf00181 import RuleDDF00181
 from usdm4.rules.library.rule_ddf00185 import RuleDDF00185
 from usdm4.rules.library.rule_ddf00247 import RuleDDF00247
 from usdm4.rules.library.rule_ddf00256 import RuleDDF00256
@@ -49,25 +46,6 @@ def test_non_string_value_is_set(helper):
 
 def test_address_non_string_attribute_is_specified():
     assert rule_ddf00194._any_attribute_specified({"lines": 0}) is True
-
-
-def test_ddf00045_address_without_attributes_fails():
-    rule = RuleDDF00045()
-    data = _data({"Address": [{"id": "A1", "text": "", "city": None}]})
-    assert rule.validate({"data": data}) is False
-    assert rule.errors().count() == 1
-
-
-def test_ddf00045_address_with_attribute_passes():
-    rule = RuleDDF00045()
-    data = _data({"Address": [{"id": "A1", "city": "Bonn"}]})
-    assert rule.validate({"data": data}) is True
-
-
-def test_ddf00181_non_dict_date_skipped():
-    rule = RuleDDF00181()
-    data = _data({"StudyDefinitionDocumentVersion": [{"dateValues": ["not a dict"]}]})
-    assert rule.validate({"data": data}) is True
 
 
 def test_ddf00185_non_dict_intervention_and_administration_skipped():

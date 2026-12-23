@@ -2,9 +2,8 @@
 CDISC CORE validation for USDM JSON files.
 
 Wraps the cdisc-rules-engine to validate USDM files against the full set
-of CDISC CORE conformance rules. Provides both synchronous and asynchronous
-(background) execution, with a configurable persistent cache for rules,
-CT packages, and schema resources.
+of CDISC CORE conformance rules, with a configurable persistent cache for
+rules, CT packages, and schema resources.
 
 Usage:
     from usdm4.core import CoreValidator
@@ -18,9 +17,9 @@ import io
 import json
 import logging
 import os
-import sys
+from contextlib import contextmanager, nullcontext, redirect_stderr, redirect_stdout
 from pathlib import Path
-from typing import Optional
+from typing import Iterator, Optional
 
 from usdm4.core.core_cache_manager import CoreCacheManager
 from usdm4.core.core_validation_result import (
@@ -78,6 +77,18 @@ _NO_KEY = "not in the cache and no CDISC Library API key"
 _EMPTY = "the CDISC Library returned nothing"
 
 
+@contextmanager
+def _engine_silenced() -> Iterator[None]:
+    """Hide the engine's log and console output, restoring both on exit."""
+    log_level = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            yield
+    finally:
+        logging.disable(log_level)
+
+
 class CoreValidator:
     """
     Validates USDM JSON files using the CDISC Rules Engine (CORE).
@@ -119,6 +130,7 @@ class CoreValidator:
         self,
         file_path: str,
         version: str = "4-0",
+        verbose: bool = False,
     ) -> CoreValidationResult:
         """
         Validate a USDM JSON file.
@@ -129,6 +141,8 @@ class CoreValidator:
         Args:
             file_path: Path to the USDM JSON file.
             version: USDM version string (``"3-0"`` or ``"4-0"``).
+            verbose: Show the engine's own log and console output, which is
+                hidden by default. For diagnosing a run; it is long.
 
         Returns:
             A :class:`CoreValidationResult` with findings and metadata.
@@ -137,7 +151,7 @@ class CoreValidator:
             FileNotFoundError: If the file does not exist.
             ValueError: If the file is not valid JSON or not a USDM file.
         """
-        return self._execute_validation(file_path, version)
+        return self._execute_validation(file_path, version, verbose)
 
     # ------------------------------------------------------------------
     # Internal implementation
@@ -147,8 +161,9 @@ class CoreValidator:
         self,
         file_path: str,
         version: str,
+        verbose: bool = False,
     ) -> CoreValidationResult:
-        """Core validation logic, run either synchronously or in a thread."""
+        """Prepare the resources and run the engine from its own directory."""
         abs_path = os.path.abspath(file_path)
 
         # Validate the file can be loaded
@@ -173,17 +188,11 @@ class CoreValidator:
         self._ensure_engine_resources(cdisc_package_dir)
 
         original_cwd = os.getcwd()
-        original_log_level = logging.root.manager.disable
-
-        # Suppress the engine's verbose output
-        logging.disable(logging.CRITICAL)
         os.chdir(cdisc_package_dir)
-
         try:
-            return self._run_validation(abs_path, version, engine_imports)
+            return self._run_validation(abs_path, version, engine_imports, verbose)
         finally:
             os.chdir(original_cwd)
-            logging.disable(original_log_level)
 
     def _validate_file(self, abs_path: str) -> None:
         """Check that the file exists and is valid USDM JSON."""
@@ -275,16 +284,11 @@ class CoreValidator:
         abs_path: str,
         version: str,
         engine: dict,
+        verbose: bool = False,
     ) -> CoreValidationResult:
-        """Internal validation logic with output suppression."""
-        # Suppress stdout/stderr from the engine
-        saved_stdout, saved_stderr = sys.stdout, sys.stderr
-        sys.stdout = sys.stderr = io.StringIO()
-
-        try:
+        """Run the validation, with the engine's output hidden unless verbose."""
+        with nullcontext() if verbose else _engine_silenced():
             return self._run_validation_inner(abs_path, version, engine)
-        finally:
-            sys.stdout, sys.stderr = saved_stdout, saved_stderr
 
     def _run_validation_inner(
         self,

@@ -18,10 +18,7 @@ row.
 | N3 | Small timeline output defects | assembler |
 | N4 | Site- or cohort-scoped amendment gets a Global enrollment scope | assembler |
 | N5 | `test_example_2` xfail — 241 findings on `example_2.json` | rules / fixtures |
-| N6 | d4k–CORE divergences with no verdict (DDF00031, 00045, 00087, 00088) | rules |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N8 | CORE engine output always suppressed | CORE |
-| N9 | `udp_prism` as a validation set — keep or retire | validation |
 | N11 | Empty population label fails assembly | assembler |
 | N12 | Timings in a unit other than the anchor's are not converted | assembler |
 | N13 | Convert is USDM3 → USDM4 but nothing says or checks so | convert |
@@ -121,39 +118,9 @@ xfail turns XPASS and the run fails — the signal to remove the marker.
   00182, 00185, 00187, 00188, 00189, 00201, 00236, 00247, 00259. Triage per finding before
   working it.
 
-## N6 — d4k–CORE divergences with no verdict
-
-From the CRE 0.16.0 corpus baseline (`validate/corpus_cre_0_16/engine_diff.md`); rows and
-counts in `cre_issues.md` § *Divergence index*.
-
-- **DDF00031** (d4k over, 213 files) — timing FK consistency. Not categorised.
-- **DDF00045** (d4k over, 25 files) — the V3 rule kept alongside V4 DDF00194; CORE runs only
-  DDF00194. Retire the V3 duplicate, or show the over-fire is a real finding DDF00194 misses.
-- **DDF00087 / DDF00088** (d4k over, 210 / 177 files) — first-chain-head selection. Needs a
-  design decision.
-
-When one is decided, move its row in `cre_issues.md` to the matching category and delete it
-here.
-
 ## N7 — Upstream CRE bugs not yet raised
 
-`cre_issues.md` issues 1–10, bar issue 6 (resolved), each carry a *Suggested fix* for the CRE
-team. None is recorded as raised. Issue 5 (execution errors mixed with findings) is no longer
-a cost to us: since #54 `_classify_errors` follows the engine's own `executionStatus`, with the
-string set kept only as a fallback for items that carry none. Ask for the rest anyway; each still needs
-a workaround here.
-
-## N8 — CORE engine output always suppressed
-
-`core_validator.py` `_run_validation` redirects stdout/stderr to a `StringIO` unconditionally.
-During the CRE 0.16.0 upgrade this hid the engine's own tracebacks. Make it switchable (env var
-or flag) for diagnostic runs.
-
-## N9 — `udp_prism` as a validation set
-
-A plan to run the rules over 21 `udp_prism` protocols predates the 234-protocol corpus baseline,
-which already covers what they exercise. Decide: give it its own frozen baseline under
-`validate/`, or drop the plan.
+Seven of the ten numbered issues in `cre_issues.md` are still in engine 1.0.0: 1, 2, 3, 4, 8, 9 and 10 (retested 2026-12-23). Each carries a *Suggested fix* for the CRE team, none is recorded as raised, and each needs a workaround here. Issues 5, 6 and 7 are resolved.
 
 ## N11 — Empty population label fails assembly
 
@@ -247,13 +214,13 @@ parsing module. `_create_date` is duplicated in `document_assembler.py` and
 
 ### N24.6 — Rule library copy-paste; leftover generator markers; delegated rules report success
 
-About 86 of 213 rule files fall into 13 groups with identical `validate` bodies (41 one-line CT
-checks, 10 "reference must resolve", 8 "values distinct", 6 "required"). `_is_specified` is
-copied into 6 files and the copies disagree on whitespace. 10 files still say
-`GENERATED — … please review` and 122 say `MANUAL: do not regenerate`; there is no generator.
-DDF00081, 00125 and 00126 `return True` and report SUCCESS. Needed: a few parameterised base
-classes (CT, reference, distinct, required); shared helpers into `primitives.py`, unused
-primitives removed; review and strip the markers; a "delegated" outcome instead of success.
+About 88 of 211 rule files fall into 19 groups with identical `validate` bodies: 38 are one-line CT
+checks and about 30 more are one-line calls to a shared check in `rule_template.py`, which need no
+work. `_is_specified` is copied into 6 files and the copies disagree on whitespace. 156 files still
+say `MANUAL: do not regenerate`; there is no generator. DDF00081, 00125 and 00126 `return True` and
+report SUCCESS. Needed: shared checks for the groups still copied (00034/164/165, 00060/61/62,
+00097/98, 00132/133, 00219/220/222, 00234/235); unused primitives removed; strip the markers; a
+"delegated" outcome instead of success.
 
 ### N24.7 — Data store loses duplicate ids; rules read its private fields
 
@@ -273,10 +240,9 @@ and DDF00260 from 11 to 35. DDF00083 walks the raw JSON and is not affected.
 `core_validator.py` changes the working directory, `sys.stdout`/`sys.stderr`, logging and
 `os.environ`, and copies files into the installed `cdisc_rules_engine` package (skipped if
 present, so `--force` never reaches them; fails on a read-only install). It downloads rules and
-CT itself, duplicating `core_cache_manager.py`. Docstrings advertise async execution that does
-not exist. Cache resources come from GitHub `main`, unpinned. Needed: the validator reads only
-from the cache manager; side effects in one context manager, or the engine in a subprocess.
-Related: N8.
+CT itself, duplicating `core_cache_manager.py`. Cache resources come from GitHub `main`,
+unpinned. Needed: the validator reads only from the cache manager; side effects in one context
+manager, or the engine in a subprocess.
 
 ### N24.9 — `StudyVersion` carries a query layer
 

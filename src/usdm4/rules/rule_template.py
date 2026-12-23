@@ -2,6 +2,14 @@ from simple_error_log.error_location import ErrorLocation
 from simple_error_log.errors import Errors
 
 from usdm4.ct.cdisc.library import Library as CTLibrary
+from usdm4.rules.primitives import (
+    STUDY_DESIGN_KLASSES,
+    children,
+    code_of,
+    duplicate_values,
+    ids_of,
+)
+from usdm4.rules.usdm_ref import unresolved_references
 
 
 class ValidationLocation(ErrorLocation):
@@ -29,6 +37,19 @@ class ValidationLocation(ErrorLocation):
 
     def __str__(self):
         return f"{self.rule} [{self.rule_text}]: {self.klass}.{self.attribute} at {self.path}"
+
+
+def _date_keys(date: dict) -> set[tuple]:
+    """One key per geographic scope of a GovernanceDate: the type of the date, the
+    type of the scope and the code of the country or region, if it has one."""
+    return {
+        (
+            code_of(date["type"]),
+            code_of(scope.get("type")),
+            code_of((scope.get("code") or {}).get("standardCode")),
+        )
+        for scope in children(date, "geographicScopes") or [{}]
+    }
 
 
 class RuleTemplate:
@@ -62,6 +83,157 @@ class RuleTemplate:
 
     def _result(self) -> bool:
         return self._errors.count() == 0
+
+    def _same_scope_check(
+        self,
+        config: dict,
+        klass: str,
+        attributes: list[str],
+        target_klasses: list[str],
+        scope_klasses: list[str] = STUDY_DESIGN_KLASSES,
+    ) -> bool:
+        """Every id in the attributes must be an instance of one of the target
+        classes, inside the same scope (by default the study design) as the
+        instance that refers to it. An id that is not in the file fails."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            scope = data.parent_by_klass(instance["id"], scope_klasses)
+            for attribute in attributes:
+                for target_id in ids_of(instance, attribute):
+                    target = data.instance_by_id(target_id) or {}
+                    if (
+                        target.get("instanceType") not in target_klasses
+                        or data.parent_by_klass(target_id, scope_klasses) is not scope
+                    ):
+                        self._add_failure(
+                            f"{attribute} {target_id!r} is not a {' or '.join(target_klasses)} within the same {' or '.join(scope_klasses)}",
+                            klass,
+                            attribute,
+                            data.path_by_id(instance["id"]),
+                        )
+        return self._result()
+
+    def _design_intervention_check(
+        self, config: dict, klass: str, attribute: str
+    ) -> bool:
+        """Every intervention id in the attribute must be one that the study
+        design around the instance refers to."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            design = data.parent_by_klass(instance["id"], STUDY_DESIGN_KLASSES)
+            allowed = ids_of(design, "studyInterventionIds")
+            for intervention_id in ids_of(instance, attribute):
+                if intervention_id not in allowed:
+                    self._add_failure(
+                        f"Study intervention {intervention_id!r} is not referenced by the study design",
+                        klass,
+                        attribute,
+                        data.path_by_id(instance["id"]),
+                    )
+        return self._result()
+
+    def _distinct_check(self, config: dict, klass: str, attribute: str, key) -> bool:
+        """No two entries of the attribute may have the same key. ``key`` returns
+        the keys of an instance; the finding is on the instance."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            duplicates = duplicate_values(key(instance))
+            if duplicates:
+                self._add_failure(
+                    f"Duplicate {attribute} entries: {duplicates!r}",
+                    klass,
+                    attribute,
+                    data.path_by_id(instance["id"]),
+                )
+        return self._result()
+
+    def _distinct_ids_check(self, config: dict, klass: str, attribute: str) -> bool:
+        """The attribute must not hold the same id twice."""
+        return self._distinct_check(
+            config, klass, attribute, lambda instance: ids_of(instance, attribute)
+        )
+
+    def _distinct_codes_check(self, config: dict, klass: str, attribute: str) -> bool:
+        """The attribute must not hold the same code twice. Codes are compared
+        within a code system and version."""
+        return self._distinct_check(
+            config,
+            klass,
+            attribute,
+            lambda instance: [
+                (code.get("codeSystem"), code.get("codeSystemVersion"), code["code"])
+                for code in children(instance, attribute)
+                if code_of(code)
+            ],
+        )
+
+    def _distinct_dates_check(self, config: dict, klass: str) -> bool:
+        """No two ``dateValues`` may have the same type and share a scope."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            keys = {
+                date["id"]: _date_keys(date)
+                for date in children(instance, "dateValues")
+                if code_of(date.get("type"))
+            }
+            repeated = set(duplicate_values(k for ks in keys.values() for k in ks))
+            for date_id, date_keys in keys.items():
+                if date_keys & repeated:
+                    self._add_failure(
+                        f"{klass} has another date with the same type and geographic scope",
+                        "GovernanceDate",
+                        "type, geographicScopes",
+                        data.path_by_id(date_id),
+                    )
+        return self._result()
+
+    def _exclusive_characteristics_check(
+        self, config: dict, first: str, second: str
+    ) -> bool:
+        """A study design must not have both characteristics."""
+        data = config["data"]
+        for klass in STUDY_DESIGN_KLASSES:
+            for design in data.instances_by_klass(klass):
+                codes = {code_of(c) for c in children(design, "characteristics")}
+                if {first, second} <= codes:
+                    self._add_failure(
+                        f"Incompatible codes {first} and {second} both present in characteristics",
+                        klass,
+                        "characteristics",
+                        data.path_by_id(design["id"]),
+                    )
+        return self._result()
+
+    def _design_klass_check(
+        self, config: dict, study_types: list[str], expected: str
+    ) -> bool:
+        """A study design with one of the study types must be of the expected
+        class."""
+        data = config["data"]
+        for klass in STUDY_DESIGN_KLASSES:
+            for design in data.instances_by_klass(klass):
+                study_type = code_of(design.get("studyType"))
+                if klass != expected and study_type in study_types:
+                    self._add_failure(
+                        f"Study type {study_type} must use {expected}, not {klass}",
+                        klass,
+                        "studyType",
+                        data.path_by_id(design["id"]),
+                    )
+        return self._result()
+
+    def _reference_target_check(self, config: dict, klass: str, attribute: str) -> bool:
+        """Every <usdm:ref> tag in the attribute must point at something."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            for problem in unresolved_references(instance.get(attribute), data):
+                self._add_failure(
+                    f"{klass} reference problem: {problem}",
+                    klass,
+                    attribute,
+                    data.path_by_id(instance["id"]),
+                )
+        return self._result()
 
     def _ct_check(self, config: dict, klass: str, attribute: str) -> bool:
         """Validate that every ``klass.attribute`` value conforms to its codelist.

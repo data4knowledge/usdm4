@@ -25,6 +25,12 @@ def main():
         default=None,
         help="Cache directory for CDISC resources",
     )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Show the CORE engine's own log and console output",
+    )
     args = parser.parse_args()
 
     input_path = Path(args.file)
@@ -41,7 +47,9 @@ def main():
     usdm = USDM4(cache_dir=args.cache_dir)
 
     print(f"Validating {input_path} ...", file=sys.stderr)
-    result = usdm.validate_core(str(input_path), cache_dir=args.cache_dir)
+    result = usdm.validate_core(
+        str(input_path), cache_dir=args.cache_dir, verbose=args.verbose
+    )
 
     output = result.to_dict()
     with open(output_path, "w") as f:

@@ -1,3 +1,5 @@
+# MANUAL: do not regenerate
+from usdm4.rules.primitives import STUDY_DESIGN_KLASSES
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -5,8 +7,8 @@ class RuleDDF00197(RuleTemplate):
     """
     DDF00197: A study definition document version must not be referenced more than once by the same study design.
 
-    Applies to: ObservationalStudyDesign, InterventionalStudyDesign
-    Attributes: documentVersions
+    Applies to: InterventionalStudyDesign, ObservationalStudyDesign
+    Attributes: documentVersionIds
     """
 
     def __init__(self):
@@ -17,16 +19,6 @@ class RuleDDF00197(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        from usdm4.rules.primitives import duplicate_values
-
-        data = config["data"]
-        for item in data.instances_by_klass("InterventionalStudyDesign"):
-            dupes = duplicate_values(item.get("documentVersionIds") or [])
-            if dupes:
-                self._add_failure(
-                    f"Duplicate {dupes!r} in documentVersionIds",
-                    "InterventionalStudyDesign",
-                    "documentVersionIds",
-                    data.path_by_id(item["id"]),
-                )
+        for klass in STUDY_DESIGN_KLASSES:
+            self._distinct_ids_check(config, klass, "documentVersionIds")
         return self._result()

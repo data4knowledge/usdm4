@@ -1,3 +1,4 @@
+# MANUAL: do not regenerate
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -19,11 +20,11 @@ class RuleDDF00030(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("PersonName"):
-            if not item.get("text"):
+            if not (item.get("text") or item.get("familyName")):
                 self._add_failure(
-                    "Required attribute 'text' is missing or empty",
+                    "Neither text nor familyName is specified",
                     "PersonName",
-                    "text",
+                    "text, familyName",
                     data.path_by_id(item["id"]),
                 )
         return self._result()

@@ -1,3 +1,6 @@
+# MANUAL: do not regenerate
+#
+# C16084 is Observational and C129000 is Patient Registry.
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -5,7 +8,7 @@ class RuleDDF00228(RuleTemplate):
     """
     DDF00228: An observational study (including patient registries) must be specified using the ObservationalStudyDesign class.
 
-    Applies to: ObservationalStudyDesign
+    Applies to: InterventionalStudyDesign, ObservationalStudyDesign
     Attributes: studyType
     """
 
@@ -17,13 +20,6 @@ class RuleDDF00228(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        for item in data.instances_by_klass("ObservationalStudyDesign"):
-            if not item.get("studyType"):
-                self._add_failure(
-                    "Required attribute 'studyType' is missing or empty",
-                    "ObservationalStudyDesign",
-                    "studyType",
-                    data.path_by_id(item["id"]),
-                )
-        return self._result()
+        return self._design_klass_check(
+            config, ["C16084", "C129000"], "ObservationalStudyDesign"
+        )

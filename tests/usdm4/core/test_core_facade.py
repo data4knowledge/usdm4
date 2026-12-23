@@ -111,7 +111,9 @@ class TestValidateCore:
         with patch.object(u, "_get_core_validator", return_value=mock_validator):
             result = u.validate_core("some/file.json", version="4-0")
 
-        mock_validator.validate.assert_called_once_with("some/file.json", version="4-0")
+        mock_validator.validate.assert_called_once_with(
+            "some/file.json", version="4-0", verbose=False
+        )
         assert result is mock_result
 
 

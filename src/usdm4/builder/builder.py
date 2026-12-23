@@ -300,7 +300,7 @@ class Builder:
         existing call sites but is no longer consulted — passing a stale
         decode (e.g. ``"Pharmaceutical Company"`` for ``C54149`` whose
         current preferredTerm is ``"Drug Company"``) used to produce
-        DDF-rule decode-mismatch failures (DDF00140 / DDF00200 / DDF00259).
+        DDF-rule decode-mismatch failures (DDF00200 / DDF00259).
 
         If the concept is not in the CT library the method returns ``None``
         — same behaviour as before.

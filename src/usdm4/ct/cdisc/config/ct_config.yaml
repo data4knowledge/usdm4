@@ -58,6 +58,7 @@ code_lists:
 - C215479
 - C215480
 - C215481
+- C215482
 - C215483
 - C215484
 - C215485
@@ -112,6 +113,7 @@ klass_attribute_mapping:
     studyPhase: C66737
     studyType: C99077
   ObservationalStudyDesign:
+    characteristics: C207416
     subTypes: C215486
     model: C127259
     timePerspective: C127261
@@ -152,7 +154,7 @@ klass_attribute_mapping:
   StudyRole:
     code: C215480
   MedicalDevice:
-    sourcing: C215483
+    sourcing: C215482
   ProductOrganizationRole:
     code: C215485
   EligibilityCriterion:

@@ -1,15 +1,13 @@
 # MANUAL: do not regenerate
 #
-# Timing type is matched on the CDISC code via
-# usdm4.rules.timing.is_fixed_reference, not on a decode string. The
-# generated body compared `type["decode"] == "Fixed Reference"`, which never
-# matches real data: C201358's preferredTerm is "Fixed Reference Timing Type"
-# and the builder writes `decode` from the preferred term.
-#
-# Effect of the defect: the guard used `==`, so this rule never fired and
-# passed silently on every file.
+# Both the timing type and "Start to Start" are matched on the CDISC code, not on
+# a decode string, which follows the preferred term (see usdm4.rules.timing).
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 from usdm4.rules.timing import is_fixed_reference
+
+
+START_TO_START_CODE = "C201355"
 
 
 class RuleDDF00036(RuleTemplate):
@@ -30,12 +28,9 @@ class RuleDDF00036(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("Timing"):
-            if not is_fixed_reference(item):
-                continue
-            to_from = item.get("relativeToFrom")
             if (
-                not isinstance(to_from, dict)
-                or to_from.get("decode") != "Start to Start"
+                is_fixed_reference(item)
+                and code_of(item.get("relativeToFrom")) != START_TO_START_CODE
             ):
                 self._add_failure(
                     "Invalid relativeToFrom",

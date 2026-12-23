@@ -119,12 +119,13 @@ validator = CoreValidator(
 result = validator.validate("study.json", version="4-0")
 ```
 
-`validate_core(file_path, version="4-0", cache_dir=None, api_key=None)` parameters:
+`validate_core(file_path, version="4-0", cache_dir=None, api_key=None, verbose=False)` parameters:
 
 - `file_path` — Path to the USDM JSON file.
 - `version` — `"3-0"` or `"4-0"` (default `"4-0"`).
 - `cache_dir` — Optional path to the cache directory. Defaults to a platform-appropriate location via `platformdirs` (see "CORE validation cache" below).
 - `api_key` — Optional CDISC Library API key. Falls back to the `CDISC_LIBRARY_API_KEY` environment variable. The old name, `CDISC_API_KEY`, still works, with a warning.
+- `verbose` — `True` shows the engine's own log and console output, hidden by default. It is long; use it to diagnose a run.
 
 `CoreValidationResult` properties:
 
@@ -187,6 +188,7 @@ status = CoreValidator().cache_manager.refresh()
 - **"No CDISC API key"** — Set `CDISC_LIBRARY_API_KEY` in the environment.
 - **Slow first run** — The first validation downloads rules, CT packages, and schema files. Subsequent runs use the cache.
 - **CT validation failures** — Check that `codeSystemVersion` values in your USDM JSON correspond to published CT packages. `result.ct_packages_loaded` shows which packages were loaded.
+- **A rule that fails or gives an odd result** — Run with `verbose=True` (or `validate/core.py --verbose`) to see the engine's own output.
 - **Stale cache** — If rules or CT packages have been updated upstream, replace the cache with `validator.cache_manager.refresh()`.
 
 Engine bugs and workarounds are catalogued in `docs/cre_issues.md`.

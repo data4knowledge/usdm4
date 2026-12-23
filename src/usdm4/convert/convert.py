@@ -3,19 +3,29 @@ from usdm4.api.wrapper import Wrapper
 
 
 class Convert:
+    # Classes with another name in v4. StudyDesign is not here: v4 has a class
+    # for each kind of design.
+    RENAMED_KLASSES = {
+        "AdministrationDuration": "Duration",
+        "AgentAdministration": "Administration",
+        "ResearchOrganization": "Organization",
+        "StudyProtocolDocument": "StudyDefinitionDocument",
+        "StudyProtocolDocumentVersion": "StudyDefinitionDocumentVersion",
+    }
+
     @classmethod
     def convert(cls, data: dict) -> dict:
         wrapper = data
         study = wrapper["study"]
+        cls._rename_klasses(study)
 
-        # Chnage the wrapper details
+        # Change the wrapper details
         wrapper["usdmVersion"] = __model_version__
         wrapper["systemName"] = "Python USDM4 Package"
         wrapper["systemVersion"] = __package_version__
 
         # Change type of documents
         if study["documentedBy"]:
-            study["documentedBy"]["instanceType"] = "StudyDefinitionDocument"
             study["documentedBy"]["language"] = {
                 "id": "LangaugeCode_1",
                 "code": "en",
@@ -52,7 +62,6 @@ class Convert:
             doc_id = version["documentVersionId"]
             doc = cls._get_document(study, doc_id)
             if doc:
-                doc["instanceType"] = "StudyDefinitionDocumentVersion"
                 # Tweak type for dates
                 for date in doc["dateValues"]:
                     if date["type"]["code"] == "C132352":
@@ -126,7 +135,7 @@ class Convert:
                             "id": "Population_Empty",
                             "name": "EMPTY_POPULATION",
                             "includesHealthySubjects": True,
-                            "instanceType": "PopulationDefinition",
+                            "instanceType": "StudyDesignPopulation",
                         }
                     else:
                         study_design["population"] = Convert._convert_population(
@@ -209,6 +218,19 @@ class Convert:
             version["bcCategories"] = bc_cat
             version["bcSurrogates"] = bc_surrogates
         return Wrapper.model_validate(wrapper)
+
+    @classmethod
+    def _rename_klasses(cls, node) -> None:
+        """Give every instance its v4 class name."""
+        if isinstance(node, dict):
+            klass = node.get("instanceType")
+            if klass in cls.RENAMED_KLASSES:
+                node["instanceType"] = cls.RENAMED_KLASSES[klass]
+            node = node.values()
+        elif not isinstance(node, list):
+            return
+        for child in node:
+            cls._rename_klasses(child)
 
     @staticmethod
     def _convert_population(population: dict, criteria: list) -> dict:

@@ -2,7 +2,7 @@
 
 Reference for the two validation engines: the d4k Python rule library and the CDISC Rules
 Engine (CRE, "CORE"). Read it when CORE and d4k disagree on a rule. It is not a to-do list —
-anything here still to be solved is a row in `issues.md` (N6–N8).
+anything here still to be solved is a row in `issues.md` (N7).
 
 **Current target: cdisc-rules-engine 1.0.0** (see *CRE 1.0.0 upgrade notes*). Counts are from the 234-protocol corpus baseline
 `validate/corpus_cre_0_16/engine_diff.md`, frozen 2026-05-02 on 0.16.0 (5 d4k under-reporting, 13 d4k
@@ -27,7 +27,7 @@ reference implementation. If the stricter behaviour is wrong in practice, the fi
 CORE change, not a divergence in the Python. (First captured in `lessons_learned.md` §16.4,
 with DDF00010 as the example.)
 
-Two settled exceptions, where the DDF text is ambiguous and d4k keeps its own reading. They are
+Three settled exceptions, where the DDF text is ambiguous and d4k keeps its own reading. They are
 exceptions, not precedents.
 
 - **DDF00164 / DDF00165 — `"0"` as a section number.** d4k: `displayX=true` iff `X` is truthy;
@@ -40,6 +40,12 @@ exceptions, not precedents.
   "body has non-whitespace character content". d4k wraps as
   `<html>…<body><div>FRAGMENT</div></body></html>`; CORE wraps straight in `<body>`. Aligning
   needs per-source heuristics; not worth it for one outlier per protocol.
+- **DDF00087 / DDF00088 — order of encounters and epochs.** CORE compares the whole
+  previous/next list with the list met on the main timeline, where an entry can repeat. d4k
+  compares only the entries met on the main timeline, each at its first occurrence, and walks
+  through a loop (`rules/timeline_walk.py`). So CORE fails a study whose timeline returns to an
+  earlier epoch (sample 2) or has encounters the default path never meets (samples 3 and 6), and
+  d4k passes it.
 
 
 ## Divergence index
@@ -68,21 +74,16 @@ reference, not once per instance. d4k is correct; no d4k change.
 
 | DDF id   | CORE id     | Files | Category                    | Explanation |
 |----------|-------------|------:|-----------------------------|-------------|
-| DDF00031 | —           |   213 | Open                        | `issues.md` N6 |
-| DDF00045 | —           |    25 | Open                        | `issues.md` N6 |
 | DDF00075 | —           |   216 | d4k stricter (CT / scope)   | *Defensibly d4k-stricter* |
 | DDF00084 | —           |   234 | CRE issue 7 + d4k stricter  | § 7; *Defensibly d4k-stricter* |
-| DDF00087 | —           |   210 | Open                        | `issues.md` N6 |
-| DDF00088 | CORE-001048 |   177 | Open                        | `issues.md` N6 |
 | DDF00110 | —           |   200 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
-| DDF00140 | —           |   227 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 | DDF00155 | —           |   234 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 | DDF00166 | —           |   234 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 | DDF00200 | —           |   227 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
-| DDF00227 | —           |   234 | Legit data finding          | corpus doesn't populate `studyType`; the rule is right |
+| DDF00227 | —           |   234 | d4k rule fault, fixed       | *Changed since the 0.16.0 baseline* |
 | DDF00259 | —           |   227 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 
-The CT-membership cluster (DDF00075, 084, 110, 140, 155, 166, 200, 259) shares one fingerprint:
+The CT-membership cluster (DDF00075, 084, 110, 155, 166, 200, 259) shares one fingerprint:
 d4k's `_ct_check` and rule-side helpers complete where CORE's `codelist_extensible` operation
 drops into no-data mode (§ 7). Where d4k flags a real invalid decode or `codeSystemVersion`,
 CORE returns pass-or-NA because its operation emitted an execution-error sentinel the wrapper
@@ -110,6 +111,26 @@ If one of these diverges again, read the reason before re-investigating.
 | DDF00025 | under=103    | aligned_fail=103 | CORE behaviour change — *CRE 0.16.0 upgrade notes* |
 | DDF00229 | under=222    | aligned_fail=222 | CORE behaviour change — *CRE 0.16.0 upgrade notes* |
 | DDF00249 | over=200     | aligned (0/0/0)  | d4k rule rewritten — *CRE 0.16.0 upgrade notes* |
+
+
+### Changed since the 0.16.0 baseline
+
+The baseline still counts these as d4k over-reporting. Read from the code history and samples 1–7
+on 1.0.0; the corpus has not been re-run.
+
+| DDF id   | Baseline | Now | Reason |
+|----------|----------|-----|--------|
+| DDF00031 | over=213 | aligned | The anchor test read the decode and never matched, so every Fixed Reference timing was flagged; it now reads the code (2026-08-24) |
+| DDF00045 | over=25  | rule removed | A V3 rule (4.0 = N in CDISC's v4.0.0 rules workbook, DDF-RA `Deliverables/RULES/USDM_CORE_Rules.xlsx`); DDF00194 covers it |
+| DDF00140 | over=227 | rule removed | The same: a V3 rule, 4.0 = N; DDF00200 is the V4 rule |
+| DDF00087 | over=210 | CORE stricter | Encounters were not linked, so each was a chain head (GitHub 82). What is left is a settled exception — *Policy* |
+| DDF00088 | over=177 | CORE stricter | The same, for epochs |
+| DDF00227 | over=234 | aligned | d4k reported a missing `studyType`; it now reports an interventional study type on another design class, as CORE does |
+
+Fifty-seven rules were corrected with it (GitHub 122). Most of them read a class or attribute the
+model does not have, so they never fired and the baseline counts them as aligned.
+`tests/usdm4/rules/test_rules_on_study_file.py` holds the behaviours that were compared with CORE;
+the differences left are under *Defensibly d4k-stricter*.
 
 
 ## New divergences
@@ -300,6 +321,9 @@ post-install step / CLI command that fetches them.
 
 ## 5. Execution errors indistinguishable from validation findings
 
+**Resolved.** Each result now carries an `executionStatus` (`skipped`, `issue reported`,
+`execution error`), which the wrapper follows. The rest is the history.
+
 **Severity:** Low-Medium — noisy output, requires filtering
 
 When a rule is executed against an entity type it does not apply to, the engine
@@ -351,6 +375,11 @@ rules run.
 
 
 ## 7. `codelist_extensible` operation crashes with pandas merge type mismatch
+
+**Resolved.** In 1.0.0 the operation casts the version and code columns to text before it
+merges (`operations/codelist_extensible.py`), and a rule with nothing to check is `skipped`
+(issue 5). DDF00084 still differs on a study with no objectives: CORE-000871 counts primary
+objectives, and is skipped when there is no `Objective` at all. The rest is the history.
 
 > **Status (CRE 0.16.0): symptom changed, outcome unchanged.** A 234-file
 > corpus run against 0.16.0 (May 2026) shows that what looked at first like an
@@ -636,8 +665,7 @@ legalAddress: Union[Address, None] = None
 The DDF text scopes the rule to addresses, not to organizations that ought to
 have one. d4k's mirror rule (`src/usdm4/rules/library/rule_ddf00194.py`)
 iterates `data.instances_by_klass("Address")` and never visits a null
-reference, so the rule is correctly silent. The same pattern applies to the V3
-twin `DDF00045`.
+reference, so the rule is correctly silent.
 
 **Workaround:** None at the engine level — the finding is shaped like a real
 validation result, not an execution error, so the issue 5 sentinel mechanism
@@ -695,7 +723,7 @@ All workarounds are implemented in `src/usdm4/core/core_validator.py` and
 | Singleton main cache not clearing | `_run_validation_inner()` | `cache.clear_all()` before each run (§1c) |
 | USDMDataService singleton | `_run_validation_inner()` | Set `USDMDataService._instance = None` |
 | Working directory mutation | `_execute_validation()` | Save/restore `os.getcwd()` in try/finally |
-| Stdout pollution | `_run_validation()` | Redirect sys.stdout/stderr to StringIO |
+| Stdout pollution | `_engine_silenced()` | Redirect stdout/stderr to StringIO and disable logging, unless `verbose` |
 | JList in results | `CoreRuleFinding._sanitise_value()` | Recursive type normalisation |
 | Missing resource files | `CoreCacheManager.ensure_resources()` | Download from GitHub, disk-cache |
 | Execution error noise | `_classify_errors()` | Follow `executionStatus` (#54); the 6 known error strings are the fallback for results without one |
@@ -717,6 +745,10 @@ differs:
   ("internal error: xmlParseStartTag"), from the newer `lxml` package.
 - **One execution error fewer** on samples 3, 4 and 6: 0.16.0 failed one rule check that 1.0.0
   completes.
+
+The numbered issues were retested on 1.0.0 (2026-12-23). Issues 1, 3, 8, 9 and 10 were
+reproduced by running the engine; 2 and 4 were confirmed in its code and its pip package. Issues
+5, 6 and 7 are resolved.
 
 1.0.0 needs pandas 3.0 or later; 0.16.0 used pandas 2.1. The bundled USDM schemas
 (`core/data/usdm-*-schema.json`) are identical in both versions.
@@ -776,11 +808,6 @@ the 234-file corpus there are zero. The 0.15 baseline's `over=200` was therefore
 *buggy* number, not a CRE-related signal, and 0.16's `aligned (0/0/0)` is the correct one.
 The rule rewrite predates the 0.16 baseline run.
 
-### Still open
-
-Always-suppressed engine output is open (`issues.md` N8). The sentinel-string burden was
-removed by #54 (`executionStatus`); raising it upstream is part of N7.
-
 
 ## Defensibly d4k-stricter — won't change
 
@@ -794,7 +821,14 @@ divergences on these rules.
   schema findings (missing required fields, wrong types, cardinality
   violations) that CORE doesn't. Scope difference, not a divergence to fix.
 
-- **CT-membership family — on the corpus baseline DDF00075, 00084, 00110, 00140, 00155,
+- **DDF00071, DDF00072 — arm or epoch of another study design.** CORE-000835 and
+  CORE-000836 look for a parent named `StudyDesign`. A v4 file only has the two
+  subclasses, so they never fire.
+
+- **DDF00102 — timeline exit id that is not in the file.** CORE-000819 reports an
+  exit of another timeline but not an unknown id. d4k reports both.
+
+- **CT-membership family — on the corpus baseline DDF00075, 00084, 00110, 00155,
   00166, 00200, 00259; seen earlier on the samples also DDF00051, 00249.**
   d4k's `_ct_check` and the rule-side helpers complete correctly when
   CORE's `codelist_extensible` dtype merge fails (see issue 7). On samples

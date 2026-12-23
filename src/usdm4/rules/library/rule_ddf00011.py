@@ -32,7 +32,8 @@ class RuleDDF00011(RuleTemplate):
         for item in data.instances_by_klass("Timing"):
             if not is_fixed_reference(item):
                 continue
-            if "relativeFromScheduledInstanceId" not in item:
+            instance = data.instance_by_id(item.get("relativeFromScheduledInstanceId"))
+            if (instance or {}).get("instanceType") != "ScheduledActivityInstance":
                 self._add_failure(
                     "Missing relativeFromScheduledInstance",
                     "Timing",

@@ -1,17 +1,18 @@
 """Tests for the rule body primitives (src/usdm4/rules/primitives.py).
 
 All functions are pure data helpers; the data_store dependency in
-``any_ids_unresolved``, ``same_scope`` and ``scope_of`` is satisfied
+``same_scope`` and ``scope_of`` is satisfied
 with MagicMock.
 """
 
 from unittest.mock import MagicMock
 
 from usdm4.rules.primitives import (
-    any_ids_unresolved,
     children,
+    code_of,
     duplicate_values,
     duplicates_by,
+    ids_of,
     not_in_set,
     same_scope,
     scope_of,
@@ -103,27 +104,23 @@ def test_not_in_set_handles_none_allowed():
 
 
 # ---------------------------------------------------------------------------
-# any_ids_unresolved
+# ids_of and code_of
 # ---------------------------------------------------------------------------
 
 
-def test_any_ids_unresolved_returns_missing_ids():
-    ds = MagicMock()
-    ds.instance_by_id.side_effect = lambda i: {"id": i} if i == "ok" else None
-    result = any_ids_unresolved(["ok", "missing1", "missing2"], ds)
-    assert result == ["missing1", "missing2"]
+def test_ids_of_reads_one_id_or_a_list():
+    assert ids_of({"armId": "A"}, "armId") == ["A"]
+    assert ids_of({"elementIds": ["A", "", "B"]}, "elementIds") == ["A", "B"]
 
 
-def test_any_ids_unresolved_empty_or_none():
-    ds = MagicMock()
-    assert any_ids_unresolved([], ds) == []
-    assert any_ids_unresolved(None, ds) == []
+def test_ids_of_missing_or_none():
+    assert ids_of({}, "armId") == []
+    assert ids_of({"armId": None}, "armId") == []
 
 
-def test_any_ids_unresolved_all_resolved():
-    ds = MagicMock()
-    ds.instance_by_id.return_value = {"id": "x"}
-    assert any_ids_unresolved(["a", "b"], ds) == []
+def test_code_of():
+    assert code_of({"code": "C1"}) == "C1"
+    assert code_of(None) is None
 
 
 # ---------------------------------------------------------------------------

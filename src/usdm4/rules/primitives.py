@@ -9,7 +9,7 @@ generated code short, readable, and easy to audit.
 Design principle: DataStore provides the index primitives
 (instances_by_klass, instance_by_id, parent_by_klass, path_by_id). This
 module adds *composite* helpers that sit one level up — things like
-"find duplicates by key", "resolve an id list via DataStore", etc.
+"find duplicates by key", "read an id list", etc.
 
 Intentionally small. If a helper is only used by one rule it lives in
 that rule's body, not here.
@@ -19,6 +19,25 @@ from __future__ import annotations
 
 from collections import defaultdict
 from typing import Any, Callable, Iterable, Optional
+
+
+# v4 files hold the two subclasses; StudyDesign itself is found only in v3 files.
+STUDY_DESIGN_KLASSES = [
+    "StudyDesign",
+    "InterventionalStudyDesign",
+    "ObservationalStudyDesign",
+]
+
+
+def ids_of(instance: dict, attribute: str) -> list[str]:
+    """The ids in an attribute that holds one id or a list of them."""
+    value = instance.get(attribute) or []
+    return [id for id in (value if isinstance(value, list) else [value]) if id]
+
+
+def code_of(code: Optional[dict]) -> Optional[str]:
+    """The code value of a Code, or None when there is no Code."""
+    return (code or {}).get("code")
 
 
 def children(instance: dict, attr: str) -> list:
@@ -67,18 +86,6 @@ def not_in_set(target: Any, allowed: Iterable) -> bool:
     JSONata equivalent: `$not($target in $allowed)`.
     """
     return target not in (allowed or [])
-
-
-def any_ids_unresolved(ids: Iterable[str], data_store) -> list[str]:
-    """
-    Given a list of id references, return those that do not resolve to an
-    instance via DataStore.instance_by_id.
-    """
-    unresolved = []
-    for i in ids or []:
-        if data_store.instance_by_id(i) is None:
-            unresolved.append(i)
-    return unresolved
 
 
 def same_scope(

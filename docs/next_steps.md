@@ -8,4 +8,4 @@ The plan only: what is worked next, in what order. Finished items are deleted; t
 4. N2, N11, N3.
 
 Raise with CDISC for v4.1: M1.
-To decide: N7, N9.
+To decide: N7.

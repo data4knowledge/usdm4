@@ -5,6 +5,7 @@ import pytest
 from usdm4 import USDM4
 from simple_error_log.errors import Errors
 from tests.usdm4.helpers.files import write_json_file, read_json_file
+from tests.usdm4.rules.study_file import find, study
 
 SAVE = False
 
@@ -225,6 +226,31 @@ def test_loadd_with_complete_study():
     assert result is not None
     assert result.study is not None
     assert len(errors2._items) == 0
+
+
+def test_loadd_keeps_each_study_design_class():
+    """An observational design is not read as an interventional one."""
+    errors = Errors()
+    data = study()
+
+    result = USDM4().loadd(data, errors)
+
+    assert errors.count() == 0
+    assert [type(x).__name__ for x in result.study.versions[0].studyDesigns] == [
+        "InterventionalStudyDesign",
+        "ObservationalStudyDesign",
+    ]
+    assert result.model_dump(mode="json") == data
+
+
+def test_loadd_rejects_wrong_instance_type():
+    """A type that does not match the model is an error, not silently changed."""
+    errors = Errors()
+    data = study()
+    find(data, "Document")["instanceType"] = "StudyTitle"
+
+    assert USDM4().loadd(data, errors) is None
+    assert errors.count() == 1
 
 
 def test_ct_library_loaded_once():

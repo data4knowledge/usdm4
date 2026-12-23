@@ -96,6 +96,146 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00008
+- attribute: nextId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: nextId 'enc-002' is not a Encounter within the same StudyDesign or InterventionalStudyDesign
+    or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[0]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: previousId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: previousId 'enc-001' is not a Encounter within the same StudyDesign or
+    InterventionalStudyDesign or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[1]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: nextId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: nextId 'enc-003' is not a Encounter within the same StudyDesign or InterventionalStudyDesign
+    or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[1]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: previousId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: previousId 'enc-002' is not a Encounter within the same StudyDesign or
+    InterventionalStudyDesign or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[2]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: nextId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: nextId 'enc-004' is not a Encounter within the same StudyDesign or InterventionalStudyDesign
+    or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[2]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: previousId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: previousId 'enc-003' is not a Encounter within the same StudyDesign or
+    InterventionalStudyDesign or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[3]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: nextId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: nextId 'enc-005' is not a Encounter within the same StudyDesign or InterventionalStudyDesign
+    or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[3]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: previousId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: previousId 'enc-004' is not a Encounter within the same StudyDesign or
+    InterventionalStudyDesign or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[4]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: nextId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: nextId 'enc-006' is not a Encounter within the same StudyDesign or InterventionalStudyDesign
+    or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[4]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
+- attribute: previousId
+  exception: null
+  klass: Encounter
+  level: Error
+  message: previousId 'enc-005' is not a Encounter within the same StudyDesign or
+    InterventionalStudyDesign or ObservationalStudyDesign
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Encounter[5]
+  rule: DDF00029
+  rule_id: DDF00029
+  rule_text: An encounter must only reference encounters that are specified within
+    the same study design.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00029
 - attribute: timelineExitId
   exception: null
   klass: ScheduleTimeline
@@ -721,6 +861,19 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00098
+- attribute: exits
+  exception: null
+  klass: ScheduleTimeline
+  level: Error
+  message: No exits defined for timeline
+  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0]
+  rule: DDF00108
+  rule_id: DDF00108
+  rule_text: There must be at least one exit defined for each timeline (i.e., at least
+    one instance of StudyTimelineExit linked via the 'exits' relationship).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00108
 - attribute: plannedDuration
   exception: null
   klass: ScheduleTimeline
@@ -773,16 +926,3 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00201
-- attribute: studyType
-  exception: null
-  klass: InterventionalStudyDesign
-  level: Error
-  message: Required attribute 'studyType' is missing or empty
-  path: $.Study.StudyVersion[0].InterventionalStudyDesign[0]
-  rule: DDF00227
-  rule_id: DDF00227
-  rule_text: An interventional study must be specified using the InterventionalStudyDesign
-    class.
-  status: Failure
-  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
-  type: DDF00227

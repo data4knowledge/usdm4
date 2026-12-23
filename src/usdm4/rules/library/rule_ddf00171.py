@@ -1,3 +1,7 @@
+# MANUAL: do not regenerate
+#
+# Compared without regard to case, as in CORE-001067.
+from usdm4.rules.primitives import children, duplicates_by
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -18,22 +22,15 @@ class RuleDDF00171(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        seen: dict = {}
-        for item in data.instances_by_klass("Abbreviation"):
-            scope = data.parent_by_klass(item["id"], ["StudyVersion"])
-            if scope is None:
-                continue
-            value = item.get("expandedText")
-            if value in (None, "", [], {}):
-                continue
-            key = (scope["id"], value)
-            if key in seen:
+        for version in data.instances_by_klass("StudyVersion"):
+            for item in duplicates_by(
+                children(version, "abbreviations"),
+                lambda abbreviation: (abbreviation.get("expandedText") or "").lower(),
+            ):
                 self._add_failure(
-                    f"Duplicate expandedText {value!r} within scope",
+                    f"Expanded text {item['expandedText']!r} is used more than once",
                     "Abbreviation",
                     "expandedText",
                     data.path_by_id(item["id"]),
                 )
-            else:
-                seen[key] = item["id"]
         return self._result()

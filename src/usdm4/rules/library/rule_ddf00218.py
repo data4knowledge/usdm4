@@ -1,3 +1,5 @@
+# MANUAL: do not regenerate
+from usdm4.rules.primitives import STUDY_DESIGN_KLASSES
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -17,4 +19,6 @@ class RuleDDF00218(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        return self._ct_check(config, "InterventionalStudyDesign", "characteristics")
+        for klass in STUDY_DESIGN_KLASSES:
+            self._ct_check(config, klass, "characteristics")
+        return self._result()

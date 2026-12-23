@@ -1,3 +1,4 @@
+# MANUAL: do not regenerate
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -19,11 +20,13 @@ class RuleDDF00242(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("Range"):
-            if not item.get("minValue"):
+            ends = [item.get("minValue"), item.get("maxValue")]
+            units = [isinstance(end, dict) and bool(end.get("unit")) for end in ends]
+            if units[0] != units[1]:
                 self._add_failure(
-                    "Required attribute 'minValue' is missing or empty",
+                    "A unit is specified for only one of minValue and maxValue",
                     "Range",
-                    "minValue",
+                    "minValue, maxValue",
                     data.path_by_id(item["id"]),
                 )
         return self._result()

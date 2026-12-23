@@ -8,9 +8,7 @@ from usdm4.rules.rule_template import RuleTemplate
 
 def _data(addresses):
     data = MagicMock()
-    data.instances_by_klass.side_effect = lambda k: (
-        addresses if k == "Address" else []
-    )
+    data.instances_by_klass.side_effect = lambda k: addresses if k == "Address" else []
     data.path_by_id.return_value = "$.path"
     return data
 

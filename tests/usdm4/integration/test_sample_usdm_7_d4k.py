@@ -166,7 +166,6 @@ def test_d4k_ct_cluster_now_passes_on_sample_7(d4k_result) -> None:
         "DDF00110",
         "DDF00112",
         "DDF00128",
-        "DDF00140",
         "DDF00147",
         "DDF00200",
         "DDF00216",

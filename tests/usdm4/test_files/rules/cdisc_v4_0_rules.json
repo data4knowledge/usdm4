@@ -1,0 +1,842 @@
+{
+  "DDF00006": {
+    "level": "ERROR",
+    "text": "Timing windows must be fully defined, if one of the window attributes (i.e., window label, window lower, and window upper) is defined then all must be specified."
+  },
+  "DDF00007": {
+    "level": "ERROR",
+    "text": "If timing type is \"Fixed Reference\" then it must point to only one scheduled instance (e.g. attribute relativeToScheduledInstance must be equal to relativeFromScheduledInstance or it must be missing)."
+  },
+  "DDF00008": {
+    "level": "ERROR",
+    "text": "A scheduled activity instance must refer to either a default condition or a timeline exit, but not both."
+  },
+  "DDF00009": {
+    "level": "ERROR",
+    "text": "Each schedule timeline must contain at least one anchor (fixed time) - i.e., at least one scheduled activity instance that is referenced by a Fixed Reference timing."
+  },
+  "DDF00010": {
+    "level": "ERROR",
+    "text": "The names of all child instances of the same parent class must be unique."
+  },
+  "DDF00011": {
+    "level": "ERROR",
+    "text": "Anchor timings (e.g. type is \"Fixed Reference\") must be related to a scheduled activity instance via a relativeFromScheduledInstance relationship."
+  },
+  "DDF00012": {
+    "level": "ERROR",
+    "text": "Within a study design, there must be exactly one scheduled timeline which identifies as the main Timeline."
+  },
+  "DDF00013": {
+    "level": "ERROR",
+    "text": "If a biomedical concept property is required then it must also be enabled, while if it is not enabled then it must not be required."
+  },
+  "DDF00014": {
+    "level": "WARNING",
+    "text": "A biomedical concept category is expected to have at least a member or a child."
+  },
+  "DDF00017": {
+    "level": "ERROR",
+    "text": "Within subject enrollment, the quantity must be a number or a percentage (i.e. the unit must be empty or %)."
+  },
+  "DDF00018": {
+    "level": "ERROR",
+    "text": "An instance of a class must not reference itself as one of its own children."
+  },
+  "DDF00019": {
+    "level": "ERROR",
+    "text": "A scheduled activity/decision instance must not refer to itself as its default condition."
+  },
+  "DDF00020": {
+    "level": "ERROR",
+    "text": "If the reason for a study amendment is 'Other' then this must be specified (attribute reasonOther must be completed), and vice versa."
+  },
+  "DDF00021": {
+    "level": "ERROR",
+    "text": "An instance of a class must not refer to itself as its previous instance."
+  },
+  "DDF00022": {
+    "level": "ERROR",
+    "text": "An instance of a class must not refer to itself as its next instance."
+  },
+  "DDF00023": {
+    "level": "ERROR",
+    "text": "To ensure consistent ordering, when both previous and next attributes are available within an entity the previous id value must match the next id value of the referred instance."
+  },
+  "DDF00024": {
+    "level": "ERROR",
+    "text": "An epoch must only reference epochs that are specified within the same study design."
+  },
+  "DDF00025": {
+    "level": "ERROR",
+    "text": "A window must not be defined for an anchor timing (i.e., type is \"Fixed Reference\")."
+  },
+  "DDF00026": {
+    "level": "ERROR",
+    "text": "A scheduled activity instance must not point (via the \"timeline\" relationship) to the timeline in which it is specified."
+  },
+  "DDF00027": {
+    "level": "ERROR",
+    "text": "To ensure consistent ordering, the same instance must not be referenced more than once as previous or next."
+  },
+  "DDF00028": {
+    "level": "ERROR",
+    "text": "An activity must only reference activities that are specified within the same study design."
+  },
+  "DDF00029": {
+    "level": "ERROR",
+    "text": "An encounter must only reference encounters that are specified within the same study design."
+  },
+  "DDF00030": {
+    "level": "ERROR",
+    "text": "At least the text or the family name must be specified for a person name."
+  },
+  "DDF00031": {
+    "level": "ERROR",
+    "text": "If timing type is not \"Fixed Reference\" then it must point to two scheduled instances (e.g. the relativeFromScheduledInstance and relativeToScheduledInstance attributes must not be missing and must not be equal to each other)."
+  },
+  "DDF00032": {
+    "level": "ERROR",
+    "text": "Within a study version, if more than 1 business therapeutic area is defined then they must be distinct."
+  },
+  "DDF00033": {
+    "level": "ERROR",
+    "text": "At least the text or the quantity must be specified for a duration."
+  },
+  "DDF00034": {
+    "level": "ERROR",
+    "text": "If duration will vary (attribute durationWillVary is True) then a reason (attribute reasonDurationWillVary) must be given and vice versa."
+  },
+  "DDF00035": {
+    "level": "WARNING",
+    "text": "Within a code system and corresponding version, a one-to-one relationship between code and decode is expected."
+  },
+  "DDF00036": {
+    "level": "ERROR",
+    "text": "If timing type is \"Fixed Reference\" then the corresponding attribute relativeToFrom must be filled with \"Start to Start\"."
+  },
+  "DDF00037": {
+    "level": "ERROR",
+    "text": "At least one scheduled activity instance within a timeline must point to a timeline exit."
+  },
+  "DDF00038": {
+    "level": "ERROR",
+    "text": "A scheduled decision instance must refer to a default condition."
+  },
+  "DDF00039": {
+    "level": "WARNING",
+    "text": "If the duration will vary, a quantity is not expected for the duration and vice versa."
+  },
+  "DDF00040": {
+    "level": "ERROR",
+    "text": "Each study element must be referenced by at least one study cell."
+  },
+  "DDF00041": {
+    "level": "ERROR",
+    "text": "Within a study design, there must be at least one endpoint with level primary."
+  },
+  "DDF00042": {
+    "level": "WARNING",
+    "text": "The range specified for a planned age is not expected to be approximate."
+  },
+  "DDF00044": {
+    "level": "ERROR",
+    "text": "The target for a condition must not be equal to its parent."
+  },
+  "DDF00046": {
+    "level": "ERROR",
+    "text": "A timing must only be specified as being relative to/from a scheduled activity/decision instance that is defined within the same timeline as the timing."
+  },
+  "DDF00047": {
+    "level": "ERROR",
+    "text": "A study cell must only reference elements that are defined within the same study design as the study cell."
+  },
+  "DDF00050": {
+    "level": "ERROR",
+    "text": "A study arm must only reference study populations or cohorts that are defined within the same study design as the study arm."
+  },
+  "DDF00051": {
+    "level": "ERROR",
+    "text": "A timing's type must be specified using the Timing Type Value Set Terminology (C201264) DDF codelist."
+  },
+  "DDF00052": {
+    "level": "ERROR",
+    "text": "All standard code aliases referenced by an instance of the alias code class must be unique."
+  },
+  "DDF00054": {
+    "level": "ERROR",
+    "text": "Within an encounter there must be no duplicate contact modes."
+  },
+  "DDF00058": {
+    "level": "ERROR",
+    "text": "Within an indication, if more indication codes are defined, they must be distinct."
+  },
+  "DDF00059": {
+    "level": "ERROR",
+    "text": "Within a study intervention, if more intervention codes are defined, they must be distinct."
+  },
+  "DDF00060": {
+    "level": "ERROR",
+    "text": "The value for each timing must be a non-negative duration specified in ISO 8601 format."
+  },
+  "DDF00061": {
+    "level": "ERROR",
+    "text": "When specified, the lower limit of a timing window must be a non-negative duration in ISO 8601 format."
+  },
+  "DDF00062": {
+    "level": "ERROR",
+    "text": "When specified, the upper limit of a timing window must be a non-negative duration in ISO 8601 format."
+  },
+  "DDF00063": {
+    "level": "WARNING",
+    "text": "A standard code alias is not expected to be equal to the standard code (e.g. no equal code or decode for the same coding system version is expected)."
+  },
+  "DDF00069": {
+    "level": "ERROR",
+    "text": "Each combination of arm and epoch must occur no more than once within a study design."
+  },
+  "DDF00071": {
+    "level": "ERROR",
+    "text": "A study cell must only reference an arm that is defined within the same study design as the study cell."
+  },
+  "DDF00072": {
+    "level": "ERROR",
+    "text": "A study cell must only reference an epoch that is defined within the same study design as the study cell."
+  },
+  "DDF00073": {
+    "level": "WARNING",
+    "text": "Only one version of any code system is expected to be used within a study version."
+  },
+  "DDF00075": {
+    "level": "WARNING",
+    "text": "An activity is expected to refer to at least one procedure, biomedical concept, biomedical concept category or biomedical concept surrogate."
+  },
+  "DDF00076": {
+    "level": "WARNING",
+    "text": "If a biomedical concept is referenced from an activity then it is not expected to be referenced as well by a biomedical concept category that is referenced from the same activity."
+  },
+  "DDF00080": {
+    "level": "WARNING",
+    "text": "All scheduled activity instances are expected to refer to an epoch."
+  },
+  "DDF00081": {
+    "level": "ERROR",
+    "text": "Class relationships must conform with the USDM schema based on the API specification."
+  },
+  "DDF00082": {
+    "level": "ERROR",
+    "text": "Data types of attributes (string, number, boolean) must conform with the USDM schema based on the API specification."
+  },
+  "DDF00083": {
+    "level": "ERROR",
+    "text": "Within a study version, all id values must be unique."
+  },
+  "DDF00084": {
+    "level": "ERROR",
+    "text": "Within a study design there must be exactly one objective with level 'Primary Objective'."
+  },
+  "DDF00087": {
+    "level": "WARNING",
+    "text": "Encounter ordering using previous and next attributes is expected to be consistent with the order of corresponding scheduled activity instances according to their specified default conditions."
+  },
+  "DDF00088": {
+    "level": "WARNING",
+    "text": "Epoch ordering using previous and next attributes is expected to be consistent with the order of corresponding scheduled activity instances according to their specified default conditions."
+  },
+  "DDF00090": {
+    "level": "ERROR",
+    "text": "The same Biomedical Concept Category must not be referenced more than once from the same activity."
+  },
+  "DDF00091": {
+    "level": "ERROR",
+    "text": "When a condition applies to a procedure, activity, biomedical concept, biomedical concept category, or biomedical concept surrogate then an instance must be available in the corresponding class with the specified id."
+  },
+  "DDF00093": {
+    "level": "ERROR",
+    "text": "Date values associated to a study version must be unique regarding the combination of type and geographic scopes of the date."
+  },
+  "DDF00094": {
+    "level": "WARNING",
+    "text": "Within a study version, if a date of a specific type exists with a global geographic scope then no other dates are expected with the same type."
+  },
+  "DDF00096": {
+    "level": "ERROR",
+    "text": "All primary endpoints must be referenced by a primary objective."
+  },
+  "DDF00097": {
+    "level": "ERROR",
+    "text": "Within a study design, the planned age range must be specified either in the study population or in all cohorts."
+  },
+  "DDF00098": {
+    "level": "ERROR",
+    "text": "Within a study design, the planned sex must be specified either in the study population or in all cohorts."
+  },
+  "DDF00099": {
+    "level": "WARNING",
+    "text": "All epochs are expected to be referred to from a scheduled Activity Instance."
+  },
+  "DDF00100": {
+    "level": "ERROR",
+    "text": "Within a study version, there must be no more than one title of each type."
+  },
+  "DDF00101": {
+    "level": "WARNING",
+    "text": "Within a study design, if study type is Interventional then at least one intervention is expected to be referenced from a procedure."
+  },
+  "DDF00102": {
+    "level": "ERROR",
+    "text": "A scheduled activity instance must only reference a timeline exit that is defined within the same schedule timeline as the scheduled activity instance."
+  },
+  "DDF00104": {
+    "level": "ERROR",
+    "text": "A timing's relative to/from property must be specified using the Timing Relative To From Value Set Terminology (C201265) SDTM codelist."
+  },
+  "DDF00105": {
+    "level": "ERROR",
+    "text": "A scheduled activity/decision instance must only reference an epoch that is defined within the same study design as the scheduled activity/decision instance."
+  },
+  "DDF00106": {
+    "level": "ERROR",
+    "text": "A scheduled activity instance must only reference an encounter that is defined within the same study design as the scheduled activity instance."
+  },
+  "DDF00107": {
+    "level": "ERROR",
+    "text": "A scheduled activity instance must only have a sub-timeline that is defined within the same study design as the scheduled activity instance."
+  },
+  "DDF00108": {
+    "level": "ERROR",
+    "text": "There must be at least one exit defined for each timeline (i.e., at least one instance of StudyTimelineExit linked via the 'exits' relationship)."
+  },
+  "DDF00110": {
+    "level": "ERROR",
+    "text": "An eligibility criterion's category must be specified using the Category of Inclusion/Exclusion (C66797) SDTM codelist."
+  },
+  "DDF00112": {
+    "level": "ERROR",
+    "text": "A study intervention's role must be specified using the study intervention role (C207417) DDF codelist."
+  },
+  "DDF00114": {
+    "level": "ERROR",
+    "text": "If specified, the context of a condition must point to a valid instance in the activity or scheduled activity instance class."
+  },
+  "DDF00115": {
+    "level": "ERROR",
+    "text": "Every study version must have a title of type \"Official Study Title\"."
+  },
+  "DDF00124": {
+    "level": "ERROR",
+    "text": "Referenced items in a parameter map must be available elsewhere in the data model."
+  },
+  "DDF00125": {
+    "level": "ERROR",
+    "text": "Attributes must be included as defined in the USDM schema based on the API specification (i.e., all required properties are present and no additional attributes are present)."
+  },
+  "DDF00126": {
+    "level": "ERROR",
+    "text": "Cardinalities must be as defined in the USDM schema based on the API specification (i.e., required properties have at least one value and single-value properties are not lists)."
+  },
+  "DDF00127": {
+    "level": "ERROR",
+    "text": "An encounter must only be scheduled at a timing that is defined within the same study design as the encounter."
+  },
+  "DDF00128": {
+    "level": "ERROR",
+    "text": "A study intervention's type must be specified using the Intervention Type Response (C99078) SDTM codelist."
+  },
+  "DDF00132": {
+    "level": "ERROR",
+    "text": "Within a study design, if a planned completion number is defined, it must be specified either in the study population or in all cohorts."
+  },
+  "DDF00133": {
+    "level": "ERROR",
+    "text": "Within a study design, if a planned enrollment number is defined, it must be specified either in the study population or in all cohorts."
+  },
+  "DDF00136": {
+    "level": "ERROR",
+    "text": "An encounter's contact modes must be specified according to the Mode of Subject Contact (C171445) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00137": {
+    "level": "ERROR",
+    "text": "References must be a fixed value or a reference to items stored elsewhere in the data model which must be specified in the correct format. They must start with '<usdm:ref', end with either '/>' or '></usdm:ref>', and must contain 'klass=\"klassName\"', 'id=\"idValue\"', and 'attribute=\"attributeName\"/>' in any order (where \"klassName\" and \"attributeName\" contain only letters in upper or lower case)."
+  },
+  "DDF00141": {
+    "level": "ERROR",
+    "text": "A planned sex must be specified using the Sex of Participants (C66732) SDTM codelist."
+  },
+  "DDF00142": {
+    "level": "ERROR",
+    "text": "A governance date type must be specified according to the extensible governance date type (C207413) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00143": {
+    "level": "ERROR",
+    "text": "A study amendment reason must be coded using the study amendment reason (C207415) DDF codelist."
+  },
+  "DDF00144": {
+    "level": "ERROR",
+    "text": "A study geographic scope type must be specified using the geographic scope type (C207412) DDF codelist."
+  },
+  "DDF00146": {
+    "level": "ERROR",
+    "text": "A study title type must be specified using the study title type (C207419) DDF codelist."
+  },
+  "DDF00147": {
+    "level": "ERROR",
+    "text": "An objective level must be specified using the objective level (C188725) DDF codelist."
+  },
+  "DDF00148": {
+    "level": "ERROR",
+    "text": "An endpoint level must be specified using the endpoint level (C188726) DDF codelist."
+  },
+  "DDF00149": {
+    "level": "ERROR",
+    "text": "A study arm data origin type must be specified according to the extensible data origin type (C188727) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00150": {
+    "level": "ERROR",
+    "text": "An encounter type must be specified according to the extensible encounter type (C188728) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00151": {
+    "level": "ERROR",
+    "text": "If geographic scope type is global then there must be only one geographic scope specified."
+  },
+  "DDF00152": {
+    "level": "ERROR",
+    "text": "An activity must only reference timelines that are specified within the same study design."
+  },
+  "DDF00153": {
+    "level": "WARNING",
+    "text": "A planned duration is expected for the main timeline."
+  },
+  "DDF00154": {
+    "level": "ERROR",
+    "text": "A study design must not be characterized as both \"Single-Centre\" and \"Multicentre\"."
+  },
+  "DDF00155": {
+    "level": "ERROR",
+    "text": "For CDISC codelist references (where the code system is 'http://www.cdisc.org'), the code system version must be a valid CDISC terminology release date in ISO 8601 date format."
+  },
+  "DDF00156": {
+    "level": "ERROR",
+    "text": "Within an encounter, if more environmental settings are defined, they must be distinct."
+  },
+  "DDF00157": {
+    "level": "ERROR",
+    "text": "An encounter's environmental settings must be specified according to the extensible Environmental Setting (C127262) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00158": {
+    "level": "ERROR",
+    "text": "Each defined eligibility criterion must be used by at least one study population or cohort within the same study design."
+  },
+  "DDF00159": {
+    "level": "ERROR",
+    "text": "An eligibility criterion must not be referenced by both a study design population and any of the cohorts of the same study design population."
+  },
+  "DDF00160": {
+    "level": "ERROR",
+    "text": "An activity with children must not refer to a timeline, procedure, biomedical concept, biomedical concept category or biomedical concept surrogate."
+  },
+  "DDF00161": {
+    "level": "ERROR",
+    "text": "The ordering of activities (using the previous and next attributes) must include the parents (e.g. activities referring to children) preceding their children."
+  },
+  "DDF00162": {
+    "level": "ERROR",
+    "text": "When included in text, references to items stored elsewhere in the data model must be specified in the correct format. They must start with '<usdm:ref', end with either '/>' or '></usdm:ref>', and must contain 'klass=\"KlassName\"',  'id=\"idValue\"', and 'attribute=\"attributeName\"/>' in any order (where \"KlassName\" and \"attributeName\" contain only letters in upper or lower case)."
+  },
+  "DDF00163": {
+    "level": "WARNING",
+    "text": "Narrative content is expected to point to a child and/or to a content item text."
+  },
+  "DDF00164": {
+    "level": "ERROR",
+    "text": "If a section number is to be displayed then a number must be specified and vice versa."
+  },
+  "DDF00165": {
+    "level": "ERROR",
+    "text": "If a section title is to be displayed then a title must be specified and vice versa."
+  },
+  "DDF00166": {
+    "level": "ERROR",
+    "text": "A study definition document type must be specified according to the extensible study definition document type (C215477) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00167": {
+    "level": "ERROR",
+    "text": "A study definition document version must not be referenced more than once by the same study version."
+  },
+  "DDF00168": {
+    "level": "ERROR",
+    "text": "A piece of narrative content must only reference narrative content items that have been defined within the study version as the narrative content."
+  },
+  "DDF00169": {
+    "level": "ERROR",
+    "text": "A study definition document version's status must be specified using the status Value Set Terminology (C188723) DDF codelist."
+  },
+  "DDF00170": {
+    "level": "ERROR",
+    "text": "All abbreviations defined for a study version must be unique."
+  },
+  "DDF00171": {
+    "level": "WARNING",
+    "text": "The expanded text for all abbreviations defined for a study version are expected to be unique."
+  },
+  "DDF00172": {
+    "level": "ERROR",
+    "text": "There must be exactly one sponsor study identifier (i.e., a study identifier whose scope is an organization that is identified as the organization for the sponsor study role)."
+  },
+  "DDF00173": {
+    "level": "ERROR",
+    "text": "Every identifier must be unique within the scope of an identified organization."
+  },
+  "DDF00174": {
+    "level": "WARNING",
+    "text": "An identified organization is not expected to have more than 1 identifier for the study."
+  },
+  "DDF00175": {
+    "level": "ERROR",
+    "text": "An administration's frequency must be specified according to the extensible Frequency (C71113) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00176": {
+    "level": "ERROR",
+    "text": "An administration's route must be specified according to the extensible Route of Administration Response (C66729) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00177": {
+    "level": "WARNING",
+    "text": "If an administration's dose is specified then a corresponding route is expected and vice versa."
+  },
+  "DDF00178": {
+    "level": "ERROR",
+    "text": "If a dose is specified then a corresponding frequency must also be specified."
+  },
+  "DDF00179": {
+    "level": "ERROR",
+    "text": "An administrable dose form must be specified according to the extensible Pharmaceutical Dosage Form (C66726) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00180": {
+    "level": "ERROR",
+    "text": "An administrable product property type must be specified according to the extensible administrable property type (C215479) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00181": {
+    "level": "ERROR",
+    "text": "Date values associated to a study protocol document version must be unique regarding the combination of type and geographic scopes of the date."
+  },
+  "DDF00182": {
+    "level": "WARNING",
+    "text": "Within a study protocol document version, if a date of a specific type exists with a global geographic scope then no other dates are expected with the same type."
+  },
+  "DDF00183": {
+    "level": "ERROR",
+    "text": "A reference identifier type must be specified according to the extensible reference identifier type (C215478) DDF codelist  (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00184": {
+    "level": "ERROR",
+    "text": "A substance must not references itself as a reference substance."
+  },
+  "DDF00185": {
+    "level": "ERROR",
+    "text": "If a dose is specified, then a corresponding administrable product must also be specified either directly or embedded in the medical device and vice versa."
+  },
+  "DDF00186": {
+    "level": "ERROR",
+    "text": "If a strength denominator is specified, it must have a unit."
+  },
+  "DDF00187": {
+    "level": "WARNING",
+    "text": "Narrative content item text is expected to be HTML formatted."
+  },
+  "DDF00188": {
+    "level": "ERROR",
+    "text": "A planned sex must ether include a single entry of male or female or both female and male as entries."
+  },
+  "DDF00189": {
+    "level": "ERROR",
+    "text": "Every study role must apply to either a study version or at least one study design, but not both."
+  },
+  "DDF00190": {
+    "level": "ERROR",
+    "text": "A study role must not reference both assigned persons and organizations."
+  },
+  "DDF00191": {
+    "level": "WARNING",
+    "text": "A masking is not expected to be defined for any study role in a study design with an open label blinding schema."
+  },
+  "DDF00192": {
+    "level": "WARNING",
+    "text": "A masking is expected to be defined for at least two study roles in a study design with a double blind blinding schema."
+  },
+  "DDF00193": {
+    "level": "WARNING",
+    "text": "A masking is expected to be defined for at least one study role in a study design with a blinding schema that is not open label or double blind."
+  },
+  "DDF00194": {
+    "level": "ERROR",
+    "text": "At least one attribute must be specified for an address."
+  },
+  "DDF00195": {
+    "level": "ERROR",
+    "text": "Each study enrollment must apply to either a geographic scope, a study site, or a study cohort."
+  },
+  "DDF00196": {
+    "level": "ERROR",
+    "text": "There must be a one-to-one relationship between referenced section number and title within a study amendment."
+  },
+  "DDF00197": {
+    "level": "WARNING",
+    "text": "A study definition document version must not be referenced more than once by the same study design."
+  },
+  "DDF00198": {
+    "level": "WARNING",
+    "text": "Each study definition document version is expected to be referenced by either a study version or a study design."
+  },
+  "DDF00199": {
+    "level": "ERROR",
+    "text": "An study impact type must be specified according to the extensible study amendment impact type (C215481) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00200": {
+    "level": "ERROR",
+    "text": "An organization type must be specified according to the extensible organization type (C188724) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00201": {
+    "level": "ERROR",
+    "text": "There must be exactly one study role with a code of sponsor."
+  },
+  "DDF00202": {
+    "level": "ERROR",
+    "text": "The sponsor study role must point to exactly one organization."
+  },
+  "DDF00203": {
+    "level": "ERROR",
+    "text": "The sponsor study role must be applicable to a study version."
+  },
+  "DDF00204": {
+    "level": "ERROR",
+    "text": "Narrative content must only reference narrative content that is specified within the same study definition document version."
+  },
+  "DDF00205": {
+    "level": "ERROR",
+    "text": "An administrable product must not be referenced as both the administrable product for an administration and the embedded product of a medical device that is referenced by the same administration."
+  },
+  "DDF00206": {
+    "level": "ERROR",
+    "text": "Sourcing must not be defined for an administrable product which is only referenced as an embedded product for a medical device."
+  },
+  "DDF00207": {
+    "level": "ERROR",
+    "text": "A medical device identifier type must be specified according to the extensible medical device identifier type (C215484) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00208": {
+    "level": "ERROR",
+    "text": "An administrable product sourcing must be specified using the extensible administrable product sourcing (C215483) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00209": {
+    "level": "ERROR",
+    "text": "A medical device sourcing must be specified using the extensible medical device sourcing (C215482) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00210": {
+    "level": "ERROR",
+    "text": "An administrable product's product designation must be specified using the product designation (C207418) DDF codelist."
+  },
+  "DDF00211": {
+    "level": "WARNING",
+    "text": "A product organization role is expected to apply to at least one medical device or administrable product."
+  },
+  "DDF00212": {
+    "level": "ERROR",
+    "text": "If 'appliesTo' is specified for a product organization role, then the product organization role must only apply to medical devices or administrable products."
+  },
+  "DDF00213": {
+    "level": "WARNING",
+    "text": "If the intervention model indicates a single group design then only one intervention is expected. In all other cases more interventions are expected."
+  },
+  "DDF00214": {
+    "level": "ERROR",
+    "text": "An interventional study design's intent types must be specified according to the extensible Trial Intent Type Response (C66736) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00215": {
+    "level": "ERROR",
+    "text": "An interventional study design's sub types must be specified according to the extensible Trial Type Response (C66739) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00216": {
+    "level": "ERROR",
+    "text": "A study design's intervention model must be specified according to the extensible Intervention Model Response (C99076) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00217": {
+    "level": "ERROR",
+    "text": "A study design's blinding schema must be specified according to the extensible Trial Blinding Schema Response (C66735) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00218": {
+    "level": "ERROR",
+    "text": "A study design's characteristics must be specified according to the extensible study design characteristics (C207416) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00219": {
+    "level": "ERROR",
+    "text": "Within a study design, if more characteristics are defined, they must be distinct."
+  },
+  "DDF00220": {
+    "level": "ERROR",
+    "text": "Within a study design, if more sub types are defined, they must be distinct."
+  },
+  "DDF00221": {
+    "level": "ERROR",
+    "text": "Within a study design, if more therapeutic areas are defined, they must be distinct."
+  },
+  "DDF00222": {
+    "level": "ERROR",
+    "text": "Within a study design, if more intent types are defined, they must be distinct."
+  },
+  "DDF00223": {
+    "level": "ERROR",
+    "text": "A study design's observational model must be specified according to the extensible Observational Study Model (C127259) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00224": {
+    "level": "ERROR",
+    "text": "An observational study design's time perspective must be specified according to the extensible Observational Study Time Perspective (C127261) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00225": {
+    "level": "ERROR",
+    "text": "An observational study design's sampling method must be specified according to the extensible Observational Study Sampling Method (C127260) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00226": {
+    "level": "ERROR",
+    "text": "A observational study design's sub types must be specified according to the extensible observational study design type (C215486) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00227": {
+    "level": "ERROR",
+    "text": "An interventional study must be specified using the InterventionalStudyDesign class."
+  },
+  "DDF00228": {
+    "level": "ERROR",
+    "text": "An observational study (including patient registries) must be specified using the ObservationalStudyDesign class."
+  },
+  "DDF00229": {
+    "level": "ERROR",
+    "text": "A study design's study phase must be specified according to the extensible Trial Phase Response (C66737) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00230": {
+    "level": "ERROR",
+    "text": "A study design's study type must be specified using the Study Type Response (C99077) SDTM codelist."
+  },
+  "DDF00231": {
+    "level": "ERROR",
+    "text": "If a biospecimen retention indicates that a type of biospecimen is retained, then there must be an indication of whether the type of biospecimen includes DNA."
+  },
+  "DDF00232": {
+    "level": "WARNING",
+    "text": "An observational study (including patient registries) is expected to have a study phase decode value of \"NOT APPLICABLE\"."
+  },
+  "DDF00233": {
+    "level": "ERROR",
+    "text": "A unit must be coded according to the extensible unit (C71620) SDTM codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00234": {
+    "level": "ERROR",
+    "text": "A unit must not be specified for a planned enrollment number."
+  },
+  "DDF00235": {
+    "level": "ERROR",
+    "text": "A unit must not be specified for a planned completion number."
+  },
+  "DDF00236": {
+    "level": "WARNING",
+    "text": "If a synonym is specified then it is not expected to be equal to the label of the biomedical concept (case insensitive)."
+  },
+  "DDF00237": {
+    "level": "ERROR",
+    "text": "The unit of a planned age is expected to be specified using terms from the Age Unit (C66781) SDTM codelist."
+  },
+  "DDF00238": {
+    "level": "ERROR",
+    "text": "If a strength numerator quantity is specified, it must have a unit."
+  },
+  "DDF00239": {
+    "level": "ERROR",
+    "text": "If a strength numerator range is specified, both the minValue and maxValue must have a unit."
+  },
+  "DDF00240": {
+    "level": "ERROR",
+    "text": "A procedure must only reference a study intervention that is referenced by the same study design as the activity within which the procedure is defined."
+  },
+  "DDF00241": {
+    "level": "ERROR",
+    "text": "If the unit is the same (or missing) for both the minimum and maximum value, then the minimum value must be less than the maximum value."
+  },
+  "DDF00242": {
+    "level": "ERROR",
+    "text": "For each range, a unit must be specified either for both the minimum and the maximum value, or for neither of them."
+  },
+  "DDF00243": {
+    "level": "WARNING",
+    "text": "Each StudyArm is expected to have one StudyCell for each StudyEpoch."
+  },
+  "DDF00244": {
+    "level": "ERROR",
+    "text": "Referenced items in the narrative content item texts must be available elsewhere in the data model."
+  },
+  "DDF00245": {
+    "level": "ERROR",
+    "text": "Within a document version, the specified section numbers for narrative content must be unique."
+  },
+  "DDF00246": {
+    "level": "ERROR",
+    "text": "Any parameter name referenced in a tag in the text should be specified in the data dictionary parameter maps."
+  },
+  "DDF00247": {
+    "level": "WARNING",
+    "text": "Syntax template text is expected to be HTML formatted."
+  },
+  "DDF00248": {
+    "level": "ERROR",
+    "text": "An eligibility criterion item must not be used more than once within a study design."
+  },
+  "DDF00249": {
+    "level": "WARNING",
+    "text": "An eligibility criterion item is expected to be used in at least one study design."
+  },
+  "DDF00250": {
+    "level": "ERROR",
+    "text": "An eligibility criterion must be referenced by either a study design population or cohorts, not both."
+  },
+  "DDF00251": {
+    "level": "ERROR",
+    "text": "A study cohort must only reference indications that are  defined within the same study design."
+  },
+  "DDF00252": {
+    "level": "ERROR",
+    "text": "A study element must only reference study interventions that are referenced by the same study design as the study element."
+  },
+  "DDF00253": {
+    "level": "ERROR",
+    "text": "A reference substance must not have a reference substance."
+  },
+  "DDF00254": {
+    "level": "ERROR",
+    "text": "An activity must only reference child activities that are specified within the same study design."
+  },
+  "DDF00255": {
+    "level": "WARNING",
+    "text": "A primary study amendment reason is not expected to be 'not applicable'."
+  },
+  "DDF00256": {
+    "level": "WARNING",
+    "text": "The same reason is not expected to be given as a primary and secondary reason."
+  },
+  "DDF00257": {
+    "level": "ERROR",
+    "text": "A study design must not be characterized as both \"Single Country\" and \"Multiple Countries\"."
+  },
+  "DDF00258": {
+    "level": "WARNING",
+    "text": "A study design is not expected to have more than one of the following characteristics: \"Randomized\", \"Stratification\", \"Stratified Randomisation\"."
+  },
+  "DDF00259": {
+    "level": "ERROR",
+    "text": "A study role code must be specified according to the (C215480) DDF codelist (e.g. an entry with a code or decode used from the codelist should be consistent with the full entry in the codelist)."
+  },
+  "DDF00260": {
+    "level": "WARNING",
+    "text": "Id values are expected not to have spaces in their string values."
+  },
+  "DDF00261": {
+    "level": "WARNING",
+    "text": "If a geographic scope type is global then no code is expected to specify the specific area within scope while if it is not global then a code is expected to specify the specific area within scope."
+  }
+}

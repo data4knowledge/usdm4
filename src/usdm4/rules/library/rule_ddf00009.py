@@ -1,20 +1,9 @@
 # MANUAL: do not regenerate
 #
-# Each ScheduleTimeline must contain at least one "anchor" — a
-# ScheduledActivityInstance in this timeline's `instances` list that is
-# referenced (via `relativeToScheduledInstanceId`) by a Timing of type
-# "Fixed Reference" (C201358) within this timeline's `timings` list.
-#
-# Previous implementation had two bugs:
-#   - wrong class name: iterated "ScheduledTimeline" (the class is
-#     `ScheduleTimeline`), so the outer loop never ran and the rule
-#     always passed vacuously;
-#   - did not verify that the fixed-reference target actually resolved
-#     to one of the timeline's own instances — so a Fixed Reference
-#     pointing elsewhere would still pass.
-# CORE-000868's failure modes (any of: no fixed refs anywhere, no
-# instances in timeline, or no overlap between the two sets) are now
-# all caught.
+# An anchor is a ScheduledActivityInstance of the timeline that a Fixed Reference
+# timing of the same timeline is relative *from* (CORE-000868). DDF00011 requires
+# that id; DDF00007 allows the relative-to id to be left out.
+from usdm4.rules.primitives import children
 from usdm4.rules.rule_template import RuleTemplate
 from usdm4.rules.timing import is_fixed_reference
 
@@ -37,21 +26,20 @@ class RuleDDF00009(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for timeline in data.instances_by_klass("ScheduleTimeline"):
-            instances = timeline.get("instances") or []
-            instance_ids = {
-                inst.get("id") for inst in instances if isinstance(inst, dict)
+            activity_ids = {
+                instance["id"]
+                for instance in children(timeline, "instances")
+                if instance["instanceType"] == "ScheduledActivityInstance"
             }
-            timings = timeline.get("timings") or []
-            fixed_ref_targets = {
-                t.get("relativeToScheduledInstanceId")
-                for t in timings
-                if is_fixed_reference(t)
+            anchor_ids = {
+                timing.get("relativeFromScheduledInstanceId")
+                for timing in children(timeline, "timings")
+                if is_fixed_reference(timing)
             }
-            fixed_ref_targets.discard(None)
-            if not (fixed_ref_targets & instance_ids):
+            if activity_ids.isdisjoint(anchor_ids):
                 self._add_failure(
-                    "ScheduleTimeline has no anchor — no instance is the "
-                    "target of a Fixed Reference timing within this timeline",
+                    "ScheduleTimeline has no anchor — no scheduled activity instance "
+                    "in it is referenced by a Fixed Reference timing",
                     "ScheduleTimeline",
                     "timings.type, instances",
                     data.path_by_id(timeline["id"]),

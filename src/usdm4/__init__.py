@@ -49,6 +49,7 @@ class USDM4:
         version: str = "4-0",
         cache_dir: Optional[str] = None,
         api_key: Optional[str] = None,
+        verbose: bool = False,
     ) -> "CoreValidationResult":
         """
         Validate a USDM JSON file using the CDISC Rules Engine (CORE).
@@ -64,6 +65,8 @@ class USDM4:
                 platform-appropriate default.
             api_key: Optional CDISC Library API key. If None, reads from
                 ``CDISC_LIBRARY_API_KEY`` environment variable.
+            verbose: Show the engine's own log and console output, which is
+                hidden by default.
 
         Returns:
             A :class:`~usdm4.core.core_validation_result.CoreValidationResult`
@@ -71,7 +74,7 @@ class USDM4:
             :class:`~simple_error_log.errors.Errors` instance.
         """
         validator = self._get_core_validator(cache_dir, api_key)
-        return validator.validate(file_path, version=version)
+        return validator.validate(file_path, version=version, verbose=verbose)
 
     def prepare_core(
         self,

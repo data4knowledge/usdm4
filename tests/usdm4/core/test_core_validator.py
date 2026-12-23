@@ -1,6 +1,7 @@
 """Tests for CoreValidator — mocked to avoid cdisc-rules-engine runtime."""
 
 import json
+import logging
 import os
 import sys
 from pathlib import Path
@@ -121,7 +122,7 @@ class TestValidateMethod:
             validator, "_execute_validation", return_value=fake_result
         ) as mock:
             result = validator.validate(usdm_file, version="4-0")
-        mock.assert_called_once_with(usdm_file, "4-0")
+        mock.assert_called_once_with(usdm_file, "4-0", False)
         assert result is fake_result
 
 
@@ -267,20 +268,22 @@ class TestEnsureEngineResources:
 
 
 # ------------------------------------------------------------------
-# _run_validation — lines 247–253 (stdout suppression)
+# _run_validation — the engine's output, hidden unless verbose
 # ------------------------------------------------------------------
 
 
 class TestRunValidation:
     def test_suppresses_and_restores_stdout(self, validator, engine_mocks):
-        """stdout/stderr should be redirected during validation and restored."""
+        """Output and logging should be hidden during validation and restored."""
         original_stdout = sys.stdout
         original_stderr = sys.stderr
+        original_log_level = logging.root.manager.disable
 
         def check_suppressed(*args, **kwargs):
             # During execution, stdout should be a StringIO
             assert sys.stdout is not original_stdout
             assert sys.stderr is not original_stderr
+            assert logging.root.manager.disable == logging.CRITICAL
             return CoreValidationResult()
 
         with patch.object(
@@ -290,6 +293,21 @@ class TestRunValidation:
 
         assert sys.stdout is original_stdout
         assert sys.stderr is original_stderr
+        assert logging.root.manager.disable == original_log_level
+
+    def test_verbose_leaves_output_visible(self, validator, engine_mocks):
+        """verbose should leave stdout, stderr and logging alone."""
+        before = (sys.stdout, sys.stderr, logging.root.manager.disable)
+
+        def check_visible(*args, **kwargs):
+            assert (sys.stdout, sys.stderr, logging.root.manager.disable) == before
+            return CoreValidationResult()
+
+        with patch.object(
+            validator, "_run_validation_inner", side_effect=check_visible
+        ) as inner:
+            validator._run_validation("/fake.json", "4-0", engine_mocks, verbose=True)
+        inner.assert_called_once()
 
     def test_restores_stdout_on_error(self, validator, engine_mocks):
         """stdout/stderr should be restored even if inner validation raises."""

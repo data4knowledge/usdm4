@@ -1,50 +1,9 @@
 # MANUAL: do not regenerate
 #
-# Format check on ParameterMap.reference — same shape check as
-# DDF00162 but different source attribute. ParameterMap.reference is
-# a single string field (not multiple tags embedded in prose), but
-# the rule text is identical about what a well-formed <usdm:ref>
-# looks like. Only flags when the string contains "<usdm:ref" at
-# all — bare fixed-value references like "5 mg" are accepted per
-# the rule's "a fixed value or a reference to items" wording.
-import re
-
+# The reference is either a fixed value, with no <usdm:ref> tag in it, or one
+# well-formed tag and nothing else (CORE-000833).
+from usdm4.rules.usdm_ref import is_mixed, malformed_references
 from usdm4.rules.rule_template import RuleTemplate
-
-
-# Same regex machinery as DDF00162.
-ANY_REF_RE = re.compile(r"<usdm:ref\b([^>]*)(/?>)")
-STRICT_ATTRS = {
-    "klass": re.compile(r'\bklass="([A-Za-z]+)"'),
-    "id": re.compile(r'\bid="(\w+)"'),
-    "attribute": re.compile(r'\battribute="([A-Za-z]+)"'),
-}
-
-
-def _find_malformed(text: str):
-    """Yield (match_text, reason) for each non-conformant <usdm:ref>."""
-    idx = 0
-    while True:
-        start = text.find("<usdm:ref", idx)
-        if start < 0:
-            return
-        idx = start + len("<usdm:ref")
-        end = text.find(">", idx)
-        if end < 0:
-            yield text[start : start + 40], "opening tag not closed with '>'"
-            return
-        opener = text[start : end + 1]
-        self_closing = opener.endswith("/>")
-        paired_closing = text.startswith("</usdm:ref>", end + 1)
-        if not (self_closing or paired_closing):
-            yield opener, "does not end with '/>' or '></usdm:ref>'"
-            continue
-        inner = opener[len("<usdm:ref") : -2 if self_closing else -1].strip()
-        missing = [
-            name for name, regex in STRICT_ATTRS.items() if not regex.search(inner)
-        ]
-        if missing:
-            yield opener, f"missing or malformed attribute(s): {', '.join(missing)}"
 
 
 class RuleDDF00137(RuleTemplate):
@@ -64,15 +23,15 @@ class RuleDDF00137(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for pm in data.instances_by_klass("ParameterMap"):
-            reference = pm.get("reference")
-            if not isinstance(reference, str) or "<usdm:ref" not in reference:
-                continue
-            for tag, reason in _find_malformed(reference):
+        for item in data.instances_by_klass("ParameterMap"):
+            problems = [
+                f"Malformed <usdm:ref>: {reason} — {tag[:80]}"
+                for tag, reason in malformed_references(item.get("reference"))
+            ]
+            if not problems and is_mixed(item.get("reference")):
+                problems = ["Reference holds other text beside the <usdm:ref> tag"]
+            for problem in problems:
                 self._add_failure(
-                    f"Malformed <usdm:ref>: {reason} — {tag[:80]}",
-                    "ParameterMap",
-                    "reference",
-                    data.path_by_id(pm["id"]),
+                    problem, "ParameterMap", "reference", data.path_by_id(item["id"])
                 )
         return self._result()

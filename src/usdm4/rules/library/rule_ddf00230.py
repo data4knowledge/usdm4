@@ -1,3 +1,5 @@
+# MANUAL: do not regenerate
+from usdm4.rules.primitives import STUDY_DESIGN_KLASSES
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -5,7 +7,7 @@ class RuleDDF00230(RuleTemplate):
     """
     DDF00230: A study design's study type must be specified using the Study Type Response (C99077) SDTM codelist.
 
-    Applies to: ObservationalStudyDesign, InterventionalStudyDesign
+    Applies to: InterventionalStudyDesign, ObservationalStudyDesign
     Attributes: studyType
     """
 
@@ -17,4 +19,6 @@ class RuleDDF00230(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        return self._ct_check(config, "ObservationalStudyDesign", "studyType")
+        for klass in STUDY_DESIGN_KLASSES:
+            self._ct_check(config, klass, "studyType")
+        return self._result()

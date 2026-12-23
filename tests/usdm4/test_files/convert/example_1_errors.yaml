@@ -4949,7 +4949,7 @@
   exception: null
   klass: Procedure
   level: Warning
-  message: Interventional StudyDesign has no Procedure referencing a StudyIntervention
+  message: No procedure references an intervention of this study design
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0]
   rule: DDF00101
   rule_id: DDF00101
@@ -6550,8 +6550,7 @@
   exception: null
   klass: NarrativeContent
   level: Error
-  message: NarrativeContent.sectionNumber '0' is not unique within the document version
-    (2 occurrences)
+  message: Section number '0' is not unique within the document version
   path: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0]
   rule: DDF00245
   rule_id: DDF00245
@@ -6564,8 +6563,7 @@
   exception: null
   klass: NarrativeContent
   level: Error
-  message: NarrativeContent.sectionNumber '0' is not unique within the document version
-    (2 occurrences)
+  message: Section number '0' is not unique within the document version
   path: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[1]
   rule: DDF00245
   rule_id: DDF00245

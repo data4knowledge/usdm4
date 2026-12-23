@@ -7,7 +7,9 @@ from .serialize import serialize_as_json
 
 class ApiBaseModel(BaseModel):
     def __init__(self, *args, **kwargs):
-        kwargs["instanceType"] = self.__class__.__name__
+        # Default only. Overwriting a type given in the data would let pydantic
+        # accept any class of a union, such as the two study design classes.
+        kwargs.setdefault("instanceType", self.__class__.__name__)
         super().__init__(*args, **kwargs)
 
     def to_json(self):

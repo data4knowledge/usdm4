@@ -255,3 +255,11 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Accepting an old name whatever release the file states: it is wrong in a file that states the new one. Putting back "Total-Body Irradiation" on two radiation therapy BCs (PRDECOD): CDISC names code list C101858 there, which does not hold it.
 
 **Found, not this work.** study_definitions_workbench still shows "Rules skipped" for a CORE run; it falls back to 0. Not changed.
+
+## 2026-12-23 — N9 dropped: udp_prism is not a usdm4 validation set
+
+**Repos.** usdm4 (this entry), docs only.
+
+**What it was.** N9 asked whether to give 21 udp_prism protocols their own frozen baseline under `validate/`. The plan was older than the 234-protocol corpus baseline, which covers what those protocols exercise. Dave dropped it.
+
+**What changed.** `docs/issues.md`, `docs/next_steps.md` — N9 removed. udp_prism runs are still used to check a change to the assembler's input or output.

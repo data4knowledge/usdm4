@@ -1,3 +1,4 @@
+# MANUAL: do not regenerate
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -18,21 +19,12 @@ class RuleDDF00108(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        items = data.instances_by_klass("StudyTimeline")
-        for item in items:
-            if "exits" in item:
-                if len(item["exits"]) == 0:
-                    self._add_failure(
-                        "No exits defined for timeline",
-                        "StudyTimeline",
-                        "exits",
-                        data.path_by_id(item["id"]),
-                    )
-            else:
+        for item in data.instances_by_klass("ScheduleTimeline"):
+            if not item.get("exits"):
                 self._add_failure(
-                    "Missing exits",
-                    "StudyTimeline",
+                    "No exits defined for timeline",
+                    "ScheduleTimeline",
                     "exits",
                     data.path_by_id(item["id"]),
                 )
-        return self._errors.count() == 0
+        return self._result()

@@ -1,8 +1,8 @@
 # MANUAL: do not regenerate
 #
 # The V4 version of the "at least one attribute specified for an Address"
-# rule (DDF00045 is the V3 twin). Previous implementation iterated
-# `LegalAddress` — a class that doesn't exist in the V4 API model (the
+# rule. DDF00045 is its V3 twin, which does not apply to V4. The previous
+# implementation iterated `LegalAddress` — a class that doesn't exist in the V4 API model (the
 # only address class is `Address`) — so the loop never ran and CORE's
 # legitimate finding ("All attributes of the address are blank") slipped
 # past d4k.

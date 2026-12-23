@@ -1,10 +1,24 @@
 # MANUAL: do not regenerate
 #
-# For each Activity: build the set of BCs it directly references
-# (biomedicalConceptIds) and the set of BCs it transitively references
-# through bcCategoryIds (union of memberIds over each BCCategory).
-# The intersection of the two sets must be empty.
+# A category refers to the concepts of its child categories too, at any depth.
+from usdm4.rules.primitives import ids_of
 from usdm4.rules.rule_template import RuleTemplate
+
+
+def _members(data, category_ids: list[str]) -> set[str]:
+    """The concepts in these categories and in the categories below them."""
+    members: set[str] = set()
+    visited: set[str] = set()
+    pending = list(category_ids)
+    while pending:
+        category_id = pending.pop()
+        if category_id in visited:
+            continue
+        visited.add(category_id)
+        category = data.instance_by_id(category_id) or {}
+        members.update(ids_of(category, "memberIds"))
+        pending.extend(ids_of(category, "childIds"))
+    return members
 
 
 class RuleDDF00076(RuleTemplate):
@@ -12,7 +26,7 @@ class RuleDDF00076(RuleTemplate):
     DDF00076: If a biomedical concept is referenced from an activity then it is not expected to be referenced as well by a biomedical concept category that is referenced from the same activity.
 
     Applies to: Activity, BiomedicalConceptCategory
-    Attributes: biomedicalConceptIds, bcCategoryIds
+    Attributes: biomedicalConceptIds, bcCategoryIds, childIds, memberIds
     """
 
     def __init__(self):
@@ -25,21 +39,14 @@ class RuleDDF00076(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for activity in data.instances_by_klass("Activity"):
-            direct = set(activity.get("biomedicalConceptIds") or [])
-            if not direct:
-                continue
-            via_category: set = set()
-            for cat_id in activity.get("bcCategoryIds") or []:
-                cat = data.instance_by_id(cat_id)
-                if isinstance(cat, dict):
-                    for member_id in cat.get("memberIds") or []:
-                        via_category.add(member_id)
-            overlap = direct & via_category
-            if overlap:
-                self._add_failure(
-                    f"Activity references BC(s) {sorted(overlap)} both directly and through a BC Category it also references",
-                    "Activity",
-                    "biomedicalConceptIds, bcCategoryIds",
-                    data.path_by_id(activity["id"]),
-                )
+            direct = ids_of(activity, "biomedicalConceptIds")
+            in_category = _members(data, ids_of(activity, "bcCategoryIds"))
+            for concept_id in direct:
+                if concept_id in in_category:
+                    self._add_failure(
+                        f"Biomedical concept {concept_id!r} is also referenced through a category",
+                        "Activity",
+                        "biomedicalConceptIds, bcCategoryIds",
+                        data.path_by_id(activity["id"]),
+                    )
         return self._result()
