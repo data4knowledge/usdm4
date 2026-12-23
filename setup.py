@@ -19,6 +19,8 @@ setuptools.setup(
         "simple_error_log>=0.8.0",
         "python-dateutil==2.9.0.post0",
         "cdisc-rules-engine>=1.0.0",
+        # The CORE engine sets no upper limit but uses options pandas 4 removes.
+        "pandas>=3.0.0,<4",
         "platformdirs>=3.0",
         "jsonschema>=4.18",
         "lxml>=4.9",

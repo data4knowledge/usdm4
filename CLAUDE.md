@@ -33,6 +33,7 @@ USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Stu
 
 - `pydantic>=2.0` — model validation and serialisation
 - `cdisc-rules-engine>=1.0.0` — CDISC CORE validation engine
+- `pandas>=3.0.0,<4` — used by the CORE engine only; limited because the engine uses options pandas 4 removes
 - `platformdirs>=3.0` — platform-appropriate cache directory resolution
 - `simple_error_log>=0.8.0` — error collection and reporting
 - `python-dateutil==2.9.0.post0` — date parsing
