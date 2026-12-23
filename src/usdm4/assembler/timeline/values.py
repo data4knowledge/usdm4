@@ -100,6 +100,30 @@ class Repeat:
         return self.first is not None and self.last is not None
 
 
+# Exact conversions only: (from, to) -> factor. Months and years have none.
+_EXACT = {
+    ("week", "day"): 7,
+    ("week", "hour"): 7 * 24,
+    ("week", "minute"): 7 * 24 * 60,
+    ("day", "hour"): 24,
+    ("day", "minute"): 24 * 60,
+    ("hour", "minute"): 60,
+}
+
+
+def convert(n: int, unit: str, to: str) -> int | None:
+    """``n`` ``unit`` in ``to`` units, or ``None`` when not exact."""
+    if unit == to:
+        return n
+    factor = _EXACT.get((unit, to))
+    if factor is not None:
+        return n * factor
+    factor = _EXACT.get((to, unit))
+    if factor is not None and n % factor == 0:
+        return n // factor
+    return None
+
+
 def render_timing(point: TimingPoint) -> str:
     return f"{point.unit.capitalize()} {point.value}"
 

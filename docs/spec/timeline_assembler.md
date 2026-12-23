@@ -278,9 +278,13 @@ Instances in a second period or a copied timeline are named by de-duplication
    the previous column — `Before` the next when it precedes the anchor), `valueLabel`
    the printed text or `""`, and a warning naming the column. Never a guessed number.
    In a timeline with no readable timing the first column is the Fixed Reference.
-6. **Mixed units.** A column whose timing unit differs from the anchor's is warned and
-   timed by its absolute value. Conversion where exact (weeks to days, hours to
-   minutes) is used for cycle lengths only — `docs/issues.md` N12.
+6. **Mixed units.** A column whose timing unit differs from the anchor's. An anchor at
+   the timeline's start (`0` in any unit, `Day 1`, `Week 1`) is no distance away: a day
+   counts from the first day (`Day 8` from `Week 1` is 7 days), any other unit is as
+   printed (`Week 4` from `Day 1` is 4 weeks). Any other anchor's own distance from the
+   start is taken off, converting only where exact (`Hour 2` from `Minute 15` is 105
+   minutes). Where it does not convert exactly, or lands on the wrong side of the anchor
+   (`Hour 1` in a column after `Day 5`), the printed number is used, with a warning.
 
 ### R5 — cycles
 

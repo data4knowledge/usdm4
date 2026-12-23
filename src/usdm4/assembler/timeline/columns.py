@@ -52,6 +52,7 @@ from usdm4.assembler.timeline.values import (
     TimeRange,
     TimingPoint,
     Window,
+    convert,
     render_cycle,
     render_cycle_length,
     render_delay,
@@ -349,12 +350,10 @@ def _expand(
     column: Column, repeat: Repeat, errors: Errors | None, where: str
 ) -> list[Column]:
     """One column per visit number in ``repeat``."""
-    from usdm4.assembler.timeline.plan import _convert
-
     numbers = range(repeat.first, repeat.last + 1)
     step = None
     if repeat.period is not None and column.timing is not None:
-        step = _convert(repeat.period.n, repeat.period.unit, column.timing.unit)
+        step = convert(repeat.period.n, repeat.period.unit, column.timing.unit)
     if step is None and errors is not None:
         reason = (
             "no period is given"

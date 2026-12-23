@@ -2,9 +2,9 @@
 (cycle reading, NCT02107703's header shape).
 
 The straight chain and its one anchor: anchor choice, the crossing-zero rule,
-mixed units (kept from before the restructure); and from issue 65 the U4-2
-warnings, the zero-timing chain for columns with no readable timing (U4-3)
-and time ranges (U4-4, U4-20). Issue 73 (U4-35): Day 0 comes from the
+mixed units (R4.6); and from issue 65 the U4-2 warnings,
+the zero-timing chain for columns with no readable timing (U4-3) and time
+ranges (U4-4, U4-20). Issue 73 (U4-35): Day 0 comes from the
 timeline's ``day_zero`` flag; ``≤N`` is the caller's to structure.
 """
 
@@ -115,11 +115,61 @@ class TestIntervals:
         plan = _plan(["Week -2", "Week 1", "Week 4"])
         assert [n.duration for n in plan.nodes] == [3, 0, 3]
 
-    def test_mixed_units_use_the_absolute_value_and_warn(self):
+    @pytest.mark.parametrize(
+        "anchor, point, day_zero, expected",
+        [
+            # The anchor is the timeline's start: a day counts from it, any
+            # other unit is as printed.
+            ("Day 1", "Week 4", False, (4, "week")),
+            ("Day 0", "Month 3", True, (3, "month")),
+            ("Week 0", "Day 8", False, (7, "day")),
+            ("Week 1", "Day 8", False, (7, "day")),
+            ("Week 0", "Day 7", True, (7, "day")),
+            ("Hour 0", "Minute 30", False, (30, "minute")),
+            # Any other anchor's own distance from the start is taken off, in
+            # the point's unit if exact, else in the anchor's.
+            ("Minute 15", "Hour 2", False, (105, "minute")),
+            ("Minute 60", "Hour 2", False, (1, "hour")),
+            ("Day 8", "Week 4", False, (3, "week")),
+            ("Week 4", "Day 36", False, (7, "day")),
+        ],
+    )
+    def test_a_unit_other_than_the_anchors(self, anchor, point, day_zero, expected):
+        """R4.6. No warning: nothing is guessed."""
         errors = Errors()
-        plan = _plan(["Day 1", "Week 2"], errors)
-        assert _summary(plan)[1] == (AFTER, 2, "week")
-        assert errors.count() > 0
+        plan = _plan([anchor, point], errors, day_zero=day_zero)
+        assert _summary(plan)[1] == (AFTER, *expected)
+        assert _messages(errors) == []
+
+    def test_a_day_before_an_anchor_in_weeks(self):
+        """The days still cross zero: Day -14 to Week 1 is 14 days."""
+        plan = _plan(["Day -14", "Week 1"])
+        assert _summary(plan)[0] == (BEFORE, 14, "day")
+
+    def test_an_anchor_before_zero_in_another_unit(self):
+        """No column at zero or later, so the first is the anchor."""
+        plan = _plan(["Day -14", "Week -1"])
+        assert _summary(plan)[1] == (AFTER, 1, "week")
+
+    @pytest.mark.parametrize(
+        "anchor, point, expected",
+        [
+            # Months do not convert exactly.
+            ("Day 15", "Month 3", (3, "month")),
+            # An hour of the study is before Day 5, but the column is after it.
+            ("Day 5", "Hour 1", (1, "hour")),
+        ],
+    )
+    def test_a_point_that_cannot_be_measured_is_as_printed(
+        self, anchor, point, expected
+    ):
+        errors = Errors()
+        plan = _plan([anchor, point], errors)
+        assert _summary(plan)[1] == (AFTER, *expected)
+        assert _messages(errors) == [
+            f"Timeline 1, column 'c2': {point} cannot be measured from the "
+            f"anchor, {anchor}; using {expected[0]} {expected[1]}s"
+        ]
 
     def test_a_column_with_no_parsed_timing_is_zero(self):
         plan = _plan(["Day 1", {"text": "Cycle 2 Day 1", "pattern": None}])
@@ -481,21 +531,18 @@ class TestSingleCycles:
             (AFTER, "C1D1", 21),
         ]
 
-    def test_a_unit_other_than_the_anchor_is_warned(self):
+    def test_a_cycle_from_an_anchor_in_another_unit(self):
+        """Week 0 and Cycle 1's Day 1 are both the timeline's start (R4.6)."""
         errors = Errors()
         plan = _cycle_plan(
             [("Week 0", None, None), ("Day 8", "Cycle 1", "21 days")], errors
         )
         assert _links(plan)[1:] == [
-            (AFTER, 0, 1),
+            (AFTER, 0, 0),
             (AFTER, "C1D1", 7),
             (AFTER, "C1D1", 21),
         ]
-        assert any(
-            "cycle 1 Day 1: timing unit 'day' differs from anchor unit 'week'; "
-            "using 1" in m
-            for m in _messages(errors)
-        )
+        assert errors.to_dict(Errors.WARNING) == []
 
 
 class TestCycleDayOne:

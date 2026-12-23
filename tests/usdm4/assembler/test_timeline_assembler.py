@@ -1097,11 +1097,21 @@ class TestTimings:
         timing = assembler.timelines[0].timings[0]
         assert (timing.valueLabel, timing.label) == ("D 1", "D 1")
 
-    def test_mixed_units_use_the_absolute_value(self, assembler, errors):
-        tl = timeline([column("c1", timing="Day 1"), column("c2", timing="Week 2")])
+    def test_a_unit_other_than_the_anchors(self, assembler):
+        """R4.6: the value is written in the unit the interval is in."""
+        tl = timeline(
+            [
+                column("c1", timing="Minute 15"),
+                column("c2", timing="Hour 2"),
+                column("c3", timing="Day 2"),
+            ]
+        )
         assembler.execute([tl])
-        assert assembler.timelines[0].timings[1].value == "P2W"
-        assert any("differs from anchor unit" in m for m in messages(errors))
+        assert [x.value for x in assembler.timelines[0].timings] == [
+            "PT0M",
+            "PT105M",
+            "PT1425M",
+        ]
 
     def test_an_unreadable_timing_is_zero_after_the_previous_column(self, assembler):
         """U4-3. A cycle and day printed together in the timing field, with no

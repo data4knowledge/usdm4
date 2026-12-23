@@ -10,8 +10,8 @@ A straight chain, one activity-instance node per column. Issue 65 (design
 - **Anchor (U4-2).** The first column whose timing point is ≥ 0; if none, the
   first column, with a warning. A restart outside a cycle (a timing point
   lower than an earlier one, same unit, no cycle text) is warned (U4-14).
-- **Timed columns** are measured from the anchor, with today's crossing-zero
-  and mixed-unit rules.
+- **Timed columns** are measured from the anchor, with the crossing-zero rule
+  for days and the mixed-unit rule (R4.6) where the anchor is in another unit.
 - **Columns with no readable timing (U4-3)** get a zero duration: ``After`` the
   previous column, or ``Before`` the next when they precede the anchor, and a
   warning. So every instance is timed.
@@ -88,6 +88,8 @@ from usdm4.assembler.timeline.values import (
     TimeRange,
     TimingPoint,
     Window,
+    convert,
+    render_timing,
 )
 
 BEFORE = "Before"
@@ -100,16 +102,6 @@ _DAY_UNITS = ("day",)
 # ``Week 1`` both mark the start of a cycle.
 _START_UNITS = ("day", "week")
 
-# Exact conversions only: (from, to) -> factor. Months and years have none.
-_EXACT = {
-    ("week", "day"): 7,
-    ("week", "hour"): 7 * 24,
-    ("week", "minute"): 7 * 24 * 60,
-    ("day", "hour"): 24,
-    ("day", "minute"): 24 * 60,
-    ("hour", "minute"): 60,
-}
-
 
 def _cycle_n(cycle) -> int | None:
     """A cycle's number — a range's first cycle — or ``None``."""
@@ -120,17 +112,10 @@ def _cycle_n(cycle) -> int | None:
     return None
 
 
-def _convert(n: int, unit: str, to: str) -> int | None:
-    """``n`` ``unit`` in ``to`` units, or ``None`` when not exact."""
-    if unit == to:
-        return n
-    factor = _EXACT.get((unit, to))
-    if factor is not None:
-        return n * factor
-    factor = _EXACT.get((to, unit))
-    if factor is not None and n % factor == 0:
-        return n // factor
-    return None
+def _is_start(point: TimingPoint) -> bool:
+    """Whether a point is where the timeline, or a cycle, starts: zero in any
+    unit, ``Day 1`` or ``Week 1``."""
+    return point.value == 0 or (point.value == 1 and point.unit in _START_UNITS)
 
 
 @dataclass
@@ -607,7 +592,7 @@ class Planner:
         if length is None:
             reason = "the range has no readable length"
         else:
-            converted = _convert(length.n, length.unit, start.unit)
+            converted = convert(length.n, length.unit, start.unit)
             offset = self._collapse(day.value, day.unit, ctx.has_zero) - 1
             if converted is None:
                 reason = (
@@ -704,7 +689,7 @@ class Planner:
                 self.range_window(column.time_range, ctx.has_zero),
                 "range",
             )
-        columns, anchor, where = ctx.columns, ctx.anchor, ctx.where
+        anchor, where = ctx.anchor, ctx.where
         if column.timing_from == START and column.timing_delay is not None:
             return InstanceNode(
                 column,
@@ -758,20 +743,15 @@ class Planner:
         else:
             timing_type = BEFORE if column.index < ctx.anchor_position else AFTER
             relative_to = anchor
-        if isinstance(anchor, int):
-            duration = self.interval_from_anchor(
-                columns, column.index, anchor, ctx.has_zero
-            )
-        else:
-            duration = self._interval(
-                column.timing, ctx, f"column '{column.id}'", column.timing_label
-            )
+        duration, unit = self._interval(
+            column.timing, ctx, f"column '{column.id}'", timing_type
+        )
         return InstanceNode(
             column=column,
             timing_type=timing_type,
             relative_to=relative_to,
             duration=duration,
-            unit=column.timing.unit if column.timing else "day",
+            unit=unit,
             window=window,
             window_from=window_from,
             timed=column.timing is not None,
@@ -815,26 +795,64 @@ class Planner:
         point: TimingPoint | None,
         ctx: "_Context",
         what: str,
-        label: str | None = None,
-    ) -> int:
-        """Duration between a timing point and the anchor's, with the
-        crossing-zero rule; the absolute value when the anchor has no timing
-        or the units differ (warned)."""
+        timing_type: str,
+    ) -> tuple[int, str]:
+        """How far a timing point is before or after the anchor, and in which
+        unit.
+
+        USDM ``Timing.value`` is the interval to the referenced instance, not
+        the protocol's own number: Day 16 from a Day 1 anchor is 15 days. In
+        two different units (R4.6), an anchor at the timeline's start is no
+        distance away, and any other's own distance is taken off. Where the
+        units do not convert exactly, or the result is on the wrong side of
+        the anchor (``1 h`` in a column after ``Day 5`` is not one hour of the
+        study), it is the printed number, warned; and so it is, with no
+        warning, when the anchor has no timing."""
         if point is None:
-            return 0
-        anchor_point = ctx.anchor_point
-        if anchor_point is None:
-            return abs(point.value)
-        if point.unit != anchor_point.unit:
-            self._warn(
-                f"{ctx.where}, {what}: timing unit '{point.unit}' differs from "
-                f"anchor unit '{anchor_point.unit}'; using {abs(point.value)}",
-                "plan",
-            )
-            return abs(point.value)
-        here = self._collapse(point.value, point.unit, ctx.has_zero)
-        there = self._collapse(anchor_point.value, anchor_point.unit, ctx.has_zero)
-        return abs(here - there)
+            return 0, "day"
+        anchor = ctx.anchor_point
+        if anchor is None:
+            return abs(point.value), point.unit
+        if point.unit == anchor.unit:
+            return self._gap(point, anchor, ctx.has_zero), point.unit
+        here = self._from_start(point, ctx.has_zero)
+        there = 0 if _is_start(anchor) else self._from_start(anchor, ctx.has_zero)
+        if there == 0:
+            return abs(here), point.unit
+        for unit in (point.unit, anchor.unit):
+            ends = convert(here, point.unit, unit), convert(there, anchor.unit, unit)
+            if None in ends:
+                continue
+            gap = ends[0] - ends[1]
+            if gap == 0 or (gap > 0) == (timing_type == AFTER):
+                return abs(gap), unit
+        self._warn(
+            f"{ctx.where}, {what}: {render_timing(point)} cannot be measured from "
+            f"the anchor, {render_timing(anchor)}; using {abs(point.value)} "
+            f"{point.unit}s",
+            "plan",
+        )
+        return abs(point.value), point.unit
+
+    @staticmethod
+    def _gap(point: TimingPoint, anchor: TimingPoint, has_zero: bool) -> int:
+        """The distance between two points in one unit. With no Day 0 (U4-35)
+        an interval crossing zero loses a day: Day -1 to Day 1 is 1 day."""
+        gap = abs(point.value - anchor.value)
+        crosses = min(point.value, anchor.value) < 0 < max(point.value, anchor.value)
+        if point.unit in _DAY_UNITS and crosses and not has_zero:
+            gap -= 1
+        return gap
+
+    @classmethod
+    def _from_start(cls, point: TimingPoint, has_zero: bool) -> int:
+        """A point's signed distance from the timeline's start: a day counts
+        from the first day (Day 8 is 7 days, or 8 when there is a Day 0); any
+        other unit is a distance as printed (Week 4 is 4 weeks)."""
+        if point.unit in _DAY_UNITS:
+            first = 0 if has_zero else 1
+            return cls._collapse(point.value, point.unit, has_zero) - first
+        return point.value
 
     # ------------------------------------------------------------------
     # Cycles — issue 66, issue 67
@@ -953,7 +971,7 @@ class Planner:
             elif length is None:
                 reason = f"cycle {start.n - 1} has no readable length"
             else:
-                converted = _convert(length.n, length.unit, start.unit)
+                converted = convert(length.n, length.unit, start.unit)
                 if converted is None:
                     reason = (
                         f"cycle {start.n - 1}'s length {length.n} {length.unit}s "
@@ -966,8 +984,10 @@ class Planner:
                 return BEFORE, ctx.anchor, 0, start.unit, False
             return AFTER, previous, 0, start.unit, False
         timing_type = BEFORE if start.first < ctx.anchor_position else AFTER
-        duration = self._interval(TimingPoint(start.unit, 1), ctx, what)
-        return timing_type, ctx.anchor, duration, start.unit, True
+        duration, unit = self._interval(
+            TimingPoint(start.unit, 1), ctx, what, timing_type
+        )
+        return timing_type, ctx.anchor, duration, unit, True
 
     def _marker_node(
         self, ctx: "_Context", start: _CycleStart, previous: int | str | None
@@ -1095,40 +1115,3 @@ class Planner:
             if cls._is_candidate(column):
                 return column.index
         return columns[0].index if columns else 0
-
-    def interval_from_anchor(
-        self, columns: list[Column], index: int, anchor_index: int, has_zero: bool
-    ) -> int:
-        """Duration between a column and the anchor.
-
-        USDM ``Timing.value`` is the interval relative to the referenced
-        instance, NOT the protocol's day number: Day 16 relative to a Day 1
-        anchor is 15 days. When day numbering is 1-based (``day_zero``
-        false, U4-35), an interval crossing zero loses a day: Day -1 to Day 1 is 1
-        day. Falls back to the absolute value when the anchor has no value or
-        the units differ."""
-        column = columns[index]
-        anchor = columns[anchor_index]
-        value = self._value(column)
-        anchor_value = self._value(anchor)
-        if value is None:
-            return 0
-        if anchor_value is None:
-            return abs(value)
-        unit = column.timing.unit
-        anchor_unit = anchor.timing.unit
-        if unit != anchor_unit:
-            self._errors.warning(
-                f"Timing unit '{unit}' differs from anchor unit '{anchor_unit}'; "
-                f"using absolute value {abs(value)} for '{column.timing_label}'",
-                KlassMethodLocation(self.MODULE, "interval_from_anchor"),
-            )
-            return abs(value)
-        delta = abs(value - anchor_value)
-        if (
-            unit in _DAY_UNITS
-            and (value < 0 < anchor_value or anchor_value < 0 < value)
-            and not has_zero
-        ):
-            delta -= 1
-        return delta

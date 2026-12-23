@@ -32,7 +32,10 @@ class TestPlanner:
         assert Planner(Errors())._from_index(ctx, column) == 0
 
     def test_interval_without_point_is_zero(self):
-        assert Planner(Errors())._interval(None, NS(), "column c1") == 0
+        assert Planner(Errors())._interval(None, NS(), "column c1", BEFORE) == (
+            0,
+            "day",
+        )
 
     def test_later_cycle_without_previous_cycle_or_node(self):
         errors = Errors()
