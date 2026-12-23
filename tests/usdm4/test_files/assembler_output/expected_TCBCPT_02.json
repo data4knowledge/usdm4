@@ -4728,18 +4728,7 @@
             },
             "identifierScheme": "Not known",
             "identifier": "Not known",
-            "legalAddress": {
-              "id": "Address_1",
-              "extensionAttributes": [],
-              "text": "",
-              "lines": [],
-              "city": "",
-              "district": "",
-              "state": "",
-              "postalCode": "",
-              "country": null,
-              "instanceType": "Address"
-            },
+            "legalAddress": null,
             "managedSites": [],
             "instanceType": "Organization"
           },
@@ -4760,7 +4749,7 @@
             "identifierScheme": "National Institute of Health, US Government",
             "identifier": "ClinicalTrials.gov",
             "legalAddress": {
-              "id": "Address_2",
+              "id": "Address_1",
               "extensionAttributes": [],
               "text": "National Library of Medicine, 8600 Rockville Pike, Bethesda, MD, 20894, United States of America",
               "lines": [
@@ -4802,7 +4791,7 @@
             "identifierScheme": "Health and Human Services, US Government",
             "identifier": "FDA",
             "legalAddress": {
-              "id": "Address_3",
+              "id": "Address_2",
               "extensionAttributes": [],
               "text": "10903 New Hampshire Ave, Silver Spring, MD, 20903, United States of America",
               "lines": [
@@ -4843,7 +4832,7 @@
             "identifierScheme": "European Union",
             "identifier": "EMA",
             "legalAddress": {
-              "id": "Address_4",
+              "id": "Address_3",
               "extensionAttributes": [],
               "text": "Domenico Scarlattilaan 6, Amsterdam, 1083 HS, Netherlands",
               "lines": [

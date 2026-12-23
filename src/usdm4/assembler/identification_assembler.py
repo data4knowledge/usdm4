@@ -455,6 +455,7 @@ class IdentificationAssembler(BaseAssembler):
             )
 
     def _create_address(self, address: AddressInput | None) -> Address | None:
+        """The address, or ``None`` when it holds nothing."""
         if address is None:
             return None
         try:
@@ -468,6 +469,8 @@ class IdentificationAssembler(BaseAssembler):
                 if address.country
                 else None
             )
+            if not any({**params, "lines": any(params["lines"])}.values()):
+                return None
             addr: Address = self._builder.create(Address, params)
             addr.set_text()
             self._errors.info(

@@ -1086,6 +1086,13 @@ class TestIdentificationAssemblerAdditionalCoverage:
         address = identification_assembler._create_address(Address(**address_data))
         assert address.lines == ["123 Main St"]
 
+    @pytest.mark.parametrize(
+        "address", [None, Address(), Address(lines=["", ""]), Address(country="XYZ")]
+    )
+    def test_create_address_with_nothing_in_it(self, identification_assembler, address):
+        """No fields, blank lines, or only a country that is not known."""
+        assert identification_assembler._create_address(address) is None
+
     def test_create_address_failure_is_logged(
         self, identification_assembler, builder, errors, monkeypatch
     ):
@@ -1312,7 +1319,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
     def test_execute_with_organization_empty_legal_address(
         self, identification_assembler
     ):
-        """An address with every field empty builds an address with no text."""
+        """An address with every field empty builds no address."""
         data = {
             "identifiers": [
                 {
@@ -1339,7 +1346,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
         assert len(identification_assembler.identifiers) == 1
         org = identification_assembler.organizations[0]
         assert org.name == "Test Org"
-        assert org.legalAddress.text == ""
+        assert org.legalAddress is None
 
     def test_execute_non_standard_org_address_not_required(
         self, identification_assembler
