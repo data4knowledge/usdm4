@@ -3,6 +3,11 @@ from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.quantity_assembler import QuantityAssembler
+from usdm4.assembler.schema.study_design_schema import (
+    DeviceInput,
+    ProductInput,
+    SubstanceInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.alias_code import AliasCode
@@ -29,7 +34,7 @@ class ProductAssembler(BaseAssembler):
         self._quantities = QuantityAssembler(builder, errors)
 
     def execute(
-        self, products: list[dict], devices: list[dict]
+        self, products: list[ProductInput], devices: list[DeviceInput]
     ) -> tuple[dict[str, AdministrableProduct], dict[str, MedicalDevice]]:
         """The products and the devices, each by the name the input gives it.
 
@@ -38,7 +43,9 @@ class ProductAssembler(BaseAssembler):
         products_by_name = self._build_products(products)
         return products_by_name, self._build_devices(devices, products_by_name)
 
-    def _build_products(self, items: list[dict]) -> dict[str, AdministrableProduct]:
+    def _build_products(
+        self, items: list[ProductInput]
+    ) -> dict[str, AdministrableProduct]:
         """Build one ``AdministrableProduct`` per input item; return
         ``{name: obj}``.
 
@@ -53,23 +60,21 @@ class ProductAssembler(BaseAssembler):
             try:
                 params = {
                     "ingredients": self._build_ingredients(item),
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                    "administrableDoseForm": self._dose_form(
-                        item.get("dose_form", ""), item["name"]
-                    ),
+                    "name": self._label_to_name(item.name),
+                    "label": item.label or item.name,
+                    "description": item.description,
+                    "administrableDoseForm": self._dose_form(item.dose_form, item.name),
                     "productDesignation": self._product_designation(
-                        item.get("product_designation", ""), item["name"]
+                        item.product_designation, item.name
                     ),
-                    "sourcing": self._encoder.sourcing(item.get("sourcing", "")),
+                    "sourcing": self._encoder.sourcing(item.sourcing),
                 }
                 obj = self._builder.create(AdministrableProduct, params)
                 if obj is not None:
-                    result[item["name"]] = obj
+                    result[item.name] = obj
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of product '{item.get('name', '?')}'",
+                    f"Failed during creation of product '{item.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_products"),
                 )
@@ -77,7 +82,7 @@ class ProductAssembler(BaseAssembler):
 
     def _build_devices(
         self,
-        items: list[dict],
+        items: list[DeviceInput],
         products_by_name: dict[str, AdministrableProduct],
     ) -> dict[str, MedicalDevice]:
         """Build one ``MedicalDevice`` per input item; return ``{name: obj}``.
@@ -90,67 +95,67 @@ class ProductAssembler(BaseAssembler):
         for item in items:
             try:
                 params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
+                    "name": self._label_to_name(item.name),
+                    "label": item.label or item.name,
+                    "description": item.description,
                     "embeddedProductId": self._embedded_product_id(
                         item, products_by_name
                     ),
-                    "sourcing": self._encoder.sourcing(item.get("sourcing", "")),
+                    "sourcing": self._encoder.sourcing(item.sourcing),
                 }
                 obj = self._builder.create(MedicalDevice, params)
                 if obj is not None:
-                    result[item["name"]] = obj
+                    result[item.name] = obj
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of device '{item.get('name', '?')}'",
+                    f"Failed during creation of device '{item.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_devices"),
                 )
         return result
 
     def _embedded_product_id(
-        self, item: dict, products_by_name: dict[str, AdministrableProduct]
+        self, item: DeviceInput, products_by_name: dict[str, AdministrableProduct]
     ) -> str | None:
-        name = (item.get("embedded_product") or "").strip()
-        if not name:
+        if not item.embedded_product:
             return None
-        product = products_by_name.get(name)
+        product = products_by_name.get(item.embedded_product)
         if product is None:
             self._errors.warning(
-                f"Device '{item['name']}' embeds undeclared product "
-                f"'{name}'; skipping reference.",
+                f"Device '{item.name}' embeds undeclared product "
+                f"'{item.embedded_product}'; skipping reference.",
                 KlassMethodLocation(self.MODULE, "_embedded_product_id"),
             )
             return None
         return product.id
 
-    def _build_ingredients(self, item: dict) -> list[Ingredient]:
+    def _build_ingredients(self, product: ProductInput) -> list[Ingredient]:
         """One Active-Ingredient ``Ingredient`` per input substance."""
         result: list[Ingredient] = []
-        for substance_item in item.get("substances", []):
+        for substance in product.substances:
             try:
-                ingredient = self._build_ingredient(substance_item, item["name"])
+                ingredient = self._build_ingredient(substance, product.name)
                 if ingredient is not None:
                     result.append(ingredient)
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of ingredient "
-                    f"'{substance_item.get('name', '?')}'",
+                    f"Failed during creation of ingredient '{substance.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_ingredients"),
                 )
         return result
 
-    def _build_ingredient(self, item: dict, product_name: str) -> Ingredient | None:
+    def _build_ingredient(
+        self, item: SubstanceInput, product_name: str
+    ) -> Ingredient | None:
         name = self._substance_name(item, product_name)
         strength = self._build_strength(item, name)
         substance = self._builder.create(
             Substance,
             {
                 "name": name,
-                "label": item.get("label") or item["name"],
-                "description": item.get("description") or "",
+                "label": item.label or item.name,
+                "description": item.description,
                 "strengths": [strength] if strength is not None else [],
             },
         )
@@ -163,26 +168,28 @@ class ProductAssembler(BaseAssembler):
         )
         return self._builder.create(Ingredient, {"role": role, "substance": substance})
 
-    def _substance_name(self, item: dict, product_name: str) -> str:
+    def _substance_name(self, item: SubstanceInput, product_name: str) -> str:
         """The substance's name, with the product's in front when an earlier
         product holds the same substance (a 10 mg and a 20 mg tablet), because
         names are unique per class (GitHub 124)."""
-        name = self._label_to_name(item["name"])
+        name = self._label_to_name(item.name)
         if self._builder.cross_reference.get_by_name(Substance, name) is None:
             return name
         return f"{self._label_to_name(product_name)}-{name}"
 
-    def _build_strength(self, item: dict, substance_name: str) -> Strength | None:
+    def _build_strength(
+        self, item: SubstanceInput, substance_name: str
+    ) -> Strength | None:
         """Parse a substance's ``strength`` text into a ``Strength``.
         Unparseable input is dropped with a warning."""
-        text = item.get("strength")
+        text = item.strength
         if not text:
             return None
         numerator, denominator = self._strength_quantities(text)
         if numerator is None:
             self._errors.warning(
                 f"Could not parse strength '{text}' for substance "
-                f"'{item['name']}'; dropping.",
+                f"'{item.name}'; dropping.",
                 KlassMethodLocation(self.MODULE, "_build_strength"),
             )
             return None

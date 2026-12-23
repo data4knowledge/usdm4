@@ -7,6 +7,7 @@ import pytest
 from simple_error_log.errors import Errors
 
 from usdm4.assembler.quantity_assembler import QuantityAssembler
+from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
 from usdm4.builder.builder import Builder
 
 
@@ -100,12 +101,21 @@ class TestDuration:
         ],
     )
     def test_text_and_quantity(self, assembler, data, text, value):
-        duration = assembler.duration(data)
+        duration = assembler.duration(AdministrationDurationInput(**data))
         assert duration.text == text
         assert (duration.quantity.value if duration.quantity else None) == value
         assert duration.durationWillVary is False
 
     def test_will_vary(self, assembler):
-        duration = assembler.duration({"will_vary": True, "will_vary_reason": "Weight"})
+        duration = assembler.duration(
+            AdministrationDurationInput(will_vary=True, will_vary_reason="Weight")
+        )
         assert duration.durationWillVary is True
         assert duration.reasonDurationWillVary == "Weight"
+
+    def test_none_stated(self, assembler):
+        duration = assembler.duration(None)
+        assert duration.text is None
+        assert duration.quantity is None
+        assert duration.durationWillVary is False
+        assert duration.reasonDurationWillVary is None

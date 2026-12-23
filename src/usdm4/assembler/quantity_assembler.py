@@ -1,6 +1,7 @@
 import re
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
 from usdm4.api.duration import Duration
 from usdm4.api.quantity_range import Quantity
 
@@ -75,7 +76,7 @@ class QuantityAssembler(BaseAssembler):
             Quantity, {"value": 1.0, "unit": self._builder.alias_code(unit_code)}
         )
 
-    def duration(self, duration: dict | None) -> Duration | None:
+    def duration(self, duration: AdministrationDurationInput | None) -> Duration | None:
         """Build a ``Duration``.
 
         With no input a zero-content placeholder is created (``Duration`` is
@@ -84,9 +85,9 @@ class QuantityAssembler(BaseAssembler):
         the raw string is kept on ``Duration.text`` alongside any description
         rather than being dropped.
         """
-        duration = duration or {}
-        text = duration.get("description") or None
-        raw = duration.get("quantity")
+        duration = duration or AdministrationDurationInput()
+        text = duration.description or None
+        raw = duration.quantity
         quantity = self.quantity(raw, "duration")
         if raw and quantity is None:
             text = f"{text} ({raw})" if text else raw
@@ -95,7 +96,7 @@ class QuantityAssembler(BaseAssembler):
             {
                 "text": text,
                 "quantity": quantity,
-                "durationWillVary": bool(duration.get("will_vary", False)),
-                "reasonDurationWillVary": duration.get("will_vary_reason") or None,
+                "durationWillVary": duration.will_vary,
+                "reasonDurationWillVary": duration.will_vary_reason or None,
             },
         )

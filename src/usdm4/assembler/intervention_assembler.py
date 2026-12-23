@@ -3,6 +3,10 @@ from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.quantity_assembler import QuantityAssembler
+from usdm4.assembler.schema.study_design_schema import (
+    AdministrationInput,
+    InterventionInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.administration import Administration
@@ -26,7 +30,7 @@ class InterventionAssembler(BaseAssembler):
 
     def execute(
         self,
-        items: list[dict],
+        items: list[InterventionInput],
         products_by_name: dict[str, AdministrableProduct],
         devices_by_name: dict[str, MedicalDevice],
     ) -> dict[str, StudyIntervention]:
@@ -44,18 +48,18 @@ class InterventionAssembler(BaseAssembler):
                     "administrations": self._build_administrations(
                         item, products_by_name, devices_by_name
                     ),
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                    "role": self._encoder.intervention_role(item.get("role", "")),
-                    "type": self._encoder.intervention_type(item.get("type", "")),
+                    "name": self._label_to_name(item.name),
+                    "label": item.label or item.name,
+                    "description": item.description,
+                    "role": self._encoder.intervention_role(item.role),
+                    "type": self._encoder.intervention_type(item.type),
                 }
                 obj = self._builder.create(StudyIntervention, params)
                 if obj is not None:
-                    result[item["name"]] = obj
+                    result[item.name] = obj
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of intervention '{item.get('name', '?')}'",
+                    f"Failed during creation of intervention '{item.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "execute"),
                 )
@@ -63,7 +67,7 @@ class InterventionAssembler(BaseAssembler):
 
     def _build_administrations(
         self,
-        item: dict,
+        item: InterventionInput,
         products_by_name: dict[str, AdministrableProduct],
         devices_by_name: dict[str, MedicalDevice],
     ) -> list[Administration]:
@@ -72,8 +76,7 @@ class InterventionAssembler(BaseAssembler):
         Two input styles are supported (mutually exclusive, enforced by
         ``InterventionInput``):
 
-        - ``administrations``: a list of administration dicts, each with an
-          optional ``duration``;
+        - ``administrations``: a list, each with an optional ``duration``;
         - flat ``dose`` / ``route`` / ``frequency``: back-compat sugar,
           collapsed into a single administration.
 
@@ -81,12 +84,13 @@ class InterventionAssembler(BaseAssembler):
         existing interventions without administration details should not
         synthesise a stub.
         """
-        admin_items = item.get("administrations") or []
-        if not admin_items:
-            flat = {key: item.get(key) for key in ("dose", "route", "frequency")}
-            if not any(flat.values()):
-                return []
-            admin_items = [flat]
+        admin_items = item.administrations
+        if not admin_items and (item.dose or item.route or item.frequency):
+            admin_items = [
+                AdministrationInput(
+                    dose=item.dose, route=item.route, frequency=item.frequency
+                )
+            ]
         multiple = len(admin_items) > 1
         result: list[Administration] = []
         for index, admin in enumerate(admin_items, start=1):
@@ -100,61 +104,58 @@ class InterventionAssembler(BaseAssembler):
 
     def _build_one_administration(
         self,
-        item: dict,
-        admin: dict,
+        item: InterventionInput,
+        admin: AdministrationInput,
         suffix: str,
         products_by_name: dict[str, AdministrableProduct],
         devices_by_name: dict[str, MedicalDevice],
     ) -> Administration | None:
-        """Build a single ``Administration`` from one admin input dict.
+        """Build a single ``Administration`` from its input.
 
         One with no name is named after its intervention, with ``suffix`` to
         tell several apart.
         """
         try:
-            route = admin.get("route")
-            frequency = admin.get("frequency")
-            input_name = (admin.get("name") or "").strip()
+            input_name = admin.name.strip()
             name = (
                 self._label_to_name(input_name)
                 if input_name
-                else f"ADM-{self._label_to_name(item['name'])}{suffix}"
+                else f"ADM-{self._label_to_name(item.name)}{suffix}"
             )
             dose, description = self._dose(admin)
             product_id, device_id = self._product_and_device_ids(
-                item["name"], admin, products_by_name, devices_by_name
+                item.name, admin, products_by_name, devices_by_name
             )
             params = {
                 "name": name,
-                "label": admin.get("label")
-                or input_name
-                or item.get("label")
-                or item["name"],
+                "label": admin.label or input_name or item.label or item.name,
                 "description": description,
-                "duration": self._quantities.duration(admin.get("duration")),
+                "duration": self._quantities.duration(admin.duration),
                 "dose": dose,
-                "route": self._encoder.route(route) if route else None,
-                "frequency": self._encoder.frequency(frequency) if frequency else None,
+                "route": self._encoder.route(admin.route) if admin.route else None,
+                "frequency": self._encoder.frequency(admin.frequency)
+                if admin.frequency
+                else None,
                 "administrableProductId": product_id,
                 "medicalDeviceId": device_id,
             }
             return self._builder.create(Administration, params)
         except Exception as e:
             self._errors.exception(
-                f"Failed during creation of administration for '{item.get('name', '?')}'",
+                f"Failed during creation of administration for '{item.name}'",
                 e,
                 KlassMethodLocation(self.MODULE, "_build_one_administration"),
             )
             return None
 
-    def _dose(self, admin: dict) -> tuple[Quantity | None, str]:
+    def _dose(self, admin: AdministrationInput) -> tuple[Quantity | None, str]:
         """The dose, and the administration's description.
 
         ``Administration`` has no dose-text field, so a dose that does not
         parse is kept on the description rather than dropped.
         """
-        description = admin.get("description") or ""
-        raw = admin.get("dose")
+        description = admin.description
+        raw = admin.dose
         dose = self._quantities.quantity(raw, "dose", warn_no_match=True)
         if raw and dose is None:
             description = (
@@ -165,7 +166,7 @@ class InterventionAssembler(BaseAssembler):
     def _product_and_device_ids(
         self,
         intervention_name: str,
-        admin: dict,
+        admin: AdministrationInput,
         products_by_name: dict[str, AdministrableProduct],
         devices_by_name: dict[str, MedicalDevice],
     ) -> tuple[str | None, str | None]:
@@ -175,10 +176,10 @@ class InterventionAssembler(BaseAssembler):
         the device and its own id is left unset (DDF00205).
         """
         product = self._named(
-            "product", admin.get("product_name"), products_by_name, intervention_name
+            "product", admin.product_name, products_by_name, intervention_name
         )
         device = self._named(
-            "device", admin.get("device_name"), devices_by_name, intervention_name
+            "device", admin.device_name, devices_by_name, intervention_name
         )
         if product and device and device.embeddedProductId == product.id:
             product = None
@@ -187,12 +188,11 @@ class InterventionAssembler(BaseAssembler):
     def _named(
         self,
         kind: str,
-        name: str | None,
+        name: str,
         by_name: dict[str, AdministrableProduct] | dict[str, MedicalDevice],
         intervention_name: str,
     ) -> AdministrableProduct | MedicalDevice | None:
         """The product or device of that name; one not declared is warned."""
-        name = (name or "").strip()
         if not name:
             return None
         found = by_name.get(name)

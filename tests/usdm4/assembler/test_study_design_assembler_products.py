@@ -415,6 +415,21 @@ class TestAdministrationProductLink:
         admin = a.study_interventions[0].administrations[0]
         assert admin.administrableProductId == product.id
 
+    def test_name_with_a_trailing_space_linked(
+        self, assembler, population_assembler, timeline_assembler
+    ):  # GitHub 124
+        a = _execute(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            products=[{"name": "Drug A "}],
+            interventions=[
+                {"name": "Drug A", "administrations": [{"product_name": "Drug A "}]}
+            ],
+        )
+        admin = a.study_interventions[0].administrations[0]
+        assert admin.administrableProductId == a.administrable_products[0].id
+
     def test_unknown_product_reference_warned_and_null(
         self, assembler, population_assembler, timeline_assembler, errors
     ):

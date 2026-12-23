@@ -7,6 +7,12 @@ from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.intervention_assembler import InterventionAssembler
 from usdm4.assembler.product_assembler import ProductAssembler
 from usdm4.assembler.quantity_assembler import QuantityAssembler
+from usdm4.assembler.schema.study_design_schema import (
+    AdministrationDurationInput,
+    DeviceInput,
+    InterventionInput,
+    ProductInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.study_design import InterventionalStudyDesign
 from usdm4.api.study_arm import StudyArm
@@ -110,14 +116,20 @@ class StudyDesignAssembler(BaseAssembler):
             # Pass 0 — administrable products and medical devices. Built first:
             # administrations reference them by name.
             products_by_name, devices_by_name = self._product_assembler.execute(
-                data.get("products", []), data.get("devices", [])
+                [ProductInput.model_validate(p) for p in data.get("products", [])],
+                [DeviceInput.model_validate(d) for d in data.get("devices", [])],
             )
             self._administrable_products = list(products_by_name.values())
             self._medical_devices = list(devices_by_name.values())
 
             # Pass 1 — interventions. Build once, index by name for pass 2a.
             interventions_by_name = self._intervention_assembler.execute(
-                data.get("interventions", []), products_by_name, devices_by_name
+                [
+                    InterventionInput.model_validate(i)
+                    for i in data.get("interventions", [])
+                ],
+                products_by_name,
+                devices_by_name,
             )
 
             # Pass 2a — elements. Resolve intervention_names → studyInterventionIds.
@@ -470,7 +482,9 @@ class StudyDesignAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "_set_participation_duration"),
             )
             return
-        main.plannedDuration = self._quantities.duration(duration)
+        main.plannedDuration = self._quantities.duration(
+            AdministrationDurationInput.model_validate(duration)
+        )
 
     @property
     def roles(self) -> list[StudyRole]:
