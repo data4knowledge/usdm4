@@ -1,10 +1,12 @@
-import re
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.intervention_assembler import InterventionAssembler
+from usdm4.assembler.product_assembler import ProductAssembler
+from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.builder.builder import Builder
 from usdm4.api.study_design import InterventionalStudyDesign
 from usdm4.api.study_arm import StudyArm
@@ -12,15 +14,8 @@ from usdm4.api.study_cell import StudyCell
 from usdm4.api.study_element import StudyElement
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.api.study_intervention import StudyIntervention
-from usdm4.api.administration import Administration
-from usdm4.api.duration import Duration
-from usdm4.api.quantity_range import Quantity
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.medical_device import MedicalDevice
-from usdm4.ct.edqm import library as edqm_dose_forms
-from usdm4.api.ingredient import Ingredient
-from usdm4.api.substance import Substance
-from usdm4.api.strength import Strength
 from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.indication import Indication
 from usdm4.api.study_role import StudyRole
@@ -65,6 +60,9 @@ class StudyDesignAssembler(BaseAssembler):
         """
         super().__init__(builder, errors)
         self._encoder = Encoder(builder, errors)
+        self._product_assembler = ProductAssembler(builder, errors)
+        self._intervention_assembler = InterventionAssembler(builder, errors)
+        self._quantities = QuantityAssembler(builder, errors)
         self.clear()
 
     def clear(self):
@@ -109,20 +107,16 @@ class StudyDesignAssembler(BaseAssembler):
             so ``StudyAssembler`` can thread it onto ``StudyVersion.studyInterventions``.
         """
         try:
-            # Pass 0 — administrable products. Built first: administrations
-            # reference them by name.
-            products_by_name = self._build_products(data.get("products", []))
-            self._administrable_products = list(products_by_name.values())
-
-            # Pass 0b — medical devices. A device may embed a product, so
-            # built after products; administrations reference them by name.
-            devices_by_name = self._build_devices(
-                data.get("devices", []), products_by_name
+            # Pass 0 — administrable products and medical devices. Built first:
+            # administrations reference them by name.
+            products_by_name, devices_by_name = self._product_assembler.execute(
+                data.get("products", []), data.get("devices", [])
             )
+            self._administrable_products = list(products_by_name.values())
             self._medical_devices = list(devices_by_name.values())
 
             # Pass 1 — interventions. Build once, index by name for pass 2a.
-            interventions_by_name = self._build_interventions(
+            interventions_by_name = self._intervention_assembler.execute(
                 data.get("interventions", []), products_by_name, devices_by_name
             )
 
@@ -476,7 +470,7 @@ class StudyDesignAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "_set_participation_duration"),
             )
             return
-        main.plannedDuration = self._build_duration(duration)
+        main.plannedDuration = self._quantities.duration(duration)
 
     @property
     def roles(self) -> list[StudyRole]:
@@ -618,508 +612,6 @@ class StudyDesignAssembler(BaseAssembler):
         placement on ``StudyVersion.medicalDevices``, as products are.
         """
         return self._medical_devices
-
-    # ------------------------------------------------------------------
-    # Pass 0 — AdministrableProduct
-    # ------------------------------------------------------------------
-
-    def _build_products(self, items: list[dict]) -> dict[str, AdministrableProduct]:
-        """Build one ``AdministrableProduct`` per input item; return
-        ``{name: obj}``.
-
-        ``administrableDoseForm`` and ``productDesignation`` are required
-        on the API model; unresolvable or empty input degrades to warned
-        defaults (Unknown dose form; IMP designation — the sensible
-        assumption for a protocol's study interventions).
-        """
-        result: dict[str, AdministrableProduct] = {}
-        for item in items:
-            try:
-                ingredients = self._build_ingredients(item)
-                params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                    "administrableDoseForm": self._dose_form(
-                        item.get("dose_form", ""), item["name"]
-                    ),
-                    "productDesignation": self._product_designation(
-                        item.get("product_designation", ""), item["name"]
-                    ),
-                    "ingredients": ingredients,
-                }
-                sourcing = self._sourcing(item.get("sourcing", ""), item["name"])
-                if sourcing is not None:
-                    params["sourcing"] = sourcing
-                obj = self._builder.create(AdministrableProduct, params)
-                if obj is not None:
-                    result[item["name"]] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of product '{item.get('name', '?')}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_products"),
-                )
-        return result
-
-    def _build_devices(
-        self,
-        items: list[dict],
-        products_by_name: dict[str, AdministrableProduct],
-    ) -> dict[str, MedicalDevice]:
-        """Build one ``MedicalDevice`` per input item; return ``{name: obj}``.
-
-        ``embedded_product`` names a product built in pass 0 and sets
-        ``embeddedProductId`` (a drug/device combination product). A name
-        that does not resolve is warned and the device built without it.
-        """
-        result: dict[str, MedicalDevice] = {}
-        for item in items:
-            try:
-                params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                }
-                product_ref = (item.get("embedded_product") or "").strip()
-                if product_ref:
-                    product = products_by_name.get(product_ref)
-                    if product is None:
-                        self._errors.warning(
-                            f"Device '{item['name']}' embeds undeclared product "
-                            f"'{product_ref}'; skipping reference.",
-                            KlassMethodLocation(self.MODULE, "_build_devices"),
-                        )
-                    else:
-                        params["embeddedProductId"] = product.id
-                sourcing = self._encoder.sourcing(item.get("sourcing", ""))
-                if sourcing is not None:
-                    params["sourcing"] = sourcing
-                obj = self._builder.create(MedicalDevice, params)
-                if obj is not None:
-                    result[item["name"]] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of device '{item.get('name', '?')}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_devices"),
-                )
-        return result
-
-    def _build_ingredients(self, item: dict) -> list[Ingredient]:
-        """One Active-Ingredient ``Ingredient`` per input substance."""
-        result: list[Ingredient] = []
-        for substance_item in item.get("substances", []):
-            try:
-                strengths: list[Strength] = []
-                strength = self._build_strength(substance_item)
-                if strength is not None:
-                    strengths.append(strength)
-                substance = self._builder.create(
-                    Substance,
-                    {
-                        "name": self._label_to_name(substance_item["name"]),
-                        "label": substance_item.get("label") or substance_item["name"],
-                        "description": substance_item.get("description") or "",
-                        "strengths": strengths,
-                    },
-                )
-                if substance is None:
-                    continue
-                # C82533 is not in the bundled CDISC CT subset, so the
-                # role is emitted as an NCI Thesaurus code directly.
-                ingredient = self._builder.create(
-                    Ingredient,
-                    {
-                        "role": self._builder.other_code(
-                            "C82533",
-                            "http://ncithesaurus.nci.nih.gov",
-                            "",
-                            "Active Ingredient",
-                        ),
-                        "substance": substance,
-                    },
-                )
-                if ingredient is not None:
-                    result.append(ingredient)
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of ingredient "
-                    f"'{substance_item.get('name', '?')}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_ingredients"),
-                )
-        return result
-
-    def _build_strength(self, substance_item: dict) -> Strength | None:
-        """Parse ``strength`` text into a ``Strength``.
-
-        Handles "10 mg" (numerator only), "50 mg/5 mL" (numerator and
-        denominator) and "50 mg/mL" (unit-only denominator → value 1).
-        Note the parse order matters: single-string parsing runs first so
-        composite units like "2.5 mg/kg" stay a numerator-only strength.
-        Unparseable input is dropped with a warning.
-        """
-        text = substance_item.get("strength")
-        if not text:
-            return None
-        numerator = self._parse_quantity(text, "strength", warn_no_match=False)
-        denominator = None
-        if numerator is None and "/" in text:
-            left, right = text.split("/", 1)
-            numerator = self._parse_quantity(left, "strength", warn_no_match=False)
-            denominator = self._parse_quantity(right, "strength", warn_no_match=False)
-            if denominator is None:
-                unit_code = self._builder.cdisc_unit_code(right.strip())
-                if unit_code is not None:
-                    denominator = self._builder.create(
-                        Quantity,
-                        {"value": 1.0, "unit": self._builder.alias_code(unit_code)},
-                    )
-        if numerator is None:
-            self._errors.warning(
-                f"Could not parse strength '{text}' for substance "
-                f"'{substance_item.get('name', '?')}'; dropping.",
-                KlassMethodLocation(self.MODULE, "_build_strength"),
-            )
-            return None
-        return self._builder.create(
-            Strength,
-            {
-                "name": f"STR-{self._label_to_name(substance_item['name'])}",
-                "label": text,
-                "description": "",
-                "numerator": numerator,
-                "denominator": denominator,
-            },
-        )
-
-    def _dose_form(self, text: str, product_name: str):
-        """Dose form label → AliasCode (codelist C66726) with warned default.
-
-        M11 allows "IDMP (ISO 11239) or CDISC SDTM Terminology" (GitHub 104).
-        A CDISC term is coded as before. An EDQM (ISO 11239) term is coded
-        with the C66726 term of the same NCIt concept, or Unknown when C66726
-        has none, and the EDQM term is kept as an alias code.
-        """
-        code = None
-        alias = None
-        if text:
-            code = self._builder.klass_and_attribute_value(
-                AdministrableProduct, "administrableDoseForm", text
-            )
-        if code is None and text:
-            # The preferred term without its suffix: "Lyophilized Powder" (GitHub 96).
-            code = self._encoder.ct_term("C66726", text, "Dosage Form")
-        if code is None and text:
-            edqm = edqm_dose_forms.dose_form(text)
-            if edqm is not None:
-                alias = self._builder.other_code(
-                    edqm["code"],
-                    edqm_dose_forms.code_system(),
-                    edqm_dose_forms.version(),
-                    edqm["term"],
-                )
-                code = self._encoder.ct_term("C66726", edqm["ncit"])
-                if code is None:
-                    self._errors.warning(
-                        f"Dose form '{text}' for product '{product_name}' is EDQM "
-                        f"{edqm['code']} (NCIt {edqm['ncit']}), which has no C66726 "
-                        f"term; coded 'Unknown' with the EDQM term as an alias.",
-                        KlassMethodLocation(self.MODULE, "_dose_form"),
-                    )
-                    code = self._builder.cdisc_code("C17998", "Unknown")
-        if code is None:
-            self._errors.warning(
-                f"Dose form '{text}' for product '{product_name}' not "
-                f"decoded; defaulting to 'Unknown'.",
-                KlassMethodLocation(self.MODULE, "_dose_form"),
-            )
-            code = self._builder.cdisc_code("C17998", "Unknown")
-        alias_code = self._builder.alias_code(code)
-        if alias is not None and alias_code is not None:
-            alias_code.standardCodeAliases.append(alias)
-        return alias_code
-
-    def _sourcing(self, text: str, product_name: str):
-        """Sourcing label -> Code (codelist C215483) through the encoder
-        (printed short forms such as Central, then the code list); None when
-        empty or not decoded, the encoder warning. No default (GitHub 96)."""
-        return self._encoder.sourcing(text)
-
-    def _product_designation(self, text: str, product_name: str):
-        """Product designation label → Code with warned IMP default."""
-        code = None
-        if text:
-            code = self._builder.klass_and_attribute_value(
-                AdministrableProduct, "productDesignation", text
-            )
-        if code is None:
-            self._errors.warning(
-                f"Product designation '{text}' for product '{product_name}' "
-                f"not decoded; defaulting to 'IMP'.",
-                KlassMethodLocation(self.MODULE, "_product_designation"),
-            )
-            code = self._builder.cdisc_code(
-                "C202579", "Investigational Medicinal Product"
-            )
-        return code
-
-    # ------------------------------------------------------------------
-    # Pass 1 — StudyIntervention
-    # ------------------------------------------------------------------
-
-    def _build_interventions(
-        self,
-        items: list[dict],
-        products_by_name: dict[str, AdministrableProduct] | None = None,
-        devices_by_name: dict[str, MedicalDevice] | None = None,
-    ) -> dict[str, StudyIntervention]:
-        """Build one ``StudyIntervention`` per input item; return ``{name: obj}``.
-
-        Administrations come from the ``administrations`` list, or from the
-        flat ``dose``/``route``/``frequency`` back-compat fields collapsed
-        into a single ``Administration`` — see ``_build_administrations``.
-        """
-        result: dict[str, StudyIntervention] = {}
-        for item in items:
-            try:
-                administrations = self._build_administrations(
-                    item, products_by_name or {}, devices_by_name or {}
-                )
-                params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                    "role": self._encoder.intervention_role(item.get("role", "")),
-                    "type": self._encoder.intervention_type(item.get("type", "")),
-                    "administrations": administrations,
-                }
-                obj = self._builder.create(StudyIntervention, params)
-                if obj is not None:
-                    result[item["name"]] = obj
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of intervention '{item.get('name', '?')}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "_build_interventions"),
-                )
-        return result
-
-    def _build_administrations(
-        self,
-        item: dict,
-        products_by_name: dict[str, AdministrableProduct] | None = None,
-        devices_by_name: dict[str, MedicalDevice] | None = None,
-    ) -> list[Administration]:
-        """Assemble the ``Administration`` list for one intervention.
-
-        Two input styles are supported (mutually exclusive, enforced by
-        ``InterventionInput``):
-
-        - ``administrations``: a list of administration dicts, each with an
-          optional ``duration``;
-        - flat ``dose`` / ``route`` / ``frequency``: back-compat sugar,
-          collapsed into a single administration.
-
-        Returns an empty list when neither style supplies anything —
-        existing interventions without administration details should not
-        synthesise a stub.
-        """
-        admin_items = item.get("administrations") or []
-        if not admin_items:
-            dose = item.get("dose")
-            route = item.get("route")
-            frequency = item.get("frequency")
-            if not (dose or route or frequency):
-                return []
-            admin_items = [{"dose": dose, "route": route, "frequency": frequency}]
-
-        result: list[Administration] = []
-        multiple = len(admin_items) > 1
-        for index, admin in enumerate(admin_items, start=1):
-            administration = self._build_one_administration(
-                item,
-                admin,
-                index,
-                multiple,
-                products_by_name or {},
-                devices_by_name or {},
-            )
-            if administration is not None:
-                result.append(administration)
-        return result
-
-    def _build_one_administration(
-        self,
-        item: dict,
-        admin: dict,
-        index: int,
-        multiple: bool,
-        products_by_name: dict[str, AdministrableProduct],
-        devices_by_name: dict[str, MedicalDevice] | None = None,
-    ) -> Administration | None:
-        """Build a single ``Administration`` from one admin input dict.
-
-        A named device sets ``medicalDeviceId``. When that device embeds the
-        administration's product, the product is reached through the device
-        and ``administrableProductId`` is left unset (DDF00205).
-        """
-        try:
-            route = admin.get("route")
-            frequency = admin.get("frequency")
-            input_name = (admin.get("name") or "").strip()
-            if input_name:
-                name = self._label_to_name(input_name)
-            else:
-                name = f"ADM-{self._label_to_name(item['name'])}"
-                if multiple:
-                    name = f"{name}-{index}"
-            description = admin.get("description") or ""
-            dose = self._dose_quantity(admin.get("dose"))
-            if admin.get("dose") and dose is None:
-                # Text fallback — Administration has no dose-text field, so
-                # preserve the unparseable dose on the description rather
-                # than dropping it.
-                raw = admin["dose"]
-                description = (
-                    f"{description} [Dose: {raw}]" if description else f"Dose: {raw}"
-                )
-            product_id = None
-            product_ref = (admin.get("product_name") or "").strip()
-            if product_ref:
-                product = products_by_name.get(product_ref)
-                if product is None:
-                    self._errors.warning(
-                        f"Administration for '{item['name']}' references "
-                        f"undeclared product '{product_ref}'; skipping reference.",
-                        KlassMethodLocation(self.MODULE, "_build_one_administration"),
-                    )
-                else:
-                    product_id = product.id
-            device_id = None
-            device_ref = (admin.get("device_name") or "").strip()
-            if device_ref:
-                device = (devices_by_name or {}).get(device_ref)
-                if device is None:
-                    self._errors.warning(
-                        f"Administration for '{item['name']}' references "
-                        f"undeclared device '{device_ref}'; skipping reference.",
-                        KlassMethodLocation(self.MODULE, "_build_one_administration"),
-                    )
-                else:
-                    device_id = device.id
-                    if product_id and device.embeddedProductId == product_id:
-                        product_id = None
-            params = {
-                "name": name,
-                "label": admin.get("label")
-                or input_name
-                or item.get("label")
-                or item["name"],
-                "description": description,
-                "duration": self._build_duration(admin.get("duration")),
-                "dose": dose,
-                "route": self._encoder.route(route) if route else None,
-                "frequency": self._encoder.frequency(frequency) if frequency else None,
-                "administrableProductId": product_id,
-                "medicalDeviceId": device_id,
-            }
-            return self._builder.create(Administration, params)
-        except Exception as e:
-            self._errors.exception(
-                f"Failed during creation of administration for '{item.get('name', '?')}'",
-                e,
-                KlassMethodLocation(self.MODULE, "_build_one_administration"),
-            )
-            return None
-
-    def _build_duration(self, duration: dict | None) -> Duration:
-        """Build the ``Duration`` for one administration.
-
-        With no input a zero-content placeholder is created (``Duration`` is
-        required on ``Administration``). With input, ``quantity`` is parsed
-        as a value+unit string; when the unit does not resolve against CDISC
-        CT the raw string is preserved on ``Duration.text`` alongside any
-        description rather than being dropped.
-        """
-        duration = duration or {}
-        text = duration.get("description") or None
-        quantity = self._duration_quantity(duration.get("quantity"))
-        if duration.get("quantity") and quantity is None:
-            raw = duration["quantity"]
-            text = f"{text} ({raw})" if text else raw
-        return self._builder.create(
-            Duration,
-            {
-                "text": text,
-                "quantity": quantity,
-                "durationWillVary": bool(duration.get("will_vary", False)),
-                "reasonDurationWillVary": duration.get("will_vary_reason") or None,
-            },
-        )
-
-    # Value + unit, e.g. "10 mg", "1mg", "2.5 mg/kg", "1 min", "5 %".
-    QUANTITY_RE = re.compile(
-        r"^\s*(\d+(?:\.\d+)?)\s*([A-Za-z%\u00b5\u03bc][A-Za-z0-9/%\u00b5\u03bc]*)\s*$"
-    )
-
-    # Spellings the CT unit lookup does not know; normalised before lookup.
-    UNIT_ALIASES = {"mcg": "ug", "\u00b5g": "ug", "\u03bcg": "ug"}
-
-    def _duration_quantity(self, text: str | None) -> Quantity | None:
-        """Parse a "1 min" / "6 weeks" style string into a ``Quantity``.
-
-        Returns ``None`` — caller falls back to ``Duration.text`` — when the
-        string does not match or the unit is unknown. A regex miss is not
-        warned: free-text durations ("until progression") are expected.
-        """
-        return self._parse_quantity(text, "duration", warn_no_match=False)
-
-    def _dose_quantity(self, text: str | None) -> Quantity | None:
-        """Parse a dose string ("10 mg", "2.5 mg/kg") into a ``Quantity``.
-
-        Returns ``None`` on any parse failure — caller preserves the raw
-        text on the administration description. Both failure modes warn:
-        a dose that fails to parse is worth surfacing.
-        """
-        return self._parse_quantity(text, "dose", warn_no_match=True)
-
-    def _parse_quantity(
-        self, text: str | None, label: str, warn_no_match: bool
-    ) -> Quantity | None:
-        """Shared value+unit parser behind duration and dose quantities.
-
-        The unit resolves via CDISC CT, trying the raw form, a known alias
-        (mcg/\u00b5g \u2192 ug), then the singular ("weeks" \u2192 "week").
-        """
-        if not text:
-            return None
-        match = self.QUANTITY_RE.match(text)
-        if not match:
-            if warn_no_match:
-                self._errors.warning(
-                    f"Could not parse {label} '{text}' as value+unit; "
-                    f"keeping raw text.",
-                    KlassMethodLocation(self.MODULE, "_parse_quantity"),
-                )
-            return None
-        value, unit_text = float(match.group(1)), match.group(2)
-        lookup = self.UNIT_ALIASES.get(unit_text.lower(), unit_text)
-        unit_code = self._builder.cdisc_unit_code(lookup)
-        if unit_code is None and lookup.lower().endswith("s"):
-            unit_code = self._builder.cdisc_unit_code(lookup[:-1])
-        if unit_code is None:
-            self._errors.warning(
-                f"{label.capitalize()} unit '{unit_text}' not recognised; "
-                f"keeping raw text.",
-                KlassMethodLocation(self.MODULE, "_parse_quantity"),
-            )
-            return None
-        return self._builder.create(
-            Quantity,
-            {"value": value, "unit": self._builder.alias_code(unit_code)},
-        )
 
     # ------------------------------------------------------------------
     # Pass 2a — StudyElement
