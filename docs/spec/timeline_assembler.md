@@ -243,11 +243,14 @@ text (or visit text where there is no timing), named by `sai_name` using the cyc
 day where there is one (`C2D8`). One `Encounter` per column, labelled with the visit
 text — except a gate column (none, R8) and a copy (the original's, R6). An instance's
 `activityIds` are the activities with a cell in its column. Activities are shared
-across timelines by trimmed, case-folded name (U4-12). A cell's printed text stays on
-the input (U4-9); its markers link to footnotes (R9). A redacted timing or visit is
-never used in an instance name; with both redacted the name is positional
-(`T1-SAI-3`). Instances in a second period or a copied timeline are named by
-de-duplication (`D1-2`, `ED-2`) — `docs/issues.md` N3.
+across timelines by trimmed, case-folded name (U4-12). One chain (`previousId` /
+`nextId`) runs through the activities of every timeline: each parent is followed at
+once by its children (DDF00161), and a child of several parents follows the first;
+otherwise they are in input order. A cell's printed text stays on the input
+(U4-9); its markers link to footnotes (R9). A redacted timing or visit is never
+used in an instance name; with both redacted the name is positional (`T1-SAI-3`).
+Instances in a second period or a copied timeline are named by de-duplication
+(`D1-2`, `ED-2`) — `docs/issues.md` N3.
 
 ### R4 — timing
 

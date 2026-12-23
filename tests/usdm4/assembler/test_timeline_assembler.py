@@ -1557,6 +1557,76 @@ class TestActivities:
         assert (consent.previousId, consent.nextId) == (None, blood.id)
         assert (blood.previousId, blood.nextId) == (consent.id, None)
 
+    def _order(self, assembler, *tables: list[dict]) -> list[str]:
+        """The labels along the chain, one timeline for each table."""
+        assembler.execute([timeline([column("c1")], rows) for rows in tables])
+        by_previous = {a.previousId: a for a in assembler.activities}
+        labels, current = [], by_previous.get(None)
+        while current:
+            labels.append(current.label)
+            following = by_previous.get(current.id)
+            assert current.nextId == (following.id if following else None)
+            current = following
+        assert len(labels) == len(assembler.activities)
+        return labels
+
+    def test_a_child_from_a_later_timeline_follows_its_parent(self, assembler):
+        """DDF00161: the parent is followed by all its children, wherever each
+        is first seen."""
+        order = self._order(
+            assembler,
+            [
+                activity("Labs"),
+                activity("Haematology", ["c1"], parent="Labs"),
+                activity("Vitals", ["c1"]),
+            ],
+            [activity("Labs"), activity("Chemistry", ["c1"], parent="Labs")],
+        )
+        assert order == ["Labs", "Haematology", "Chemistry", "Vitals"]
+
+    def test_a_child_listed_before_its_parent_follows_it(self, assembler):
+        order = self._order(
+            assembler,
+            [
+                activity("Haematology", ["c1"], parent="Labs"),
+                activity("Vitals", ["c1"]),
+                activity("Labs"),
+            ],
+        )
+        assert order == ["Vitals", "Labs", "Haematology"]
+
+    def test_a_group_within_a_group_stays_together(self, assembler):
+        order = self._order(
+            assembler,
+            [
+                activity("Safety"),
+                activity("Labs", parent="Safety"),
+                activity("Vitals", ["c1"], parent="Safety"),
+                activity("Haematology", ["c1"], parent="Labs"),
+            ],
+        )
+        assert order == ["Safety", "Labs", "Haematology", "Vitals"]
+
+    def test_a_child_of_two_parents_follows_the_first(self, assembler):
+        order = self._order(
+            assembler,
+            [activity("Labs"), activity("Glucose", ["c1"], parent="Labs")],
+            [
+                activity("PK"),
+                activity("Insulin", ["c1"], parent="PK"),
+                activity("Glucose", ["c1"], parent="PK"),
+            ],
+        )
+        assert order == ["Labs", "Glucose", "PK", "Insulin"]
+
+    def test_two_activities_that_are_each_others_child_are_kept(self, assembler):
+        order = self._order(
+            assembler,
+            [activity("Labs"), activity("Glucose", ["c1"], parent="Labs")],
+            [activity("Glucose"), activity("Labs", ["c1"], parent="Glucose")],
+        )
+        assert order == ["Labs", "Glucose"]
+
 
 class TestBiomedicalConcepts:
     def _run(self, assembler, bcs):

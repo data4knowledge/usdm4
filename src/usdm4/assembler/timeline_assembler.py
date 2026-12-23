@@ -80,10 +80,11 @@ class TimelineAssembler(BaseAssembler):
             # timeline, possibly later in the input, so profiles are attached
             # only once every timeline is built.
             self._attach_profiles(built)
-            # One global ordering pass across every timeline's activities, so
-            # previousId/nextId are consistent and shared activities are linked
-            # once.
-            self._builder.double_link(self._state.activities, "previousId", "nextId")
+            # One chain across every timeline's activities, so a shared
+            # activity is linked once.
+            self._builder.double_link(
+                self._activities_in_order(), "previousId", "nextId"
+            )
             # Issue 82: epochs and encounters are chained the same way — one
             # chain each, across every timeline in input order. Both lists are
             # already in column order with no duplicates (a copied column
@@ -91,6 +92,30 @@ class TimelineAssembler(BaseAssembler):
             # per design is what DDF00088 expects.
             self._builder.double_link(self._epochs, "previousId", "nextId")
             self._builder.double_link(self._encounters, "previousId", "nextId")
+
+    def _activities_in_order(self) -> list[Activity]:
+        """Every activity once, each parent followed at once by its children,
+        and theirs (DDF00161); otherwise in the order they were built. A child
+        of several parents, on different timelines, follows the first."""
+        activities = self._state.activities
+        by_id = {activity.id: activity for activity in activities}
+        child_ids = {id for activity in activities for id in activity.childIds}
+        ordered: dict[str, Activity] = {}
+
+        def add(activity: Activity) -> None:
+            if activity.id not in ordered:
+                ordered[activity.id] = activity
+                for child_id in activity.childIds:
+                    add(by_id[child_id])
+
+        for activity in activities:
+            if activity.id not in child_ids:
+                add(activity)
+        # Two timelines can each make the other's parent the child, and
+        # then neither is reached from the top.
+        for activity in activities:
+            add(activity)
+        return list(ordered.values())
 
     def _parse_all(
         self, timelines: list[ScheduleTimelineInput]
