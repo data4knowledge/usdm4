@@ -195,15 +195,18 @@ class ProductAssembler(BaseAssembler):
         value 1).
 
         The order matters: the text is read whole first, so that a composite
-        unit like "2.5 mg/kg" stays a numerator-only strength.
+        unit like "2.5 mg/kg" stays a numerator-only strength. When either
+        side does not parse there is no strength: "50 mg/zorb" is not 50 mg.
         """
         numerator = self._quantities.quantity(text, "strength")
         if numerator is not None or "/" not in text:
             return numerator, None
         left, right = text.split("/", 1)
         numerator = self._quantities.quantity(left, "strength")
-        denominator = self._quantities.quantity(right, "strength")
-        return numerator, denominator or self._quantities.unit(right)
+        denominator = self._quantities.quantity(
+            right, "strength"
+        ) or self._quantities.unit(right)
+        return (numerator, denominator) if denominator else (None, None)
 
     def _dose_form(self, text: str, product_name: str) -> AliasCode | None:
         """Dose form label → AliasCode (codelist C66726) with warned default.

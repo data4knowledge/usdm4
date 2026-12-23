@@ -344,6 +344,21 @@ class TestIngredientsAndStrengths:
         assert product.ingredients[0].substance.strengths == []
         assert "Could not parse strength" in str(errors.to_dict(Errors.WARNING))
 
+    @pytest.mark.parametrize("text", ["50 mg/zorb", "50 mg/5 zorb", "50 zorb/mL"])
+    def test_strength_with_one_side_unread_dropped_with_warning(
+        self, assembler, population_assembler, timeline_assembler, errors, text
+    ):  # GitHub 124: "50 mg/zorb" is not 50 mg
+        product = self._product(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            [{"name": "S", "strength": text}],
+        )
+        assert product.ingredients[0].substance.strengths == []
+        assert f"Could not parse strength '{text}' for substance 'S'" in str(
+            errors.to_dict(Errors.WARNING)
+        )
+
     def test_no_strength_yields_no_strengths(
         self, assembler, population_assembler, timeline_assembler
     ):
