@@ -973,8 +973,8 @@ class TestAmendmentsAssemblerCreateScopeMethod:
         monkeypatch.setattr(
             amendments_assembler._builder, "create", lambda klass, params: None
         )
-        assert amendments_assembler._global_scope() is None
-        assert "Failed to create GLOBAL scope" in errors.dump(0)
+        assert amendments_assembler._create_scope("COUNTRY", "USA") is None
+        assert "Failed to create COUNTRY scope 'USA'" in errors.dump(0)
 
 
 class TestAmendmentsAssemblerExceptionHandling:

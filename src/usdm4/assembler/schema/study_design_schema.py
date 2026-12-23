@@ -238,8 +238,7 @@ class StudyDesignInput(InputModel):
     # Independent Committees -> StudyRole, code from the M11 Independent
     # Committee Name terms, label = the text.
     independent_committees: list[str] = []
-    # Other Committees -> StudyRole, code C142489 (what the usdm4_protocol
-    # 1.1.2 view reads), label = the committee name.
+    # Other Committees -> StudyRole, code C142489, label = the committee name.
     other_committees: list[str] = []
     # Planned duration of trial participation -> plannedDuration on the main
     # ScheduleTimeline. ``will_vary`` + ``will_vary_reason`` carry M11's

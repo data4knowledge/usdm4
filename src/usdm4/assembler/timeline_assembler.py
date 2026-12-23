@@ -24,7 +24,6 @@ from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
 from usdm4.assembler.timeline.build import SharedState, TimelineBuild
 from usdm4.assembler.timeline.columns import ParsedTimeline, parse_timeline
@@ -37,7 +36,6 @@ class TimelineAssembler(BaseAssembler):
 
     def __init__(self, builder: Builder, errors: Errors):
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):
@@ -131,7 +129,6 @@ class TimelineAssembler(BaseAssembler):
             built = TimelineBuild(
                 self._builder,
                 self._errors,
-                self._encoder,
                 self._state,
                 timeline,
                 plan,

@@ -5,7 +5,12 @@ from typing import Any
 from simple_error_log.error_location import KlassMethodLocation
 from simple_error_log.errors import Errors
 from usdm4.api.extension import BaseCode
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.parsing import to_date
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 
 
 class BaseAssembler:
@@ -14,6 +19,7 @@ class BaseAssembler:
     def __init__(self, builder: Builder, errors: Errors):
         self._errors = errors
         self._builder = builder
+        self._encoder = Encoder(builder, errors)
 
     def execute(self, data: dict) -> None:
         pass
@@ -49,6 +55,29 @@ class BaseAssembler:
 
     def _label_to_name(self, text: str) -> str:
         return text.upper().replace(" ", "-")
+
+    def _global_scope(self) -> GeographicScope | None:
+        return self._builder.create(
+            GeographicScope, {"type": self._builder.cdisc_code(codes.GLOBAL)}
+        )
+
+    def _approval_date(self, name: str, text: str) -> GovernanceDate | None:
+        """An approval date of global scope, or None when the text is not a
+        date, which is warned unless the text is empty."""
+        date = to_date(text, self._errors)
+        if date is None:
+            return None
+        type_code = self._builder.cdisc_code(codes.APPROVAL_DATE)
+        scope = self._global_scope()
+        return self._builder.create(
+            GovernanceDate,
+            {
+                "name": name,
+                "type": type_code,
+                "dateValue": date,
+                "geographicScopes": self._created([scope]),
+            },
+        )
 
     @staticmethod
     def _base_code(code) -> BaseCode:

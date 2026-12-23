@@ -10,6 +10,7 @@ from usdm4.assembler.schema.identification_schema import (
     Titles,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.address import Address
 from usdm4.api.organization import Organization
 from usdm4.api.identifier import StudyIdentifier, SIT_EXT_URL, ExtensionAttribute
@@ -40,44 +41,6 @@ class IdentificationAssembler(BaseAssembler):
         "acronym",
     ]
 
-    ROLE_CODES = {
-        "co-sponsor": {"code": "C215669", "decode": "Co-Sponsor"},
-        "manufacturer": {"code": "C25392", "decode": "Manufacturer"},
-        "investigator": {"code": "C25936", "decode": "Investigator"},
-        "pharmacovigilance": {"code": "C215673", "decode": "Pharmacovigilance"},
-        "project manager": {"code": "C51851", "decode": "Project Manager"},
-        "local sponsor": {"code": "C215670", "decode": "Local Sponsor"},
-        "laboratory": {"code": "C37984", "decode": "Laboratory"},
-        "study subject": {"code": "C41189", "decode": "Study Subject"},
-        "medical expert": {"code": "C51876", "decode": "Medical Expert"},
-        # An extra code in the extensible study role codelist, NCIt "Signed
-        # By" (tools/extra_ct.yaml), until a signatory role term is
-        # published (GitHub 113).
-        "sponsor signatory": {"code": "C125891", "decode": "Signed By"},
-        "statistician": {"code": "C51877", "decode": "Statistician"},
-        "idmc": {"code": "C142578", "decode": "Independent Data Monitoring Committee"},
-        "care provider": {"code": "C17445", "decode": "Care Provider"},
-        "principal investigator": {
-            "code": "C19924",
-            "decode": "Principal Investigator",
-        },
-        "outcomes assessor": {"code": "C207599", "decode": "Outcomes Assessor"},
-        "dec": {"code": "C215671", "decode": "Dose Escalation Committee"},
-        "clinical trial physician": {
-            "code": "C215672",
-            "decode": "Clinical Trial Physician",
-        },
-        "sponsor": {"code": "C70793", "decode": "Sponsor"},
-        "adjudication committee": {
-            "code": "C78726",
-            "decode": "Adjudication Committee",
-        },
-        "study site": {"code": "C80403", "decode": "Study Site"},
-        "dsmb": {"code": "C142489", "decode": "Data Safety Monitoring Board"},
-        "regulatory agency": {"code": "C188863", "decode": "Regulatory Agency"},
-        "contract research": {"code": "C215662", "decode": "Contract Research"},
-    }
-
     # Templates: the party's name (as the label) and address are filled in.
     ROLE_ORGS: dict[str, NonStandardOrganization] = {
         "co_sponsor": NonStandardOrganization(
@@ -101,50 +64,6 @@ class IdentificationAssembler(BaseAssembler):
             identifier="Not known",
             identifierScheme="Not known",
         ),
-    }
-
-    TITLE_CODES = {
-        "brief": {"code": "C207615", "decode": "Brief Study Title"},
-        "official": {"code": "C207616", "decode": "Official Study Title"},
-        "public": {"code": "C207617", "decode": "Public Study Title"},
-        "scientific": {"code": "C207618", "decode": "Scientific Study Title"},
-        "acronym": {"code": "C207646", "decode": "Study Acronym"},
-    }
-
-    ORG_CODES = {
-        "registry": {"code": "C93453", "decode": "Clinical Study Registry"},
-        "regulator": {"code": "C188863", "decode": "Regulatory Agency"},
-        "healthcare": {"code": "C21541", "decode": "Healthcare Facility"},
-        "pharma": {"code": "C54149", "decode": "Pharmaceutical Company"},
-        "lab": {"code": "C37984", "decode": "Laboratory"},
-        "cro": {"code": "C54148", "decode": "Contract Research Organization"},
-        "gov": {"code": "C199144", "decode": "Government Institute"},
-        "academic": {"code": "C18240", "decode": "Academic Institution"},
-        "medical_device": {"code": "C215661", "decode": "Medical Device Company"},
-        "unknown": {"code": "C17998", "decode": "Unknown"},
-    }
-
-    IDENTIFIER_CODES = {
-        "nct": {"code": "C172240", "decode": "Clinicaltrials.gov Identifier"},
-        "jrct": {
-            "code": "C218687",
-            "decode": "Japan Registry for Clinical Trials Number",
-        },
-        "nmpa": {"code": "C218688", "decode": "NMPA IND Number"},
-        "other": {
-            "code": "C218690",
-            "decode": "Other Regulatory or Clinical Trial Identifier",
-        },
-        "who": {"code": "C218689", "decode": "WHO/UTN Number"},
-        "ema": {"code": "C218684", "decode": "EU Clinical Trial Register Number"},
-        "fda-ind": {
-            "code": "C218685",
-            "decode": "US FDA Investigational New Drug Application Number",
-        },
-        "fda-ide": {
-            "code": "C218686",
-            "decode": "US FDA Investigational Device Exemption Application Number",
-        },
     }
 
     FDA = NonStandardOrganization(
@@ -333,8 +252,7 @@ class IdentificationAssembler(BaseAssembler):
     def _create_titles(self, titles: Titles) -> None:
         """One ``StudyTitle`` per title with text. An empty title is not
         created: placeholder instances put unusable content into every USDM
-        file, and cannot survive an Excel round trip (the importer rightly
-        refuses to create a title from an empty cell)."""
+        file."""
         for type in self.TITLE_TYPES:
             text = getattr(titles, type)
             if not text.strip():
@@ -497,13 +415,13 @@ class IdentificationAssembler(BaseAssembler):
         label."""
         address = self._create_address(source.legalAddress)
         role = self._create_role(source.role) if source.role else None
-        org_type = self.ORG_CODES[source.type]
+        org_type = self._builder.cdisc_code(codes.ORGANIZATION[source.type])
         org = self._builder.create(
             Organization,
             {
                 "name": source.name or self._label_to_name(source.label),
                 "label": source.label,
-                "type": self._builder.cdisc_code(org_type["code"], org_type["decode"]),
+                "type": org_type,
                 "identifier": source.identifier,
                 "identifierScheme": source.identifierScheme,
                 "legalAddress": address,
@@ -529,14 +447,14 @@ class IdentificationAssembler(BaseAssembler):
         )
 
     def _identifier_type(self, scope: str) -> ExtensionAttribute | None:
-        entry = self.IDENTIFIER_CODES.get(scope, self.IDENTIFIER_CODES["other"])
+        concept, term = codes.IDENTIFIER_TYPE.get(scope, codes.IDENTIFIER_TYPE["other"])
         code: Code = self._builder.create(
             Code,
             {
-                "code": entry["code"],
-                "decode": entry["decode"],
-                "codeSystem": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl",
-                "codeSystemVersion": "25.12e",
+                "code": concept,
+                "decode": term,
+                "codeSystem": codes.IDENTIFIER_TYPE_SYSTEM,
+                "codeSystemVersion": codes.IDENTIFIER_TYPE_VERSION,
             },
         )
         return self._builder.create(
@@ -548,9 +466,7 @@ class IdentificationAssembler(BaseAssembler):
         )
 
     def _create_title(self, type: str, text: str) -> StudyTitle | None:
-        title_type = self._builder.cdisc_code(
-            self.TITLE_CODES[type]["code"], self.TITLE_CODES[type]["decode"]
-        )
+        title_type = self._builder.cdisc_code(codes.TITLE[type])
         return self._builder.create(StudyTitle, {"text": text, "type": title_type})
 
     def _role_of(self, organization: Organization) -> StudyRole | None:
@@ -559,9 +475,7 @@ class IdentificationAssembler(BaseAssembler):
         )
 
     def _create_role(self, type: str) -> StudyRole | None:
-        role_type = self._builder.cdisc_code(
-            self.ROLE_CODES[type]["code"], self.ROLE_CODES[type]["decode"]
-        )
+        role_type = self._builder.cdisc_code(codes.ROLE[type])
         # Counted here, because a role that is dropped keeps its name.
         self._role_count += 1
         study_role: StudyRole | None = self._builder.create(
@@ -620,11 +534,7 @@ class IdentificationAssembler(BaseAssembler):
 
     def _sponsor_organization_id(self) -> str | None:
         role = next(
-            (
-                x
-                for x in self._roles
-                if x.code.code == self.ROLE_CODES["sponsor"]["code"]
-            ),
+            (x for x in self._roles if x.code.code == codes.SPONSOR),
             None,
         )
         return role.organizationIds[0] if role and role.organizationIds else None

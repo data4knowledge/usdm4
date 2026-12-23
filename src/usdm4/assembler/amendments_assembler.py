@@ -10,7 +10,6 @@ from collections.abc import Sequence
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.schema.amendments_schema import (
     AmendmentChange,
     AmendmentEnrollment,
@@ -22,6 +21,7 @@ from usdm4.assembler.schema.amendments_schema import (
     SubstantialChange,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.quantity_range import Quantity
 from usdm4.api.population_definition import StudyCohort
 from usdm4.api.geographic_scope import GeographicScope
@@ -33,7 +33,6 @@ from usdm4.api.study_change import StudyChange
 from usdm4.api.document_content_reference import DocumentContentReference
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.extension import ExtensionAttribute
-from usdm4.api.governance_date import GovernanceDate
 
 
 class AmendmentsAssembler(BaseAssembler):
@@ -56,7 +55,6 @@ class AmendmentsAssembler(BaseAssembler):
             errors: The Errors instance for logging errors and information.
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):
@@ -197,7 +195,9 @@ class AmendmentsAssembler(BaseAssembler):
             enrollments = self._create_enrollments(
                 item.enrollment, None, f"PRIOR-{index + 1}-"
             )
-            date = self._prior_approval_date(item.approval_date, index)
+            date = self._approval_date(
+                f"PRIOR-AMENDMENT-{index + 1}-APPROVAL-DATE", item.approval_date
+            )
             params = {
                 "name": f"PRIOR AMENDMENT {index + 1}",
                 "number": item.identifier.strip(),
@@ -213,24 +213,6 @@ class AmendmentsAssembler(BaseAssembler):
             }
             return self._builder.create(StudyAmendment, params)
         return None
-
-    def _prior_approval_date(self, text: str, index: int) -> GovernanceDate | None:
-        """The sponsor approval date as a GovernanceDate, type Approval Date,
-        global, as the version's sponsor approval date; none when it does not
-        parse (the encoder warns)."""
-        value = self._encoder.to_date(text)
-        if value is None:
-            return None
-        scope = self._global_scope()
-        return self._builder.create(
-            GovernanceDate,
-            {
-                "name": f"PRIOR-AMENDMENT-{index + 1}-APPROVAL-DATE",
-                "type": self._builder.cdisc_code("C71476", "Approval Date"),
-                "dateValue": value,
-                "geographicScopes": self._created([scope]),
-            },
-        )
 
     def _create_reason(self, text: str) -> StudyAmendmentReason | None:
         a_reason = self._encoder.amendment_reason(text)
@@ -400,26 +382,22 @@ class AmendmentsAssembler(BaseAssembler):
         data = impact.reliability_and_robustness
         return self._created(
             [
-                self._create_impact("C215665", "Study Subject Safety", subject.safety),
-                self._create_impact("C215666", "Study Subject Rights", subject.rights),
-                self._create_impact(
-                    "C215667", "Study Data Reliability", data.reliability
-                ),
-                self._create_impact(
-                    "C215668", "Study Data Robustness", data.robustness
-                ),
+                self._create_impact(codes.SUBJECT_SAFETY, subject.safety),
+                self._create_impact(codes.SUBJECT_RIGHTS, subject.rights),
+                self._create_impact(codes.DATA_RELIABILITY, data.reliability),
+                self._create_impact(codes.DATA_ROBUSTNESS, data.robustness),
             ]
         )
 
     def _create_impact(
-        self, code: str, decode: str, change: SubstantialChange
+        self, code: str, change: SubstantialChange
     ) -> StudyAmendmentImpact | None:
         return self._builder.create(
             StudyAmendmentImpact,
             {
                 "text": change.reason,
                 "isSubstantial": change.substantial,
-                "type": self._builder.cdisc_code(code, decode),
+                "type": self._builder.cdisc_code(code),
             },
         )
 
@@ -479,7 +457,7 @@ class AmendmentsAssembler(BaseAssembler):
             unit = None
             if percentage:
                 unit = self._builder.alias_code(
-                    self._builder.cdisc_code("C25613", "Percentage")
+                    self._builder.cdisc_code(codes.PERCENTAGE)
                 )
             quantity = self._builder.create(Quantity, {"value": value, "unit": unit})
             params = {
@@ -610,9 +588,6 @@ class AmendmentsAssembler(BaseAssembler):
             {"url": SI_EXT_URL, "extensionAttributes": extensions},
         )
 
-    def _global_scope(self) -> GeographicScope | None:
-        return self._create_scope("GLOBAL")
-
     def _country_scope(self, text: str) -> GeographicScope | None:
         """The scope for a country's name or code, None when it is neither."""
         code, _ = self._builder.iso3166_library.code_or_decode(text)
@@ -623,33 +598,30 @@ class AmendmentsAssembler(BaseAssembler):
         code, _ = self._builder.iso3166_library.region_code(text)
         return self._create_scope("REGION", code) if code else None
 
-    def _create_scope(self, kind: str, code: str = "") -> GeographicScope | None:
+    def _create_scope(self, kind: str, code: str) -> GeographicScope | None:
         """
-        Create a GeographicScope.
+        Create the GeographicScope of a country or region.
 
         Args:
-            kind: The type of scope: GLOBAL, COUNTRY or REGION.
+            kind: The type of scope: COUNTRY or REGION.
             code: The ISO 3166 code of the country or region ("USA", "150").
         """
         location = KlassMethodLocation(self.MODULE, "_create_scope")
-        scope_type = self._encoder.geographic_scope(kind)
+        scope_type = self._builder.cdisc_code(codes.AREA_SCOPE[kind])
         alias_code = None
-        if code:
-            standard_code = (
-                self._builder.iso3166_code(code)
-                if kind == "COUNTRY"
-                else self._builder.iso3166_region_code(code)
-            )
-            if standard_code:
-                alias_code = self._builder.alias_code(standard_code)
-            else:
-                self._errors.error(
-                    f"Failed to create standard code for '{code}'", location
-                )
+        standard_code = (
+            self._builder.iso3166_code(code)
+            if kind == "COUNTRY"
+            else self._builder.iso3166_region_code(code)
+        )
+        if standard_code:
+            alias_code = self._builder.alias_code(standard_code)
+        else:
+            self._errors.error(f"Failed to create standard code for '{code}'", location)
         scope = self._builder.create(
             GeographicScope, {"type": scope_type, "code": alias_code}
         )
-        label = f"{kind} scope '{code}'" if code else f"{kind} scope"
+        label = f"{kind} scope '{code}'"
         if scope:
             self._errors.info(f"Created {label}", location)
         else:

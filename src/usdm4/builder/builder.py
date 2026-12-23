@@ -18,6 +18,7 @@ from usdm4.api import __all__ as v4_classes
 from usdm4.__info__ import __model_version__, __package_version__
 from usdm4.base.id_manager import IdManager
 from usdm4.base.api_instance import APIInstance
+from usdm4.ct import codes
 from usdm4.ct.cdisc.library import Library as CdiscCTLibrary
 from usdm4.bc.cdisc.library import Library as CdiscBCLibrary
 from usdm4.data_store.data_store import DataStore
@@ -166,13 +167,13 @@ class Builder:
         self._ensure_ct_loaded()
         # Define the codes to be used in the study
         english_code = self.iso639_code("en")
-        title_type = self.cdisc_code("C207616", "Official Study Title")
-        organization_type_code = self.cdisc_code("C54149", "Pharmaceutical Company")
-        doc_status_code = self.cdisc_code("C25425", "Approved")
-        protocol_code = self.cdisc_code("C70817", "Protocol")
-        global_code = self.cdisc_code("C68846", "Global")
+        title_type = self.cdisc_code(codes.OFFICIAL_TITLE)
+        organization_type_code = self.cdisc_code(codes.PHARMACEUTICAL_COMPANY)
+        doc_status_code = self.cdisc_code(codes.APPROVED)
+        protocol_code = self.cdisc_code(codes.PROTOCOL)
+        global_code = self.cdisc_code(codes.GLOBAL)
         global_scope = self.create(GeographicScope, {"type": global_code})
-        approval_date_code = self.cdisc_code("C71476", "Approval Date")
+        approval_date_code = self.cdisc_code(codes.APPROVAL_DATE)
 
         # Study Title
         study_title = self.create(StudyTitle, {"text": title, "type": title_type})
@@ -456,7 +457,7 @@ class Builder:
 
     def sponsor(self, sponsor_name: str) -> Organization:
         self._ensure_ct_loaded()
-        sponsor_code = self.cdisc_code("C54149", "Pharmaceutical Company")
+        sponsor_code = self.cdisc_code(codes.PHARMACEUTICAL_COMPANY)
         return self.create(
             Organization,
             {

@@ -4,7 +4,6 @@ from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.intervention_assembler import InterventionAssembler
 from usdm4.assembler.product_assembler import ProductAssembler
 from usdm4.assembler.quantity_assembler import QuantityAssembler
@@ -16,6 +15,7 @@ from usdm4.assembler.schema.study_design_schema import (
     StudyDesignInput,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.code import Code
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.study_design import InterventionalStudyDesign
@@ -50,13 +50,6 @@ class StudyDesignAssembler(BaseAssembler):
 
     MODULE = "usdm4.assembler.study_design_assembler.StudyDesignAssembler"
 
-    # Default dataOriginType for StudyArm — codelist C188727.
-    # "Data Generated Within Study" (C188866) is the sensible default for
-    # a freshly-assembled interventional protocol: we always assume arm
-    # data originates in the current study unless told otherwise.
-    DATA_ORIGIN_TYPE_CODE = "C188866"
-    DATA_ORIGIN_TYPE_DECODE = "Data Generated Within Study"
-
     def __init__(self, builder: Builder, errors: Errors):
         """
         Initialize the StudyDesignAssembler.
@@ -66,7 +59,6 @@ class StudyDesignAssembler(BaseAssembler):
             errors (Errors): Error handling instance for logging issues
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self._product_assembler = ProductAssembler(builder, errors)
         self._intervention_assembler = InterventionAssembler(builder, errors)
         self._quantities = QuantityAssembler(builder, errors)
@@ -177,7 +169,7 @@ class StudyDesignAssembler(BaseAssembler):
             "description": "A study design",
             "rationale": data.rationale,
             "model": self._encoder.intervention_model(data.intervention_model or ""),
-            "studyType": self._builder.cdisc_code("C98388", "Interventional Study"),
+            "studyType": self._builder.cdisc_code(codes.INTERVENTIONAL_STUDY),
             "studyPhase": self._encoder.phase(data.trial_phase),
             "extensionAttributes": self._model_extensions(data.intervention_model)
             + self._control_type_extensions(data.control_type)
@@ -189,14 +181,6 @@ class StudyDesignAssembler(BaseAssembler):
 
     # ------------------------------------------------------------------
     # M11 1.1.2 (Overall Design)
-
-    # Other Committees: the usdm4_protocol 1.1.2 view reads role code
-    # C142489 with the committee name as label (DDF-RA lists C142489 among
-    # the committee codes). C215480 has no generic "committee" term.
-    OTHER_COMMITTEE = {"code": "C142489", "decode": "Data Monitoring Committee"}
-    # Adaptive Trial Design Indicator Yes: StudyDesign characteristic C98704
-    # (C207416 Study Design Characteristics), the DDF-RA home (GitHub 90).
-    ADAPTIVE_DESIGN = {"code": "C98704", "decode": "Adaptive Design"}
 
     def _build_indications(self, items: list[str]) -> list[Indication]:
         """One Indication per stated condition, label = the text.
@@ -272,10 +256,10 @@ class StudyDesignAssembler(BaseAssembler):
         )
         stratified = self._stratified(data)
         other = self._assignment_text(
-            data.other_assignment_method, method, "C17649", "Other method"
+            data.other_assignment_method, method, codes.OTHER, "Other method"
         )
         randomisation = self._assignment_text(
-            data.randomisation_type, method, "C25196", "Randomisation type"
+            data.randomisation_type, method, codes.RANDOMISATION, "Randomisation type"
         )
         values = [
             (IAM_EXT_URL, "valueCode", self._base_code(method) if method else None),
@@ -301,7 +285,7 @@ class StudyDesignAssembler(BaseAssembler):
         one StudyDesign characteristic when stated and decoded; Adaptive
         Design when ``adaptive_design`` is True (False and None add nothing:
         no characteristic is No)."""
-        codes = [
+        characteristics = [
             self._encoder.site_distribution(data.site_distribution),
             self._encoder.site_geographic_scope(data.site_geographic_scope),
             self._encoder.intervention_assignment_method(
@@ -310,12 +294,8 @@ class StudyDesignAssembler(BaseAssembler):
             ),
         ]
         if data.adaptive_design:
-            codes.append(
-                self._builder.cdisc_code(
-                    self.ADAPTIVE_DESIGN["code"], self.ADAPTIVE_DESIGN["decode"]
-                )
-            )
-        return self._created(codes)
+            characteristics.append(self._builder.cdisc_code(codes.ADAPTIVE_DESIGN))
+        return self._created(characteristics)
 
     def _build_roles(self, data: StudyDesignInput) -> list[StudyRole]:
         """Blinded roles (masked) and committees, as StudyRoles.
@@ -355,14 +335,8 @@ class StudyDesignAssembler(BaseAssembler):
             if code:
                 yield code, text, None
         for text in data.other_committees:
-            if (
-                text.strip()
-                and self._encoder._normalise_label(text)
-                not in self._encoder.NOT_APPLICABLE
-            ):
-                code = self._builder.cdisc_code(
-                    self.OTHER_COMMITTEE["code"], self.OTHER_COMMITTEE["decode"]
-                )
+            if text.strip() and not self._encoder.not_applicable(text):
+                code = self._builder.cdisc_code(codes.DATA_MONITORING_COMMITTEE)
                 yield code, text, None
 
     def _set_participation_duration(
@@ -573,8 +547,9 @@ class StudyDesignAssembler(BaseAssembler):
                 # Code instance across arms produces the same ``id`` at
                 # every arm's ``dataOriginType`` path, which DDF00083 /
                 # CORE-001015 flag as a uniqueness violation.
+                # The arm's data is taken to come from this study.
                 data_origin_type = self._builder.cdisc_code(
-                    self.DATA_ORIGIN_TYPE_CODE, self.DATA_ORIGIN_TYPE_DECODE
+                    codes.DATA_GENERATED_WITHIN_STUDY
                 )
                 params = {
                     "name": self._label_to_name(item.name),

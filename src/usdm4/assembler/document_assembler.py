@@ -2,16 +2,14 @@ from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.code import Code
 from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import StudyDefinitionDocumentVersion
-from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.governance_date import GovernanceDate
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.schema.document_schema import (
     DocumentInput,
-    DocumentMetadata,
     Section,
 )
 
@@ -39,7 +37,6 @@ class DocumentAssembler(BaseAssembler):
             errors (Errors): Error handling instance for logging issues
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):
@@ -63,7 +60,13 @@ class DocumentAssembler(BaseAssembler):
         """
         with self._catch("document", "execute"):
             document = data.document
-            self._create_date(document)
+            approval_date = self._approval_date("PROTOCOL-DATE", document.version_date)
+            if approval_date is None:
+                self._errors.warning(
+                    "No document approval date detected",
+                    KlassMethodLocation(self.MODULE, "execute"),
+                )
+            self._dates = self._created([approval_date])
             version = self._builder.create(
                 StudyDefinitionDocumentVersion,
                 {
@@ -79,7 +82,7 @@ class DocumentAssembler(BaseAssembler):
                     "label": document.label,
                     "description": "Protocol Document",
                     "language": self._language(document.language),
-                    "type": self._builder.cdisc_code("C70817", "Protocol"),
+                    "type": self._builder.cdisc_code(codes.PROTOCOL),
                     "templateName": document.template,
                     "versions": self._created([version]),
                 },
@@ -197,30 +200,3 @@ class DocumentAssembler(BaseAssembler):
     @staticmethod
     def _section_level(section: Section) -> int:
         return len(section.section_number.removesuffix(".").split("."))
-
-    def _create_date(self, document: DocumentMetadata) -> None:
-        """Creates the protocol's approval date, of global scope, from the
-        version date. The study assembler adds it to the study version."""
-        if actual_date := self._encoder.to_date(document.version_date):
-            protocol_date_code = self._builder.cdisc_code(
-                "C71476",
-                "Approval Date",
-            )
-            global_code = self._builder.cdisc_code("C68846", "Global")
-            global_scope = self._builder.create(GeographicScope, {"type": global_code})
-            protocol_date = self._builder.create(
-                GovernanceDate,
-                {
-                    "name": "PROTOCOL-DATE",  # Internal name for the date
-                    "type": protocol_date_code,  # CDISC code for date type
-                    "dateValue": actual_date,
-                    "geographicScopes": self._created([global_scope]),
-                },
-            )
-            if protocol_date:
-                self._dates.append(protocol_date)
-        else:
-            self._errors.warning(
-                "No document approval date detected",
-                KlassMethodLocation(self.MODULE, "_create_date"),
-            )

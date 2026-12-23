@@ -14,6 +14,7 @@ from usdm4.assembler.schema.identification_schema import (
     NonStandardOrganization,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 
 
 SPONSOR_IDENTIFIER = {
@@ -91,31 +92,7 @@ class TestIdentificationAssemblerInitialization:
         # Test TITLE_TYPES
         expected_title_types = ["brief", "official", "public", "scientific", "acronym"]
         assert identification_assembler.TITLE_TYPES == expected_title_types
-
-        # Test TITLE_CODES structure
-        assert isinstance(identification_assembler.TITLE_CODES, dict)
-        for title_type in expected_title_types:
-            assert title_type in identification_assembler.TITLE_CODES
-            assert "code" in identification_assembler.TITLE_CODES[title_type]
-            assert "decode" in identification_assembler.TITLE_CODES[title_type]
-
-        # Test ORG_CODES structure
-        assert isinstance(identification_assembler.ORG_CODES, dict)
-        expected_org_types = [
-            "registry",
-            "regulator",
-            "healthcare",
-            "pharma",
-            "lab",
-            "cro",
-            "gov",
-            "academic",
-            "medical_device",
-        ]
-        for org_type in expected_org_types:
-            assert org_type in identification_assembler.ORG_CODES
-            assert "code" in identification_assembler.ORG_CODES[org_type]
-            assert "decode" in identification_assembler.ORG_CODES[org_type]
+        assert list(codes.TITLE) == expected_title_types
 
         # Test STANDARD_ORGS structure
         assert isinstance(identification_assembler.STANDARD_ORGS, dict)
@@ -131,42 +108,11 @@ class TestIdentificationAssemblerInitialization:
         for org_key in expected_standard_orgs:
             assert org_key in identification_assembler.STANDARD_ORGS
             org = identification_assembler.STANDARD_ORGS[org_key]
-            assert org.type in identification_assembler.ORG_CODES
-            assert org.role is None or org.role in identification_assembler.ROLE_CODES
+            assert org.type in codes.ORGANIZATION
+            assert org.role is None or org.role in codes.ROLE
             assert org.name and org.label and org.description
             assert org.identifier and org.identifierScheme
             assert org.legalAddress is not None
-
-        # Test ROLE_CODES structure
-        assert isinstance(identification_assembler.ROLE_CODES, dict)
-        expected_role_types = [
-            "co-sponsor",
-            "manufacturer",
-            "investigator",
-            "pharmacovigilance",
-            "project manager",
-            "local sponsor",
-            "laboratory",
-            "study subject",
-            "medical expert",
-            "statistician",
-            "idmc",
-            "care provider",
-            "principal investigator",
-            "outcomes assessor",
-            "dec",
-            "clinical trial physician",
-            "sponsor",
-            "adjudication committee",
-            "study site",
-            "dsmb",
-            "regulatory agency",
-            "contract research",
-        ]
-        for role_type in expected_role_types:
-            assert role_type in identification_assembler.ROLE_CODES
-            assert "code" in identification_assembler.ROLE_CODES[role_type]
-            assert "decode" in identification_assembler.ROLE_CODES[role_type]
 
     def test_properties_initial_state(self, identification_assembler):
         """Test that properties return correct initial state."""
@@ -808,7 +754,7 @@ class TestIdentificationAssemblerPrivateMethods:
 
         assert role is not None, "Failed to create role of type 'sponsor'"
         assert hasattr(role, "code")
-        assert role.code.code == identification_assembler.ROLE_CODES["sponsor"]["code"]
+        assert role.code.code == codes.SPONSOR
 
     def test_create_organization_with_role(self, identification_assembler):
         """Test _create_organization creates role when role is specified."""
@@ -1263,7 +1209,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
 
     def test_execute_with_non_standard_org_all_types(self, identification_assembler):
         """Test execute with non-standard organizations of all types."""
-        for org_type in identification_assembler.ORG_CODES.keys():
+        for org_type in codes.ORGANIZATION:
             # Clear previous data
             identification_assembler._identifiers = []
             identification_assembler._organizations = []
@@ -1680,7 +1626,7 @@ class TestIdentificationAssemblerRoles:
         assert len(identification_assembler.roles) == 0
 
     def test_role_has_correct_code(self, identification_assembler):
-        """Test that created roles have the correct code from ROLE_CODES."""
+        """Test that created roles have the correct code from codes.ROLE."""
         role = identification_assembler._create_role("sponsor")
 
         assert role is not None

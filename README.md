@@ -211,7 +211,7 @@ errors = Errors()
 builder = USDM4().builder(errors)
 
 # Get CDISC codes
-code = builder.cdisc_code("C207616", "Official Study Title")
+code = builder.cdisc_code("C207616")
 
 # Get ISO codes
 country = builder.iso3166_code("USA")

@@ -1,7 +1,6 @@
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.schema.objectives_schema import (
     EndpointInput,
     EstimandInput,
@@ -41,7 +40,6 @@ class ObjectivesAssembler(BaseAssembler):
             errors (Errors): Error handling instance for logging issues
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):

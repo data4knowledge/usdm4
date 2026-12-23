@@ -1,7 +1,6 @@
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.assembler.schema.study_design_schema import (
     AdministrationInput,
@@ -25,7 +24,6 @@ class InterventionAssembler(BaseAssembler):
 
     def __init__(self, builder: Builder, errors: Errors):
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self._quantities = QuantityAssembler(builder, errors)
 
     def execute(

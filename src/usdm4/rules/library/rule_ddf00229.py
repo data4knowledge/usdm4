@@ -1,7 +1,7 @@
 # The study phase carries the ICH M11 name of a phase in many protocols, such as
 # "Phase 1" for the SDTM term "Phase I Trial". It is the same concept, so it is
 # reported as a warning, not as an error.
-from usdm4.assembler.m11_phase_aliases import M11_TRIAL_PHASE_PTS
+from usdm4.ct.codes import M11_TRIAL_PHASE_PTS
 from usdm4.rules.rule_template import RuleTemplate
 
 

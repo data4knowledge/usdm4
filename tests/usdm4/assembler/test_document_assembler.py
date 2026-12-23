@@ -681,11 +681,10 @@ class TestDocumentAssemblerPrivateMethods:
         assert document_assembler._section_level(Section(section_number="1.a")) == 2
         assert document_assembler._section_level(Section(section_number="1.1.a")) == 3
 
-    def test_create_date_with_valid_date(self, document_assembler):
-        """Test _create_date with valid date."""
-        data = DocumentMetadata(version_date="2024-01-15")
-
-        document_assembler._create_date(data)
+    def test_version_date_is_the_approval_date(self, document_assembler):
+        document_assembler.execute(
+            DocumentInput(document=DocumentMetadata(version_date="2024-01-15"))
+        )
 
         # Should have created a governance date
         assert len(document_assembler.dates) == 1
@@ -695,10 +694,10 @@ class TestDocumentAssemblerPrivateMethods:
         assert hasattr(date, "type")
         assert hasattr(date, "geographicScopes")
 
-    def test_create_date_with_invalid_date(self, document_assembler, errors):
-        """Test _create_date with invalid date format."""
-        data = DocumentMetadata(version_date="invalid-date")
-        document_assembler._create_date(data)
+    def test_version_date_that_is_not_a_date(self, document_assembler, errors):
+        document_assembler.execute(
+            DocumentInput(document=DocumentMetadata(version_date="invalid-date"))
+        )
 
         # Should have logged a warning and not created a date
         assert len(document_assembler.dates) == 0

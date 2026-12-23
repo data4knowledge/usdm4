@@ -39,7 +39,7 @@ from usdm4.api.scheduled_instance import (
 )
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.api.timing import Timing
-from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.parsing import iso8601_duration
 from usdm4.assembler.schema.schedule_timeline_schema import ActivityInput
 from usdm4.assembler.timeline.columns import ParsedTimeline
 from usdm4.assembler.timeline.naming import Naming
@@ -129,7 +129,6 @@ class TimelineBuild:
         self,
         builder: Builder,
         errors: Errors,
-        encoder: Encoder,
         state: SharedState,
         timeline: ParsedTimeline,
         plan: TimelinePlan,
@@ -138,7 +137,6 @@ class TimelineBuild:
     ):
         self._builder = builder
         self._errors = errors
-        self._encoder = encoder
         self._state = state
         self._naming = state.naming
         self._timeline = timeline
@@ -796,7 +794,7 @@ class TimelineBuild:
                     "type": self._builder.klass_and_attribute_value(
                         Timing, "type", node.timing_type
                     ),
-                    "value": self._encoder.iso8601_duration(node.duration, node.unit),
+                    "value": iso8601_duration(node.duration, node.unit, self._errors),
                     "valueLabel": self._value_label(column),
                     "name": self._qualify(name),
                     "description": None,
@@ -863,8 +861,8 @@ class TimelineBuild:
             return "", "", ""
         return (
             self._window_label(node),
-            self._encoder.iso8601_duration(window.lower, window.unit),
-            self._encoder.iso8601_duration(window.upper, window.unit),
+            iso8601_duration(window.lower, window.unit, self._errors),
+            iso8601_duration(window.upper, window.unit, self._errors),
         )
 
     @staticmethod

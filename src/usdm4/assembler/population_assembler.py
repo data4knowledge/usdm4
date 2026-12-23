@@ -1,7 +1,6 @@
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.schema.population_schema import (
     CohortInput,
     CriterionInput,
@@ -12,6 +11,7 @@ from usdm4.assembler.schema.population_schema import (
     PopulationInput,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.population_definition import StudyDesignPopulation, StudyCohort
 from usdm4.api.eligibility_criterion import (
     EligibilityCriterion,
@@ -49,7 +49,6 @@ class PopulationAssembler(BaseAssembler):
             errors (Errors): Error handling instance for logging issues
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):
@@ -350,8 +349,8 @@ class PopulationAssembler(BaseAssembler):
     # ------------------------------------------------------------------
 
     CATEGORIES = (
-        ("inclusion", "C25532", "INCLUSION", "INC", "Inclusion"),
-        ("exclusion", "C25370", "EXCLUSION", "EXC", "Exclusion"),
+        ("inclusion", codes.INCLUSION, "INC", "Inclusion"),
+        ("exclusion", codes.EXCLUSION, "EXC", "Exclusion"),
     )
 
     def _ie(
@@ -380,12 +379,11 @@ class PopulationAssembler(BaseAssembler):
         category's shared ones, in one chain.
         """
         result: list[EligibilityCriterion] = []
-        for key, code, decode, tag, label in self.CATEGORIES:
+        for key, code, tag, label in self.CATEGORIES:
             items: list[EligibilityCriterionItem | None] = []
             batch = self._collection(
                 getattr(criteria, key),
                 code,
-                decode,
                 f"{prefix}{tag}",
                 label,
                 reuse=(reuse or {}).get(tag),
@@ -398,7 +396,6 @@ class PopulationAssembler(BaseAssembler):
                 batch += self._collection(
                     getattr(extra, key),
                     code,
-                    decode,
                     f"{extra_prefix}{tag}",
                     label,
                     link=False,
@@ -411,7 +408,6 @@ class PopulationAssembler(BaseAssembler):
         self,
         criteria: list[CriterionInput | str],
         code: str,
-        decode: str,
         prefix: str,
         label: str,
         reuse: list[EligibilityCriterionItem | None] | None = None,
@@ -441,7 +437,7 @@ class PopulationAssembler(BaseAssembler):
             item = CriterionInput(text=entry) if isinstance(entry, str) else entry
             eci_item = None
             with self._catch(f"criterion '{item.text}'", "_collection"):
-                category = self._builder.cdisc_code(code, decode)
+                category = self._builder.cdisc_code(code)
                 custom_name = item.name.strip()
                 ec_name = (
                     self._label_to_name(custom_name)

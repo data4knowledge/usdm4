@@ -1,7 +1,6 @@
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.assembler.schema.study_design_schema import (
     DeviceInput,
@@ -17,6 +16,7 @@ from usdm4.api.medical_device import MedicalDevice
 from usdm4.api.quantity_range import Quantity
 from usdm4.api.strength import Strength
 from usdm4.api.substance import Substance
+from usdm4.ct import codes
 from usdm4.ct.edqm import library as edqm_dose_forms
 
 
@@ -30,7 +30,6 @@ class ProductAssembler(BaseAssembler):
 
     def __init__(self, builder: Builder, errors: Errors):
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self._quantities = QuantityAssembler(builder, errors)
 
     def execute(
@@ -275,7 +274,7 @@ class ProductAssembler(BaseAssembler):
         return code, alias
 
     def _unknown_dose_form(self) -> Code | None:
-        return self._builder.cdisc_code("C17998", "Unknown")
+        return self._builder.cdisc_code(codes.UNKNOWN)
 
     def _product_designation(self, text: str, product_name: str) -> Code | None:
         """Product designation label → Code with warned IMP default."""
@@ -290,7 +289,5 @@ class ProductAssembler(BaseAssembler):
                 f"not decoded; defaulting to 'IMP'.",
                 KlassMethodLocation(self.MODULE, "_product_designation"),
             )
-            code = self._builder.cdisc_code(
-                "C202579", "Investigational Medicinal Product"
-            )
+            code = self._builder.cdisc_code(codes.INVESTIGATIONAL_MEDICINAL_PRODUCT)
         return code

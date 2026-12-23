@@ -3,17 +3,18 @@ from uuid import uuid4
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.design_assemblers import DesignAssemblers
+from usdm4.assembler.parsing import to_boolean
 from usdm4.assembler.schema.study_schema import (
     SafetyEventReportingInput,
     StudyInput,
     StudyName,
 )
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 from usdm4.api.study import Study
 from usdm4.api.study_role import StudyRole
 from usdm4.api.study_version import (
@@ -27,7 +28,6 @@ from usdm4.api.study_version import (
     SAL_EXT_URL,
     PADL_EXT_URL,
 )
-from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.extensions_d4k import (
@@ -55,7 +55,6 @@ class StudyAssembler(BaseAssembler):
             errors (Errors): Error handling instance for logging issues
         """
         super().__init__(builder, errors)
-        self._encoder = Encoder(builder, errors)
         self.clear()
 
     def clear(self):
@@ -89,7 +88,14 @@ class StudyAssembler(BaseAssembler):
         """
         self.clear()
         with self._catch("study", "execute"):
-            approval_date = self._create_date(data.sponsor_approval_date)
+            approval_date = self._approval_date(
+                "SPONSOR-APPROVAL-DATE", data.sponsor_approval_date
+            )
+            if approval_date is None:
+                self._errors.warning(
+                    "No sponsor approval date detected",
+                    KlassMethodLocation(self.MODULE, "execute"),
+                )
             study_version = self._builder.create(
                 StudyVersion,
                 {
@@ -217,7 +223,7 @@ class StudyAssembler(BaseAssembler):
     def _create_extension(self, url: str, text: str) -> ExtensionAttribute | None:
         """The text as an extension. The original protocol answer is a boolean."""
         value = (
-            {"valueBoolean": self._encoder.to_boolean(text)}
+            {"valueBoolean": to_boolean(text)}
             if url == OV_EXT_URL
             else {"valueString": text}
         )
@@ -255,7 +261,7 @@ class StudyAssembler(BaseAssembler):
             return None
         code, other = self._encoder.safety_event_type(event_type)
         given = texts["other_event_type"]
-        if given and (other or code.code != "C17649"):
+        if given and (other or code.code != codes.OTHER):
             self._errors.warning(
                 f"Other event type '{given}' stated but the event type "
                 f"'{event_type}' is not Other; not recorded",
@@ -288,28 +294,6 @@ class StudyAssembler(BaseAssembler):
             {"url": SER_EXT_URL, "valueExtensionClass": row_class},
         )
 
-    def _create_date(self, text: str) -> GovernanceDate | None:
-        """The sponsor approval date, or ``None`` when the text is not a date."""
-        location = KlassMethodLocation(self.MODULE, "_create_date")
-        date = self._encoder.to_date(text)
-        if date is None:
-            self._errors.warning("No sponsor approval date detected", location)
-            return None
-        type_code = self._builder.cdisc_code("C71476", "Approval Date")
-        global_code = self._builder.cdisc_code("C68846", "Global")
-        scope = self._builder.create(GeographicScope, {"type": global_code})
-        return self._builder.create(
-            GovernanceDate,
-            {
-                "name": "SPONSOR-APPROVAL-DATE",
-                "type": type_code,
-                "dateValue": date,
-                "geographicScopes": self._created([scope]),
-            },
-        )
-
-    SPONSOR_ROLE = "C70793"
-
     def _merge_roles(
         self, identification_roles: list[StudyRole], design_roles: list[StudyRole]
     ) -> list[StudyRole]:
@@ -336,7 +320,7 @@ class StudyAssembler(BaseAssembler):
                 if existing is not None:
                     existing.masking = role.masking
                     continue
-                if role.code.code == self.SPONSOR_ROLE:
+                if role.code.code == codes.SPONSOR:
                     self._errors.warning(
                         "Blinded role 'Sponsor' supplied but there is no sponsor "
                         "role to mask; not recorded",

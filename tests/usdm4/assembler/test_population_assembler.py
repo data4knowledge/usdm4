@@ -260,9 +260,7 @@ class TestPopulationAssembler:
         """Test _collection method for inclusion criteria."""
         criteria = ["Age >= 18", "Signed informed consent"]
 
-        population_assembler._collection(
-            criteria, "C25532", "INCLUSION", "INC", "Inclusion"
-        )
+        population_assembler._collection(criteria, "C25532", "INC", "Inclusion")
 
         assert len(population_assembler._ec_items) == 2
         assert len(population_assembler._eci_items) == 2
@@ -281,9 +279,7 @@ class TestPopulationAssembler:
         """Test _collection method for exclusion criteria."""
         criteria = ["Pregnancy"]
 
-        population_assembler._collection(
-            criteria, "C25370", "EXCLUSION", "EXC", "Exclusion"
-        )
+        population_assembler._collection(criteria, "C25370", "EXC", "Exclusion")
 
         assert len(population_assembler._ec_items) == 1
         assert len(population_assembler._eci_items) == 1
@@ -302,9 +298,7 @@ class TestPopulationAssembler:
         """Test _collection method with empty criteria list."""
         criteria = []
 
-        population_assembler._collection(
-            criteria, "C25532", "INCLUSION", "INC", "Inclusion"
-        )
+        population_assembler._collection(criteria, "C25532", "INC", "Inclusion")
 
         assert len(population_assembler._ec_items) == 0
         assert len(population_assembler._eci_items) == 0
