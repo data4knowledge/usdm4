@@ -76,7 +76,15 @@ ANSWERS = {
     },
     HEIGHT: {
         "shortName": "Height",
-        "variables": [],
+        "variables": [
+            {
+                "name": "VSPOS",
+                "role": "Qualifier",
+                "dataElementConceptId": "C3",
+                "codelist": {"conceptId": "C9"},
+                "assignedTerm": {"conceptId": "T1", "value": "OLD"},
+            }
+        ],
         "_links": {
             "self": {"href": "/sdtm/HEIGHT"},
             "parentBiomedicalConcept": {"href": "/generic/HEIGHT"},
@@ -114,7 +122,7 @@ def library(monkeypatch, tmp_path):
             "klass_attribute_mapping": {},
         },
         CT_FILE: {"C1": code_list("OLD")},
-        ALL_CT_FILE: {"C1": code_list("OLD")},
+        ALL_CT_FILE: {"C1": code_list("OLD"), "C9": code_list("OLD", "C9")},
         BC_FILE: {"OLD": {"synonyms": []}},
     }
     for name, data in files.items():
@@ -149,7 +157,10 @@ def test_ct_refresh_replaces_both_caches(library, tmp_path, file, code_lists):
 
 def test_bc_refresh_replaces_the_cache(library, tmp_path):
     assert bc_cache.main() == 0
-    assert sorted(read(tmp_path / BC_FILE)) == ["HEIGHT", "SEX"]
+    cache = read(tmp_path / BC_FILE)
+    assert sorted(cache) == ["HEIGHT", "SEX"]
+    position = cache["HEIGHT"]["properties"][0]["responseCodes"]
+    assert [r["code"]["code"] for r in position] == ["T1"]
     assert library.keys == {"the-key"}
 
 

@@ -473,6 +473,77 @@ def test_sdtm_bc_property_as_usdm_with_valuelist_unresolved_logs_error(api, ct_l
     assert api.errors.error_count() > 0
 
 
+SPECIMEN = {
+    "name": "LBSPEC",
+    "role": "Qualifier",
+    "dataElementConceptId": "C70713",
+    "codelist": {"conceptId": "C78734"},
+    "assignedTerm": {"conceptId": "C13283", "value": "URINE"},
+}
+
+
+@pytest.mark.parametrize(
+    "term, decode",
+    [
+        ({"conceptId": "C13283", "preferredTerm": "Urine"}, "Urine"),
+        ({"conceptId": "C999", "preferredTerm": "Something Else"}, "URINE"),
+        (None, "URINE"),
+    ],
+)
+def test_sdtm_bc_property_fixed_value_is_its_response_code(
+    api, ct_library, term, decode
+):
+    ct_library.preferred_term.return_value = None
+    ct_library.submission.return_value = term
+    out = api._sdtm_bc_property_as_usdm(SPECIMEN, {})
+    ct_library.submission.assert_called_once_with("URINE", "C78734")
+    assert [r["code"]["code"] for r in out["responseCodes"]] == ["C13283"]
+    assert out["responseCodes"][0]["code"]["decode"] == decode
+
+
+def test_values_come_from_the_code_list_cdisc_names(api, ct_library):
+    """Looked up in every CDISC code list, not only in the ones USDM uses."""
+    terms = [
+        {"conceptId": "T1", "preferredTerm": "Whole Blood", "submissionValue": "BLOOD"},
+        {"conceptId": "T2", "preferredTerm": "Urine", "submissionValue": "URN"},
+    ]
+    api._all_ct = MagicMock()
+    api._all_ct.codelist.side_effect = (
+        lambda id: {"terms": terms} if id == "C1" else None
+    )
+    ct_library.preferred_term.return_value = {
+        "conceptId": "T3",
+        "preferredTerm": "From USDM",
+    }
+
+    def codes(codelist):
+        prop = {**SPECIMEN, "valueList": ["blood", "URINE", "SWEAT"]}
+        prop.pop("codelist")
+        if codelist:
+            prop["codelist"] = {"conceptId": codelist}
+        out = api._sdtm_bc_property_as_usdm(prop, {})
+        return [r["code"]["code"] for r in out["responseCodes"]]
+
+    assert codes("C1") == ["T1", "T2"]
+    assert api.errors.error_count() == 1  # SWEAT
+    assert codes("C2") == ["T3", "T3", "T3"]
+    assert codes(None) == ["T3", "T3", "T3"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"role": "Topic"},
+        {"assignedTerm": {"value": "URINE"}},
+        {"assignedTerm": {"conceptId": "C13283"}},
+    ],
+    ids=["topic", "no code", "no value"],
+)
+def test_sdtm_bc_property_without_a_response_code(api, change):
+    out = api._sdtm_bc_property_as_usdm({**SPECIMEN, **change}, {})
+    assert out["responseCodes"] == []
+
+
 def test_sdtm_bc_property_as_usdm_exception_is_logged_and_returns_none(api):
     # Passing a non-dict triggers an AttributeError inside the try
     out = api._sdtm_bc_property_as_usdm(None, {})

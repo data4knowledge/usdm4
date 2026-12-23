@@ -69,7 +69,7 @@ Three standalone scripts manage the CDISC caches the package consumes. All requi
   python tools/ct_cache.py
   ```
 
-- `tools/bc_cache.py` — force-refresh the CDISC BC (Biomedical Concept) library cache (`src/usdm4/bc/cdisc/library_cache/`). Loads CT first (BC depends on CT), then fetches the BCs and replaces the BC cache; if any request fails the cache is left as it was. Use after the CDISC publishes a new BC package.
+- `tools/bc_cache.py` — force-refresh the CDISC BC (Biomedical Concept) library cache (`src/usdm4/bc/cdisc/library_cache/`). Loads the two CT caches first (BC depends on CT, so run `ct_cache.py` before it), then fetches the BCs and replaces the BC cache; if any request fails the cache is left as it was. Use after the CDISC publishes a new BC package.
 
   ```bash
   python tools/bc_cache.py

@@ -17,6 +17,8 @@ class LibraryAPI:
     ):
         self._errors = Errors()
         self._ct_library = ct_library
+        self._all_ct = None
+        self._all_terms = {}
         self._api_key = cdisc_api_key()
         if not self._api_key:
             self._errors.error("Empty CDISC API key")
@@ -28,9 +30,15 @@ class LibraryAPI:
         self._bcs_raw = {}
         self._map = {}
 
-    def refresh(self) -> dict:
-        """Every BC. Raises if a request failed, rather than return a part of them."""
+    def refresh(self, all_ct: CtLibrary | None = None) -> dict:
+        """Every BC. Raises if a request failed, rather than return a part of them.
+
+        ``all_ct`` holds every CDISC code list: the values of a BC come from
+        more of them than the ones USDM uses.
+        """
         require_api_key(self._api_key)
+        self._all_ct = all_ct
+        self._all_terms = {}
         self._failed_requests = []
         for stage in (
             self._get_package_metadata,
@@ -282,24 +290,22 @@ class LibraryAPI:
                         else None
                     )
                     for value in sdtm_property["valueList"]:
-                        term = self._ct_library.preferred_term(value, codelist)
+                        term = self._value_term(value, codelist)
                         if term:
-                            code = self._code_object(
-                                term["conceptId"], term["preferredTerm"]
-                            )
-                            codes.append(code)
-                        else:
-                            term = self._ct_library.submission(value, codelist)
-                            if term:
-                                code = self._code_object(
+                            codes.append(
+                                self._code_object(
                                     term["conceptId"], term["preferredTerm"]
                                 )
-                                codes.append(code)
-                            else:
-                                cl = f", code list {sdtm_property['codelist']['conceptId'] if 'codelist' in sdtm_property else '<not defined>'}"
-                                self._errors.error(
-                                    f"Failed to find submission or preferred term '{value}' {cl}\nProperty:\n{sdtm_property}"
-                                )
+                            )
+                        else:
+                            cl = f", code list {sdtm_property['codelist']['conceptId'] if 'codelist' in sdtm_property else '<not defined>'}"
+                            self._errors.error(
+                                f"Failed to find submission or preferred term '{value}' {cl}\nProperty:\n{sdtm_property}"
+                            )
+                elif sdtm_property.get("role") != "Topic":
+                    code = self._assigned_code(sdtm_property)
+                    if code:
+                        codes.append(code)
                 for code in codes:
                     response_code = self._response_code_object(code)
                     responses.append(response_code)
@@ -318,6 +324,43 @@ class LibraryAPI:
         except Exception as e:
             self._errors.exception(f"Failed to build property {sdtm_property}", e)
             return None
+
+    def _value_term(self, value: str, codelist: str | None) -> dict | None:
+        """The CT term with this preferred term or submission value: from the
+        code list CDISC names, or, if there is none, from the ones USDM uses."""
+        terms = self._codelist_terms(codelist)
+        if not terms:
+            return self._ct_library.preferred_term(
+                value, codelist
+            ) or self._ct_library.submission(value, codelist)
+        for key in ["preferredTerm", "submissionValue"]:
+            for term in terms:
+                if term[key].upper() == value.upper():
+                    return term
+        return None
+
+    def _codelist_terms(self, codelist: str | None) -> list:
+        if not codelist or not self._all_ct:
+            return []
+        if codelist not in self._all_terms:
+            entry = self._all_ct.codelist(codelist)
+            self._all_terms[codelist] = entry["terms"] if entry else []
+        return self._all_terms[codelist]
+
+    def _assigned_code(self, sdtm_property: dict) -> dict | None:
+        """The one value CDISC fixes for a property in place of a value list,
+        e.g. URINE for a specimen. The decode is the preferred term, as for a
+        value list, or CDISC's own value if the code list is not loaded. The
+        topic variable's fixed value is not asked for: it is the BC's code."""
+        assigned = sdtm_property.get("assignedTerm", {})
+        concept_id, value = assigned.get("conceptId"), assigned.get("value")
+        if not concept_id or not value:
+            return None
+        codelist = sdtm_property.get("codelist", {}).get("conceptId")
+        term = self._value_term(value, codelist)
+        if term and term["conceptId"] == concept_id:
+            return self._code_object(concept_id, term["preferredTerm"])
+        return self._code_object(concept_id, value)
 
     def _process_sdtm_bc(self, name):
         if name in [

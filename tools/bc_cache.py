@@ -1,6 +1,6 @@
 """Force-refresh the CDISC BC (Biomedical Concept) library cache.
 
-Loads the CT library first (BC depends on CT), then fetches the BCs from the
+Loads the two CT caches first (BC depends on CT), then fetches the BCs from the
 CDISC Library API and replaces the on-disk BC cache. Use this when the CDISC
 publishes a new BC package and you want the local cache to pick it up. If any
 request fails, the cache is left as it was and the script says what failed.

@@ -51,7 +51,9 @@ class Library:
         self._bcs = self._cache.read()
 
     def _get_bcs(self) -> None:
-        self._bcs = self._api.refresh()  # Ensure API connection is fresh
+        all_ct = CtLibrary(self.root_path, CtLibrary.ALL)
+        all_ct.load()
+        self._bcs = self._api.refresh(all_ct)
 
     def _create_bc_index(self) -> None:
         for name, item in self._bcs.items():

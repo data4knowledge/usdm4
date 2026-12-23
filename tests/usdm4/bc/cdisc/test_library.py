@@ -49,10 +49,11 @@ def test_load_cache_hit_reads_from_cache(mock_cache_cls, mock_api_cls, tmp_path)
     assert "HEIGHT" in lib._bcs
 
 
+@patch("usdm4.bc.cdisc.library.CtLibrary")
 @patch("usdm4.bc.cdisc.library.LibraryAPI")
 @patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_load_cache_miss_fetches_from_api_and_saves(
-    mock_cache_cls, mock_api_cls, tmp_path
+    mock_cache_cls, mock_api_cls, mock_ct_cls, tmp_path
 ):
     """Covers lines 26-27 (cache miss branch) and 43 (_get_bcs)."""
     mock_cache = MagicMock()
@@ -66,7 +67,9 @@ def test_load_cache_miss_fetches_from_api_and_saves(
     lib = Library(str(tmp_path), ct_library=MagicMock())
     lib.load()
 
-    mock_api.refresh.assert_called_once()
+    mock_ct_cls.assert_called_once_with(str(tmp_path), mock_ct_cls.ALL)
+    mock_ct_cls.return_value.load.assert_called_once_with()
+    mock_api.refresh.assert_called_once_with(mock_ct_cls.return_value)
     mock_cache.save.assert_called_once_with(_sample_bcs())
     assert lib._bcs == _sample_bcs()
 
