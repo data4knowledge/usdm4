@@ -11,14 +11,15 @@ compact notation, so what is tested is the contract.
 import pytest
 from simple_error_log.errors import Errors
 
+from usdm4.assembler.schema.schedule_timeline_schema import ColumnInput, HeaderNote
 from usdm4.assembler.timeline.columns import parse_column, parse_timeline
 from tests.usdm4.assembler.timeline.helpers import activity, timeline
 
 DAY_1 = {"text": "Day 1", "value": 1, "unit": "days"}
 
 
-def _column(**values) -> dict:
-    return timeline([{"id": "c1", **values}])["columns"][0]
+def _column(**values) -> ColumnInput:
+    return timeline([{"id": "c1", **values}]).columns[0]
 
 
 def _messages(errors: Errors) -> list[str]:
@@ -57,7 +58,7 @@ class TestColumn:
         assert parsed.cycle_length_label == "Cycle = 21 days"
         assert (parsed.cycle_length.n, parsed.cycle_length.unit) == (21, "day")
         assert parsed.notes == [
-            {"role": "timing_clarification", "text": "pre-dose", "markers": []}
+            HeaderNote(role="timing_clarification", text="pre-dose")
         ]
         assert _messages(errors) == []
 
@@ -311,8 +312,8 @@ class TestTimeline:
         assert parsed.family == "profile"
         assert parsed.title == "PK"
         assert parsed.description == "Sampling"
-        assert parsed.classification["orientation"] == "transposed"
+        assert parsed.classification.orientation == "transposed"
         assert [c.id for c in parsed.columns] == ["c1", "c2"]
         assert parsed.column_index == {"c1": 0, "c2": 1}
-        assert parsed.activities[0]["name"] == "Consent"
-        assert parsed.footnotes[0]["marker"] == "a"
+        assert parsed.activities[0].name == "Consent"
+        assert parsed.footnotes[0].marker == "a"

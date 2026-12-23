@@ -1,9 +1,9 @@
 """The timeline assembler — orchestrates parse → plan → build (issue 63).
 
-Input: a list of ``ScheduleTimelineInput`` dicts (validated and dumped by
-``Assembler``). Every header value is structured by the caller (issue 73,
-U4-35); ``usdm4`` never reads printed text — ``timeline/columns.py`` copies the
-values across, printed text kept only as labels. Specification:
+Input: a list of ``ScheduleTimelineInput``. Every header value is structured by
+the caller (issue 73, U4-35); ``usdm4`` never reads printed text —
+``timeline/columns.py`` copies the values across, printed text kept only as
+labels. Specification:
 ``docs/spec/timeline_assembler.md``.
 
 The public surface is unchanged, because three callers read it: ``Assembler``
@@ -25,6 +25,7 @@ from usdm4.api.scheduled_instance import ScheduledActivityInstance
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
 from usdm4.assembler.timeline.build import SharedState, TimelineBuild
 from usdm4.assembler.timeline.columns import ParsedTimeline, parse_timeline
 from usdm4.assembler.timeline.plan import Planner
@@ -49,9 +50,8 @@ class TimelineAssembler(BaseAssembler):
         # caller id (GitHub 111).
         self._instances: dict[str, dict[str, ScheduledActivityInstance]] = {}
 
-    def execute(self, data) -> None:
-        """Assemble every timeline in ``data`` (a list of timeline dicts; one
-        dict is accepted as a list of one).
+    def execute(self, timelines: list[ScheduleTimelineInput]) -> None:
+        """Assemble every timeline in ``timelines``.
 
         Each timeline is parsed first. A timeline is always built if at all
         possible (U4-17): a value sent as text only is a warning and is not
@@ -64,7 +64,6 @@ class TimelineAssembler(BaseAssembler):
         ``TIMELINE-3``) rather than renaming the others.
         """
         try:
-            timelines = self._normalise(data)
             parsed = self._parse_all(timelines)
             keep = [i for i, p in enumerate(parsed) if p is not None]
             main = self._main_ordinal(parsed, keep)
@@ -101,26 +100,22 @@ class TimelineAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "execute"),
             )
 
-    @staticmethod
-    def _normalise(data) -> list[dict]:
-        if data is None:
-            return []
-        return [data] if isinstance(data, dict) else list(data)
-
-    def _parse_all(self, timelines: list[dict]) -> list[ParsedTimeline | None]:
+    def _parse_all(
+        self, timelines: list[ScheduleTimelineInput]
+    ) -> list[ParsedTimeline | None]:
         parsed: list[ParsedTimeline | None] = []
-        for index, data in enumerate(timelines):
+        for index, timeline in enumerate(timelines):
             location = KlassMethodLocation(self.MODULE, "_parse_all")
-            timeline = parse_timeline(data, self._errors, index + 1)
-            if not timeline.columns:
+            result = parse_timeline(timeline, self._errors, index + 1)
+            if not result.columns:
                 self._errors.error(
                     f"Timeline {index + 1} has no columns, not created "
-                    f"({len(timeline.activities)} activities discarded with it)",
+                    f"({len(result.activities)} activities discarded with it)",
                     location,
                 )
                 parsed.append(None)
                 continue
-            parsed.append(timeline)
+            parsed.append(result)
         return parsed
 
     @staticmethod

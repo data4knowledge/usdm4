@@ -1,19 +1,34 @@
 """Small builders for timeline-assembler test input (issue 63).
 
-Every helper returns the dict ``Assembler`` hands on: validated against
-``ScheduleTimelineInput`` and dumped.
+``timeline`` and ``saved_timelines`` give what ``Assembler`` hands on:
+validated ``ScheduleTimelineInput``. The other helpers give the dicts that
+``timeline`` is built from.
 """
 
+import json
 import os
 import pathlib
 
-from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
+from usdm4.assembler.schema.schedule_timeline_schema import (
+    ScheduleTimelineInput,
+    check_copies,
+)
 from tests.usdm4.assembler.timeline.structure import convert_column
+from tests.usdm4.helpers.files import read_json_file
 
 
 def root_path() -> str:
     base = pathlib.Path(__file__).parent.parent.parent.parent.parent.resolve()
     return os.path.join(base, "src/usdm4")
+
+
+def saved_timelines(case: str) -> list[ScheduleTimelineInput]:
+    """The timelines saved in ``timeline_pin/input_<case>.json``, checked
+    across timelines as ``AssemblerInput`` does."""
+    data = json.loads(read_json_file("timeline_pin", f"input_{case}.json"))
+    timelines = [ScheduleTimelineInput.model_validate(t) for t in data["soa"]]
+    check_copies(timelines)
+    return timelines
 
 
 def value(
@@ -91,7 +106,7 @@ def timeline(
     footnotes: list[dict] | None = None,
     type: str = "main",
     **extra,
-) -> dict:
+) -> ScheduleTimelineInput:
     data = {
         "type": type,
         "columns": [convert_column(c) for c in columns],
@@ -99,10 +114,12 @@ def timeline(
         "footnotes": footnotes or [],
     }
     data.update(extra)
-    return ScheduleTimelineInput.model_validate(data).model_dump()
+    return ScheduleTimelineInput.model_validate(data)
 
 
-def simple(type: str = "main", title: str | None = None, **extra) -> dict:
+def simple(
+    type: str = "main", title: str | None = None, **extra
+) -> ScheduleTimelineInput:
     """Two columns, two activities — the minimal useful timeline."""
     return timeline(
         [

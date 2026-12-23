@@ -99,14 +99,9 @@ class TestState:
 
 
 class TestDispatch:
-    @pytest.mark.parametrize("data", [None, []])
-    def test_nothing_in_nothing_out(self, assembler, data):
-        assembler.execute(data)
+    def test_nothing_in_nothing_out(self, assembler):
+        assembler.execute([])
         assert assembler.timelines == []
-
-    def test_a_single_dict_is_a_list_of_one(self, assembler):
-        assembler.execute(simple())
-        assert [t.name for t in assembler.timelines] == ["TIMELINE-1"]
 
     def test_an_outer_failure_is_caught_and_reported(
         self, assembler, errors, monkeypatch
@@ -289,21 +284,21 @@ class TestCopiedColumns:
     visit — one ``Encounter`` shared, an instance per timeline."""
 
     @staticmethod
-    def _main():
+    def _main(id="main"):
         return timeline(
             [
                 column("c1", "Treatment", "V1", "Day 1"),
                 column("c2", "Treatment", "ED", "Day 8"),
             ],
             [activity("Consent", ["c1"]), activity("Vitals", ["c2"])],
-            id="main",
+            id=id,
         )
 
     @staticmethod
     def _et(visit="ED", copy_of=("main", "c2"), id="et"):
-        extra = {"copy_of": {"timeline": copy_of[0], "column": copy_of[1]}}
+        original = copy_of and {"timeline": copy_of[0], "column": copy_of[1]}
         return timeline(
-            [column("c1", None, visit, "Day 1", **extra)],
+            [column("c1", None, visit, "Day 1", copy_of=original)],
             [activity("Vitals", ["c1"]), activity("Exit Interview", ["c1"])],
             type="early_termination",
             id=id,
@@ -376,9 +371,7 @@ class TestCopiedColumns:
         ]
 
     def test_a_timeline_with_no_id_registers_nothing(self, assembler, errors):
-        main = self._main()
-        main["id"] = None
-        assembler.execute([main, self._et()])
+        assembler.execute([self._main(id=None), self._et()])
         assert len(assembler.encounters) == 3
         assert any("which was not built" in m for m in messages(errors))
 
@@ -395,9 +388,7 @@ class TestCopiedColumns:
     def test_uncopied_columns_are_unchanged(self, assembler):
         """Without copy_of, a column in two timelines is two Encounters —
         column ids are scoped to one timeline (U4-5)."""
-        et = self._et()
-        et["columns"][0]["copy_of"] = None
-        assembler.execute([self._main(), et])
+        assembler.execute([self._main(), self._et(copy_of=None)])
         assert [e.name for e in assembler.encounters] == ["T1-E1", "T1-E2", "T2-E1"]
 
 
@@ -613,7 +604,7 @@ class TestProfileAttachedAtInstances:
     — not off the activity (U4-40–U4-42)."""
 
     @staticmethod
-    def _main():
+    def _main(*activities):
         return timeline(
             [
                 column("c1", "Treatment", "Day 1", "Day 1"),
@@ -621,17 +612,18 @@ class TestProfileAttachedAtInstances:
                 column("c3", "Treatment", "Day 3", "Day 3"),
                 column("c4", "Treatment", "Day 4", "Day 4"),
             ],
-            [activity("PK Sample", ["c1", "c2", "c3", "c4"])],
+            [activity("PK Sample", ["c1", "c2", "c3", "c4"]), *activities],
             id="main",
         )
 
     @staticmethod
-    def _profile(at, rows=("PK Sample",), id=None):
+    def _profile(at=(), rows=("PK Sample",), id=None, attaches_to=None):
         return timeline(
             [column("h1", timing="Hour 0"), column("h2", timing="Hour 1")],
             [activity(name, ["h1", "h2"]) for name in rows],
             type="profile",
             attaches_at=[{"timeline": tl, "column": c} for tl, c in at],
+            attaches_to=attaches_to,
             id=id,
         )
 
@@ -697,11 +689,8 @@ class TestProfileAttachedAtInstances:
     ):
         """T hangs off 'ECG' and is the host; U is run from T's h1 and
         schedules ECG, which runs T: running U from T would close T → U → T."""
-        host = self._profile([("main", "c1")], rows=("Vitals",), id="t")
-        host["attaches_at"] = []
-        host["attaches_to"] = "ECG"
-        main = self._main()
-        main["activities"].append(activity("ECG", ["c2"]))
+        host = self._profile(rows=("Vitals",), id="t", attaches_to="ECG")
+        main = self._main(activity("ECG", ["c2"]))
         u = self._profile([("t", "h1")], rows=("ECG",), id="u")
         assembler.execute([main, host, u])
         _, prof_t, prof_u = assembler.timelines
@@ -728,16 +717,9 @@ class TestProfileAttachedAtInstances:
     def test_an_activity_attachment_follows_instance_links(self, assembler, errors):
         """U4-31 over both kinds of link: X is run from R's h1 and schedules
         ECG; R hanging off ECG would reach ECG again through X."""
-        main = self._main()
-        main["activities"].append(activity("ECG", ["c2"]))
+        main = self._main(activity("ECG", ["c2"]))
         x = self._profile([("r", "h1")], rows=("ECG",), id="x")
-        r = timeline(
-            [column("h1", timing="Hour 0"), column("h2", timing="Hour 1")],
-            [activity("Vitals", ["h1", "h2"])],
-            type="profile",
-            attaches_to="ECG",
-            id="r",
-        )
+        r = self._profile(rows=("Vitals",), id="r", attaches_to="ECG")
         assembler.execute([main, x, r])
         _, prof_x, prof_r = assembler.timelines
         assert prof_r.instances[0].timelineId == prof_x.id

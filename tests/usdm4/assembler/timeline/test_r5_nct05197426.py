@@ -13,8 +13,6 @@ loop — an entry, its days, a pad and an untimed decision — and each single
 cycle has a pad.
 """
 
-import json
-
 import pytest
 from simple_error_log.errors import Errors
 
@@ -23,9 +21,8 @@ from usdm4.assembler.schema.schedule_timeline_schema import (
 )
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.assembler.timeline.helpers import root_path
+from tests.usdm4.assembler.timeline.helpers import root_path, saved_timelines
 from tests.usdm4.assembler.timeline.structure import convert_column
-from tests.usdm4.helpers.files import read_json_file
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +33,7 @@ def builder():
 @pytest.fixture
 def timeline(builder):
     builder.clear()
-    data = json.loads(read_json_file("timeline_pin", "input_nct05197426.json"))
-    soa = [ScheduleTimelineInput.model_validate(t).model_dump() for t in data["soa"]]
+    soa = saved_timelines("nct05197426")
     assembler = TimelineAssembler(builder, Errors())
     assembler.execute(soa)
     return assembler.timelines[0]
@@ -231,7 +227,7 @@ def _build(builder, specs):
         ],
     }
     assembler = TimelineAssembler(builder, Errors())
-    assembler.execute([ScheduleTimelineInput.model_validate(soa).model_dump()])
+    assembler.execute([ScheduleTimelineInput.model_validate(soa)])
     return assembler.timelines[0]
 
 

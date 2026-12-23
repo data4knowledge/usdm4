@@ -15,20 +15,14 @@ To re-create the expected files, see ``tests/usdm4/helpers/saved_output.py``.
 """
 
 import json
-import os
-import pathlib
 
 import pytest
 from simple_error_log.errors import Errors
 
 from usdm4.api.serialize import serialize_as_json
-from usdm4.assembler.schema.schedule_timeline_schema import (
-    ScheduleTimelineInput,
-    check_copies,
-)
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.helpers.files import read_json_file
+from tests.usdm4.assembler.timeline.helpers import root_path, saved_timelines
 from tests.usdm4.helpers.saved_output import assert_matches_saved
 
 SUB_DIR = "timeline_pin"
@@ -45,24 +39,9 @@ CASES = [
 ]
 
 
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     return Builder(root_path(), Errors())
-
-
-def _input(case: str) -> list[dict]:
-    """The input as the Assembler hands it on: validated against
-    ``ScheduleTimelineInput``, checked across timelines (``check_copies``, as
-    ``AssemblerInput`` does) and dumped, exactly as in production."""
-    data = json.loads(read_json_file(SUB_DIR, f"input_{case}.json"))
-    timelines = [ScheduleTimelineInput.model_validate(t) for t in data["soa"]]
-    check_copies(timelines)
-    return [t.model_dump() for t in timelines]
 
 
 def _output(assembler: TimelineAssembler) -> str:
@@ -85,7 +64,7 @@ def _output(assembler: TimelineAssembler) -> str:
 def test_timeline_pin(builder, case):
     builder.clear()
     assembler = TimelineAssembler(builder, Errors())
-    assembler.execute(_input(case))
+    assembler.execute(saved_timelines(case))
     assert_matches_saved(SUB_DIR, f"expected_{case}.json", _output(assembler))
 
 
@@ -96,6 +75,6 @@ def test_pin_is_deterministic(builder):
     for _ in range(2):
         builder.clear()
         assembler = TimelineAssembler(builder, Errors())
-        assembler.execute(_input("features"))
+        assembler.execute(saved_timelines("features"))
         outputs.append(_output(assembler))
     assert outputs[0] == outputs[1]

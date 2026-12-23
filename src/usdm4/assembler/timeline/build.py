@@ -40,6 +40,7 @@ from usdm4.api.scheduled_instance import (
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.api.timing import Timing
 from usdm4.assembler.encoder import Encoder
+from usdm4.assembler.schema.schedule_timeline_schema import ActivityInput
 from usdm4.assembler.timeline.columns import ParsedTimeline
 from usdm4.assembler.timeline.naming import Naming
 from usdm4.assembler.timeline.plan import (
@@ -350,19 +351,19 @@ class TimelineBuild:
         rows = self._timeline.activities
         for index, row in enumerate(rows):
             activity = self._get_or_create_activity(row, created, self._own_group(row))
-            for marker in row.get("markers") or []:
+            for marker in row.markers:
                 self._link(marker, activity=activity.id)
             self._activity_for[index] = activity
         # Parents are named, so link children once every row has its Activity.
         # A child named as its own group is not the group (issue 88), so it
         # never answers for the group's name.
         by_name = {
-            row["name"]: self._activity_for[i]
+            row.name: self._activity_for[i]
             for i, row in enumerate(rows)
             if not self._own_group(row)
         }
         for index, row in enumerate(rows):
-            parent_name = row.get("parent")
+            parent_name = row.parent
             if parent_name is None:
                 continue
             parent = by_name[parent_name]
@@ -375,23 +376,23 @@ class TimelineBuild:
             KlassMethodLocation(self.MODULE, "_add_activities"),
         )
 
-    def _own_group(self, row: dict) -> bool:
+    def _own_group(self, row: ActivityInput) -> bool:
         """The row is a child named as its own group — "Medical History"
         under "Medical History", or a redacted row under a redacted group."""
-        parent = row.get("parent")
+        parent = row.parent
         return parent is not None and self._naming.identity(
             parent
-        ) == self._naming.identity(row["name"])
+        ) == self._naming.identity(row.name)
 
     def _get_or_create_activity(
-        self, row: dict, created: list[Activity], own_group: bool = False
+        self, row: ActivityInput, created: list[Activity], own_group: bool = False
     ) -> Activity:
-        """The shared Activity for ``row['name']``, created on first sighting.
+        """The shared Activity for ``row``, created on first sighting.
         The registry is keyed by identity (trimmed, case-folded), so the same
         label on two timelines gives one Activity referenced by both. A child
         named as its own group is a separate Activity (issue 88): keyed apart
         from the group, named apart, the same label, and warned."""
-        key = self._naming.identity(row["name"])
+        key = self._naming.identity(row.name)
         if own_group:
             key = f"{key}\x00in\x00{key}"
         existing = self._state.activity_by_name.get(key)
@@ -399,7 +400,7 @@ class TimelineBuild:
             return existing
         if own_group:
             self._errors.warning(
-                f"Timeline {self._t}: activity '{row['name']}' is a child of a "
+                f"Timeline {self._t}: activity '{row.name}' is a child of a "
                 "group with the same name; kept as a separate activity",
                 KlassMethodLocation(self.MODULE, "_add_activities"),
             )
@@ -409,10 +410,10 @@ class TimelineBuild:
             Activity,
             {
                 "name": self._naming.activity_name(
-                    row["name"], seq, identity=key if own_group else None
+                    row.name, seq, identity=key if own_group else None
                 ),
                 "description": None,
-                "label": (row["name"] or "").strip() or None,
+                "label": row.name.strip(),
                 "definedProcedures": procedures,
                 "biomedicalConceptIds": bc_ids,
                 "bcCategoryIds": [],
@@ -426,12 +427,12 @@ class TimelineBuild:
         return activity
 
     def _biomedical_concepts(
-        self, row: dict
+        self, row: ActivityInput
     ) -> tuple[list[str], list[str], list[Procedure]]:
         bc_ids: list[str] = []
         sbc_ids: list[str] = []
         procedures: list[Procedure] = []
-        for bc_name in row.get("bcs") or []:
+        for bc_name in row.bcs:
             if self._builder.cdisc_bc_library.exists(bc_name):
                 bc: BiomedicalConcept = self._builder.bc(bc_name)
                 if bc:
@@ -463,7 +464,7 @@ class TimelineBuild:
                     "name": bc_name,
                     "description": bc_name,
                     "label": bc_name,
-                    "procedureType": row["name"],
+                    "procedureType": row.name,
                     "code": self._builder.create(
                         Code,
                         {
@@ -881,10 +882,10 @@ class TimelineBuild:
         index_of = self._timeline.column_index
         for row_index, row in enumerate(self._timeline.activities):
             activity = self._activity_for[row_index]
-            for cell in row.get("cells") or []:
-                column_index = index_of[cell["column"]]
+            for cell in row.cells:
+                column_index = index_of[cell.column]
                 self._sai_for[column_index].activityIds.append(activity.id)
-                for marker in cell.get("markers") or []:
+                for marker in cell.markers:
                     self._link(marker, timepoint=column_index, activity=activity.id)
 
     # ------------------------------------------------------------------
@@ -923,11 +924,11 @@ class TimelineBuild:
         counts["in"] = len(footnotes)
         legend: set[str] = set()
         for index, item in enumerate(footnotes):
-            ref = item.get("marker")
+            ref = item.marker
             if not ref:
                 counts["dropped_no_ref"] += 1
                 self._errors.warning(
-                    f"Condition has no reference, not created: {item}",
+                    f"Condition has no reference, not created: {item.text!r}",
                     location,
                 )
                 continue
@@ -938,7 +939,7 @@ class TimelineBuild:
                 counts["unused"] += 1
                 self._errors.warning(
                     f"Footnote '{ref}' is used on no column, activity or cell; "
-                    f"created with no context: {item}",
+                    f"created with no context: {item.text!r}",
                     location,
                 )
                 timepoint_ids, activity_ids = [], []
@@ -953,7 +954,7 @@ class TimelineBuild:
                     # the footnote legend by eye.
                     "label": str(ref).strip() or None,
                     "description": None,
-                    "text": item["text"],
+                    "text": item.text,
                     "dictionaryId": None,
                     "contextIds": timepoint_ids if timepoint_ids else activity_ids,
                     "appliesToIds": activity_ids if timepoint_ids else [],
@@ -1045,7 +1046,7 @@ class TimelineBuild:
         if self._timeline.family == "profile":
             values.append((TLF_EXT_URL, "profile"))
         for key, url in self._CLASSIFICATION_EXTENSIONS:
-            value = self._timeline.classification.get(key)
+            value = getattr(self._timeline.classification, key)
             if value not in (None, ""):
                 values.append((url, str(value)))
         values.append((TLT_EXT_URL, self._timeline.type))

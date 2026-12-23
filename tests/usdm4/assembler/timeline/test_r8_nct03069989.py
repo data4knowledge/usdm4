@@ -11,8 +11,6 @@ from its own ``Day 1``, a second Fixed Reference, and no timing joins it to
 period 1.
 """
 
-import json
-
 import pytest
 from simple_error_log.errors import Errors
 
@@ -27,10 +25,10 @@ from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,
     root_path,
+    saved_timelines,
     timeline,
     value,
 )
-from tests.usdm4.helpers.files import read_json_file
 
 KEYS = ["scr", "p1dm1", "p1d1", "p1d2", "wash", "p2pet", "p2dm1", "p2d1", "p2d2", "fu"]
 
@@ -40,7 +38,7 @@ def builder():
     return Builder(root_path(), Errors())
 
 
-def _assemble(builder, soa: list[dict]):
+def _assemble(builder, soa: list[ScheduleTimelineInput]):
     builder.clear()
     errors = Errors()
     assembler = TimelineAssembler(builder, errors)
@@ -50,8 +48,7 @@ def _assemble(builder, soa: list[dict]):
 
 @pytest.fixture
 def built(builder):
-    data = json.loads(read_json_file("timeline_pin", "input_nct03069989_r8.json"))
-    soa = [ScheduleTimelineInput.model_validate(t).model_dump() for t in data["soa"]]
+    soa = saved_timelines("nct03069989_r8")
     assembler, errors = _assemble(builder, soa)
     return assembler, errors
 

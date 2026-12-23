@@ -113,7 +113,6 @@ class Assembler:
                 location,
             )
             return
-        data = validated.model_dump(by_alias=True)
 
         # --- assembly ---------------------------------------------------------
         try:
@@ -123,8 +122,8 @@ class Assembler:
             # Process document data - sets up protocol documents
             self._document_assembler.execute(validated.document)
 
-            if data.get("study_designs"):
-                self._execute_designs(validated, data)
+            if validated.study_designs:
+                self._execute_designs(validated)
 
                 # Amendments last: an enrollment may be for any design's cohort.
                 self._execute_amendments(
@@ -141,12 +140,9 @@ class Assembler:
                     validated.amendments, self._population_assembler.cohorts
                 )
 
-                # Timelines data — truthy check, not key presence: ``soa`` is
-                # always a key on the validated dict (Pydantic-injected default)
-                # but its value is ``None`` when no SoA was supplied. ``soa`` is a
-                # list of ``ScheduleTimelineInput`` timelines (issue 63).
-                if data.get("soa"):
-                    self._timeline_assembler.execute(data["soa"])
+                # Timelines, ``None`` when no SoA was supplied.
+                if validated.soa:
+                    self._timeline_assembler.execute(validated.soa)
 
                 # Process study design data - requires population assembler for cross-references
                 self._study_design_assembler.execute(
@@ -197,7 +193,7 @@ class Assembler:
                 amendments, self._document_assembler.document, cohorts
             )
 
-    def _execute_designs(self, validated: AssemblerInput, data: dict) -> None:
+    def _execute_designs(self, validated: AssemblerInput) -> None:
         """Build one study design per ``study_designs`` entry (GitHub 108),
         each with its own population, timeline, study design and objectives
         assemblers, run in the single-design order.
@@ -214,37 +210,36 @@ class Assembler:
         """
         cross_reference = self._builder.cross_reference
         shared = None
-        designs = zip(validated.study_designs, data["study_designs"])
-        for index, (typed, design) in enumerate(designs):
+        for index, design in enumerate(validated.study_designs):
             assemblers = DesignAssemblers.create(self._builder, self._errors)
             self._designs.append(assemblers)
-            label = typed.study_design.label
+            label = design.study_design.label
             cross_reference.scope = f"DESIGN-{index + 1}"
             try:
                 population = validated.population.model_copy(
                     update={
-                        "cohorts": typed.cohorts,
-                        "planned_enrollment": typed.planned_enrollment,
+                        "cohorts": design.cohorts,
+                        "planned_enrollment": design.planned_enrollment,
                     }
                 )
                 assemblers.population.execute(
                     population,
                     shared=shared,
-                    design_criteria=typed.eligibility,
+                    design_criteria=design.eligibility,
                     design_prefix=f"{assemblers.population._label_to_name(label)}-",
                 )
                 if shared is None:
                     shared = assemblers.population
-                if design.get("soa"):
-                    assemblers.timeline.execute(design["soa"])
+                if design.soa:
+                    assemblers.timeline.execute(design.soa)
                 assemblers.study_design.execute(
-                    typed.study_design,
+                    design.study_design,
                     assemblers.population,
                     assemblers.timeline,
                 )
-                if typed.objectives:
+                if design.objectives:
                     assemblers.objectives.execute(
-                        typed.objectives,
+                        design.objectives,
                         assemblers.study_design.study_design,
                         assemblers.study_design.study_interventions,
                     )

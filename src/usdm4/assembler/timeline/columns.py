@@ -1,8 +1,7 @@
 """Parse — issue 63, part 63.4; structured input, issue 73 (U4-35).
 
-Turns one validated ``ScheduleTimelineInput`` (as a dict, the way the
-Assembler hands its input on) into a ``ParsedTimeline``: one ``Column`` record
-per column. Pure: no builder, no USDM objects.
+Turns one ``ScheduleTimelineInput`` into a ``ParsedTimeline``: one ``Column``
+record per column. Pure: no builder, no USDM objects.
 
 Every header value arrives structured (U4-35); parse copies it across. Printed
 text is never read: it is kept only as the value's label, and when the caller
@@ -30,7 +29,19 @@ from simple_error_log.errors import Errors
 
 from usdm4.assembler.schema.schedule_timeline_schema import (
     VALUE_FIELDS,
-    family_of,
+    ActivityInput,
+    ColumnInput,
+    CycleValue,
+    DelayValue,
+    FootnoteInput,
+    HeaderNote,
+    LabelValue,
+    QuantityValue,
+    RepeatValue,
+    ScheduleTimelineInput,
+    TimelineClassification,
+    TimingValue,
+    WindowValue,
 )
 from usdm4.assembler.timeline.values import (
     CycleLength,
@@ -88,7 +99,7 @@ class Column:
     # A visit that repeats (issue 84); an explicit one is expanded by parse.
     repeat: Repeat | None = None
     repeat_label: str | None = None
-    notes: list[dict] = field(default_factory=list)
+    notes: list[HeaderNote] = field(default_factory=list)
     # Value field name -> footnote markers printed on that value.
     markers: dict[str, list[str]] = field(default_factory=dict)
     # Value field names whose value the sponsor redacted.
@@ -99,7 +110,7 @@ class Column:
         """Every marker on this column's header, each once, in field order,
         then the markers on its notes (issue 94)."""
         values = [m for name in VALUE_FIELDS for m in self.markers.get(name, [])]
-        notes = [m for note in self.notes for m in note.get("markers") or []]
+        notes = [m for note in self.notes for m in note.markers]
         return list(dict.fromkeys(values + notes))
 
     def is_redacted(self, name: str) -> bool:
@@ -108,17 +119,17 @@ class Column:
 
 @dataclass
 class ParsedTimeline:
-    """One timeline, parsed. Activities and footnotes are carried as the
-    validated dicts."""
+    """One timeline, parsed. Activities and footnotes are carried as
+    they were sent."""
 
     type: str
     family: str
     title: str | None
     description: str | None
-    classification: dict
+    classification: TimelineClassification
     columns: list[Column]
-    activities: list[dict]
-    footnotes: list[dict]
+    activities: list[ActivityInput]
+    footnotes: list[FootnoteInput]
     rows: dict[str, str] = field(default_factory=dict)
     # Printed text; the schema accepts it for conditional timelines only (R6).
     entry_condition: str | None = None
@@ -138,24 +149,29 @@ class ParsedTimeline:
         return {column.id: column.index for column in self.columns}
 
 
-def _text(value: dict) -> str:
-    return (value.get("text") or "").strip()
+# Every value a column can carry, and a repeat.
+HeaderValue = (
+    LabelValue
+    | TimingValue
+    | WindowValue
+    | CycleValue
+    | QuantityValue
+    | DelayValue
+    | RepeatValue
+)
 
 
-def _structured(value: dict, *names: str) -> bool:
-    return not value.get("redacted") and all(
-        value.get(name) is not None for name in names
-    )
+def _text(value: HeaderValue) -> str:
+    return value.text.strip()
 
 
 class _Reader:
     """Reads one column's values, raising the warnings."""
 
-    def __init__(self, data: dict, errors: Errors | None, t):
-        self._data = data
+    def __init__(self, column_id: str, errors: Errors | None, t: int | None):
         self._errors = errors
         self._where = (
-            f"Timeline {t}, column '{data['id']}'" if t else f"Column '{data['id']}'"
+            f"Timeline {t}, column '{column_id}'" if t else f"Column '{column_id}'"
         )
 
     def warn(self, name: str, message: str) -> None:
@@ -165,40 +181,34 @@ class _Reader:
                 KlassMethodLocation(MODULE, "parse_column"),
             )
 
-    def text_only(self, name: str, value: dict) -> None:
+    def text_only(self, name: str, value: HeaderValue) -> None:
         self.warn(name, f"sent as text only ({_text(value)!r}); not read")
 
 
-def _from(value: dict) -> str | None:
-    """The column a timing is measured from (issue 91): ``from`` as the
-    assembler dumps it (by alias), ``from_`` as a plain dump does."""
-    return value.get("from") or value.get("from_")
-
-
-def _read_timing(column: Column, value: dict, reader: _Reader) -> None:
-    unit = value.get("unit")
-    if _structured(value, "start", "unit"):
-        column.time_range = TimeRange(singular(unit), value["start"], value["end"])
-        column.timing = TimingPoint(column.time_range.unit, column.time_range.start)
-        rendered = render_time_range(column.time_range)
-    elif _structured(value, "value", "unit") and _from(value):
-        # Issue 91: measured from another column, not from the anchor.
-        column.timing_delay = TimingPoint(singular(unit), value["value"])
-        column.timing_from = _from(value)
-        rendered = f"{render_timing(column.timing_delay)} after {column.timing_from}"
-    elif _structured(value, "value", "unit"):
-        column.timing = TimingPoint(singular(unit), value["value"])
-        rendered = render_timing(column.timing)
-    else:
+def _read_timing(column: Column, value: TimingValue, reader: _Reader) -> None:
+    if not value.structured:
         # Text only: no readable timing; the plan gives it a zero timing (U4-3).
         column.timing_label = _text(value)
         return
+    unit = singular(value.unit)
+    if value.is_range:
+        column.time_range = TimeRange(unit, value.start, value.end)
+        column.timing = TimingPoint(unit, value.start)
+        rendered = render_time_range(column.time_range)
+    elif value.from_:
+        # Issue 91: measured from another column, not from the anchor.
+        column.timing_delay = TimingPoint(unit, value.value)
+        column.timing_from = value.from_
+        rendered = f"{render_timing(column.timing_delay)} after {column.timing_from}"
+    else:
+        column.timing = TimingPoint(unit, value.value)
+        rendered = render_timing(column.timing)
     column.timing_label = _text(value) or rendered
 
 
-def _read_window(column: Column, value: dict, reader: _Reader) -> None:
-    if _structured(value, "before", "after", "unit"):
-        column.window = Window(value["before"], value["after"], singular(value["unit"]))
+def _read_window(column: Column, value: WindowValue, reader: _Reader) -> None:
+    if value.structured:
+        column.window = Window(value.before, value.after, singular(value.unit))
         column.window_from = "window"
         column.window_label = _text(value) or render_window(column.window)
     else:
@@ -206,19 +216,22 @@ def _read_window(column: Column, value: dict, reader: _Reader) -> None:
         reader.text_only("window", value)
 
 
-def _read_cycle(column: Column, value: dict, reader: _Reader) -> None:
-    if _structured(value, "first"):
-        first, last = value["first"], value.get("last")
-        column.cycle = CycleNumber(first) if last == first else CycleRange(first, last)
+def _read_cycle(column: Column, value: CycleValue, reader: _Reader) -> None:
+    if value.structured:
+        column.cycle = (
+            CycleRange(value.first, value.last)
+            if value.is_range
+            else CycleNumber(value.first)
+        )
         column.cycle_label = _text(value) or render_cycle(column.cycle)
     else:
         column.cycle_label = _text(value)
         reader.text_only("cycle", value)
 
 
-def _read_cycle_length(column: Column, value: dict, reader: _Reader) -> None:
-    if _structured(value, "value", "unit"):
-        column.cycle_length = CycleLength(value["value"], singular(value["unit"]))
+def _read_cycle_length(column: Column, value: QuantityValue, reader: _Reader) -> None:
+    if value.structured:
+        column.cycle_length = CycleLength(value.value, singular(value.unit))
         column.cycle_length_label = _text(value) or render_cycle_length(
             column.cycle_length
         )
@@ -227,9 +240,9 @@ def _read_cycle_length(column: Column, value: dict, reader: _Reader) -> None:
         reader.text_only("cycle_length", value)
 
 
-def _read_delay(column: Column, value: dict, reader: _Reader) -> None:
-    if _structured(value, "min", "unit"):
-        column.delay = Delay(value["min"], value.get("max"), singular(value["unit"]))
+def _read_delay(column: Column, value: DelayValue, reader: _Reader) -> None:
+    if value.structured:
+        column.delay = Delay(value.min, value.max, singular(value.unit))
         column.delay_label = _text(value) or render_delay(column.delay)
     else:
         column.delay_label = _text(value)
@@ -247,23 +260,22 @@ _READERS = {
 
 def parse_column(
     index: int,
-    data: dict,
+    data: ColumnInput,
     errors: Errors | None = None,
     t: int | None = None,
 ) -> Column:
     """Copy one column's structured values across. Problems are warnings on
     ``errors``; nothing here stops the timeline (U4-17)."""
-    column = Column(index=index, id=data["id"])
-    reader = _Reader(data, errors, t)
+    column = Column(index=index, id=data.id)
+    reader = _Reader(data.id, errors, t)
 
     for name in VALUE_FIELDS:
-        value = data.get(name)
+        value = getattr(data, name)
         if value is None:
             continue
-        markers = list(value.get("markers") or [])
-        if markers:
-            column.markers[name] = markers
-        if value.get("redacted"):
+        if value.markers:
+            column.markers[name] = list(value.markers)
+        if value.redacted:
             column.redacted.add(name)
             setattr(column, f"{name}_label", _text(value))
             continue
@@ -272,30 +284,28 @@ def parse_column(
             continue
         _READERS[name](column, value, reader)
 
-    repeat = data.get("repeat")
-    if repeat is not None:
-        _read_repeat(column, repeat, reader)
-    column.notes = list(data.get("notes") or [])
-    copy_of = data.get("copy_of")
-    if copy_of:
-        column.copy_of = (copy_of["timeline"], copy_of["column"])
+    if data.repeat is not None:
+        _read_repeat(column, data.repeat, reader)
+    column.notes = list(data.notes)
+    if data.copy_of is not None:
+        column.copy_of = (data.copy_of.timeline, data.copy_of.column)
     return column
 
 
-def _read_repeat(column: Column, value: dict, reader: _Reader) -> None:
+def _read_repeat(column: Column, value: RepeatValue, reader: _Reader) -> None:
     """Issue 84: a repeat's visit numbers, period and printed bound. A repeat
     sent as text only, or redacted, is carried as its label and not read."""
     column.repeat_label = _text(value) or None
-    visits, period, end = value.get("visits"), value.get("period"), value.get("end")
-    if value.get("redacted") or (visits is None and period is None):
+    visits, period, end = value.visits, value.period, value.end
+    if value.redacted or (visits is None and period is None):
         reader.text_only("repeat", value)
         return
     length = None
-    if period is not None and _structured(period, "value", "unit"):
-        length = CycleLength(period["value"], singular(period["unit"]))
+    if period is not None and period.structured:
+        length = CycleLength(period.value, singular(period.unit))
     column.repeat = Repeat(
-        first=visits["first"] if visits else None,
-        last=visits.get("last") if visits else None,
+        first=visits.first if visits else None,
+        last=visits.last if visits else None,
         period=length,
         end=(_text(end) or None) if end else None,
     )
@@ -303,10 +313,10 @@ def _read_repeat(column: Column, value: dict, reader: _Reader) -> None:
 
 def _expand_repeats(
     columns: list[Column],
-    activities: list[dict],
+    activities: list[ActivityInput],
     errors: Errors | None,
     t: int | None,
-) -> tuple[list[Column], list[dict]]:
+) -> tuple[list[Column], list[ActivityInput]]:
     """Issue 84: each repeat of explicit visits becomes one column per visit
     number, its cells copied to each. Columns are renumbered in order."""
     if not any(c.repeat is not None and c.repeat.explicit for c in columns):
@@ -326,11 +336,12 @@ def _expand_repeats(
         column.index = index
     rows = []
     for row in activities:
-        cells = []
-        for cell in row.get("cells") or []:
-            for new_id in copies.get(cell["column"], [cell["column"]]):
-                cells.append({**cell, "column": new_id})
-        rows.append({**row, "cells": cells})
+        cells = [
+            cell.model_copy(update={"column": new_id})
+            for cell in row.cells
+            for new_id in copies.get(cell.column, [cell.column])
+        ]
+        rows.append(row.model_copy(update={"cells": cells}))
     return out, rows
 
 
@@ -378,34 +389,29 @@ def _expand(
 
 
 def parse_timeline(
-    data: dict, errors: Errors | None = None, t: int | None = None
+    data: ScheduleTimelineInput, errors: Errors | None = None, t: int | None = None
 ) -> ParsedTimeline:
     """Read one timeline. Never raises for a bad value: problems are
     warnings on ``errors`` (U4-17). Explicit repeats are expanded (issue 84)."""
     columns, activities = _expand_repeats(
-        [
-            parse_column(i, c, errors, t)
-            for i, c in enumerate(data.get("columns") or [])
-        ],
-        list(data.get("activities") or []),
+        [parse_column(i, c, errors, t) for i, c in enumerate(data.columns)],
+        data.activities,
         errors,
         t,
     )
     return ParsedTimeline(
-        type=data["type"],
-        family=family_of(data["type"]),
-        id=data.get("id"),
-        title=data.get("title"),
-        description=data.get("description"),
-        classification=dict(data.get("classification") or {}),
+        type=data.type,
+        family=data.family,
+        id=data.id,
+        title=data.title,
+        description=data.description,
+        classification=data.classification,
         columns=columns,
         activities=activities,
-        footnotes=list(data.get("footnotes") or []),
-        rows=dict(data.get("rows") or {}),
-        entry_condition=data.get("entry_condition"),
-        attaches_to=data.get("attaches_to"),
-        attaches_at=[
-            (r["timeline"], r["column"]) for r in data.get("attaches_at") or []
-        ],
-        day_zero=bool(data.get("day_zero")),
+        footnotes=data.footnotes,
+        rows=data.rows,
+        entry_condition=data.entry_condition,
+        attaches_to=data.attaches_to,
+        attaches_at=[(r.timeline, r.column) for r in data.attaches_at],
+        day_zero=data.day_zero,
     )

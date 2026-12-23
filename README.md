@@ -255,7 +255,7 @@ The assembler accepts a single dictionary with the following top-level keys, eac
   "population": { ... },
   "amendments": { ... },
   "study_design": { ... },
-  "soa": { ... },
+  "soa": [ ... ],
   "study": { ... }
 }
 ```
@@ -520,92 +520,109 @@ Study design structure and trial phase.
 
 #### `soa` (Schedule of Activities)
 
-Timeline data including epochs, visits, timepoints, activities, and conditions. This entire section is optional.
+A list of timelines, one entry per printed schedule. This entire section is optional.
 
 ```json
-{
-  "epochs": {
-    "items": [
-      { "text": "string" }
+[
+  {
+    "type": "main",
+    "id": "main",
+    "title": "Schedule of Activities",
+    "columns": [
+      {
+        "id": "c1",
+        "epoch": { "text": "Screening" },
+        "visit": { "text": "Visit 1", "markers": ["a"] },
+        "timing": { "text": "Day -28 to -1", "start": -28, "end": -1, "unit": "days" }
+      },
+      {
+        "id": "c2",
+        "epoch": { "text": "Treatment" },
+        "visit": { "text": "Visit 2" },
+        "timing": { "text": "Day 1", "value": 1, "unit": "days" }
+      },
+      {
+        "id": "c3",
+        "epoch": { "text": "Treatment" },
+        "visit": { "text": "Visit 3" },
+        "timing": { "text": "Day 15", "value": 15, "unit": "days" },
+        "window": { "text": "±3 days", "before": 3, "after": 3, "unit": "days" }
+      }
+    ],
+    "activities": [
+      { "name": "Informed Consent", "cells": [{ "column": "c1", "text": "X" }] },
+      { "name": "Laboratory" },
+      {
+        "name": "Haematology",
+        "parent": "Laboratory",
+        "bcs": ["Hemoglobin Measurement"],
+        "cells": [{ "column": "c1", "text": "X" }, { "column": "c3", "text": "X", "markers": ["b"] }]
+      },
+      { "name": "PK Sampling", "cells": [{ "column": "c2", "text": "X" }] }
+    ],
+    "footnotes": [
+      { "marker": "a", "text": "May be done by telephone." },
+      { "marker": "b", "text": "Only if clinically indicated." }
     ]
   },
-  "visits": {
-    "items": [
-      {
-        "text": "string",
-        "references": ["string"]
-      }
-    ]
-  },
-  "timepoints": {
-    "items": [
-      {
-        "index": "string | integer",
-        "text": "string",
-        "value": "string | integer",
-        "unit": "string"
-      }
-    ]
-  },
-  "windows": {
-    "items": [
-      {
-        "before": integer,
-        "after": integer,
-        "unit": "string"
-      }
-    ]
-  },
-  "activities": {
-    "items": [
-      {
-        "name": "string",
-        "visits": [
-          {
-            "index": integer,
-            "references": ["string"]
-          }
-        ],
-        "children": [
-          {
-            "name": "string",
-            "visits": [
-              {
-                "index": integer,
-                "references": ["string"]
-              }
-            ],
-            "actions": {
-              "bcs": ["string"]
-            }
-          }
-        ],
-        "actions": {
-          "bcs": ["string"]
-        }
-      }
-    ]
-  },
-  "conditions": {
-    "items": [
-      {
-        "reference": "string",
-        "text": "string"
-      }
+  {
+    "type": "profile",
+    "title": "PK Sampling",
+    "attaches_to": "PK Sampling",
+    "columns": [
+      { "id": "h0", "timing": { "text": "Pre-dose", "value": 0, "unit": "hours" } },
+      { "id": "h2", "timing": { "text": "2 h", "value": 2, "unit": "hours" } }
+    ],
+    "activities": [
+      { "name": "Blood Sample", "cells": [{ "column": "h0", "text": "X" }, { "column": "h2", "text": "X" }] }
     ]
   }
-}
+]
 ```
+
+A timeline:
+
+| Field | Content |
+|---|---|
+| `type` | Required: `main`, `extension_study`, `continued_access`, `follow_up`, `arm`, `cohort`, `unscheduled`, `early_termination`, `adverse_event`, `profile` or `unclassified`. The first `main` timeline is the main timeline; with none, the first timeline is. |
+| `id` | Names the timeline so that another can refer to it. Unique in the list. |
+| `title`, `description` | The timeline's label and description. |
+| `entry_condition` | When a participant enters the timeline. With none, a default for the type is used. |
+| `attaches_to` | A profile only: the name of the activity it details. |
+| `attaches_at` | A profile only, instead of `attaches_to`: the visits it is run from, each `{ "timeline": "<timeline id>", "column": "<column id>" }`. |
+| `day_zero` | `true` when the protocol numbers a Day 0. Default `false`: Day -1 is the day before Day 1. |
+| `classification` | How the table was printed: `orientation`, `unit`, `placement`. |
+| `rows` | The printed labels of the header rows, by field (`epoch`, `visit`, `cycle`, `cycle_length`, `timing`, `window`). Kept, not read. |
+| `columns` | The columns in document order. A timeline with no columns is not built. |
+| `activities` | The body rows in document order. |
+| `footnotes` | The legend: each `marker` and its `text`. A marker is listed once. |
+
+A column has an `id`, unique in its timeline, and any of these:
+
+| Field | Content |
+|---|---|
+| `epoch`, `visit` | The printed `text`. |
+| `timing` | A point (`value`, `unit`) or a range (`start`, `end`, `unit`). With `from`, a point is a delay after another column, given by its id; the first column may use `"start"`, the start of the timeline. |
+| `window` | `before`, `after` and `unit`. Neither may be negative. |
+| `cycle` | `first` and `last`. The same number twice is one cycle; no `last` is open-ended (`Cycle 3+`). |
+| `cycle_length` | `value` and `unit`. |
+| `delay` | A gap of variable length, such as a washout: `min`, `max` (optional) and `unit`. The column then has no `timing` or `window`. |
+| `repeat` | A visit that repeats: `visits` (`first`, `last`), `period` (`value`, `unit`) and `end` (a timing). Not with `cycle` or `delay`. |
+| `copy_of` | The column of an earlier timeline that this one prints again, as `{ "timeline": "<timeline id>", "column": "<column id>" }`. The two share one encounter. |
+| `notes` | Further header rows, each a `role`, a `text` and `markers`. |
+
+An activity has a `name`, the `parent` row it sits under (by name), `markers`, `bcs` (Biomedical Concept names) and `cells`. A cell has its `column`, its printed `text` and `markers`.
 
 **Notes:**
 
-- Epochs, visits, and timepoints arrays must be parallel (same length, aligned by index).
-- `windows` must also be parallel with timepoints.
-- Negative timepoint `value` indicates before the reference anchor. The first non-negative value determines the anchor point.
-- `references` on visits and activities are condition keys that link to entries in the `conditions` array.
-- `children` are sub-activities nested under a parent activity.
-- `actions.bcs` lists Biomedical Concept names. Known concepts are resolved from the CDISC BC library; unknown names create surrogate BiomedicalConcept objects.
-- Supported time units: `years`/`yrs`/`yr`, `months`/`mths`/`mth`, `weeks`/`wks`/`wk`, `days`/`dys`/`dy`, `hours`/`hrs`/`hr`, `minutes`/`mins`/`min`, `seconds`/`secs`/`sec` (case-insensitive).
+- The printed text is never read. Every value in a column takes `text` (used as the label), `markers` (the footnote markers printed on it) and `redacted` (`true` when the sponsor redacted it, with no other field set). A value sent as text only keeps its label, and a warning is logged when that leaves something out.
+- `unit` is one of `minutes`, `hours`, `days`, `weeks`, `months` or `years`.
+- Day numbers are sent as printed.
+- A marker links its footnote to the column, activity or cell it is printed on. Each footnote becomes a `Condition`.
+- Biomedical Concepts known to the CDISC BC library are used; any other name creates a `BiomedicalConceptSurrogate`.
+- With `study_designs`, each design has its own `soa`.
+
+The full rules are in `docs/spec/timeline_assembler.md`.
 
 ---
 

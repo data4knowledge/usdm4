@@ -11,7 +11,10 @@ import pytest
 from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
-from usdm4.assembler.schema.schedule_timeline_schema import ColumnInput
+from usdm4.assembler.schema.schedule_timeline_schema import (
+    ColumnInput,
+    ScheduleTimelineInput,
+)
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 from tests.usdm4.assembler.timeline.helpers import (
@@ -27,7 +30,7 @@ def builder():
     return Builder(root_path(), Errors())
 
 
-def _assemble(builder, soa: list[dict]):
+def _assemble(builder, soa: list[ScheduleTimelineInput]):
     builder.clear()
     errors = Errors()
     assembler = TimelineAssembler(builder, errors)
@@ -54,7 +57,7 @@ def _messages(errors: Errors) -> list[str]:
     return [item["message"] for item in errors.to_dict(0)]
 
 
-def _explicit(period=None) -> list[dict]:
+def _explicit(period=None) -> list[ScheduleTimelineInput]:
     repeat = {"text": "2-4", "visits": {"first": 2, "last": 4}}
     if period:
         repeat["period"] = period
@@ -116,7 +119,7 @@ class TestExplicitVisits:
         assert _decisions(assembler.timelines[0]) == []
 
 
-def _open(period, end=None, last=False) -> list[dict]:
+def _open(period, end=None, last=False) -> list[ScheduleTimelineInput]:
     repeat = {"text": "Q12 Wks", "period": period}
     if end:
         repeat["end"] = end
