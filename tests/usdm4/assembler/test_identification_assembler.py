@@ -4,6 +4,11 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.assembler.schema.identification_schema import (
+    Address,
+    IdentificationInput,
+    NonStandardOrganization,
+)
 from usdm4.builder.builder import Builder
 
 
@@ -52,7 +57,6 @@ class TestIdentificationAssemblerInitialization:
         assert assembler._organizations == []
         assert assembler._identifiers == []
         assert assembler._roles == []
-        assert assembler._study_name == ""
 
     def test_class_constants(self, identification_assembler):
         """Test that class constants are properly defined."""
@@ -99,14 +103,11 @@ class TestIdentificationAssemblerInitialization:
         for org_key in expected_standard_orgs:
             assert org_key in identification_assembler.STANDARD_ORGS
             org = identification_assembler.STANDARD_ORGS[org_key]
-            assert "type" in org
-            assert "role" in org  # Role field added for standard orgs
-            assert "name" in org
-            assert "label" in org
-            assert "description" in org
-            assert "identifier" in org
-            assert "identifierScheme" in org
-            assert "legalAddress" in org
+            assert org.type in identification_assembler.ORG_CODES
+            assert org.role is None or org.role in identification_assembler.ROLE_CODES
+            assert org.name and org.label and org.description
+            assert org.identifier and org.identifierScheme
+            assert org.legalAddress is not None
 
         # Test ROLE_CODES structure
         assert isinstance(identification_assembler.ROLE_CODES, dict)
@@ -162,7 +163,7 @@ class TestIdentificationAssemblerValidData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have created 5 titles
         assert len(identification_assembler.titles) == 5
@@ -183,7 +184,7 @@ class TestIdentificationAssemblerValidData:
             "identifiers": [{"identifier": "NCT12345678", "scope": {"standard": "nct"}}]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have created 1 identifier and 1 organization
         assert len(identification_assembler.identifiers) == 1
@@ -213,7 +214,7 @@ class TestIdentificationAssemblerValidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # One identifier and one organisation created — no exception logged.
         assert len(identification_assembler.identifiers) == 1
@@ -262,7 +263,7 @@ class TestIdentificationAssemblerValidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have created 1 identifier and 1 organization
         assert len(identification_assembler.identifiers) == 1
@@ -316,7 +317,7 @@ class TestIdentificationAssemblerValidData:
             ],
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have created 3 titles and some identifiers/organizations (may be less due to errors)
         assert len(identification_assembler.titles) == 3
@@ -364,7 +365,7 @@ class TestIdentificationAssemblerValidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Some identifiers may fail due to cross-reference conflicts or other issues
         assert len(identification_assembler.identifiers) >= 1
@@ -394,7 +395,7 @@ class TestIdentificationAssemblerValidData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.titles) == 5
 
@@ -418,31 +419,12 @@ class TestIdentificationAssemblerInvalidData:
         """Test execute with empty data dictionary."""
         data = {}
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should handle empty data gracefully
         assert len(identification_assembler.titles) == 0
         assert len(identification_assembler.identifiers) == 0
         assert len(identification_assembler.organizations) == 0
-
-    def test_execute_with_invalid_title_type(self, identification_assembler):
-        """Test execute with invalid title type."""
-        data = {
-            "titles": {
-                "brief": "Valid Brief Title",
-                "invalid_type": "Invalid Title Type",
-                "official": "Valid Official Title",
-            }
-        }
-
-        identification_assembler.execute(data)
-
-        # Should create only valid titles and skip invalid ones
-        assert len(identification_assembler.titles) == 2
-        title_texts = [title.text for title in identification_assembler.titles]
-        assert "Valid Brief Title" in title_texts
-        assert "Valid Official Title" in title_texts
-        assert "Invalid Title Type" not in title_texts
 
     def test_execute_with_invalid_standard_organization(self, identification_assembler):
         """Test execute with invalid standard organization key."""
@@ -452,7 +434,7 @@ class TestIdentificationAssemblerInvalidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should handle invalid standard organization gracefully
         assert len(identification_assembler.identifiers) == 0
@@ -487,53 +469,31 @@ class TestIdentificationAssemblerInvalidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should handle invalid organization type gracefully
-        assert len(identification_assembler.identifiers) == 0
-        assert len(identification_assembler.organizations) == 0
-
-    def test_execute_with_missing_identifier_scope(self, identification_assembler):
-        """Test execute with missing identifier scope."""
-        data = {
-            "identifiers": [
-                {
-                    "identifier": "TEST-001"
-                    # Missing scope
-                }
-            ]
-        }
-
-        identification_assembler.execute(data)
-
-        # Should handle missing scope gracefully
         assert len(identification_assembler.identifiers) == 0
         assert len(identification_assembler.organizations) == 0
 
     def test_execute_with_incomplete_non_standard_organization(
         self, identification_assembler
     ):
-        """Test execute with incomplete non_standard organization data."""
+        """An organization with only a type and a name is built from those."""
         data = {
             "identifiers": [
                 {
                     "identifier": "TEST-001",
-                    "scope": {
-                        "non_standard": {
-                            "type": "pharma",
-                            "name": "Test Org",
-                            # Missing required fields
-                        }
-                    },
+                    "scope": {"non_standard": {"type": "pharma", "name": "Test Org"}},
                 }
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
-        # Should handle incomplete data gracefully
-        assert len(identification_assembler.identifiers) == 0
-        assert len(identification_assembler.organizations) == 0
+        assert [x.text for x in identification_assembler.identifiers] == ["TEST-001"]
+        [organization] = identification_assembler.organizations
+        assert organization.name == "Test Org"
+        assert organization.legalAddress is None
 
     def test_execute_with_invalid_country_code(self, identification_assembler):
         """Test execute with invalid country code in address."""
@@ -564,7 +524,7 @@ class TestIdentificationAssemblerInvalidData:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should handle invalid country code - may still create objects but with null country
         # The exact behavior depends on the Builder's iso3166_code_or_decode implementation
@@ -581,12 +541,11 @@ class TestIdentificationAssemblerEdgeCases:
             "titles": {
                 "brief": "",
                 "public": "   ",
-                "scientific": None,
                 "official": "Valid Title",
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.titles) == 1
         assert identification_assembler.titles[0].text == "Valid Title"
@@ -601,7 +560,7 @@ class TestIdentificationAssemblerEdgeCases:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.titles) == 3
         title_texts = [title.text for title in identification_assembler.titles]
@@ -614,7 +573,7 @@ class TestIdentificationAssemblerEdgeCases:
         long_title = "A" * 1000  # 1000 character title
         data = {"titles": {"brief": long_title, "official": "Normal Title"}}
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.titles) >= 1
         title_texts = [title.text for title in identification_assembler.titles]
@@ -630,51 +589,17 @@ class TestIdentificationAssemblerEdgeCases:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         if len(identification_assembler.identifiers) > 0:
             identifier = identification_assembler.identifiers[0]
             assert identifier.text == "NCT-2024/001_TEST"
-
-    def test_execute_with_null_address_fields(self, identification_assembler):
-        """Test execute with null/empty address fields."""
-        data = {
-            "identifiers": [
-                {
-                    "identifier": "TEST-001",
-                    "scope": {
-                        "non_standard": {
-                            "type": "pharma",
-                            "role": None,
-                            "name": "Test Org",
-                            "description": "Test organization",
-                            "label": "Test Organization",
-                            "identifier": "TEST-ORG-ID",
-                            "identifierScheme": "Test Scheme",
-                            "legalAddress": {
-                                "lines": ["123 Test St"],
-                                "city": "Test City",
-                                "district": None,
-                                "state": "",
-                                "postalCode": "12345",
-                                "country": "USA",
-                            },
-                        }
-                    },
-                }
-            ]
-        }
-
-        identification_assembler.execute(data)
-
-        # Should handle null/empty address fields gracefully
 
     def test_execute_with_mixed_valid_invalid_data(self, identification_assembler):
         """Test execute with mix of valid and invalid data."""
         data = {
             "titles": {
                 "brief": "Valid Brief Title",
-                "invalid_type": "Invalid Title",
                 "official": "Valid Official Title",
             },
             "identifiers": [
@@ -705,7 +630,7 @@ class TestIdentificationAssemblerEdgeCases:
             ],
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should process valid data and skip invalid data
         assert len(identification_assembler.titles) == 2  # Only valid titles
@@ -732,7 +657,7 @@ class TestIdentificationAssemblerPrivateMethods:
             "country": "USA",
         }
 
-        address = identification_assembler._create_address(address_data)
+        address = identification_assembler._create_address(Address(**address_data))
 
         assert address is not None
         # Check that it's an Address-like object with expected attributes
@@ -758,7 +683,9 @@ class TestIdentificationAssemblerPrivateMethods:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
 
         assert organization is not None
         # Check that it's an Organization-like object with expected attributes
@@ -782,7 +709,9 @@ class TestIdentificationAssemblerPrivateMethods:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
 
         if organization is not None:
             # Now create identifier
@@ -875,7 +804,9 @@ class TestIdentificationAssemblerPrivateMethods:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
 
         assert organization is not None
         assert organization.name == "Test Regulator"
@@ -898,7 +829,9 @@ class TestIdentificationAssemblerPrivateMethods:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
 
         assert organization is not None
         assert organization.name == "Test Pharma"
@@ -910,11 +843,8 @@ class TestIdentificationAssemblerPrivateMethods:
     ):
         """Empty ``name`` (string) must fall back to a label-derived name.
 
-        Regression test: the ``NonStandardOrganization`` Pydantic schema
-        defaults ``name`` to ``""``, so after ``model_validate``/``model_dump``
-        the assembler always sees the key — a bare ``"name" in organization``
-        check would silently keep the empty string and trip the
-        ``min_length=1`` validator on ``Organization.name``.
+        The schema defaults ``name`` to ``""``, which ``Organization.name``
+        does not allow, and importers give only the label.
         """
         org_data = {
             "type": "pharma",
@@ -927,71 +857,13 @@ class TestIdentificationAssemblerPrivateMethods:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
 
         assert organization is not None, (
             "Organization creation must not fail when name is empty but label is set"
         )
-        assert organization.name == "ASTELLAS-PHARMA"
-        assert organization.label == "Astellas Pharma"
-
-    def test_create_organization_with_missing_name_falls_back_to_label(
-        self, identification_assembler
-    ):
-        """Missing ``name`` key must also fall back to a label-derived name."""
-        org_data = {
-            "type": "pharma",
-            "role": None,
-            # no "name" key at all
-            "description": "Sponsor",
-            "label": "Some Pharma Co",
-            "identifier": "-",
-            "identifierScheme": "-",
-            "legalAddress": None,
-        }
-
-        organization = identification_assembler._create_organization(org_data)
-
-        assert organization is not None
-        assert organization.name == "SOME-PHARMA-CO"
-        assert organization.label == "Some Pharma Co"
-
-    def test_create_organization_after_pydantic_normalisation(
-        self, identification_assembler
-    ):
-        """End-to-end: extractor-style dict → schema → dump → assembler.
-
-        Mirrors the real M11 import path where ``title_page.py`` builds a
-        ``non_standard`` dict that omits ``name``, then ``assembler.execute``
-        runs it through ``AssemblerInput.model_validate(...).model_dump(...)``
-        before handing it to ``_create_organization``. After normalisation the
-        dict carries ``name=""``; the assembler must recover.
-        """
-        from usdm4.assembler.schema.identification_schema import (
-            NonStandardOrganization,
-        )
-
-        extractor_dict = {
-            "type": "pharma",
-            "role": None,
-            "description": "The sponsor organization",
-            "label": "Astellas Pharma",
-            "identifier": "Not known",
-            "identifierScheme": "Not known",
-            "legalAddress": None,
-        }
-        normalised = NonStandardOrganization.model_validate(extractor_dict).model_dump(
-            by_alias=True
-        )
-        # Sanity-check the precondition the regression relies on.
-        assert normalised["name"] == "", (
-            "Schema must inject empty-string default — if this changes the "
-            "regression scenario is no longer reproduced; re-evaluate the test."
-        )
-
-        organization = identification_assembler._create_organization(normalised)
-
-        assert organization is not None
         assert organization.name == "ASTELLAS-PHARMA"
         assert organization.label == "Astellas Pharma"
 
@@ -1003,12 +875,12 @@ class TestIdentificationAssemblerStateManagement:
         """Test that multiple execute calls accumulate results."""
         # First call
         data1 = {"titles": {"brief": "First Brief Title"}}
-        identification_assembler.execute(data1)
+        identification_assembler.execute(IdentificationInput.model_validate(data1))
         assert len(identification_assembler.titles) == 1
 
         # Second call
         data2 = {"titles": {"official": "Second Official Title"}}
-        identification_assembler.execute(data2)
+        identification_assembler.execute(IdentificationInput.model_validate(data2))
         assert len(identification_assembler.titles) == 2
 
         # Verify both titles are present
@@ -1023,7 +895,7 @@ class TestIdentificationAssemblerStateManagement:
             "identifiers": [{"identifier": "TEST-001", "scope": {"standard": "nct"}}],
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Properties should reflect current state
         assert len(identification_assembler.titles) == 1
@@ -1050,7 +922,7 @@ class TestIdentificationAssemblerBuilderIntegration:
         """Test integration with Builder's cdisc_code method."""
         data = {"titles": {"brief": "Test Title"}}
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         if len(identification_assembler.titles) > 0:
             title = identification_assembler.titles[0]
@@ -1086,7 +958,7 @@ class TestIdentificationAssemblerBuilderIntegration:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should integrate with Builder's country code functionality
         if len(identification_assembler.organizations) > 0:
@@ -1098,7 +970,7 @@ class TestIdentificationAssemblerBuilderIntegration:
         """Test integration with Builder's create method."""
         data = {"titles": {"brief": "Integration Test Title"}}
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should use Builder's create method to create objects
         if len(identification_assembler.titles) > 0:
@@ -1109,41 +981,6 @@ class TestIdentificationAssemblerBuilderIntegration:
 
 class TestIdentificationAssemblerErrorHandling:
     """Test IdentificationAssembler error handling (without mocking Errors)."""
-
-    def test_error_handling_with_malformed_data(self, identification_assembler):
-        """Test error handling with malformed data structures."""
-        malformed_data = {
-            "titles": "not_a_dict",  # Should be a dict
-            "identifiers": "not_a_list",  # Should be a list
-        }
-
-        # Should handle malformed data gracefully without crashing
-        try:
-            identification_assembler.execute(malformed_data)
-        except AttributeError:
-            # Expected behavior - the method doesn't handle malformed data gracefully
-            pass
-
-        # Should not have created any objects
-        assert len(identification_assembler.titles) == 0
-        assert len(identification_assembler.identifiers) == 0
-        assert len(identification_assembler.organizations) == 0
-
-    def test_error_handling_with_none_values(self, identification_assembler):
-        """Test error handling with None values in data."""
-        data = {
-            "titles": {"brief": None, "official": "Valid Title"},
-            "identifiers": [{"identifier": None, "scope": {"standard": "nct"}}],
-        }
-
-        # Should handle None values gracefully
-        identification_assembler.execute(data)
-
-        # Should process valid data and skip None values
-        title_texts = [
-            title.text for title in identification_assembler.titles if title.text
-        ]
-        assert "Valid Title" in title_texts
 
     def test_error_handling_with_missing_scope_keys(
         self, identification_assembler, errors
@@ -1156,7 +993,7 @@ class TestIdentificationAssemblerErrorHandling:
         }
 
         initial_error_count = errors.error_count()
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have logged an error
         assert errors.error_count() > initial_error_count
@@ -1189,7 +1026,7 @@ class TestIdentificationAssemblerErrorHandling:
         }
 
         # Should process one of them (standard takes precedence in the current implementation)
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should create objects based on standard organization
         if len(identification_assembler.identifiers) > 0:
@@ -1214,41 +1051,12 @@ class TestIdentificationAssemblerErrorHandling:
         }
 
         initial_error_count = errors.error_count()
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have logged an error
         assert errors.error_count() > initial_error_count
         assert len(identification_assembler.identifiers) == 0
         assert len(identification_assembler.organizations) == 0
-
-    def test_error_handling_with_invalid_address_structure(
-        self, identification_assembler, errors
-    ):
-        """Test error handling with invalid address structure."""
-        data = {
-            "identifiers": [
-                {
-                    "identifier": "TEST-001",
-                    "scope": {
-                        "non_standard": {
-                            "type": "pharma",
-                            "name": "Test Org",
-                            "description": "Test organization",
-                            "label": "Test Organization",
-                            "identifier": "TEST-ORG-ID",
-                            "identifierScheme": "Test Scheme",
-                            "legalAddress": "invalid_address_format",  # Should be dict
-                        }
-                    },
-                }
-            ]
-        }
-
-        initial_error_count = errors.error_count()
-        identification_assembler.execute(data)
-
-        # Should have logged an error
-        assert errors.error_count() > initial_error_count
 
 
 class TestIdentificationAssemblerAdditionalCoverage:
@@ -1264,10 +1072,6 @@ class TestIdentificationAssemblerAdditionalCoverage:
         assembler = IdentificationAssembler(builder, "not_errors")
         assert assembler._errors == "not_errors"
 
-    def test_study_name_property_initial_state(self, identification_assembler):
-        """Test that _study_name is initialized correctly."""
-        assert identification_assembler._study_name == ""
-
     def test_create_address_with_missing_country(self, identification_assembler):
         """Test _create_address with missing country field."""
         address_data = {
@@ -1279,8 +1083,20 @@ class TestIdentificationAssemblerAdditionalCoverage:
             # Missing country
         }
 
-        address = identification_assembler._create_address(address_data)
+        address = identification_assembler._create_address(Address(**address_data))
         assert address.lines == ["123 Main St"]
+
+    def test_create_address_failure_is_logged(
+        self, identification_assembler, builder, errors, monkeypatch
+    ):
+        def fail(text):
+            raise RuntimeError("forced")
+
+        monkeypatch.setattr(builder, "iso3166_code_or_decode", fail)
+        errors_before = errors.error_count()
+        address = identification_assembler._create_address(Address(country="USA"))
+        assert address is None
+        assert errors.error_count() == errors_before + 1
 
     def test_create_address_with_empty_lines(self, identification_assembler):
         """Test _create_address with empty address lines."""
@@ -1293,42 +1109,10 @@ class TestIdentificationAssemblerAdditionalCoverage:
             "country": "USA",
         }
 
-        address = identification_assembler._create_address(address_data)
+        address = identification_assembler._create_address(Address(**address_data))
         if address is not None:
             assert address.lines == []
             assert address.city == "New York"
-
-    def test_create_address_with_none_values(self, identification_assembler):
-        """Test _create_address with None values in address fields."""
-        address_data = {
-            "lines": ["123 Main St"],
-            "city": None,
-            "district": None,
-            "state": None,
-            "postalCode": None,
-            "country": "USA",
-        }
-
-        address = identification_assembler._create_address(address_data)
-        if address is not None:
-            assert address.lines == ["123 Main St"]
-
-    def test_create_organization_with_missing_type(self, identification_assembler):
-        """Test _create_organization with missing type field."""
-        org_data = {
-            # Missing type
-            "role": None,
-            "name": "Test Org",
-            "description": "Test organization",
-            "label": "Test Organization",
-            "identifier": "TEST-ORG-ID",
-            "identifierScheme": "Test Scheme",
-            "legalAddress": None,
-        }
-
-        organization = identification_assembler._create_organization(org_data)
-        # Should return None due to missing type
-        assert organization is None
 
     def test_create_organization_with_invalid_type(self, identification_assembler):
         """Test _create_organization with invalid organization type."""
@@ -1343,7 +1127,9 @@ class TestIdentificationAssemblerAdditionalCoverage:
             "legalAddress": None,
         }
 
-        organization = identification_assembler._create_organization(org_data)
+        organization = identification_assembler._create_organization(
+            NonStandardOrganization(**org_data)
+        )
         # Should return None due to invalid type
         assert organization is None
 
@@ -1373,7 +1159,9 @@ class TestIdentificationAssemblerAdditionalCoverage:
                 "legalAddress": None,
             }
 
-            organization = identification_assembler._create_organization(org_data)
+            organization = identification_assembler._create_organization(
+                NonStandardOrganization(**org_data)
+            )
             if organization is not None:
                 assert (
                     organization.name == org_data["name"]
@@ -1400,11 +1188,6 @@ class TestIdentificationAssemblerAdditionalCoverage:
         if title is not None:
             assert title.text == ""
 
-    def test_create_title_with_none_text(self, identification_assembler):
-        """Test _create_title with None text."""
-        _ = identification_assembler._create_title("brief", None)
-        # Should handle None text gracefully (may return None or create with null text)
-
     def test_execute_with_titles_only_all_types(self, identification_assembler):
         """Test execute with all title types individually."""
         for title_type in identification_assembler.TITLE_TYPES:
@@ -1413,7 +1196,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
 
             data = {"titles": {title_type: f"Test {title_type.title()} Title"}}
 
-            identification_assembler.execute(data)
+            identification_assembler.execute(IdentificationInput.model_validate(data))
 
             assert len(identification_assembler.titles) == 1
             assert (
@@ -1439,7 +1222,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
                 ]
             }
 
-            identification_assembler.execute(data)
+            identification_assembler.execute(IdentificationInput.model_validate(data))
 
             # May succeed or fail due to cross-reference conflicts
             if len(identification_assembler.identifiers) > 0:
@@ -1482,7 +1265,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
                 ]
             }
 
-            identification_assembler.execute(data)
+            identification_assembler.execute(IdentificationInput.model_validate(data))
 
             # May succeed or fail due to various issues
             if len(identification_assembler.identifiers) > 0:
@@ -1515,7 +1298,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should create org and identifier successfully without an address
         assert len(identification_assembler.organizations) == 1
@@ -1529,7 +1312,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
     def test_execute_with_organization_empty_legal_address(
         self, identification_assembler
     ):
-        """Test execute with organization that has empty legal address dict."""
+        """An address with every field empty builds an address with no text."""
         data = {
             "identifiers": [
                 {
@@ -1550,14 +1333,13 @@ class TestIdentificationAssemblerAdditionalCoverage:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
-        # Empty dict is falsy, so address should be set to None
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 1
         org = identification_assembler.organizations[0]
         assert org.name == "Test Org"
-        assert org.legalAddress is None
+        assert org.legalAddress.text == ""
 
     def test_execute_non_standard_org_address_not_required(
         self, identification_assembler
@@ -1605,7 +1387,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Both orgs should be created
         assert len(identification_assembler.organizations) == 2
@@ -1632,21 +1414,10 @@ class TestIdentificationAssemblerAdditionalCoverage:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should handle multiple identifiers for same organization
         # May create duplicate organizations or reuse existing ones
-
-    def test_execute_error_logging_for_titles(self, identification_assembler, errors):
-        """Test that errors are properly logged for title creation failures."""
-        data = {"titles": {"brief": "Valid Title", "invalid_type": "Invalid Title"}}
-
-        identification_assembler.execute(data)
-
-        # Should have logged a warning for invalid title type
-        # Note: warnings don't increment error_count, they have their own counter
-        assert len(identification_assembler.titles) == 1
-        assert identification_assembler.titles[0].text == "Valid Title"
 
     def test_address_text_setting(self, identification_assembler):
         """Test that address text is properly set when creating addresses."""
@@ -1659,7 +1430,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
             "country": "USA",
         }
 
-        address = identification_assembler._create_address(address_data)
+        address = identification_assembler._create_address(Address(**address_data))
 
         if address is not None:
             # Address should have text set via addr.set_text()
@@ -1694,7 +1465,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
 
         # After adding data
         data = {"titles": {"brief": "Test Title"}}
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should still be references to the same objects
         assert identification_assembler.titles is identification_assembler._titles
@@ -1713,8 +1484,6 @@ class TestIdentificationAssemblerAdditionalCoverage:
             "titles": {
                 "brief": "Valid Brief",
                 "official": "",  # Empty string
-                "invalid": "Invalid Type",
-                "scientific": None,  # None value
                 "acronym": "VB",
             },
             "identifiers": [
@@ -1749,7 +1518,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
             ],
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should process valid data and handle invalid data gracefully
         # Exact counts may vary due to error handling behavior
@@ -1773,7 +1542,7 @@ class TestIdentificationAssemblerRoles:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # EMA has role "regulatory agency" defined in STANDARD_ORGS
         if len(identification_assembler.organizations) > 0:
@@ -1790,7 +1559,7 @@ class TestIdentificationAssemblerRoles:
             "identifiers": [{"identifier": "NCT12345678", "scope": {"standard": "nct"}}]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # ct.gov has role=None defined in STANDARD_ORGS
         if len(identification_assembler.organizations) > 0:
@@ -1826,7 +1595,7 @@ class TestIdentificationAssemblerRoles:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         if len(identification_assembler.organizations) > 0:
             # A role should have been created
@@ -1847,7 +1616,7 @@ class TestIdentificationAssemblerRoles:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Both EMA and FDA have roles defined in STANDARD_ORGS
         if len(identification_assembler.organizations) >= 2:
@@ -1911,7 +1680,7 @@ class TestIdentificationAssemblerRoles:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         if len(identification_assembler.roles) >= 2:
             # First role should be from EMA (regulatory agency)
@@ -1920,46 +1689,8 @@ class TestIdentificationAssemblerRoles:
             assert identification_assembler.roles[1].name == "ROLE_2"
 
 
-class TestIdentificationAssemblerTitleExceptionHandler:
-    """Test title creation exception handler (covers lines 278-279)."""
-
-    def test_title_creation_exception_is_caught(self, builder, errors):
-        """Test that exceptions during title creation are caught and logged."""
-        assembler = IdentificationAssembler(builder, errors)
-        initial_error_count = errors.error_count()
-
-        # Monkey-patch _create_title to raise an exception
-        original = assembler._create_title
-
-        def raise_error(type, text):
-            raise RuntimeError("Simulated title creation failure")
-
-        assembler._create_title = raise_error
-
-        try:
-            data = {"titles": {"brief": "Will fail"}}
-            assembler.execute(data)
-        finally:
-            assembler._create_title = original
-
-        assert len(assembler.titles) == 0
-        assert errors.error_count() > initial_error_count
-
-
 class TestIdentificationAssemblerRolesProcessing:
     """Test roles processing loop (covers lines 326-347)."""
-
-    _original_role_orgs = None
-
-    def setup_method(self):
-        """Restore ROLE_ORGS before each test since _create_organization mutates it."""
-        if TestIdentificationAssemblerRolesProcessing._original_role_orgs is None:
-            TestIdentificationAssemblerRolesProcessing._original_role_orgs = (
-                copy.deepcopy(IdentificationAssembler.ROLE_ORGS)
-            )
-        IdentificationAssembler.ROLE_ORGS = copy.deepcopy(
-            TestIdentificationAssemblerRolesProcessing._original_role_orgs
-        )
 
     def test_execute_with_co_sponsor_role(self, identification_assembler):
         """Test execute with co_sponsor role data (covers lines 326-336)."""
@@ -1971,7 +1702,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should have created an organization for co_sponsor
         assert len(identification_assembler.organizations) >= 1
@@ -1988,7 +1719,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) >= 1
         org_labels = [org.label for org in identification_assembler.organizations]
@@ -2004,7 +1735,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) >= 1
         org_labels = [org.label for org in identification_assembler.organizations]
@@ -2028,7 +1759,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) >= 1
 
@@ -2041,7 +1772,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should not create any organizations since info is None
         assert len(identification_assembler.organizations) == 0
@@ -2067,7 +1798,7 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        assembler.execute(data)
+        assembler.execute(IdentificationInput.model_validate(data))
 
         # No new errors — the role is skipped gracefully.
         assert errors.error_count() == initial_error_count
@@ -2085,195 +1816,34 @@ class TestIdentificationAssemblerRolesProcessing:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         # Should create organizations for all three roles
         assert len(identification_assembler.organizations) >= 3
 
 
-class TestIdentificationAssemblerDeepcopyProtection:
-    """Test that STANDARD_ORGS and ROLE_ORGS class constants are not mutated by execute().
+class TestIdentificationAssemblerTemplates:
+    def test_organization_tables_unchanged_by_execute(self, identification_assembler):
+        """Every study is built from the same tables."""
+        assembler = identification_assembler
+        standard = copy.deepcopy(assembler.STANDARD_ORGS)
+        roles = copy.deepcopy(assembler.ROLE_ORGS)
+        address = {"lines": ["1 St"], "city": "C", "country": "USA"}
 
-    The execute method uses copy.deepcopy on STANDARD_ORGS (line 291) and ROLE_ORGS (line 329)
-    because _create_organization pops 'role', replaces 'type' with a CDISC code object,
-    and replaces 'legalAddress' with an Address object. Without deepcopy these mutations
-    would corrupt the class-level dictionaries.
-    """
-
-    def test_standard_orgs_unchanged_after_execute(self, identification_assembler):
-        """Test that STANDARD_ORGS is not mutated after processing a standard org identifier."""
-        snapshot = copy.deepcopy(IdentificationAssembler.STANDARD_ORGS)
-
-        data = {
-            "identifiers": [
-                {"identifier": "NCT12345678", "scope": {"standard": "nct"}},
-            ]
-        }
-        identification_assembler.execute(data)
-
-        assert IdentificationAssembler.STANDARD_ORGS == snapshot
-
-    def test_standard_orgs_unchanged_after_all_standard_orgs(
-        self, identification_assembler
-    ):
-        """Test that STANDARD_ORGS is not mutated after processing all standard orgs."""
-        snapshot = copy.deepcopy(IdentificationAssembler.STANDARD_ORGS)
-
-        data = {
-            "identifiers": [
-                {"identifier": "NCT12345678", "scope": {"standard": "nct"}},
-                {"identifier": "EMA-2024-001", "scope": {"standard": "ema"}},
-                {"identifier": "FDA-IND-123456", "scope": {"standard": "fda-ind"}},
-            ]
-        }
-        identification_assembler.execute(data)
-
-        assert IdentificationAssembler.STANDARD_ORGS == snapshot
-
-    def test_standard_orgs_unchanged_after_repeated_execute(self, builder, errors):
-        """Test that STANDARD_ORGS survives multiple execute calls with the same org."""
-        snapshot = copy.deepcopy(IdentificationAssembler.STANDARD_ORGS)
-
-        for _ in range(3):
-            builder.clear()
-            assembler = IdentificationAssembler(builder, errors)
-            data = {
-                "identifiers": [
-                    {"identifier": "EMA-2024-001", "scope": {"standard": "ema"}},
-                ]
-            }
-            assembler.execute(data)
-
-        assert IdentificationAssembler.STANDARD_ORGS == snapshot
-
-    def test_standard_orgs_legaladdress_unchanged(self, identification_assembler):
-        """Test that nested legalAddress dicts in STANDARD_ORGS are not mutated."""
-        snapshot_addresses = {
-            key: copy.deepcopy(org["legalAddress"])
-            for key, org in IdentificationAssembler.STANDARD_ORGS.items()
-        }
-
-        data = {
-            "identifiers": [
-                {"identifier": "NCT12345678", "scope": {"standard": "nct"}},
-            ]
-        }
-        identification_assembler.execute(data)
-
-        for key, org in IdentificationAssembler.STANDARD_ORGS.items():
-            assert org["legalAddress"] == snapshot_addresses[key], (
-                f"STANDARD_ORGS['{key}']['legalAddress'] was mutated"
+        assembler.execute(
+            IdentificationInput(
+                identifiers=[
+                    {"identifier": f"ID-{key}", "scope": {"standard": key}}
+                    for key in standard
+                ],
+                roles={key: {"name": key, "address": address} for key in roles},
             )
+        )
 
-    def test_standard_orgs_role_key_preserved(self, identification_assembler):
-        """Test that 'role' key is not popped from STANDARD_ORGS entries."""
-        data = {
-            "identifiers": [
-                {"identifier": "EMA-2024-001", "scope": {"standard": "ema"}},
-            ]
-        }
-        identification_assembler.execute(data)
-
-        # _create_organization pops 'role' from the dict; deepcopy prevents this
-        # from affecting STANDARD_ORGS
-        for key, org in IdentificationAssembler.STANDARD_ORGS.items():
-            assert "role" in org, f"STANDARD_ORGS['{key}'] lost its 'role' key"
-
-    def test_standard_orgs_type_remains_string(self, identification_assembler):
-        """Test that 'type' in STANDARD_ORGS remains a string, not a CDISC code object."""
-        data = {
-            "identifiers": [
-                {"identifier": "NCT12345678", "scope": {"standard": "nct"}},
-            ]
-        }
-        identification_assembler.execute(data)
-
-        # _create_organization replaces 'type' string with a CDISC code object;
-        # deepcopy prevents this from affecting STANDARD_ORGS
-        for key, org in IdentificationAssembler.STANDARD_ORGS.items():
-            assert isinstance(org["type"], str), (
-                f"STANDARD_ORGS['{key}']['type'] was mutated from str to {type(org['type'])}"
-            )
-
-    def test_role_orgs_unchanged_after_execute(self, identification_assembler):
-        """Test that ROLE_ORGS is not mutated after processing a role."""
-        snapshot = copy.deepcopy(IdentificationAssembler.ROLE_ORGS)
-
-        data = {
-            "roles": {
-                "co_sponsor": {"name": "Co-Sponsor Corp"},
-            }
-        }
-        identification_assembler.execute(data)
-
-        assert IdentificationAssembler.ROLE_ORGS == snapshot
-
-    def test_role_orgs_unchanged_after_all_roles(self, identification_assembler):
-        """Test that ROLE_ORGS is not mutated after processing all role types."""
-        snapshot = copy.deepcopy(IdentificationAssembler.ROLE_ORGS)
-
-        data = {
-            "roles": {
-                "co_sponsor": {"name": "Co-Sponsor Corp"},
-                "local_sponsor": {"name": "Local Sponsor Ltd"},
-                "device_manufacturer": {"name": "Device Maker Inc"},
-            }
-        }
-        identification_assembler.execute(data)
-
-        assert IdentificationAssembler.ROLE_ORGS == snapshot
-
-    def test_role_orgs_unchanged_after_repeated_execute(self, builder, errors):
-        """Test that ROLE_ORGS survives multiple execute calls."""
-        snapshot = copy.deepcopy(IdentificationAssembler.ROLE_ORGS)
-
-        for _ in range(3):
-            builder.clear()
-            assembler = IdentificationAssembler(builder, errors)
-            data = {
-                "roles": {
-                    "co_sponsor": {"name": "Co-Sponsor Corp"},
-                }
-            }
-            assembler.execute(data)
-
-        assert IdentificationAssembler.ROLE_ORGS == snapshot
-
-    def test_role_orgs_label_not_overwritten(self, identification_assembler):
-        """Test that ROLE_ORGS entries retain their original empty label."""
-        data = {
-            "roles": {
-                "co_sponsor": {"name": "Overwrite Attempt"},
-            }
-        }
-        identification_assembler.execute(data)
-
-        # execute sets organization["label"] = info["name"]; deepcopy prevents
-        # this from affecting ROLE_ORGS
-        assert IdentificationAssembler.ROLE_ORGS["co_sponsor"]["label"] == ""
-
-    def test_role_orgs_legaladdress_unchanged(self, identification_assembler):
-        """Test that ROLE_ORGS legalAddress stays as empty dict after execute."""
-        data = {
-            "roles": {
-                "co_sponsor": {
-                    "name": "Corp",
-                    "address": {
-                        "lines": ["1 St"],
-                        "city": "C",
-                        "district": "",
-                        "state": "S",
-                        "postalCode": "00000",
-                        "country": "USA",
-                    },
-                },
-            }
-        }
-        identification_assembler.execute(data)
-
-        # execute replaces organization["legalAddress"] with an Address object;
-        # deepcopy prevents this from affecting ROLE_ORGS
-        assert IdentificationAssembler.ROLE_ORGS["co_sponsor"]["legalAddress"] == {}
+        # fda-ind and fda-ide share the FDA
+        assert len(assembler.organizations) == len(standard) - 1 + len(roles)
+        assert assembler.STANDARD_ORGS == standard
+        assert assembler.ROLE_ORGS == roles
 
 
 class TestIdentificationAssemblerOtherData:
@@ -2290,7 +1860,7 @@ class TestIdentificationAssemblerOtherData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert identification_assembler.sponsor_signatory_location is None
         assert identification_assembler.compound_names == "Compound A, Compound B"
@@ -2322,7 +1892,7 @@ class TestIdentificationAssemblerOtherData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         person = identification_assembler.roles[0].assignedPersons[0]
         assert person.personName.text == "Dr. John Doe"
@@ -2333,7 +1903,7 @@ class TestIdentificationAssemblerOtherData:
         """Test execute without 'other' data leaves properties as None."""
         data = {"titles": {"brief": "Test"}}
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert identification_assembler.sponsor_signatory_location is None
         assert identification_assembler.medical_expert_contact_details_location is None
@@ -2351,7 +1921,7 @@ class TestIdentificationAssemblerOtherData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.roles) == 0
 
@@ -2366,7 +1936,7 @@ class TestIdentificationAssemblerOtherData:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.roles) == 0
 
@@ -2404,7 +1974,7 @@ class TestIdentificationAssemblerStandardOrgCreation:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.identifiers) == 1, (
             f"Failed to create identifier for standard org '{org_key}'"
@@ -2446,7 +2016,7 @@ class TestIdentificationAssemblerStandardOrgCreation:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         if has_role:
             assert len(identification_assembler.roles) == 1, (
@@ -2475,7 +2045,7 @@ class TestIdentificationAssemblerStandardOrgCreation:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1, (
             f"Failed to create organization for standard org '{org_key}'"
@@ -2491,18 +2061,6 @@ class TestIdentificationAssemblerStandardOrgCreation:
 
 class TestIdentificationAssemblerCoverageGaps:
     """Tests targeting specific uncovered lines."""
-
-    _original_role_orgs = None
-
-    def setup_method(self):
-        """Restore ROLE_ORGS before each test since _create_organization mutates it."""
-        if TestIdentificationAssemblerCoverageGaps._original_role_orgs is None:
-            TestIdentificationAssemblerCoverageGaps._original_role_orgs = copy.deepcopy(
-                IdentificationAssembler.ROLE_ORGS
-            )
-        IdentificationAssembler.ROLE_ORGS = copy.deepcopy(
-            TestIdentificationAssemblerCoverageGaps._original_role_orgs
-        )
 
     def test_role_org_creation_failure_logs_error(self, builder, errors):
         """Test that failed organization creation during role processing logs an error (line 443)."""
@@ -2524,7 +2082,7 @@ class TestIdentificationAssemblerCoverageGaps:
                     "co_sponsor": {"name": "Will Fail Corp"},
                 }
             }
-            assembler.execute(data)
+            assembler.execute(IdentificationInput.model_validate(data))
         finally:
             assembler._create_organization = original
 
@@ -2544,7 +2102,7 @@ class TestIdentificationAssemblerCoverageGaps:
             }
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert (
             identification_assembler.medical_expert_contact_details_location
@@ -2600,7 +2158,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         texts = [i.text for i in identification_assembler.identifiers]
         assert "IDE 98765" in texts
@@ -2615,7 +2173,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 2
@@ -2633,7 +2191,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 2
@@ -2648,7 +2206,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 3
         assert len(identification_assembler.identifiers) == 3
@@ -2661,7 +2219,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 1
@@ -2677,7 +2235,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 3
@@ -2723,7 +2281,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 2
         assert len(identification_assembler.identifiers) == 2
@@ -2768,7 +2326,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert len(identification_assembler.identifiers) == 2
@@ -2785,7 +2343,7 @@ class TestIdentificationAssemblerScopeOrgCache:
             ]
         }
 
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
 
         assert len(identification_assembler.organizations) == 1
         assert identification_assembler.organizations[0].name == "FDA"
@@ -2802,7 +2360,7 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
                 "co_sponsor": [{"name": "First Corp"}, {"name": "Second Corp"}],
             }
         }
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
         organizations = identification_assembler.organizations
         assert [x.label for x in organizations] == ["First Corp", "Second Corp"]
         assert len(identification_assembler.roles) == 1
@@ -2812,7 +2370,7 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
 
     def test_list_of_one(self, identification_assembler):
         identification_assembler.execute(
-            {"roles": {"local_sponsor": [{"name": "Only Corp"}]}}
+            IdentificationInput(roles={"local_sponsor": [{"name": "Only Corp"}]})
         )
         assert [x.label for x in identification_assembler.organizations] == [
             "Only Corp"
@@ -2820,7 +2378,9 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
         assert len(identification_assembler.roles) == 1
 
     def test_empty_list(self, identification_assembler):
-        identification_assembler.execute({"roles": {"device_manufacturer": []}})
+        identification_assembler.execute(
+            IdentificationInput.model_validate({"roles": {"device_manufacturer": []}})
+        )
         assert identification_assembler.organizations == []
         assert identification_assembler.roles == []
 
@@ -2831,7 +2391,7 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
                 "local_sponsor": {"name": "Local Corp"},
             }
         }
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
         assert [len(x.organizationIds) for x in identification_assembler.roles] == [
             2,
             1,
@@ -2841,13 +2401,13 @@ class TestRolesWithSeveralOrganizations:  # GitHub 100
         real = identification_assembler._create_organization
 
         def fail_first(organization):
-            return None if organization["label"] == "Bad Corp" else real(organization)
+            return None if organization.label == "Bad Corp" else real(organization)
 
         monkeypatch.setattr(
             identification_assembler, "_create_organization", fail_first
         )
         data = {"roles": {"co_sponsor": [{"name": "Bad Corp"}, {"name": "Good Corp"}]}}
-        identification_assembler.execute(data)
+        identification_assembler.execute(IdentificationInput.model_validate(data))
         assert [x.label for x in identification_assembler.organizations] == [
             "Good Corp"
         ]
@@ -2882,15 +2442,17 @@ class TestSponsorSignatory:
         self, identification_assembler
     ):
         identification_assembler.execute(
-            {
-                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
-                "other": {
-                    "sponsor_signatory": {
-                        "name": "Dr Jane Smith",
-                        "job_title": "Chief Medical Officer",
-                    }
-                },
-            }
+            IdentificationInput.model_validate(
+                {
+                    "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                    "other": {
+                        "sponsor_signatory": {
+                            "name": "Dr Jane Smith",
+                            "job_title": "Chief Medical Officer",
+                        }
+                    },
+                }
+            )
         )
         sponsor_org_id = self._sponsor_role(identification_assembler).organizationIds[0]
         role = self._signatory_role(identification_assembler)
@@ -2908,32 +2470,38 @@ class TestSponsorSignatory:
 
     def test_name_without_job_title(self, identification_assembler):
         identification_assembler.execute(
-            {
-                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
-                "other": {"sponsor_signatory": {"name": "Dr Jane Smith"}},
-            }
+            IdentificationInput.model_validate(
+                {
+                    "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                    "other": {"sponsor_signatory": {"name": "Dr Jane Smith"}},
+                }
+            )
         )
         person = self._signatory_role(identification_assembler).assignedPersons[0]
         assert person.jobTitle == ""
 
     def test_name_and_reference_keeps_the_person_only(self, identification_assembler):
         identification_assembler.execute(
-            {
-                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
-                "other": {
-                    "sponsor_signatory": {
-                        "name": "Dr Jane Smith",
-                        "reference": ["See the signature page"],
-                    }
-                },
-            }
+            IdentificationInput.model_validate(
+                {
+                    "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                    "other": {
+                        "sponsor_signatory": {
+                            "name": "Dr Jane Smith",
+                            "reference": ["See the signature page"],
+                        }
+                    },
+                }
+            )
         )
         assert self._signatory_role(identification_assembler) is not None
         assert identification_assembler.sponsor_signatory_location is None
 
     def test_name_without_sponsor_warns(self, identification_assembler, errors):
         identification_assembler.execute(
-            {"other": {"sponsor_signatory": {"name": "Dr Jane Smith"}}}
+            IdentificationInput(
+                other={"sponsor_signatory": {"name": "Dr Jane Smith"}}
+            )
         )
         role = self._signatory_role(identification_assembler)
         assert role.assignedPersons[0].organizationId is None
@@ -2943,17 +2511,19 @@ class TestSponsorSignatory:
 
     def test_reference_is_the_location(self, identification_assembler):
         identification_assembler.execute(
-            {
-                "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
-                "other": {
-                    "sponsor_signatory": {
-                        "reference": [
-                            "Refer to electronic signature and date stamp",
-                            "on the final page of this document.",
-                        ]
-                    }
-                },
-            }
+            IdentificationInput.model_validate(
+                {
+                    "identifiers": [copy.deepcopy(SPONSOR_IDENTIFIER)],
+                    "other": {
+                        "sponsor_signatory": {
+                            "reference": [
+                                "Refer to electronic signature and date stamp",
+                                "on the final page of this document.",
+                            ]
+                        }
+                    },
+                }
+            )
         )
         assert self._signatory_role(identification_assembler) is None
         assert identification_assembler.sponsor_signatory_location == (
@@ -2963,12 +2533,16 @@ class TestSponsorSignatory:
 
     def test_empty_entry_creates_nothing(self, identification_assembler):
         identification_assembler.execute(
-            {"other": {"sponsor_signatory": {"name": "", "reference": []}}}
+            IdentificationInput(
+                other={"sponsor_signatory": {"name": "", "reference": []}}
+            )
         )
         assert self._signatory_role(identification_assembler) is None
         assert identification_assembler.sponsor_signatory_location is None
 
     def test_none_creates_nothing(self, identification_assembler):
-        identification_assembler.execute({"other": {"sponsor_signatory": None}})
+        identification_assembler.execute(
+            IdentificationInput.model_validate({"other": {"sponsor_signatory": None}})
+        )
         assert self._signatory_role(identification_assembler) is None
         assert identification_assembler.sponsor_signatory_location is None

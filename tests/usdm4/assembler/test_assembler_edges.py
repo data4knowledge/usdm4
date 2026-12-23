@@ -22,6 +22,7 @@ from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.document_schema import DocumentInput, DocumentMetadata
+from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import DemographicsInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.builder.builder import Builder
@@ -104,9 +105,10 @@ class TestIdentification:
     def test_role_party_without_name_logged(self, builder, errors):
         builder.clear()
         assembler = IdentificationAssembler(builder, errors)
-        assembler.execute({"roles": {"co_sponsor": {"address": {}}}})
+        assembler.execute(IdentificationInput(roles={"co_sponsor": {}}))
+        assert assembler.organizations == []
         assert any(
-            m.startswith("Failed during creation of organization in co_sponsor")
+            m.startswith("Failed to create organization in co_sponsor")
             for m in _messages(errors)
         )
 
@@ -114,14 +116,16 @@ class TestIdentification:
         builder.clear()
         assembler = IdentificationAssembler(builder, errors)
         with patch.object(assembler, "_create_organization", return_value=None):
-            assembler.execute({"roles": {"co_sponsor": {"name": "Co Ltd"}}})
+            assembler.execute(
+                IdentificationInput(roles={"co_sponsor": {"name": "Co Ltd"}})
+            )
         found = [
             e
             for e in errors.to_dict(level=Errors.DEBUG)
             if e["message"].startswith("Failed to create organization in co_sponsor")
         ]
         assert found and found[0]["level"] == "Error"
-        assert found[0]["location"]["method_name"] == "execute"
+        assert found[0]["location"]["method_name"] == "_create_role_organizations"
 
     @pytest.mark.parametrize(
         "method, message",
@@ -139,14 +143,14 @@ class TestIdentification:
     def test_identifier_not_created_is_an_error(self, builder, errors, method, message):
         builder.clear()
         assembler = IdentificationAssembler(builder, errors)
-        data = {
-            "identifiers": [{"identifier": "NCT01234567", "scope": {"standard": "nct"}}]
-        }
+        data = IdentificationInput(
+            identifiers=[{"identifier": "NCT01234567", "scope": {"standard": "nct"}}]
+        )
         with patch.object(assembler, method, return_value=None):
             assembler.execute(data)
         found = [e for e in errors.to_dict() if e["message"] == message]
         assert len(found) == 1
-        assert found[0]["location"]["method_name"] == "execute"
+        assert found[0]["location"]["method_name"] == "_create_identifiers"
 
 
 class TestPopulation:

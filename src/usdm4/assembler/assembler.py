@@ -73,10 +73,10 @@ class Assembler:
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
         In both cases the input is validated against ``AssemblerInput``. The
-        document and population assemblers take their typed part of it; the
-        others still take the **fully-defaulted** dict (schema-injected
-        defaults included), so they can rely on every optional key being
-        present (GitHub 124).
+        identification, document and population assemblers take their typed
+        part of it; the others still take the **fully-defaulted** dict
+        (schema-injected defaults included), so they can rely on every
+        optional key being present (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
         ``amendments.impact.global`` aliased from ``global_``) are emitted
@@ -118,7 +118,7 @@ class Assembler:
         # --- assembly ---------------------------------------------------------
         try:
             # Process identification data - establishes study identity and versioning
-            self._identification_assembler.execute(data["identification"])
+            self._identification_assembler.execute(validated.identification)
 
             # Process document data - sets up protocol documents
             self._document_assembler.execute(validated.document)

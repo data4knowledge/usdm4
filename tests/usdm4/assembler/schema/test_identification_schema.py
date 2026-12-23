@@ -115,6 +115,20 @@ class TestStudyIdentifier:
         assert si.scope.non_standard.legalAddress is not None
         assert si.scope.non_standard.legalAddress.city == "Boston"
 
+    @pytest.mark.parametrize(
+        "organization",
+        [
+            {"name": "No type"},
+            {"type": "pharma", "legalAddress": "not an address"},
+            {"type": "pharma", "legalAddress": {"district": None}},
+        ],
+    )
+    def test_wrong_non_standard_scope_raises(self, organization):
+        with pytest.raises(ValidationError):
+            StudyIdentifier.model_validate(
+                {"identifier": "CUSTOM-5", "scope": {"non_standard": organization}}
+            )
+
     def test_missing_identifier_raises(self):
         with pytest.raises(ValidationError):
             StudyIdentifier.model_validate({"scope": {"standard": "nct"}})
@@ -161,6 +175,20 @@ class TestIdentificationInput:
             IdentificationInput.model_validate(
                 {"other": {"sponsor_signatory": "J. Doe"}}
             )
+
+    @pytest.mark.parametrize(
+        "data",
+        [
+            {"titles": "not a dict"},
+            {"titles": {"brief": None}},
+            {"identifiers": "not a list"},
+            {"identifiers": [{"identifier": "TEST-001"}]},
+            {"identifiers": [{"identifier": None, "scope": {"standard": "nct"}}]},
+        ],
+    )
+    def test_rejects_wrong_values(self, data):
+        with pytest.raises(ValidationError):
+            IdentificationInput.model_validate(data)
 
     def test_extra_keys_in_nested_dict_ignored(self):
         data = {

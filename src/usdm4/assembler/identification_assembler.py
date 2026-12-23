@@ -1,5 +1,14 @@
-import copy
 from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.schema.identification_schema import (
+    Address as AddressInput,
+    IdentificationInput,
+    MedicalExpert,
+    NonStandardOrganization,
+    RoleOrganization,
+    SponsorSignatory,
+    StudyIdentifier as StudyIdentifierInput,
+    Titles,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.address import Address
 from usdm4.api.organization import Organization
@@ -7,7 +16,6 @@ from usdm4.api.identifier import StudyIdentifier, SIT_EXT_URL, ExtensionAttribut
 from usdm4.api.study_title import StudyTitle
 from usdm4.api.study_role import StudyRole
 from usdm4.api.code import Code
-from usdm4.api.extension import BaseCode
 from usdm4.api.assigned_person import AssignedPerson
 from usdm4.api.person_name import PersonName
 from usdm4.api.extensions_d4k import APCD_EXT_URL
@@ -17,18 +25,9 @@ from simple_error_log.error_location import KlassMethodLocation
 
 class IdentificationAssembler(BaseAssembler):
     """
-    Assembler for processing study identification information including titles, identifiers, and organizations.
-
-    This assembler handles the creation of study titles, study identifiers, and associated organizations
-    based on input data. It supports both standard predefined organizations (like CT.GOV, EMA, FDA)
-    and custom non-standard organizations.
-
-    Attributes:
-        MODULE (str): Module path for error reporting
-        TITLE_TYPES (list): Supported study title types
-        TITLE_CODES (dict): Mapping of title types to CDISC codes
-        ORG_CODES (dict): Mapping of organization types to CDISC codes
-        STANDARD_ORGS (dict): Predefined standard organizations with their details
+    Builds the study titles, identifiers, organizations and roles from a
+    validated ``IdentificationInput``. An identifier's organization is either
+    a predefined one (``STANDARD_ORGS``) or described in the input.
     """
 
     MODULE = "usdm4.assembler.identification_assembler.IdentificationAssembler"
@@ -79,34 +78,29 @@ class IdentificationAssembler(BaseAssembler):
         "contract research": {"code": "C215662", "decode": "Contract Research"},
     }
 
-    ROLE_ORGS = {
-        "co_sponsor": {
-            "type": "pharma",
-            "role": "co-sponsor",
-            "description": "The co-sponsor organization",
-            "label": "",
-            "identifier": "Not known",
-            "identifierScheme": "Not known",
-            "legalAddress": {},
-        },
-        "local_sponsor": {
-            "type": "pharma",
-            "role": "local sponsor",
-            "description": "The local sponsor organization",
-            "label": "",
-            "identifier": "Not known",
-            "identifierScheme": "Not known",
-            "legalAddress": {},
-        },
-        "device_manufacturer": {
-            "type": "medical_device",
-            "role": "manufacturer",
-            "description": "The medical device manufacturer",
-            "label": "",
-            "identifier": "Not known",
-            "identifierScheme": "Not known",
-            "legalAddress": {},
-        },
+    # Templates: the party's name (as the label) and address are filled in.
+    ROLE_ORGS: dict[str, NonStandardOrganization] = {
+        "co_sponsor": NonStandardOrganization(
+            type="pharma",
+            role="co-sponsor",
+            description="The co-sponsor organization",
+            identifier="Not known",
+            identifierScheme="Not known",
+        ),
+        "local_sponsor": NonStandardOrganization(
+            type="pharma",
+            role="local sponsor",
+            description="The local sponsor organization",
+            identifier="Not known",
+            identifierScheme="Not known",
+        ),
+        "device_manufacturer": NonStandardOrganization(
+            type="medical_device",
+            role="manufacturer",
+            description="The medical device manufacturer",
+            identifier="Not known",
+            identifierScheme="Not known",
+        ),
     }
 
     TITLE_CODES = {
@@ -153,141 +147,114 @@ class IdentificationAssembler(BaseAssembler):
         },
     }
 
-    STANDARD_ORGS = {
-        "nct": {
-            "type": "registry",
-            "role": None,
-            "name": "CT.GOV",
-            "label": "ClinicalTrials.gov",
-            "description": "The US clinical trials registry",
-            "identifier": "ClinicalTrials.gov",
-            "identifierScheme": "National Institute of Health, US Government",
-            "legalAddress": {
-                "lines": ["National Library of Medicine", "8600 Rockville Pike"],
-                "city": "Bethesda",
-                "district": "",
-                "state": "MD",
-                "postalCode": "20894",
-                "country": "USA",
-            },
-        },
-        "ema": {
-            "type": "regulator",
-            "role": "regulatory agency",
-            "name": "EMA",
-            "label": "European Medicines Agency",
-            "description": "The European medicines regulator",
-            "identifier": "EMA",
-            "identifierScheme": "European Union",
-            "legalAddress": {
-                "lines": ["Domenico Scarlattilaan 6"],
-                "city": "Amsterdam",
-                "district": "",
-                "state": "",
-                "postalCode": "1083 HS",
-                "country": "NL",
-            },
-        },
-        "fda-ind": {
-            "type": "regulator",
-            "role": "regulatory agency",
-            "name": "FDA",
-            "label": "Food and Drug Administration",
-            "identifier": "FDA",
-            "description": "The US medicines regulator",
-            "identifierScheme": "Health and Human Services, US Government",
-            "legalAddress": {
-                "lines": ["10903 New Hampshire Ave"],
-                "city": "Silver Spring",
-                "district": "",
-                "state": "MD",
-                "postalCode": "20903",
-                "country": "USA",
-            },
-        },
-        "fda-ide": {
-            "type": "regulator",
-            "role": "regulatory agency",
-            "name": "FDA",
-            "label": "Food and Drug Administration",
-            "identifier": "FDA",
-            "description": "The US medicines regulator",
-            "identifierScheme": "Health and Human Services, US Government",
-            "legalAddress": {
-                "lines": ["10903 New Hampshire Ave"],
-                "city": "Silver Spring",
-                "district": "",
-                "state": "MD",
-                "postalCode": "20903",
-                "country": "USA",
-            },
-        },
-        "jrct": {
-            "type": "registry",
-            "role": None,
-            "name": "jRCT",
-            "label": "Japan Registry of Clinical Trials",
-            "identifier": "JRCT",
-            "description": "The Japanese clinical trial registry",
-            "identifierScheme": "Ministry of Health, Labour and Welfare of Japan",
-            "legalAddress": {
-                "lines": ["1-2-2 Kasumigaseki"],
-                "city": "Tokyo",
-                "district": "Chiyoda",
-                "state": "",
-                "postalCode": "",
-                "country": "JPN",
-            },
-        },
-        "nmpa": {
-            "type": "regulator",
-            "role": "regulatory agency",
-            "name": "NMPA",
-            "label": "National Medical Products Administration",
-            "identifier": "NMPA",
-            "description": "The Chinese medicines regulator",
-            "identifierScheme": "People's Republic of China Government",
-            "legalAddress": {
-                "lines": ["No. 1 Beiluyuan", "Zhanlan Road"],
-                "city": "Beijing",
-                "district": "Xicheng District",
-                "state": "",
-                "postalCode": "100037",
-                "country": "CHN",
-            },
-        },
-        "who": {
-            "type": "registry",
-            "role": None,
-            "name": "WHO UTN",
-            "label": "WHO Registry of Clinical Trials",
-            "identifier": "WHO UTN",
-            "description": "The WHP clinical trial registry",
-            "identifierScheme": "United Nations",
-            "legalAddress": {
-                "lines": ["20 Avenue Appia"],
-                "city": "Geneva",
-                "district": "27",
-                "state": "",
-                "postalCode": "CH-1211",
-                "country": "CHE",
-            },
-        },
+    FDA = NonStandardOrganization(
+        type="regulator",
+        role="regulatory agency",
+        name="FDA",
+        label="Food and Drug Administration",
+        identifier="FDA",
+        description="The US medicines regulator",
+        identifierScheme="Health and Human Services, US Government",
+        legalAddress=AddressInput(
+            lines=["10903 New Hampshire Ave"],
+            city="Silver Spring",
+            state="MD",
+            postalCode="20903",
+            country="USA",
+        ),
+    )
+
+    STANDARD_ORGS: dict[str, NonStandardOrganization] = {
+        "nct": NonStandardOrganization(
+            type="registry",
+            name="CT.GOV",
+            label="ClinicalTrials.gov",
+            description="The US clinical trials registry",
+            identifier="ClinicalTrials.gov",
+            identifierScheme="National Institute of Health, US Government",
+            legalAddress=AddressInput(
+                lines=["National Library of Medicine", "8600 Rockville Pike"],
+                city="Bethesda",
+                state="MD",
+                postalCode="20894",
+                country="USA",
+            ),
+        ),
+        "ema": NonStandardOrganization(
+            type="regulator",
+            role="regulatory agency",
+            name="EMA",
+            label="European Medicines Agency",
+            description="The European medicines regulator",
+            identifier="EMA",
+            identifierScheme="European Union",
+            legalAddress=AddressInput(
+                lines=["Domenico Scarlattilaan 6"],
+                city="Amsterdam",
+                postalCode="1083 HS",
+                country="NL",
+            ),
+        ),
+        "fda-ind": FDA,
+        "fda-ide": FDA,
+        "jrct": NonStandardOrganization(
+            type="registry",
+            name="jRCT",
+            label="Japan Registry of Clinical Trials",
+            identifier="JRCT",
+            description="The Japanese clinical trial registry",
+            identifierScheme="Ministry of Health, Labour and Welfare of Japan",
+            legalAddress=AddressInput(
+                lines=["1-2-2 Kasumigaseki"],
+                city="Tokyo",
+                district="Chiyoda",
+                country="JPN",
+            ),
+        ),
+        "nmpa": NonStandardOrganization(
+            type="regulator",
+            role="regulatory agency",
+            name="NMPA",
+            label="National Medical Products Administration",
+            identifier="NMPA",
+            description="The Chinese medicines regulator",
+            identifierScheme="People's Republic of China Government",
+            legalAddress=AddressInput(
+                lines=["No. 1 Beiluyuan", "Zhanlan Road"],
+                city="Beijing",
+                district="Xicheng District",
+                postalCode="100037",
+                country="CHN",
+            ),
+        ),
+        "who": NonStandardOrganization(
+            type="registry",
+            name="WHO UTN",
+            label="WHO Registry of Clinical Trials",
+            identifier="WHO UTN",
+            description="The WHO clinical trial registry",
+            identifierScheme="United Nations",
+            legalAddress=AddressInput(
+                lines=["20 Avenue Appia"],
+                city="Geneva",
+                district="27",
+                postalCode="CH-1211",
+                country="CHE",
+            ),
+        ),
         # Fallback organisation for identifiers the upstream extractor
         # couldn't classify into a known registry/regulator. Lets the
         # assembler preserve the identifier value without fabricating an
         # address. Keyed on "other" so it matches the sentinel used by
-        # the extractor and by _create_identifier's scope_key fallback.
-        "other": {
-            "type": "unknown",
-            "role": None,
-            "name": "Unknown",
-            "label": "Unknown Organization",
-            "identifier": "Unknown",
-            "description": "Unclassified identifier; source organisation unknown",
-            "identifierScheme": "Unknown",
-            "legalAddress": None,
-        },
+        # the extractor and the scope key of a non-standard organisation.
+        "other": NonStandardOrganization(
+            type="unknown",
+            name="Unknown",
+            label="Unknown Organization",
+            identifier="Unknown",
+            description="Unclassified identifier; source organisation unknown",
+            identifierScheme="Unknown",
+        ),
     }
 
     def __init__(self, builder: Builder, errors: Errors):
@@ -302,279 +269,47 @@ class IdentificationAssembler(BaseAssembler):
         self.clear()
 
     def clear(self):
-        self._titles = []
-        self._organizations = []
-        self._identifiers = []
-        self._roles = []
-        self._study_name = ""
-        self._sponsor_signatory_location = None
-        self._compound_names = None
-        self._compound_codes = None
-        self._medical_expert_contact_details_location = None
+        self._titles: list[StudyTitle] = []
+        self._organizations: list[Organization] = []
+        self._identifiers: list[StudyIdentifier] = []
+        self._roles: list[StudyRole] = []
+        self._sponsor_signatory_location: str | None = None
+        self._compound_names: str | None = None
+        self._compound_codes: str | None = None
+        self._medical_expert_contact_details_location: str | None = None
 
-    def execute(self, data: dict) -> None:
+    def execute(self, data: IdentificationInput) -> None:
         """
-        Process study identification data to create titles, identifiers, and organizations.
+        Build everything that identifies the study.
 
-        This method processes the input data dictionary to create study titles, study identifiers,
-        and associated organizations. It handles both standard predefined organizations and
-        custom non-standard organizations.
+        The identifiers come before the roles and the sponsor signatory: the
+        organization of the protocol identifier is the sponsor.
 
         Args:
-            data (dict): A complex dictionary containing study identification information with the following structure:
-                {
-                    "titles": {
-                        "brief": str,           # Brief study title
-                        "official": str,        # Official study title
-                        "public": str,          # Public study title
-                        "scientific": str,      # Scientific study title
-                        "acronym": str,         # Study acronym
-                    },
-                    "identifiers": [            # List of study identifiers
-                        {
-                            "identifier": str,  # The actual identifier value
-                            "scope": {          # Organization scope for the identifier
-                                # Either use a standard predefined organization:
-                                "standard": str,    # Key from STANDARD_ORGS (e.g., "nct", "ema", "fda")
-
-                                # OR define a custom non-standard organization:
-                                "non_standard": {
-                                    "type": str,            # Organization type (must match ORG_CODES keys)
-                                    "role": str,            # Organization role (must match ROLE_CODES keys), can be None
-                                    "name": str,            # Organization name
-                                    "description": str,     # Organization description
-                                    "label": str,           # Organization label/display name
-                                    "identifier": str,      # Organization identifier
-                                    "identifierScheme": str, # Scheme used for organization identifier
-                                    "legalAddress": {       # Organization's legal address
-                                        "lines": [str],     # Address lines (array of strings)
-                                        "city": str,        # City name
-                                        "district": str,    # District/region
-                                        "state": str,       # State/province
-                                        "postalCode": str,  # Postal/ZIP code
-                                        "country": str      # ISO 3166 country code
-                                    }
-                                }
-                            }
-                        }
-                    ],
-                    "roles": {
-                        # Address key is "address" (NOT "legal_address" or
-                        # "legalAddress"). The execute() loop reads
-                        # info.get("address") and converts it into the
-                        # Organization's legalAddress on the model side.
-                        # Each value is one organization, as here, or a list
-                        # of them; a list shares one StudyRole.
-                        "co_sponsor": {"name": str, "address": "<address structure>"},
-                        "local_sponsor": {"name": str, "address": "<address structure>"},
-                        "device_manufacturer": {"name": str, "address": "<address structure>"},
-                    }
-                }
-
-        Note:
-            - Title types must be one of: "brief", "official", "public", "scientific", "acronym"
-            - Organization types for non_standard must match keys in ORG_CODES
-            - Standard organization keys must match keys in STANDARD_ORGS
-            - Country codes must be valid ISO 3166 codes
-            - Each identifier must have either "standard" OR "non_standard" in scope, not both
-
-        Raises:
-            Various exceptions may be raised during object creation if data is invalid
+            data (IdentificationInput): The validated identification.
         """
-        # Make sure data ok.
-        titles = data["titles"] if "titles" in data else {}
-        identifiers = data["identifiers"] if "identifiers" in data else []
-        roles = data["roles"] if "roles" in data else {}
-        # Titles. A title with no text is not created — minting placeholder
-        # StudyTitle instances with empty strings put unusable content into
-        # every USDM file (and they cannot survive an Excel round trip: the
-        # importer rightly refuses to create a title from an empty cell).
-        for type, text in titles.items():
-            try:
-                if type in self.TITLE_TYPES and text and str(text).strip():
-                    title = self._create_title(type, text)
-                    if title:
-                        self._titles.append(title)
-                else:
-                    self._errors.warning(
-                        f"Title '{text}' of type '{type}' is not valid, ignored."
-                    )
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of title '{text}' of type '{type}'",
-                    e,
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-
-        # Identifiers
-        # Cache organisations by scope key so that multiple identifiers
-        # sharing the same standard scope (e.g. two "other" identifiers)
-        # reuse the same Organisation instead of trying to create a
-        # duplicate (which the builder rejects).
-        id_details: dict
-        scope_org_cache: dict[str, Organization] = {}
-        for id_details in identifiers:
-            try:
-                scope = id_details["scope"]
-                # Test for a truthy ``standard`` value, not just key presence.
-                # After Pydantic normalisation, ``scope`` always carries both
-                # keys with one set to ``None``; the ``in`` test would lie.
-                standard_key = scope.get("standard")
-                if standard_key:
-                    scope_key = standard_key
-                    # Cache by org name so scopes that share an org
-                    # (e.g. fda-ind and fda-ide both use "FDA") reuse
-                    # it instead of hitting a duplicate-name rejection.
-                    cache_key = self.STANDARD_ORGS[scope_key]["name"]
-                else:
-                    # For identifier type code lookup, non-standard orgs
-                    # always map to "other".
-                    scope_key = "other"
-                    # For the org cache, use the org name so different
-                    # organisations stay separate while same-named ones
-                    # (e.g. two "other" identifiers on the same sponsor)
-                    # still share correctly.
-                    cache_key = (scope.get("non_standard") or {}).get("name", "other")
-
-                # Reuse a previously created org for this scope, or create one
-                org = scope_org_cache.get(cache_key)
-                if org is None:
-                    organization: dict = (
-                        copy.deepcopy(self.STANDARD_ORGS[standard_key])
-                        if standard_key
-                        else scope["non_standard"]
-                    )
-
-                    # Address — non_standard orgs from raw input may not
-                    # carry a ``legalAddress`` key at all. Treat missing as
-                    # absent rather than KeyError-ing.
-                    legal_address = organization.get("legalAddress")
-                    organization["legalAddress"] = (
-                        self._create_address(legal_address) if legal_address else None
-                    )
-
-                    org = self._create_organization(organization)
-                    if org:
-                        self._organizations.append(org)
-                        scope_org_cache[cache_key] = org
-
-                if org:
-                    identifier = self._create_identifier(
-                        scope_key, id_details["identifier"], org
-                    )
-                    if identifier:
-                        self._identifiers.append(identifier)
-                    else:
-                        self._errors.error(
-                            f"Failed to create identifier {id_details['identifier']} with scope '{scope_key}'",
-                            KlassMethodLocation(self.MODULE, "execute"),
-                        )
-                else:
-                    self._errors.error(
-                        f"Failed to create organization for scope '{scope_key}'",
-                        KlassMethodLocation(self.MODULE, "execute"),
-                    )
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of identifier {id_details}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-        for role, info in roles.items():
-            try:
-                self._errors.debug(
-                    f"Processing {role}, {info}",
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-                if info is None:
-                    continue
-                # Sponsor is created via the identifiers loop above (the
-                # protocol identifier's organisation IS the sponsor). Other
-                # role keys not in ROLE_ORGS aren't templated here either —
-                # warn and skip rather than crash so unknown / future role
-                # names don't take the whole assembler down.
-                role_key = role.replace("-", "_")
-                if role_key not in self.ROLE_ORGS:
-                    self._errors.warning(
-                        f"Skipping role '{role}' — no template in ROLE_ORGS "
-                        f"(sponsor is wired through the identifier scope)",
-                        KlassMethodLocation(self.MODULE, "execute"),
-                    )
-                    continue
-                study_role = None
-                for entry in info if isinstance(info, list) else [info]:
-                    organization = copy.deepcopy(self.ROLE_ORGS[role_key])
-                    organization["label"] = entry["name"]
-                    organization["legalAddress"] = self._create_address(
-                        entry.get("address")
-                    )
-                    if study_role:
-                        organization["role"] = None
-                    org = self._create_organization(organization)
-                    if org:
-                        self._errors.debug(
-                            f"Organization {org} in {role} created",
-                            KlassMethodLocation(self.MODULE, "execute"),
-                        )
-                        self._organizations.append(org)
-                        if study_role:
-                            study_role.organizationIds.append(org.id)
-                        else:
-                            study_role = self._role_of(org)
-                    else:
-                        self._errors.error(
-                            f"Failed to create organization in {role}, {organization}",
-                            KlassMethodLocation(self.MODULE, "execute"),
-                        )
-            except Exception as e:
-                self._errors.exception(
-                    f"Failed during creation of organization in {role}, {info}",
-                    e,
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-        # ``other`` is optional on the schema and every field inside it
-        # defaults to ``None``. Use ``.get`` so the assembler tolerates either
-        # the schema-default shape (key present, values None) or a raw dict
-        # the user supplied with the block omitted entirely.
-        other = data.get("other") or {}
-        me = other.get("medical_expert")
-        if me:
-            if me.get("name"):
-                ap: AssignedPerson = self._create_assigned_person(
-                    me["name"], "Medical Expert"
-                )
-                if ap:
-                    self._add_contact_details(ap, me.get("reference"))
-                    role: StudyRole = self._create_role("medical expert")
-                    if role:
-                        role.assignedPersons = [ap]
-            elif me.get("reference"):
-                self._medical_expert_contact_details_location = "\n".join(
-                    me["reference"]
-                )
-            else:
-                self._errors.warning(
-                    "No medical expert contact information detected",
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-        self._sponsor_signatory(other.get("sponsor_signatory"))
-        self._compound_names = other.get("compound_names")
-        self._compound_codes = other.get("compound_codes")
+        self._create_titles(data.titles)
+        self._create_identifiers(data.identifiers)
+        self._create_role_organizations(data.roles)
+        self._medical_expert(data.other.medical_expert)
+        self._sponsor_signatory(data.other.sponsor_signatory)
+        self._compound_names = data.other.compound_names
+        self._compound_codes = data.other.compound_codes
 
     @property
-    def titles(self):
+    def titles(self) -> list[StudyTitle]:
         return self._titles
 
     @property
-    def organizations(self):
+    def organizations(self) -> list[Organization]:
         return self._organizations
 
     @property
-    def identifiers(self):
+    def identifiers(self) -> list[StudyIdentifier]:
         return self._identifiers
 
     @property
-    def roles(self):
+    def roles(self) -> list[StudyRole]:
         return self._roles
 
     @property
@@ -582,7 +317,7 @@ class IdentificationAssembler(BaseAssembler):
         return self._sponsor_signatory_location
 
     @property
-    def compound_names(self) -> str:
+    def compound_names(self) -> str | None:
         return self._compound_names
 
     @property
@@ -590,26 +325,150 @@ class IdentificationAssembler(BaseAssembler):
         return self._medical_expert_contact_details_location
 
     @property
-    def compound_codes(self) -> str:
+    def compound_codes(self) -> str | None:
         return self._compound_codes
 
-    def _create_address(self, address: dict | None) -> Address | None:
-        # Tolerate falsy input — schema-injected ``None`` for missing addresses
-        # is the common case, and there's nothing to build from.
-        if not address:
+    def _create_titles(self, titles: Titles) -> None:
+        """One ``StudyTitle`` per title with text. An empty title is not
+        created: placeholder instances put unusable content into every USDM
+        file, and cannot survive an Excel round trip (the importer rightly
+        refuses to create a title from an empty cell)."""
+        for type in self.TITLE_TYPES:
+            text = getattr(titles, type)
+            if not text.strip():
+                self._errors.warning(
+                    f"Title '{text}' of type '{type}' is not valid, ignored."
+                )
+                continue
+            title = self._create_title(type, text)
+            if title:
+                self._titles.append(title)
+
+    def _create_identifiers(self, identifiers: list[StudyIdentifierInput]) -> None:
+        """One ``StudyIdentifier`` per entry, scoped by its organization.
+
+        Entries whose organizations have the same name share it (two "other"
+        identifiers, or fda-ind and fda-ide): the builder rejects a second
+        one with that name.
+        """
+        by_name: dict[str, Organization] = {}
+        for entry in identifiers:
+            location = KlassMethodLocation(self.MODULE, "_create_identifiers")
+            # A non-standard organization has the "other" identifier type
+            scope = entry.scope.standard or "other"
+            source = (
+                self.STANDARD_ORGS.get(scope)
+                if entry.scope.standard
+                else entry.scope.non_standard
+            )
+            if source is None:
+                self._errors.error(
+                    f"No organization for identifier {entry.identifier} "
+                    f"with scope '{scope}'",
+                    location,
+                )
+                continue
+            org = by_name.get(source.name)
+            if org is None:
+                org = self._create_organization(source)
+                if org is None:
+                    self._errors.error(
+                        f"Failed to create organization for scope '{scope}'",
+                        location,
+                    )
+                    continue
+                self._organizations.append(org)
+                by_name[source.name] = org
+            identifier = self._create_identifier(scope, entry.identifier, org)
+            if identifier:
+                self._identifiers.append(identifier)
+            else:
+                self._errors.error(
+                    f"Failed to create identifier {entry.identifier} "
+                    f"with scope '{scope}'",
+                    location,
+                )
+
+    def _create_role_organizations(
+        self, roles: dict[str, RoleOrganization | list[RoleOrganization] | None]
+    ) -> None:
+        """The organizations of each role. A role with several shares one
+        ``StudyRole`` (GitHub 100).
+
+        The sponsor is not one of them, its organization comes from the
+        protocol identifier. A role without a template in ``ROLE_ORGS`` is
+        skipped with a warning.
+        """
+        for role, info in roles.items():
+            location = KlassMethodLocation(self.MODULE, "_create_role_organizations")
+            self._errors.debug(f"Processing {role}, {info}", location)
+            if info is None:
+                continue
+            template = self.ROLE_ORGS.get(role.replace("-", "_"))
+            if template is None:
+                self._errors.warning(
+                    f"Skipping role '{role}' — no template in ROLE_ORGS "
+                    f"(sponsor is wired through the identifier scope)",
+                    location,
+                )
+                continue
+            study_role: StudyRole | None = None
+            for party in info if isinstance(info, list) else [info]:
+                source = template.model_copy(
+                    update={
+                        "label": party.name,
+                        "legalAddress": party.address,
+                        "role": None if study_role else template.role,
+                    }
+                )
+                org = self._create_organization(source)
+                if org is None:
+                    self._errors.error(
+                        f"Failed to create organization in {role}, {source}", location
+                    )
+                    continue
+                self._errors.debug(f"Organization {org} in {role} created", location)
+                self._organizations.append(org)
+                if study_role:
+                    study_role.organizationIds.append(org.id)
+                else:
+                    study_role = self._role_of(org)
+
+    def _medical_expert(self, data: MedicalExpert | None) -> None:
+        """M11 Title Page Medical Expert. A name: a Medical Expert role holding
+        one AssignedPerson, the reference lines being that person's contact
+        details (GitHub 119). Otherwise the reference lines are the location of
+        the contact details."""
+        if data is None:
+            return
+        if data.name:
+            person = self._create_assigned_person(data.name, "Medical Expert")
+            if person:
+                self._add_contact_details(person, data.reference)
+                self._assign_role("medical expert", person)
+        elif data.reference:
+            self._medical_expert_contact_details_location = "\n".join(data.reference)
+        else:
+            self._errors.warning(
+                "No medical expert contact information detected",
+                KlassMethodLocation(self.MODULE, "_medical_expert"),
+            )
+
+    def _create_address(self, address: AddressInput | None) -> Address | None:
+        if address is None:
             return None
         try:
             self._errors.debug(
                 f"Creating address, source data: {address}",
                 KlassMethodLocation(self.MODULE, "_create_address"),
             )
-            if ("country" in address) and address["country"]:
-                address["country"] = self._builder.iso3166_code_or_decode(
-                    address["country"]
-                )
-            else:
-                address["country"] = None
-            addr: Address = self._builder.create(Address, address)
+            params = address.model_dump()
+            params["country"] = (
+                self._builder.iso3166_code_or_decode(address.country)
+                if address.country
+                else None
+            )
+            addr: Address = self._builder.create(Address, params)
             addr.set_text()
             self._errors.info(
                 f"Address set to {addr.text}",
@@ -624,27 +483,28 @@ class IdentificationAssembler(BaseAssembler):
             )
             return None
 
-    def _create_organization(self, organization: dict) -> Organization | None:
+    def _create_organization(
+        self, source: NonStandardOrganization
+    ) -> Organization | None:
+        """The organization, with its role when it has one. One without a name
+        is named from its label."""
         try:
-            role = None
-            if organization["role"]:
-                role: StudyRole = self._create_role(organization["role"])
-                organization.pop("role")
-            org_type = organization["type"]
-            organization["type"] = self._builder.cdisc_code(
-                self.ORG_CODES[org_type]["code"], self.ORG_CODES[org_type]["decode"]
+            address = self._create_address(source.legalAddress)
+            role = self._create_role(source.role) if source.role else None
+            org_type = self.ORG_CODES[source.type]
+            org = self._builder.create(
+                Organization,
+                {
+                    "name": source.name or self._label_to_name(source.label),
+                    "label": source.label,
+                    "type": self._builder.cdisc_code(
+                        org_type["code"], org_type["decode"]
+                    ),
+                    "identifier": source.identifier,
+                    "identifierScheme": source.identifierScheme,
+                    "legalAddress": address,
+                },
             )
-            # Fall back to a label-derived name when ``name`` is missing OR
-            # an empty string. The Pydantic ``NonStandardOrganization`` schema
-            # defaults ``name`` to ``""``, so by the time the dict reaches us
-            # the key is always present even when the source data omitted it
-            # — a bare ``"name" in organization`` check would silently keep
-            # the empty string and trigger the ``min_length=1`` validator on
-            # ``Organization``.
-            organization["name"] = organization.get("name") or self._label_to_name(
-                organization.get("label", "")
-            )
-            org = self._builder.create(Organization, organization)
             if role:
                 role.organizationIds = [org.id]
             return org
@@ -672,45 +532,29 @@ class IdentificationAssembler(BaseAssembler):
             return identifier
         except Exception as e:
             self._errors.exception(
-                f"Failed during creation of identifier '{identifier}' with scope type '{scope}' and organisation {org}",
+                f"Failed during creation of identifier '{identifier}' with scope "
+                f"type '{scope}' and organisation {org}",
                 e,
                 KlassMethodLocation(self.MODULE, "_create_identifier"),
             )
             return None
 
     def _identifier_type(self, scope: str) -> ExtensionAttribute:
-        if scope in self.IDENTIFIER_CODES:
-            code = self.IDENTIFIER_CODES[scope]["code"]
-            decode = self.IDENTIFIER_CODES[scope]["decode"]
-        else:
-            code = self.IDENTIFIER_CODES["other"]["code"]
-            decode = self.IDENTIFIER_CODES["other"]["decode"]
+        entry = self.IDENTIFIER_CODES.get(scope, self.IDENTIFIER_CODES["other"])
         code: Code = self._builder.create(
             Code,
             {
-                "code": code,
-                "decode": decode,
+                "code": entry["code"],
+                "decode": entry["decode"],
                 "codeSystem": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl",
                 "codeSystemVersion": "25.12e",
             },
-        )
-        base_code = BaseCode(
-            **code.model_dump(
-                include={
-                    "id",
-                    "code",
-                    "codeSystem",
-                    "codeSystemVersion",
-                    "decode",
-                    "instanceType",
-                }
-            )
         )
         return self._builder.create(
             ExtensionAttribute,
             {
                 "url": SIT_EXT_URL,
-                "valueCode": base_code,
+                "valueCode": self._base_code(code),
             },
         )
 
@@ -722,7 +566,7 @@ class IdentificationAssembler(BaseAssembler):
             return self._builder.create(StudyTitle, {"text": text, "type": title_type})
         except Exception as e:
             self._errors.exception(
-                f"Failed during creation of title '{text}'of type '{type}'",
+                f"Failed during creation of title '{text}' of type '{type}'",
                 e,
                 KlassMethodLocation(self.MODULE, "_create_title"),
             )
@@ -753,35 +597,38 @@ class IdentificationAssembler(BaseAssembler):
             )
             return None
 
-    def _sponsor_signatory(self, data: dict | None) -> None:
+    def _sponsor_signatory(self, data: SponsorSignatory | None) -> None:
         """M11 Title Page Sponsor Signatory (GitHub 113). A name: a Sponsor
         Signatory role holding one AssignedPerson whose organisation is the
         sponsor. The role names no organisation: a role references persons or
         organisations, not both (DDF00190). Otherwise the reference lines: the
         Sponsor Signatory Location. Never both."""
-        if not data:
+        if data is None:
             return
-        if data.get("name"):
+        if data.name:
             sponsor_id = self._sponsor_organization_id()
             if sponsor_id is None:
                 self._errors.warning(
                     "No sponsor organization for the sponsor signatory",
                     KlassMethodLocation(self.MODULE, "_sponsor_signatory"),
                 )
-            ap: AssignedPerson = self._create_assigned_person(
-                data["name"], data.get("job_title") or "", sponsor_id
+            person = self._create_assigned_person(
+                data.name, data.job_title or "", sponsor_id
             )
-            if ap:
-                role: StudyRole = self._create_role("sponsor signatory")
-                if role:
-                    role.assignedPersons = [ap]
-        elif data.get("reference"):
-            self._sponsor_signatory_location = "\n".join(data["reference"])
+            if person:
+                self._assign_role("sponsor signatory", person)
+        elif data.reference:
+            self._sponsor_signatory_location = "\n".join(data.reference)
         else:
             self._errors.warning(
                 "No sponsor signatory information detected",
                 KlassMethodLocation(self.MODULE, "_sponsor_signatory"),
             )
+
+    def _assign_role(self, type: str, person: AssignedPerson) -> None:
+        role = self._create_role(type)
+        if role:
+            role.assignedPersons = [person]
 
     def _add_contact_details(
         self, person: AssignedPerson, lines: list[str] | None

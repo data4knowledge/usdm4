@@ -3,6 +3,7 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 from usdm4.api.extensions_d4k import OV_EXT_URL
+from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
@@ -92,7 +93,9 @@ def prepared_assemblers(
         "titles": {"brief": "Test Study", "official": "Official Test Study"},
         "identifiers": [{"identifier": "NCT12345678", "scope": {"standard": "nct"}}],
     }
-    identification_assembler.execute(identification_data)
+    identification_assembler.execute(
+        IdentificationInput.model_validate(identification_data)
+    )
 
     # Prepare population assembler with minimal data FIRST
     population_data = {
@@ -1257,21 +1260,23 @@ class TestStudyAssemblerExtensions:
 
         # Set up identification with compound data
         ia.execute(
-            {
-                "titles": {"brief": "Test"},
-                "identifiers": [
-                    {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
-                ],
-                "other": {
-                    "sponsor_signatory": {
-                        "name": "Dr. Smith",
-                        "job_title": "VP Clinical",
+            IdentificationInput.model_validate(
+                {
+                    "titles": {"brief": "Test"},
+                    "identifiers": [
+                        {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
+                    ],
+                    "other": {
+                        "sponsor_signatory": {
+                            "name": "Dr. Smith",
+                            "job_title": "VP Clinical",
+                        },
+                        "medical_expert": {"name": "Dr. Jones"},
+                        "compound_names": "CompoundA",
+                        "compound_codes": "CODE-123",
                     },
-                    "medical_expert": {"name": "Dr. Jones"},
-                    "compound_names": "CompoundA",
-                    "compound_codes": "CODE-123",
-                },
-            }
+                }
+            )
         )
 
         pa.execute(
@@ -1360,24 +1365,26 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
         ta = TimelineAssembler(builder, errors)
 
         ia.execute(
-            {
-                "titles": {"brief": "Test"},
-                "identifiers": [
-                    {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
-                ],
-                "other": {
-                    # reference (not name) — the Sponsor Signatory Location
-                    # (GitHub 113)
-                    "sponsor_signatory": {"reference": ["See the signature page"]},
-                    # reference (not name) — triggers the contact details
-                    # location path
-                    "medical_expert": {
-                        "reference": ["Protocol Section 1.2", "Contact info page"]
+            IdentificationInput.model_validate(
+                {
+                    "titles": {"brief": "Test"},
+                    "identifiers": [
+                        {"identifier": "NCT12345678", "scope": {"standard": "nct"}}
+                    ],
+                    "other": {
+                        # reference (not name) — the Sponsor Signatory Location
+                        # (GitHub 113)
+                        "sponsor_signatory": {"reference": ["See the signature page"]},
+                        # reference (not name) — triggers the contact details
+                        # location path
+                        "medical_expert": {
+                            "reference": ["Protocol Section 1.2", "Contact info page"]
+                        },
+                        "compound_names": "CompoundA",
+                        "compound_codes": "CODE-123",
                     },
-                    "compound_names": "CompoundA",
-                    "compound_codes": "CODE-123",
-                },
-            }
+                }
+            )
         )
         pa.execute(
             PopulationInput(
