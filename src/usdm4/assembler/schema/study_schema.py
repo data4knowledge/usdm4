@@ -1,19 +1,15 @@
-from pydantic import BaseModel, ConfigDict
+from usdm4.assembler.schema.input_model import InputModel
 
 
-class StudyName(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class StudyName(InputModel):
     identifier: str = ""
     acronym: str = ""
     compound_code: str = ""
 
 
-class SafetyEventReportingInput(BaseModel):
+class SafetyEventReportingInput(InputModel):
     """One row of the M11 9.2 reporting table (GitHub 109). ``event_type`` is
     the text: a C217287 term, or any other text, which is held as Other."""
-
-    model_config = ConfigDict(strict=False)
 
     event_type: str
     other_event_type: str = ""
@@ -25,9 +21,7 @@ class SafetyEventReportingInput(BaseModel):
     backup_reporting_method: str = ""
 
 
-class StudyInput(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class StudyInput(InputModel):
     name: StudyName = StudyName()
     label: str = ""
     version: str = ""

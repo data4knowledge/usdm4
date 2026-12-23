@@ -2,6 +2,7 @@ from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.builder.builder import Builder
+from usdm4.api.code import Code
 from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import StudyDefinitionDocumentVersion
@@ -74,7 +75,7 @@ class DocumentAssembler(BaseAssembler):
                     "name": self._label_to_name(document.label),
                     "label": document.label,
                     "description": "Protocol Document",
-                    "language": self._builder.iso639_code("en"),
+                    "language": self._language(document.language),
                     "type": self._builder.cdisc_code("C70817", "Protocol"),
                     "templateName": document.template,
                     "versions": [self._document_version],
@@ -106,6 +107,17 @@ class DocumentAssembler(BaseAssembler):
     @property
     def dates(self) -> list[GovernanceDate]:
         return self._dates
+
+    def _language(self, text: str) -> Code | None:
+        """Language code or name → Code, with a warned English default."""
+        code = self._builder.iso639_code_or_decode(text)
+        if code is None:
+            self._errors.warning(
+                f"Document language '{text}' not decoded; defaulting to 'English'.",
+                KlassMethodLocation(self.MODULE, "_language"),
+            )
+            code = self._builder.iso639_code("en")
+        return code
 
     def _section_to_narrative(
         self, parent: NarrativeContent, sections: list[Section], index: int, level: int

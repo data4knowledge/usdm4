@@ -360,6 +360,23 @@ class TestIngredientsAndStrengths:
             errors.to_dict(Errors.WARNING)
         )
 
+    def test_several_strengths(
+        self, assembler, population_assembler, timeline_assembler, errors
+    ):  # GitHub 124
+        product = self._product(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            [{"name": "S", "strength": ["10 mg", "", "as required", "20 mg", "10 mg"]}],
+        )
+        strengths = product.ingredients[0].substance.strengths
+        assert [s.label for s in strengths] == ["10 mg", "20 mg"]
+        assert [s.name for s in strengths] == ["STR-S", "STR-S-20-MG"]
+        assert [s.numerator.value for s in strengths] == [10.0, 20.0]
+        assert "Could not parse strength 'as required'" in str(
+            errors.to_dict(Errors.WARNING)
+        )
+
     def test_no_strength_yields_no_strengths(
         self, assembler, population_assembler, timeline_assembler
     ):

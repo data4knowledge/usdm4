@@ -2,7 +2,7 @@ from pydantic import ValidationError
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.builder.builder import Builder
-from usdm4.assembler.schema import AssemblerInput
+from usdm4.assembler.schema import AmendmentsInput, AssemblerInput
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
@@ -12,6 +12,7 @@ from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.assembler.objectives_assembler import ObjectivesAssembler
 from usdm4.assembler.design_assemblers import DesignAssemblers
+from usdm4.api.population_definition import StudyCohort
 from usdm4.api.study import Study
 from usdm4.api.wrapper import Wrapper
 from usdm4.__info__ import __model_version__ as usdm_version
@@ -123,24 +124,22 @@ class Assembler:
             self._document_assembler.execute(validated.document)
 
             if data.get("study_designs"):
-                # Amendments first, as for one design they follow the
-                # population; nothing in them depends on a design.
-                if validated.amendments:
-                    self._amendments_assembler.execute(
-                        validated.amendments, self._document_assembler.document
-                    )
                 self._execute_designs(validated, data)
+
+                # Amendments last: an enrollment may be for any design's cohort.
+                self._execute_amendments(
+                    validated.amendments,
+                    [c for d in self._designs for c in d.population.cohorts],
+                )
             else:
                 # Process population data - defines subject populations and analysis sets
                 self._population_assembler.execute(validated.population)
 
-                # Process amendments data — ``None`` when no amendment was
-                # supplied, so that a protocol that has none does not get a
-                # default Global-scope one (regression hunted in 0.24.0).
-                if validated.amendments:
-                    self._amendments_assembler.execute(
-                        validated.amendments, self._document_assembler.document
-                    )
+                # Amendments after the population: an enrollment may be for a
+                # cohort.
+                self._execute_amendments(
+                    validated.amendments, self._population_assembler.cohorts
+                )
 
                 # Timelines data — truthy check, not key presence: ``soa`` is
                 # always a key on the validated dict (Pydantic-injected default)
@@ -186,6 +185,17 @@ class Assembler:
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception("Failed during assembler", e, location)
+
+    def _execute_amendments(
+        self, amendments: AmendmentsInput | None, cohorts: list[StudyCohort]
+    ) -> None:
+        """Build the amendments. ``None`` when no amendment was supplied, so
+        that a protocol that has none does not get a default Global-scope one
+        (regression hunted in 0.24.0)."""
+        if amendments:
+            self._amendments_assembler.execute(
+                amendments, self._document_assembler.document, cohorts
+            )
 
     def _execute_designs(self, validated: AssemblerInput, data: dict) -> None:
         """Build one study design per ``study_designs`` entry (GitHub 108),

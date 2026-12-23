@@ -260,7 +260,9 @@ The assembler accepts a single dictionary with the following top-level keys, eac
 }
 ```
 
-All top-level keys are required except `soa`, which is optional.
+All top-level keys are required except `amendments` and `soa`, which are optional.
+
+A field that the input schema (`src/usdm4/assembler/schema`) does not have is refused, at every level: the assembler logs an error that names it (`Schema validation: study.compound — Extra inputs are not permitted`) and builds no study.
 
 ---
 
@@ -357,7 +359,8 @@ Protocol document metadata and hierarchical content sections.
     "version": "string",
     "status": "string",
     "template": "string",
-    "version_date": "string"
+    "version_date": "string",
+    "language": "string"
   },
   "sections": [
     {
@@ -371,7 +374,8 @@ Protocol document metadata and hierarchical content sections.
 
 **Notes:**
 
-- All fields in `document` are required.
+- All fields in `document` are optional.
+- `language` is an ISO 639-1 code or language name (`"fr"`, `"French"`), English when not given. One that is not known becomes English, with a warning.
 - Valid `status` values: `APPROVED`, `DRAFT`, `DFT`, `FINAL`, `OBSOLETE`, `PENDING`, `PENDING REVIEW` (case-insensitive).
 - `version_date` should be in ISO format (e.g. `2024-01-15`).
 - Section hierarchy is determined by `section_number` depth: `"1"` = level 1, `"1.1"` = level 2, `"1.1.1"` = level 3.
@@ -389,13 +393,17 @@ Population definitions and eligibility criteria.
   "inclusion_exclusion": {
     "inclusion": ["string"],
     "exclusion": ["string"]
-  }
+  },
+  "planned_enrollment": 300,
+  "cohorts": [
+    { "name": "string", "planned_enrollment": { "minimum": 0, "maximum": 100 } }
+  ]
 }
 ```
 
 **Notes:**
 
-- All fields are required.
+- `planned_enrollment`, on the population, a cohort or an entry of `study_designs`, is a number when it is a target. When it has an upper limit ("Maximum 300 participants") it is `{ "maximum": 300 }`, with a `minimum` when one is stated. Without one on the population, the cohorts' are added up.
 - Each inclusion and exclusion item is a text string describing the criterion.
 - The `label` is used to generate the internal name (uppercased, spaces replaced with hyphens).
 
@@ -424,8 +432,9 @@ Study amendment information. Can be `null` or empty to skip amendment processing
     }
   },
   "enrollment": {
-    "value": "integer | string",
-    "unit": "string"
+    "value": "number | string",
+    "unit": "string",
+    "cohort": "string"
   },
   "scope": {
     "global": boolean,
@@ -445,7 +454,7 @@ Study amendment information. Can be `null` or empty to skip amendment processing
     {
       "identifier": "string",
       "approval_date": "string",
-      "enrollment": { "value": "integer | string", "unit": "string" },
+      "enrollment": { "value": "number | string", "unit": "string", "cohort": "string" },
       "changes": [ { "section": "string", "description": "string", "rationale": "string" } ]
     }
   ],
@@ -457,7 +466,7 @@ Study amendment information. Can be `null` or empty to skip amendment processing
 
 - `reasons` values are the reason as written, with no code and no label: a term from the amendment reason codelist (e.g. `"New Safety Information Available"`), matched ignoring case, or `"Other: <text>"`. Any other text becomes Other with the text kept. `secondary` may be a list when there are several. The assembler builds the codes.
 - Reason terms: Regulatory Agency Request To Amend, New Regulatory Guidance, IRB/IEC Feedback, New Safety Information Available, Manufacturing Change, IMP Addition, Change In Strategy, Change In Standard Of Care, New Data Available (Other Than Safety Data), Investigator/Site Feedback, Recruitment Difficulty, Inconsistency And/Or Error In The Protocol, Protocol Design Error, Other, Not Applicable.
-- `enrollment` is optional. The `value` is converted to integer internally.
+- `enrollment` is optional: one enrollment, or a list of them when it is stated by cohort. `value` is a whole number, or a percentage with `unit` `"%"`. `cohort` is the name of one of the population's `cohorts`; without it the enrollment is for the amendment's scope.
 - `scope` is optional. Items in `unknown` are resolved to country or region codes via ISO 3166 lookup. Empty strings in `unknown` are skipped.
 - `prior_amendments` (M11 12.3) are the amendments before the current one, most recent first. Each becomes a StudyAmendment chained by `previousId` (the current amendment points at the first). 12.3 states no reason, impact or scope, so each takes primary reason Other ("Not in source document"), a Global scope and no impacts. `approval_date` becomes a Global Approval Date; a date that does not parse, or an enrollment value that is not a number, is left out with a warning.
 - `prior_amendments_location` (M11 12.3 "specify alternative location") is where the Overview of Changes from each prior amendment can be found, when the protocol gives a location in place of the tables. Optional; held once as an extension attribute on the study version, read with `StudyVersion.prior_amendments_location()`.
@@ -486,7 +495,13 @@ Study design structure and trial phase.
 
 ```json
 {
-  "products": [{ "name": "Ace Powder", "dose_form": "Inhalation Powder" }],
+  "products": [
+    {
+      "name": "Ace Powder",
+      "dose_form": "Inhalation Powder",
+      "substances": [{ "name": "Ace", "strength": ["100 ug", "200 ug"] }]
+    }
+  ],
   "devices": [{ "name": "Ace Inhaler", "embedded_product": "Ace Powder", "sourcing": "Locally Sourced" }],
   "interventions": [
     {
@@ -498,6 +513,7 @@ Study design structure and trial phase.
 }
 ```
 
+- A substance's `strength` is text (`"10 mg"`, `"50 mg/5 mL"`), or a list when it comes in several strengths (`["10 mg", "20 mg"]`).
 - A product's `dose_form` is a CDISC dose form (C66726) or an ISO 11239 (EDQM Standard Terms) pharmaceutical dose form, as M11 allows. An EDQM term is coded with the C66726 term of the same NCIt concept, or Unknown (C17998) when C66726 has none, and the EDQM term is kept in `standardCodeAliases` (code system `http://standardterms.edqm.eu`). The EDQM terms are packaged in `src/usdm4/ct/edqm/dose_forms.yaml`, generated by `tools/edqm_ct.py` from the NCI EVS EDQM-HealthCare Terminology Subsets (https://evs.nci.nih.gov/ftp1/EDQM-HealthCare/); the file header gives the NCI release and retrieval dates. Data from the EDQM Standard Terms database (http://standardterms.edqm.eu), reproduced with the permission of the European Directorate for the Quality of Medicines & HealthCare, Council of Europe (EDQM). The EDQM Standard Terms database is not a static list and content can change over time.
 
 ---
@@ -607,10 +623,9 @@ Core study information and metadata.
   "label": "string",
   "version": "string",
   "rationale": "string",
-  "description": "string",
   "sponsor_approval_date": "string",
   "confidentiality": "string",
-  "original_protocol": "string | boolean",
+  "original_protocol": "string",
   "safety_event_reporting": [
     {
       "event_type": "string",
@@ -631,7 +646,7 @@ Core study information and metadata.
 - `name` is required. At least one of `identifier`, `acronym`, or `compound_code` must be non-empty. Priority order: `identifier` > `acronym` > `compound_code`. The name is auto-generated (uppercased, non-alphanumeric characters removed).
 - `version` and `rationale` are required.
 - `label` is optional; used as fallback if name generation produces an empty string.
-- `description`, `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
+- `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
 - `original_protocol` is converted to boolean: `"true"`, `"1"`, `"yes"`, `"y"` map to `true` (case-insensitive).
 - `sponsor_approval_date` should be in ISO format (e.g. `2024-01-15`).
 - When present, `confidentiality`, `original_protocol`, `compound_codes` and `compound_names` are stored as extension attributes on the study version, as are the medical expert and sponsor signatory locations when no person is named.

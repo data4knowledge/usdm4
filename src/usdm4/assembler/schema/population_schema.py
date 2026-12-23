@@ -1,8 +1,9 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, ConfigDict
+
+from usdm4.assembler.schema.input_model import InputModel
 
 
-class CriterionInput(BaseModel):
+class CriterionInput(InputModel):
     """Structured eligibility criterion.
 
     Maps to ``EligibilityCriterion`` / ``EligibilityCriterionItem``:
@@ -13,8 +14,6 @@ class CriterionInput(BaseModel):
     defaults when supplied.
     """
 
-    model_config = ConfigDict(strict=False)
-
     text: str
     identifier: str = ""
     name: str = ""
@@ -22,7 +21,7 @@ class CriterionInput(BaseModel):
     description: str = ""
 
 
-class InclusionExclusion(BaseModel):
+class InclusionExclusion(InputModel):
     """Criteria lists accepting either form per entry:
 
     - plain string — the criterion text, everything else generated
@@ -30,21 +29,17 @@ class InclusionExclusion(BaseModel):
     - ``CriterionInput`` dict — structured, with source identifiers.
     """
 
-    model_config = ConfigDict(strict=False)
-
     inclusion: list[CriterionInput | str] = []
     exclusion: list[CriterionInput | str] = []
 
 
-class DemographicsInput(BaseModel):
+class DemographicsInput(InputModel):
     """Maps to PopulationDefinition fields: plannedAge (Range),
     plannedSex (list[Code]), includesHealthySubjects.
 
     ``sex`` drives ``plannedSex`` composition: ``"ALL"`` yields the two-entry
     list, ``"MALE"`` / ``"FEMALE"`` yield single-entry lists.
     """
-
-    model_config = ConfigDict(strict=False)
 
     age_min: Optional[float] = None
     age_max: Optional[float] = None
@@ -53,7 +48,20 @@ class DemographicsInput(BaseModel):
     healthy_volunteers: bool = False
 
 
-class CohortInput(BaseModel):
+class EnrollmentRange(InputModel):
+    """A planned enrollment with an upper limit: "Maximum 300 participants" is
+    ``{"maximum": 300}``, "200 to 300" has both. The model requires a lower
+    limit, 0 when none is stated."""
+
+    minimum: int = 0
+    maximum: int
+
+
+# A number is the target enrollment.
+PlannedEnrollment = int | EnrollmentRange
+
+
+class CohortInput(InputModel):
     """Maps to usdm4.api.population_definition.StudyCohort.
 
     Each free-text ``characteristic`` becomes a ``Characteristic``
@@ -65,12 +73,10 @@ class CohortInput(BaseModel):
     ``AssemblerInput`` level (cohorts and arms live on sibling models).
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str
     label: str = ""
     description: str = ""
-    planned_enrollment: Optional[int] = None
+    planned_enrollment: Optional[PlannedEnrollment] = None
     characteristics: list[str] = []
     arm_names: list[str] = []
     # Cohort-level eligibility criteria (M11 maps criteria to population OR
@@ -79,11 +85,9 @@ class CohortInput(BaseModel):
     inclusion_exclusion: Optional[InclusionExclusion] = None
 
 
-class PopulationInput(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class PopulationInput(InputModel):
     label: str = ""
     inclusion_exclusion: InclusionExclusion = InclusionExclusion()
     demographics: DemographicsInput = DemographicsInput()
     cohorts: list[CohortInput] = []
-    planned_enrollment: Optional[int] = None
+    planned_enrollment: Optional[PlannedEnrollment] = None

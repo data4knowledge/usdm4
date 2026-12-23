@@ -6,7 +6,9 @@ from usdm4.assembler.schema.population_schema import (
     CohortInput,
     CriterionInput,
     DemographicsInput,
+    EnrollmentRange,
     InclusionExclusion,
+    PlannedEnrollment,
     PopulationInput,
 )
 from usdm4.builder.builder import Builder
@@ -224,8 +226,10 @@ class PopulationAssembler(BaseAssembler):
             Quantity, {"value": float(value), "unit": unit_alias}
         )
 
-    def _build_planned_enrollment(self, data: PopulationInput) -> Quantity | None:
-        """Build the overall ``plannedEnrollmentNumber`` ``Quantity``.
+    def _build_planned_enrollment(
+        self, data: PopulationInput
+    ) -> Quantity | Range | None:
+        """Build the overall ``plannedEnrollmentNumber``.
 
         Explicit ``planned_enrollment`` wins; otherwise sum the per-cohort
         planned enrollment values. ``None`` is returned if neither source
@@ -234,17 +238,51 @@ class PopulationAssembler(BaseAssembler):
         """
         total = data.planned_enrollment
         if total is None:
-            planned = [
-                cohort.planned_enrollment
-                for cohort in data.cohorts
-                if cohort.planned_enrollment is not None
-            ]
-            total = sum(planned) if planned else None
-        return self._enrollment_quantity(total)
+            total = self._total_enrollment(
+                [
+                    cohort.planned_enrollment
+                    for cohort in data.cohorts
+                    if cohort.planned_enrollment is not None
+                ]
+            )
+        return self._planned_enrollment(total)
 
-    def _enrollment_quantity(self, value: int | None) -> Quantity | None:
-        if value is None:
+    @staticmethod
+    def _total_enrollment(
+        planned: list[PlannedEnrollment],
+    ) -> PlannedEnrollment | None:
+        """The sum: a range when any of them is one, a target then counting
+        towards both limits."""
+        if not planned:
             return None
+        minimum = maximum = 0
+        for item in planned:
+            limits = isinstance(item, EnrollmentRange)
+            minimum += item.minimum if limits else item
+            maximum += item.maximum if limits else item
+        if any(isinstance(item, EnrollmentRange) for item in planned):
+            return EnrollmentRange(minimum=minimum, maximum=maximum)
+        return maximum
+
+    def _planned_enrollment(
+        self, planned: PlannedEnrollment | None
+    ) -> Quantity | Range | None:
+        """A target is a ``Quantity``, an enrollment with an upper limit a
+        ``Range``; neither has a unit (DDF00234)."""
+        if planned is None:
+            return None
+        if isinstance(planned, EnrollmentRange):
+            return self._builder.create(
+                Range,
+                {
+                    "minValue": self._enrollment_quantity(planned.minimum),
+                    "maxValue": self._enrollment_quantity(planned.maximum),
+                    "isApproximate": False,
+                },
+            )
+        return self._enrollment_quantity(planned)
+
+    def _enrollment_quantity(self, value: int) -> Quantity | None:
         return self._builder.create(Quantity, {"value": float(value), "unit": None})
 
     # ------------------------------------------------------------------
@@ -282,7 +320,7 @@ class PopulationAssembler(BaseAssembler):
                         "label": c.label or name,
                         "description": c.description,
                         "includesHealthySubjects": parent_includes_healthy,
-                        "plannedEnrollmentNumber": self._enrollment_quantity(
+                        "plannedEnrollmentNumber": self._planned_enrollment(
                             c.planned_enrollment
                         ),
                         "characteristics": characteristics,

@@ -1,12 +1,11 @@
 from pydantic import (
-    BaseModel,
-    ConfigDict,
     Field,
     ValidationInfo,
     field_validator,
     model_validator,
 )
 
+from usdm4.assembler.schema.input_model import InputModel
 from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.document_schema import DocumentInput
 from usdm4.assembler.schema.population_schema import PopulationInput
@@ -22,9 +21,7 @@ from usdm4.assembler.schema.objectives_schema import ObjectivesInput
 from usdm4.assembler.schema.design_schema import DesignInput
 
 
-class AssemblerInput(BaseModel):
-    model_config = ConfigDict(strict=False, extra="ignore")
-
+class AssemblerInput(InputModel):
     identification: IdentificationInput
     document: DocumentInput
     population: PopulationInput

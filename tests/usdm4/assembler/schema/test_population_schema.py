@@ -40,6 +40,7 @@ class TestPopulationInput:
         "data",
         [
             {"planned_enrollment": "not-a-number"},
+            {"planned_enrollment": {"minimum": 200}},
             {"cohorts": ["not a cohort"]},
             {"cohorts": [None]},
             {"cohorts": [{"label": "No name"}]},
@@ -50,6 +51,11 @@ class TestPopulationInput:
     def test_rejects_wrong_values(self, data):
         with pytest.raises(ValidationError):
             PopulationInput.model_validate(data)
+
+    def test_planned_enrollment_with_an_upper_limit(self):  # GitHub 124
+        p = PopulationInput.model_validate({"planned_enrollment": {"maximum": 300}})
+        assert p.planned_enrollment.minimum == 0
+        assert p.planned_enrollment.maximum == 300
 
     def test_full_input_with_demographics_and_cohorts(self):
         data = {
@@ -180,7 +186,6 @@ class TestInclusionExclusionMixedForms:
         )
         assert ie.inclusion[0] == "Plain"
         assert isinstance(ie.inclusion[1], CriterionInput)
-
 
     def test_missing_category_is_empty(self):
         assert InclusionExclusion(inclusion=["Age >= 18"]).exclusion == []

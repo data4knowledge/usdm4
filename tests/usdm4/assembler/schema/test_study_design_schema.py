@@ -331,7 +331,7 @@ class TestProductInput:
             substances=[{"name": "Drug A", "strength": "10 mg"}],
         )
         assert isinstance(product.substances[0], SubstanceInput)
-        assert product.substances[0].strength == "10 mg"
+        assert product.substances[0].strength == ["10 mg"]
 
     def test_name_required(self):
         with pytest.raises(ValidationError):

@@ -1,7 +1,9 @@
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import model_validator
+
+from usdm4.assembler.schema.input_model import InputModel
 
 
-class EndpointInput(BaseModel):
+class EndpointInput(InputModel):
     """Maps to usdm4.api.endpoint.Endpoint (a SyntaxTemplate).
 
     ``level`` is a human-readable label (Primary / Secondary / Exploratory,
@@ -12,8 +14,6 @@ class EndpointInput(BaseModel):
     explicitly so the reference can resolve.
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str = ""
     label: str = ""
     description: str = ""
@@ -22,7 +22,7 @@ class EndpointInput(BaseModel):
     level: str = ""
 
 
-class ObjectiveInput(BaseModel):
+class ObjectiveInput(InputModel):
     """Maps to usdm4.api.objective.Objective (a SyntaxTemplate).
 
     ``level`` is a human-readable label (Primary / Secondary / Exploratory,
@@ -30,8 +30,6 @@ class ObjectiveInput(BaseModel):
     encodes it to a CDISC Code (codelist C188725). Endpoints nest under
     their objective, mirroring the API model.
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str = ""
     label: str = ""
@@ -41,15 +39,13 @@ class ObjectiveInput(BaseModel):
     endpoints: list[EndpointInput] = []
 
 
-class IntercurrentEventInput(BaseModel):
+class IntercurrentEventInput(InputModel):
     """Maps to usdm4.api.intercurrent_event.IntercurrentEvent.
 
     ``strategy`` is free text on the API model (ICH E9(R1) strategies:
     treatment policy, hypothetical, composite, while on treatment,
     principal stratum) — no encoding is applied.
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str = ""
     label: str = ""
@@ -58,7 +54,7 @@ class IntercurrentEventInput(BaseModel):
     strategy: str = ""
 
 
-class EstimandInput(BaseModel):
+class EstimandInput(InputModel):
     """Maps to usdm4.api.estimand.Estimand + AnalysisPopulation.
 
     References are name-based and resolved late, mirroring
@@ -79,8 +75,6 @@ class EstimandInput(BaseModel):
     estimand. ``summary_measure`` is the population-level summary.
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str = ""
     label: str = ""
     description: str = ""
@@ -92,9 +86,7 @@ class EstimandInput(BaseModel):
     intercurrent_events: list[IntercurrentEventInput] = []
 
 
-class ObjectivesInput(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class ObjectivesInput(InputModel):
     objectives: list[ObjectiveInput] = []
     estimands: list[EstimandInput] = []
 

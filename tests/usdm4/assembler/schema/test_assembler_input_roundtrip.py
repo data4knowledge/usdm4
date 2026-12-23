@@ -195,10 +195,10 @@ class TestValidationBoundaries:
         with pytest.raises(ValidationError):
             AssemblerInput.model_validate(extended_dict)
 
-    def test_top_level_extra_keys_still_ignored(self, extended_dict):
+    def test_unknown_top_level_block_refused(self, extended_dict):
         extended_dict["unexpected"] = "data"
-        result = AssemblerInput.model_validate(extended_dict)
-        assert result.study.version == "1.0"
+        with pytest.raises(ValidationError, match="unexpected"):
+            AssemblerInput.model_validate(extended_dict)
 
 
 class TestCrossModelReferences:

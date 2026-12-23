@@ -416,8 +416,8 @@ class Builder:
 
     def iso639_code(self, code: str) -> Code:
         self._ensure_ct_loaded()
-        new_code, decode = self.iso639_library.decode(code)
-        if new_code:
+        code, decode = self.iso639_library.decode(code)
+        if code:
             return self.create(
                 Code,
                 {

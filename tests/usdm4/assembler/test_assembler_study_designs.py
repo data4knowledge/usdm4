@@ -233,6 +233,16 @@ class TestTwoDesigns:
     def test_amendment(self, version):
         assert [a.summary for a in version.amendments] == ["First amendment"]
 
+    def test_enrollment_by_cohort_of_a_design(self, two_designs):  # GitHub 124
+        data = copy.deepcopy(two_designs)
+        data["amendments"]["enrollment"] = {"value": 12, "cohort": "Cohort B"}
+        assembler = Assembler(root_path(), Errors())
+        assembler.execute(data)
+        version = assembler.study.versions[0]
+        (enrollment,) = version.amendments[0].enrollments
+        (cohort,) = version.studyDesigns[1].population.cohorts
+        assert enrollment.forStudyCohortId == cohort.id
+
     def test_design_role_applies_to_its_design(self, version):
         a, _ = version.studyDesigns
         committee = [r for r in version.roles if r.code.code == "C142578"]

@@ -95,7 +95,6 @@ def minimum_assembler_input() -> dict:
         "amendments": {
             "summary": "Initial version",
             "reasons": {"primary": "First version"},
-            "impact": {"safety": False, "reliability": False},
             "enrollment": {"value": 100, "unit": "subjects"},
         },
         "study_design": {

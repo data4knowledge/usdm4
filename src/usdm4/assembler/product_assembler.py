@@ -149,14 +149,13 @@ class ProductAssembler(BaseAssembler):
         self, item: SubstanceInput, product_name: str
     ) -> Ingredient | None:
         name = self._substance_name(item, product_name)
-        strength = self._build_strength(item, name)
         substance = self._builder.create(
             Substance,
             {
                 "name": name,
                 "label": item.label or item.name,
                 "description": item.description,
-                "strengths": [strength] if strength is not None else [],
+                "strengths": self._build_strengths(item, name),
             },
         )
         if substance is None:
@@ -177,26 +176,36 @@ class ProductAssembler(BaseAssembler):
             return name
         return f"{self._label_to_name(product_name)}-{name}"
 
-    def _build_strength(
+    def _build_strengths(
         self, item: SubstanceInput, substance_name: str
-    ) -> Strength | None:
-        """Parse a substance's ``strength`` text into a ``Strength``.
-        Unparseable input is dropped with a warning."""
-        text = item.strength
-        if not text:
-            return None
+    ) -> list[Strength]:
+        """One ``Strength`` per strength stated, repeats left out. The name of
+        every one after the first also holds its text."""
+        result: list[Strength] = []
+        for text in dict.fromkeys(filter(None, item.strength)):
+            name = f"STR-{substance_name}"
+            if result:
+                name = f"{name}-{self._label_to_name(text)}"
+            strength = self._build_strength(text, item.name, name)
+            if strength is not None:
+                result.append(strength)
+        return result
+
+    def _build_strength(self, text: str, substance: str, name: str) -> Strength | None:
+        """Parse a strength's text into a ``Strength``. Unparseable input is
+        dropped with a warning."""
         numerator, denominator = self._strength_quantities(text)
         if numerator is None:
             self._errors.warning(
                 f"Could not parse strength '{text}' for substance "
-                f"'{item.name}'; dropping.",
+                f"'{substance}'; dropping.",
                 KlassMethodLocation(self.MODULE, "_build_strength"),
             )
             return None
         return self._builder.create(
             Strength,
             {
-                "name": f"STR-{substance_name}",
+                "name": name,
                 "label": text,
                 "description": "",
                 "numerator": numerator,

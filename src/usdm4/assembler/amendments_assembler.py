@@ -6,6 +6,7 @@ objects including reasons, enrollment information, and geographic scopes.
 """
 
 import re
+from collections.abc import Sequence
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
@@ -22,6 +23,7 @@ from usdm4.assembler.schema.amendments_schema import (
 )
 from usdm4.builder.builder import Builder
 from usdm4.api.quantity_range import Quantity
+from usdm4.api.population_definition import StudyCohort
 from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.subject_enrollment import SubjectEnrollment
 from usdm4.api.study_amendment_reason import StudyAmendmentReason
@@ -64,9 +66,13 @@ class AmendmentsAssembler(BaseAssembler):
         self._prior_amendments_location = None
         self._section_titles = None
         self._document = None
+        self._cohorts: Sequence[StudyCohort] = ()
 
     def execute(
-        self, data: AmendmentsInput, document: StudyDefinitionDocument | None
+        self,
+        data: AmendmentsInput,
+        document: StudyDefinitionDocument | None,
+        cohorts: Sequence[StudyCohort] = (),
     ) -> None:
         """
         Create the current amendment and the prior amendments.
@@ -76,9 +82,11 @@ class AmendmentsAssembler(BaseAssembler):
         Args:
             data: The validated amendments input.
             document: The protocol document that the changed sections refer to.
+            cohorts: The study's cohorts, which an enrollment may be for.
         """
         try:
             self._document = document
+            self._cohorts = cohorts
             self._prior_amendments_location = (
                 data.prior_amendments_location.strip() or None
             )
@@ -148,9 +156,7 @@ class AmendmentsAssembler(BaseAssembler):
                 "primaryReason": primary,
                 "secondaryReasons": secondary,
                 # No enrollment stated: no SubjectEnrollment (GitHub 105).
-                "enrollments": self._created(
-                    [self._create_enrollment(data.enrollment, data.scope)]
-                ),
+                "enrollments": self._create_enrollments(data.enrollment, data.scope),
                 "geographicScopes": geo_scopes,
                 "changes": self._create_changes(data.changes),
                 "extensionAttributes": self._created([site_scopes]),
@@ -199,9 +205,9 @@ class AmendmentsAssembler(BaseAssembler):
     ) -> StudyAmendment | None:
         try:
             scope = self._global_scope()
-            # M11 12.3 gives no scope, so a stated enrollment is global.
-            enrollment = self._create_enrollment(
-                item.enrollment, None, f"PRIOR-{index + 1}-ENROLLMENT"
+            # M11 12.3 gives no scope, so an enrollment for no cohort is global.
+            enrollments = self._create_enrollments(
+                item.enrollment, None, f"PRIOR-{index + 1}-"
             )
             date = self._prior_approval_date(item.approval_date, index)
             params = {
@@ -211,7 +217,7 @@ class AmendmentsAssembler(BaseAssembler):
                 "primaryReason": self._create_reason(self.PRIOR_REASON),
                 "secondaryReasons": [],
                 "impacts": [],
-                "enrollments": self._created([enrollment]),
+                "enrollments": enrollments,
                 "geographicScopes": self._created([scope]),
                 "dateValues": self._created([date]),
                 "changes": self._create_changes(item.changes, f"PRIOR_{index + 1}_"),
@@ -430,9 +436,28 @@ class AmendmentsAssembler(BaseAssembler):
     # The ways an enrollment's unit says that it is a percentage.
     PERCENTAGE_UNITS = ("%", "percent", "percentage")
 
+    def _create_enrollments(
+        self,
+        enrollments: list[AmendmentEnrollment],
+        scope: AmendmentScope | None,
+        prefix: str = "",
+    ) -> list[SubjectEnrollment]:
+        """One SubjectEnrollment per enrollment stated: a single one, or one
+        for each cohort."""
+        return self._created(
+            [
+                self._create_enrollment(
+                    enrollment,
+                    scope,
+                    f"{prefix}ENROLLMENT" + (f"-{index + 1}" if index else ""),
+                )
+                for index, enrollment in enumerate(enrollments)
+            ]
+        )
+
     def _create_enrollment(
         self,
-        enrollment: AmendmentEnrollment | None,
+        enrollment: AmendmentEnrollment,
         scope: AmendmentScope | None,
         name: str = "ENROLLMENT",
     ) -> SubjectEnrollment | None:
@@ -440,17 +465,16 @@ class AmendmentsAssembler(BaseAssembler):
         Create the SubjectEnrollment of an amendment.
 
         Args:
-            enrollment: The enrollment stated, or None.
-            scope: The amendment's scope, which the enrollment's follows.
+            enrollment: The enrollment stated.
+            scope: The amendment's scope, which the enrollment follows
+                when it is not for a cohort.
             name: The name for the SubjectEnrollment.
 
         Returns:
-            A SubjectEnrollment object, or None when no enrollment is given,
-            its value is not a number (with a warning), or creation fails:
-            never a quantity of 0 the protocol did not state (GitHub 105, 115).
+            A SubjectEnrollment object, or None when its value is not a number
+            (with a warning) or creation fails: never a quantity of 0 the
+            protocol did not state (GitHub 105, 115).
         """
-        if enrollment is None:
-            return None
         try:
             percentage = enrollment.unit in self.PERCENTAGE_UNITS
             value = self._enrollment_value(enrollment.value, percentage)
@@ -461,7 +485,7 @@ class AmendmentsAssembler(BaseAssembler):
                     KlassMethodLocation(self.MODULE, "_create_enrollment"),
                 )
                 return None
-            geo_scope = self._enrollment_geographic_scope(scope)
+            enrolled_in = self._enrolled_in(enrollment, scope)
             unit = None
             if percentage:
                 unit = self._builder.alias_code(
@@ -470,7 +494,7 @@ class AmendmentsAssembler(BaseAssembler):
             quantity = self._builder.create(Quantity, {"value": value, "unit": unit})
             params = {
                 "name": name,
-                "forGeographicScope": geo_scope,
+                **enrolled_in,
                 "quantity": quantity,
             }
             return self._builder.create(SubjectEnrollment, params)
@@ -479,23 +503,51 @@ class AmendmentsAssembler(BaseAssembler):
             self._errors.exception("Failed during creation of enrollments", e, location)
             return None
 
+    def _enrolled_in(
+        self, enrollment: AmendmentEnrollment, scope: AmendmentScope | None
+    ) -> dict:
+        """What the enrollment is for: exactly one of a cohort and a
+        geographic scope (DDF00195). A cohort that is not found falls back to
+        the scope, with a warning."""
+        cohort = self._enrolled_cohort(enrollment.cohort)
+        if cohort is not None:
+            return {"forStudyCohortId": cohort.id}
+        return {"forGeographicScope": self._enrollment_geographic_scope(scope)}
+
+    def _enrolled_cohort(self, text: str) -> StudyCohort | None:
+        """The cohort of that name. Designs may each have a cohort of the same
+        name, and then it says nothing about which is meant."""
+        if not text.strip():
+            return None
+        name = self._label_to_name(text)
+        found = [cohort for cohort in self._cohorts if cohort.name == name]
+        if len(found) == 1:
+            return found[0]
+        self._errors.warning(
+            f"Enrollment cohort '{text}' matches {len(found)} of the study's "
+            f"cohorts, not one; recorded for the amendment's scope instead.",
+            KlassMethodLocation(self.MODULE, "_enrolled_cohort"),
+        )
+        return None
+
     def _enrollment_geographic_scope(
         self, scope: AmendmentScope | None
     ) -> GeographicScope | None:
         """Build the single GeographicScope for an amendment enrollment.
 
-        Per ICH M11 the enrollment scope description (Globally / Locally /
-        By Cohort, codelist C217275) is not authored independently: it is
-        determined by the amendment scope, so it is derived from that. Country
-        and region both render as "Locally"; the rendering layer applies that
-        wording from this type, it is not stored here.
+        Of the ICH M11 enrollment scope descriptions (Globally / Locally /
+        By Cohort, codelist C217275) the first two are not authored
+        independently: they are determined by the amendment scope, so they
+        are derived from that. Country and region both render as "Locally";
+        the rendering layer applies that wording from this type, it is not
+        stored here.
 
         A non-global scope needs an area code (DDF00261), so it is the first
         country that resolves, else the first region. The unparsed ``unknown``
         names are tried as well, because a bare "France" arrives there.
 
-        Known gap: a purely site- or cohort-scoped amendment has no area code,
-        so it falls back to global with a warning.
+        Known gap: a purely site-scoped amendment has no area code, so it
+        falls back to global with a warning.
         """
         if scope is None or scope.global_:
             return self._global_scope()

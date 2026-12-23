@@ -11,7 +11,9 @@ def root_path():
 
 @pytest.fixture(scope="module")
 def library():
-    return Library(root_path())
+    library = Library(root_path())
+    library.load()
+    return library
 
 
 def test_init(library):
@@ -27,9 +29,14 @@ def test_decode_en(library):
 
 
 def test_decode_other(library):
-    """Test that the decode method returns None for codes other than 'en'."""
-    result = library.decode("fr")
-    assert result == (None, None)
+    """Test that the decode method finds the other languages."""
+    assert library.decode("fr") == ("fr", "French")
+    assert library.decode(" ES ") == ("es", "Spanish; Castilian")
+
+
+def test_decode_unknown(library):
+    """Test that the decode method returns None for an unknown code."""
+    assert library.decode("xx") == (None, None)
 
 
 def test_decode_empty(library):
@@ -38,21 +45,10 @@ def test_decode_empty(library):
     assert result == (None, None)
 
 
-def test_decode_none(library):
-    """Test that the decode method handles None gracefully."""
-    # The method might handle None by returning None instead of raising an exception
-    result = library.decode(None)
-    assert result == (None, None)
-
-
-def test_load_method():
-    """Test that the load method exists and can be called."""
-    # The load method is currently empty, so we just test that it can be called
-    # without raising an exception
-    try:
-        Library(root_path()).load()
-    except Exception as e:
-        pytest.fail(f"load() method raised {e} unexpectedly!")
+def test_all_languages_loaded(library):
+    """Test that every ISO 639-1 language has a two-letter code."""
+    assert len(library._by_code) == 183
+    assert all(len(code) == 2 for code in library._by_code)
 
 
 def test_code_english(library):
@@ -69,8 +65,14 @@ def test_code_english_lowercase(library):
 
 def test_code_unknown(library):
     """Test that the code method returns None for unknown languages."""
-    result = library.code("French")
+    result = library.code("Klingon")
     assert result == (None, None)
+
+
+@pytest.mark.parametrize("name", ["Spanish", "castilian", "Spanish; Castilian"])
+def test_code_any_of_several_names(library, name):
+    """Test that each of a language's names finds it."""
+    assert library.code(name) == ("es", "Spanish; Castilian")
 
 
 def test_code_or_decode_with_code(library):

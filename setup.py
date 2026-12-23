@@ -43,6 +43,7 @@ setuptools.setup(
             "ct/cdisc/missing/m11_codelists.yaml",
             "ct/edqm/dose_forms.yaml",
             "ct/iso/iso3166/iso3166.json",
+            "ct/iso/iso639/iso639.json",
             "bc/cdisc/library_cache/library_cache.yaml",
             # CORE USDM JSON Schemas (bundled from cdisc-rules-engine
             # v1.0.0 resources/cache/usdm-*-schema.pkl, stored as JSON) —

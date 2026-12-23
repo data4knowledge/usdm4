@@ -969,30 +969,27 @@ class TestDocumentAssemblerBuilderIntegration:
         doc_version = document_assembler.document_version
         assert hasattr(doc_version, "status")
 
-    def test_builder_iso639_code_integration(self, document_assembler):
-        """Test integration with Builder's ISO 639 language code functionality."""
-        data = {
-            "document": {
-                "label": "Language Test Protocol",
-                "version": "1.0",
-                "status": "Draft",
-                "template": "Language Template",
-                "version_date": "2024-01-01",
-            },
-            "sections": [
-                {
-                    "section_number": "1",
-                    "section_title": "Test Section",
-                    "text": "Test content.",
-                }
-            ],
-        }
+    @staticmethod
+    def language(document_assembler, **metadata):
+        document_assembler.execute(
+            DocumentInput.model_validate({"document": {"label": "Doc", **metadata}})
+        )
+        language = document_assembler.document.language
+        return language.code, language.decode, language.codeSystem
 
-        document_assembler.execute(DocumentInput.model_validate(data))
+    def test_language_defaults_to_english(self, document_assembler):
+        result = self.language(document_assembler)
+        assert result == ("en", "English", "ISO 639-1")
 
-        # Should integrate with Builder's language code functionality
-        document = document_assembler.document
-        assert hasattr(document, "language")
+    @pytest.mark.parametrize("text", ["fr", "FR", "French"])
+    def test_language_by_code_or_name(self, document_assembler, text):  # GitHub 124
+        result = self.language(document_assembler, language=text)
+        assert result == ("fr", "French", "ISO 639-1")
+
+    def test_unknown_language_warned(self, document_assembler, errors):
+        result = self.language(document_assembler, language="Klingon")
+        assert result[0] == "en"
+        assert "Document language 'Klingon' not decoded" in errors.dump(0)
 
     def test_builder_create_method_integration(self, document_assembler):
         """Test integration with Builder's create method."""

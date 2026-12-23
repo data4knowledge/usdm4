@@ -4,7 +4,8 @@ import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
-from usdm4.assembler.schema import AmendmentsInput, DocumentInput
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema import AmendmentsInput, DocumentInput, PopulationInput
 from usdm4.assembler.schema.amendments_schema import (
     AmendmentEnrollment,
     AmendmentReasons,
@@ -604,9 +605,6 @@ class TestAmendmentsAssemblerEnrollment:
         enrollment = self.create(amendments_assembler, 75, "subjects")
         assert enrollment.quantity.value == 75
         assert enrollment.quantity.unit is None
-
-    def test_none_stated(self, amendments_assembler):  # GitHub 105
-        assert amendments_assembler._create_enrollment(None, None) is None
 
 
 class TestAmendmentsAssemblerErrorHandling:
@@ -1744,6 +1742,66 @@ class TestAmendmentsAssemblerEnrollmentScope:
         assert scope.type.decode == "Global"
         assert scope.code is None
         assert "defaulting to global" in amendments_assembler._errors.dump(0)
+
+
+class TestEnrollmentByCohort:  # GitHub 124
+    @pytest.fixture
+    def cohorts(self, amendments_assembler, builder, errors):
+        assembler = PopulationAssembler(builder, errors)
+        cohorts = [{"name": "Cohort A"}, {"name": "Cohort B"}]
+        assembler.execute(PopulationInput(label="Pop", cohorts=cohorts))
+        return assembler.cohorts
+
+    @staticmethod
+    def enrollments(assembler, document, cohorts, enrollment):
+        data = AmendmentsInput(enrollment=enrollment, scope={"global": True})
+        assembler.execute(data, document, cohorts)
+        return assembler.amendment.enrollments
+
+    def test_one_cohort(self, amendments_assembler, document, cohorts):
+        (enrollment,) = self.enrollments(
+            amendments_assembler,
+            document,
+            cohorts,
+            {"value": 150, "cohort": "cohort b"},
+        )
+        assert enrollment.forStudyCohortId == cohorts[1].id
+        assert enrollment.forGeographicScope is None
+        assert enrollment.quantity.value == 150
+
+    def test_each_cohort(self, amendments_assembler, document, cohorts):
+        result = self.enrollments(
+            amendments_assembler,
+            document,
+            cohorts,
+            [{"value": 150, "cohort": "Cohort A"}, {"value": 40, "cohort": "Cohort B"}],
+        )
+        assert [e.forStudyCohortId for e in result] == [c.id for c in cohorts]
+        assert [e.name for e in result] == ["ENROLLMENT", "ENROLLMENT-2"]
+
+    @pytest.mark.parametrize("twice, matches", [(False, 0), (True, 2)])
+    def test_not_one_cohort_falls_back_to_scope(
+        self, amendments_assembler, document, cohorts, errors, twice, matches
+    ):
+        """An unknown cohort, or one of that name in each of two designs."""
+        name = "Cohort A" if twice else "Cohort Z"
+        (enrollment,) = self.enrollments(
+            amendments_assembler,
+            document,
+            cohorts * 2 if twice else cohorts,
+            {"value": 150, "cohort": name},
+        )
+        assert enrollment.forStudyCohortId is None
+        assert enrollment.forGeographicScope.type.decode == "Global"
+        assert f"cohort '{name}' matches {matches} of the study's" in errors.dump(0)
+
+    def test_prior_amendment(self, amendments_assembler, document, cohorts):
+        enrollment = {"value": 10, "cohort": "Cohort A"}
+        data = current_with([prior("Amendment 1", enrollment=enrollment)])
+        amendments_assembler.execute(data, document, cohorts)
+        (result,) = amendments_assembler.amendments[1].enrollments
+        assert result.forStudyCohortId == cohorts[0].id
+        assert result.name == "PRIOR-1-ENROLLMENT"
 
 
 def test_country_scope_on_a_fresh_builder():

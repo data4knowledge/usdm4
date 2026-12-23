@@ -190,10 +190,7 @@ class TestIdentificationInput:
         with pytest.raises(ValidationError):
             IdentificationInput.model_validate(data)
 
-    def test_extra_keys_in_nested_dict_ignored(self):
-        data = {
-            "titles": {"brief": "Test", "unknown_title": "X"},
-            "identifiers": [],
-        }
-        result = IdentificationInput.model_validate(data)
-        assert result.titles.brief == "Test"
+    def test_unknown_field_in_a_nested_block_refused(self):
+        data = {"titles": {"brief": "Test", "unknown_title": "X"}}
+        with pytest.raises(ValidationError, match="titles.unknown_title"):
+            IdentificationInput.model_validate(data)

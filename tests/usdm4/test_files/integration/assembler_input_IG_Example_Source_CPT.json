@@ -79,10 +79,6 @@
       "compound_names": "exoticillin 100micrograms/dose dry powder inhaler | Exotex 100 Inhaler"
     }
   },
-  "amendments_summary": {
-    "identifier": "ABC-Exemplar(a)",
-    "scope": "Not Global | Germany | New South Wales | exemplarSite-14"
-  },
   "study_design": {
     "label": "Study Design 1",
     "rationale": "Not set",
@@ -93,7 +89,6 @@
   },
   "study": {
     "sponsor_approval_date": "",
-    "version_date": "2017-10-01",
     "version": "(a)",
     "rationale": "Not set",
     "name": {
@@ -264,7 +259,6 @@
     ]
   },
   "amendments": {
-    "amendment_details": "<p><b>Amendment Details</b></p>\n<p>Protocol Previously Amended See Summary of Changes Before the Table of Contents</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>",
     "identifier": "ABC-Exemplar(a)",
     "scope": {
       "global": false,
@@ -278,10 +272,8 @@
       ]
     },
     "enrollment": {
-      "keyword": "Locally",
       "value": 234,
-      "unit": "absolute",
-      "regions": []
+      "unit": "absolute"
     },
     "reasons": {
       "primary": "Regulatory Agency Request to Amend Amendment Reason",

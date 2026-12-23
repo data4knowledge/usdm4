@@ -61,16 +61,11 @@
       },
       "medical_expert": {
         "name": null,
-        "address": null,
         "reference": null
       },
       "compound_codes": "",
       "compound_names": ""
     }
-  },
-  "amendments_summary": {
-    "identifier": "Amendment 1",
-    "scope": "Not Global Europe"
   },
   "study_design": {
     "label": "Study Design 1",
@@ -188,7 +183,6 @@
   },
   "study": {
     "sponsor_approval_date": "14 Oct 2025",
-    "version_date": "10th Feb 2026",
     "version": "2",
     "rationale": "Not set",
     "name": {
@@ -349,7 +343,6 @@
     ]
   },
   "amendments": {
-    "amendment_details": "<p><b>Amendment Details</b></p>\n<p>This is the first protocol amendment.</p>\n<p><b><u>Current Amendment</u></b></p>\n<p>The table below describes the current amendment.</p>",
     "identifier": "Amendment 1",
     "scope": {
       "global": false,
@@ -361,10 +354,8 @@
       ]
     },
     "enrollment": {
-      "keyword": "Locally",
       "value": 0,
-      "unit": "absolute",
-      "regions": []
+      "unit": "absolute"
     },
     "reasons": {
       "primary": "Change In Standard Of Care",

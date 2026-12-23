@@ -108,12 +108,6 @@ class TestAssemblerInputValidation:
         with pytest.raises(ValidationError):
             AssemblerInput.model_validate(minimal_valid_dict)
 
-    def test_extra_keys_ignored(self, minimal_valid_dict):
-        minimal_valid_dict["unexpected"] = "data"
-        minimal_valid_dict["another"] = 42
-        result = AssemblerInput.model_validate(minimal_valid_dict)
-        assert result.study.version == "1.0"
-
     def test_validate_strict_warns_on_empty_official_title(self, minimal_valid_dict):
         minimal_valid_dict["identification"]["titles"] = {}
         result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)

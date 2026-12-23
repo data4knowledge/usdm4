@@ -40,7 +40,9 @@ contract other programs generate should say when it is misused.
 
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
+
+from usdm4.assembler.schema.input_model import InputModel
 
 TimelineType = Literal[
     "main",
@@ -96,11 +98,7 @@ def family_of(timeline_type: str) -> str:
     return FAMILY[timeline_type]
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(strict=False, extra="forbid")
-
-
-class _Value(_Model):
+class _Value(InputModel):
     """What every header value carries besides its structure."""
 
     text: str = ""
@@ -180,7 +178,7 @@ class TimingValue(_Value):
       dose is taken at home; issue 92).
     """
 
-    model_config = ConfigDict(strict=False, extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True)
 
     value: int | None = None
     start: int | None = None
@@ -330,7 +328,7 @@ class DelayValue(_Value):
         return self
 
 
-class VisitRange(_Model):
+class VisitRange(InputModel):
     """The visit numbers a repeat prints (issue 84): ``2-17`` →
     ``{first: 2, last: 17}``; a series run on, ``V2, V3 … VX`` →
     ``{first: 2, last: null}``."""
@@ -367,7 +365,7 @@ class RepeatValue(_Value):
         return self
 
 
-class HeaderNote(_Model):
+class HeaderNote(InputModel):
     """A further header row kept as text only — a second timing row, a timing
     clarification, an unassigned row. Its text is never read; its footnote
     markers link to the column like a header value's (issue 94)."""
@@ -377,7 +375,7 @@ class HeaderNote(_Model):
     markers: list[str] = []
 
 
-class CopyOf(_Model):
+class CopyOf(InputModel):
     """The column a copied column repeats (issue 75, U4-37): the id of the
     timeline it is printed in first and its column id there. The two share
     one ``Encounter``."""
@@ -386,7 +384,7 @@ class CopyOf(_Model):
     column: str
 
 
-class InstanceRef(_Model):
+class InstanceRef(InputModel):
     """A column of another timeline, by that timeline's id and the column's
     id there (GitHub 111): the instance a profile is run from."""
 
@@ -394,7 +392,7 @@ class InstanceRef(_Model):
     column: str
 
 
-class ColumnInput(_Model):
+class ColumnInput(InputModel):
     """One column of the schedule, in document order. Footnote markers sit
     on the value they are printed on, not on the column (issue 64).
     ``copy_of`` marks a column printed in two timelines — the same visit —
@@ -438,7 +436,7 @@ class ColumnInput(_Model):
         return self
 
 
-class CellInput(_Model):
+class CellInput(InputModel):
     """One non-empty body cell: the column it sits in, its printed text
     (``X``, ``(X)``, ``Predose`` …) and any footnote markers on it."""
 
@@ -447,7 +445,7 @@ class CellInput(_Model):
     markers: list[str] = []
 
 
-class ActivityInput(_Model):
+class ActivityInput(InputModel):
     """One body row. ``name`` is as printed; ``parent`` is the name of the
     grouping row it sits under, if any."""
 
@@ -464,14 +462,14 @@ class ActivityInput(_Model):
         return self
 
 
-class FootnoteInput(_Model):
+class FootnoteInput(InputModel):
     """A footnote in the timeline's legend, marker to text, verbatim."""
 
     marker: str
     text: str
 
 
-class TimelineClassification(_Model):
+class TimelineClassification(InputModel):
     """How the source table was printed. Emitted as d4k extension
     attributes; the family is not here because it is derived from the type."""
 
@@ -480,7 +478,7 @@ class TimelineClassification(_Model):
     placement: str | None = None
 
 
-class ScheduleTimelineInput(_Model):
+class ScheduleTimelineInput(InputModel):
     """One timeline — ``AssemblerInput.soa`` is a list of these. Replaced
     ``TimelineInput`` in issue 63; structured in issue 73."""
 

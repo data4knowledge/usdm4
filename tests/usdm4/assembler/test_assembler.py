@@ -59,7 +59,6 @@ def minimal_study_data():
         "amendments": {
             "summary": "Initial version",
             "reasons": {"primary": "First version"},
-            "impact": {"safety": False, "reliability": False},
             "enrollment": {"value": 100, "unit": "subjects"},
         },
         "study_design": {
@@ -462,7 +461,6 @@ class TestAssemblerIntegration:
             "amendments": {
                 "summary": "V1",
                 "reasons": {"primary": "R1"},
-                "impact": {"safety": False, "reliability": False},
                 "enrollment": {"value": 100, "unit": "subjects"},
             },
             "study_design": {
@@ -504,7 +502,6 @@ class TestAssemblerIntegration:
             "amendments": {
                 "summary": "V2",
                 "reasons": {"primary": "R2"},
-                "impact": {"safety": False, "reliability": False},
                 "enrollment": {"value": 200, "unit": "subjects"},
             },
             "study_design": {
@@ -759,17 +756,18 @@ class TestAssemblerIntegration:
 class TestAssemblerEdgeCases:
     """Test Assembler edge cases."""
 
-    def test_execute_with_extra_keys(self, minimal_study_data):
-        """Test execute with extra unexpected keys in data."""
-        data_with_extra = minimal_study_data.copy()
-        data_with_extra["unexpected_key"] = {"some": "data"}
-        data_with_extra["another_extra"] = "value"
+    def test_execute_with_unknown_field(self, minimal_study_data):
+        """A field the schema does not know is an error naming the field, and
+        no study is built (GitHub 124)."""
+        study = {**minimal_study_data["study"], "compound": "ABC-123"}
+        errors = Errors()
+        assembler = Assembler(root_path(), errors)
+        assembler.execute({**minimal_study_data, "study": study})
 
-        # Should ignore extra keys and process normally
-        assembler = get_global_assembler()
-        assembler.execute(data_with_extra)
-
-        assert assembler.study is not None
+        assert assembler.study is None
+        assert "Schema validation: study.compound — Extra inputs" in str(
+            errors.to_dict(Errors.ERROR)
+        )
 
     def test_wrapper_with_special_characters(self, minimal_study_data):
         """Test wrapper with special characters in system name and version."""

@@ -1,9 +1,7 @@
-from pydantic import BaseModel, ConfigDict
+from usdm4.assembler.schema.input_model import InputModel
 
 
-class Titles(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class Titles(InputModel):
     brief: str = ""
     official: str = ""
     public: str = ""
@@ -11,9 +9,7 @@ class Titles(BaseModel):
     acronym: str = ""
 
 
-class Address(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class Address(InputModel):
     lines: list[str] = []
     city: str = ""
     district: str = ""
@@ -22,9 +18,7 @@ class Address(BaseModel):
     country: str = ""
 
 
-class NonStandardOrganization(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class NonStandardOrganization(InputModel):
     type: str
     role: str | None = None
     name: str = ""
@@ -35,58 +29,44 @@ class NonStandardOrganization(BaseModel):
     legalAddress: Address | None = None
 
 
-class IdentifierScope(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class IdentifierScope(InputModel):
     standard: str | None = None
     non_standard: NonStandardOrganization | None = None
 
 
-class StudyIdentifier(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class StudyIdentifier(InputModel):
     identifier: str
     scope: IdentifierScope
 
 
-class RoleOrganization(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class RoleOrganization(InputModel):
     name: str = ""
     address: Address | None = None
 
 
-class MedicalExpert(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class MedicalExpert(InputModel):
     name: str | None = None
     reference: list[str] | None = None
 
 
-class SponsorSignatory(BaseModel):
+class SponsorSignatory(InputModel):
     """The M11 Title Page Sponsor Signatory entry, decoded: a signatory (name,
     optional job title) or the location where the signatory information can be
     found (GitHub 113). Never both."""
-
-    model_config = ConfigDict(strict=False)
 
     name: str | None = None
     job_title: str | None = None
     reference: list[str] | None = None
 
 
-class OtherIdentification(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class OtherIdentification(InputModel):
     medical_expert: MedicalExpert | None = None
     sponsor_signatory: SponsorSignatory | None = None
     compound_names: str | None = None
     compound_codes: str | None = None
 
 
-class IdentificationInput(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class IdentificationInput(InputModel):
     titles: Titles = Titles()
     identifiers: list[StudyIdentifier] = []
     # One organization, or a list when the role repeats (GitHub 100).

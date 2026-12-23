@@ -12,7 +12,7 @@ class TestAmendmentsInput:
     def test_defaults(self):
         a = AmendmentsInput()
         assert a.identifier == ""
-        assert a.enrollment is None
+        assert a.enrollment == []
         assert a.scope is None
         assert a.changes == []
 
@@ -43,7 +43,7 @@ class TestAmendmentsInput:
         }
         result = AmendmentsInput.model_validate(data)
         assert result.identifier == "AMD-001"
-        assert result.enrollment.value == 100
+        assert result.enrollment[0].value == 100
         assert len(result.changes) == 1
 
     @pytest.mark.parametrize(
@@ -85,10 +85,9 @@ class TestAmendmentImpact:
         assert i.safety_and_rights.safety.substantial is False
         assert i.reliability_and_robustness.robustness.reason == ""
 
-    def test_flat_impact_ignored_gracefully(self):
-        """Test data with flat structure (as in existing test fixtures) doesn't crash."""
-        i = AmendmentImpact.model_validate({"safety": False, "reliability": False})
-        assert i.safety_and_rights.safety.substantial is False
+    def test_flat_impact_refused(self):
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            AmendmentImpact.model_validate({"safety": False, "reliability": False})
 
     def test_prior_amendments(self):  # GitHub 112
         result = AmendmentsInput.model_validate(
@@ -127,3 +126,18 @@ class TestAmendmentEnrollment:
     def test_whole_and_text_values(self):
         assert AmendmentEnrollment(value=250).value == 250
         assert AmendmentEnrollment(value="12.5").value == "12.5"
+
+    @pytest.mark.parametrize("enrollment", [None, []])
+    def test_none_stated(self, enrollment):
+        assert AmendmentsInput(enrollment=enrollment).enrollment == []
+
+    def test_one_for_each_cohort(self):  # GitHub 124
+        result = AmendmentsInput.model_validate(
+            {
+                "enrollment": [
+                    {"value": 150, "cohort": "Cohort A"},
+                    {"value": 40, "cohort": "Cohort B"},
+                ]
+            }
+        )
+        assert [e.cohort for e in result.enrollment] == ["Cohort A", "Cohort B"]

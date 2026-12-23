@@ -1,25 +1,26 @@
-from typing import Optional
-from pydantic import BaseModel, ConfigDict, model_validator
+from typing import Annotated, Optional
+from pydantic import BeforeValidator, model_validator
+
+from usdm4.assembler.schema.input_model import InputModel, as_list
 
 
-class SubstanceInput(BaseModel):
+class SubstanceInput(InputModel):
     """Maps to usdm4.api.substance.Substance (+ Strength) inside an
     Ingredient on an AdministrableProduct.
 
     ``strength`` is a human-readable string: "10 mg" (numerator only),
-    "50 mg/5 mL" or "50 mg/mL" (numerator/denominator). Unparseable
-    strengths are dropped with a warning.
+    "50 mg/5 mL" or "50 mg/mL" (numerator/denominator), or a list of them
+    when the substance comes in several strengths. Unparseable strengths are
+    dropped with a warning.
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str
     label: str = ""
     description: str = ""
-    strength: Optional[str] = None
+    strength: Annotated[list[str], BeforeValidator(as_list)] = []
 
 
-class ProductInput(BaseModel):
+class ProductInput(InputModel):
     """Maps to usdm4.api.administrable_product.AdministrableProduct.
 
     ``dose_form`` (e.g. "Tablet", "Injection") and
@@ -34,8 +35,6 @@ class ProductInput(BaseModel):
     assembler input.
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str
     label: str = ""
     description: str = ""
@@ -45,7 +44,7 @@ class ProductInput(BaseModel):
     substances: list[SubstanceInput] = []
 
 
-class DeviceInput(BaseModel):
+class DeviceInput(InputModel):
     """Maps to usdm4.api.medical_device.MedicalDevice.
 
     ``embedded_product`` names a ``ProductInput`` on the same design: the
@@ -55,8 +54,6 @@ class DeviceInput(BaseModel):
     warning.
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str
     label: str = ""
     description: str = ""
@@ -64,7 +61,7 @@ class DeviceInput(BaseModel):
     sourcing: str = ""
 
 
-class AdministrationDurationInput(BaseModel):
+class AdministrationDurationInput(InputModel):
     """Maps to usdm4.api.duration.Duration on an Administration.
 
     ``quantity`` is a human-readable value+unit string (e.g. "1 min",
@@ -73,15 +70,13 @@ class AdministrationDurationInput(BaseModel):
     on ``Duration.text`` when it does not.
     """
 
-    model_config = ConfigDict(strict=False)
-
     description: str = ""
     will_vary: bool = False
     will_vary_reason: str = ""
     quantity: Optional[str] = None
 
 
-class AdministrationInput(BaseModel):
+class AdministrationInput(InputModel):
     """Maps to usdm4.api.administration.Administration.
 
     ``dose`` is a human-readable value+unit string (e.g. "10 mg",
@@ -91,8 +86,6 @@ class AdministrationInput(BaseModel):
     codelists. ``name`` is optional — the assembler generates one when
     absent.
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str = ""
     label: str = ""
@@ -111,7 +104,7 @@ class AdministrationInput(BaseModel):
     device_name: str = ""
 
 
-class InterventionInput(BaseModel):
+class InterventionInput(InputModel):
     """Maps to usdm4.api.study_intervention.StudyIntervention + Administration.
 
     Human-readable strings in, CDISC codes out: the assembler is responsible
@@ -126,8 +119,6 @@ class InterventionInput(BaseModel):
     Supplying both is rejected — the flat fields would be ambiguous
     (a fourth administration? an override of the first?).
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str
     label: str = ""
@@ -150,14 +141,12 @@ class InterventionInput(BaseModel):
         return self
 
 
-class ArmInput(BaseModel):
+class ArmInput(InputModel):
     """Maps to usdm4.api.study_arm.StudyArm.
 
     ``intervention_names`` holds label-based references into the sibling
     ``StudyDesignInput.interventions`` list; IDs are a post-assembly concern.
     """
-
-    model_config = ConfigDict(strict=False)
 
     name: str
     label: str = ""
@@ -167,7 +156,7 @@ class ArmInput(BaseModel):
     planned_enrollment: Optional[int] = None
 
 
-class ElementInput(BaseModel):
+class ElementInput(InputModel):
     """Maps to usdm4.api.study_element.StudyElement.
 
     Elements typically carry load-bearing regimen information (dose schedules
@@ -177,15 +166,13 @@ class ElementInput(BaseModel):
     resolves to a declared element.
     """
 
-    model_config = ConfigDict(strict=False)
-
     name: str
     label: str = ""
     description: str = ""
     intervention_names: list[str] = []
 
 
-class CellInput(BaseModel):
+class CellInput(InputModel):
     """Maps to usdm4.api.study_cell.StudyCell.
 
     ``arm`` and ``epoch`` are label-based references (case-insensitive match,
@@ -193,16 +180,12 @@ class CellInput(BaseModel):
     empty the assembler derives a default arm x epoch grid.
     """
 
-    model_config = ConfigDict(strict=False)
-
     arm: str
     epoch: str
     elements: list[str] = []
 
 
-class StudyDesignInput(BaseModel):
-    model_config = ConfigDict(strict=False)
-
+class StudyDesignInput(InputModel):
     label: str = ""
     rationale: str = ""
     trial_phase: str = ""

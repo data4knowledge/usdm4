@@ -546,6 +546,41 @@ class TestPopulationAssemblerWiring:
         population = population_assembler.population
         assert population.plannedEnrollmentNumber.value == 999.0
 
+    @staticmethod
+    def _enrollment(population_assembler, planned, cohorts=()):
+        data = {
+            "label": "Pop",
+            "planned_enrollment": planned,
+            "cohorts": [
+                {"name": f"C{i}", "planned_enrollment": number}
+                for i, number in enumerate(cohorts)
+            ],
+        }
+        population_assembler.execute(PopulationInput.model_validate(data))
+        return population_assembler.population
+
+    @pytest.mark.parametrize(
+        "planned, limits",
+        [({"maximum": 300}, (0, 300)), ({"minimum": 200, "maximum": 300}, (200, 300))],
+    )
+    def test_planned_enrollment_with_an_upper_limit(
+        self, population_assembler, planned, limits
+    ):  # GitHub 124
+        number = self._enrollment(population_assembler, planned).plannedEnrollmentNumber
+        assert number.instanceType == "Range"
+        assert (number.minValue.value, number.maxValue.value) == limits
+        assert number.minValue.unit is None and number.maxValue.unit is None
+        assert number.isApproximate is False
+
+    def test_cohort_sum_with_an_upper_limit(self, population_assembler):
+        """A target of 40 and a maximum of 60 are 40 to 100."""
+        population = self._enrollment(population_assembler, None, [40, {"maximum": 60}])
+        total = population.plannedEnrollmentNumber
+        assert (total.minValue.value, total.maxValue.value) == (40, 100)
+        first, second = [c.plannedEnrollmentNumber for c in population.cohorts]
+        assert first.value == 40
+        assert second.maxValue.value == 60
+
     def test_raw_cohorts_exposed_for_cross_wiring(self, population_assembler):
         """raw_cohorts preserves arm_names for StudyDesignAssembler."""
         data = {

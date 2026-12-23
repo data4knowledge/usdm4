@@ -986,11 +986,7 @@ class TestIdentificationAssemblerErrorHandling:
         self, identification_assembler, errors
     ):
         """Test error handling when scope has neither standard nor non_standard keys."""
-        data = {
-            "identifiers": [
-                {"identifier": "TEST-001", "scope": {"invalid_key": "some_value"}}
-            ]
-        }
+        data = {"identifiers": [{"identifier": "TEST-001", "scope": {}}]}
 
         initial_error_count = errors.error_count()
         identification_assembler.execute(IdentificationInput.model_validate(data))

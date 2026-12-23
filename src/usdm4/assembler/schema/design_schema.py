@@ -1,13 +1,17 @@
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
 
-from usdm4.assembler.schema.population_schema import CohortInput, InclusionExclusion
+from usdm4.assembler.schema.input_model import InputModel
+from usdm4.assembler.schema.population_schema import (
+    CohortInput,
+    InclusionExclusion,
+    PlannedEnrollment,
+)
 from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
 from usdm4.assembler.schema.objectives_schema import ObjectivesInput
 
 
-class DesignInput(BaseModel):
+class DesignInput(InputModel):
     """One study design of a study with several (GitHub 108), e.g. a
     substudy of a master protocol.
 
@@ -26,11 +30,9 @@ class DesignInput(BaseModel):
     design's own.
     """
 
-    model_config = ConfigDict(strict=False)
-
     study_design: StudyDesignInput
     soa: list[ScheduleTimelineInput] | None = None
     objectives: ObjectivesInput | None = None
     cohorts: list[CohortInput] = []
     eligibility: InclusionExclusion | None = None
-    planned_enrollment: Optional[int] = None
+    planned_enrollment: Optional[PlannedEnrollment] = None

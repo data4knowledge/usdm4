@@ -13,6 +13,7 @@ class TestDocumentMetadata:
         m = DocumentMetadata()
         assert m.status == "Draft"
         assert m.version == ""
+        assert m.language == "en"
 
     def test_full_metadata(self):
         m = DocumentMetadata.model_validate(
