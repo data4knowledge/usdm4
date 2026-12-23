@@ -49,9 +49,8 @@ class Assembler:
         self._study_assembler = StudyAssembler(self._builder, self._errors)
         self._timeline_assembler = TimelineAssembler(self._builder, self._errors)
         self._objectives_assembler = ObjectivesAssembler(self._builder, self._errors)
-        # One set of assemblers per design when ``study_designs`` is given
-        # (GitHub 108); empty for a single design, built by the assemblers
-        # above.
+        # One set of assemblers per design (GitHub 108). A single design has one
+        # set, the assemblers above.
         self._designs: list[DesignAssemblers] = []
 
     def clear(self):
@@ -72,15 +71,15 @@ class Assembler:
         Executes the assembly process to build a complete Study object from structured data.
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
-        In both cases the input is validated against ``AssemblerInput``. Most
-        assemblers take their typed part of it; the timeline and study
-        assemblers still take the **fully-defaulted** dict (schema-injected
-        defaults included), so they can rely on every optional key being
-        present (GitHub 124).
+        In both cases the input is validated against ``AssemblerInput``. The
+        assemblers take their typed part of it, except the timeline assembler,
+        which still takes the **fully-defaulted** dict (schema-injected
+        defaults included), so it can rely on every optional key being present
+        (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
         ``from`` aliased from ``from_`` in a timeline) are emitted under their
-        alias names: those sub-assemblers index by alias.
+        alias names: the timeline assembler indexes by alias.
 
         Args:
             data: A dict (or ``AssemblerInput``) with the top-level keys
@@ -167,16 +166,22 @@ class Assembler:
                         self._study_design_assembler.study_interventions,
                     )
 
+                self._designs = [
+                    DesignAssemblers(
+                        self._population_assembler,
+                        self._timeline_assembler,
+                        self._study_design_assembler,
+                        self._objectives_assembler,
+                    )
+                ]
+
             # Process core study data - requires all other assemblers for final assembly
             self._study_assembler.execute(
-                data["study"],
+                validated.study,
                 self._identification_assembler,
-                self._study_design_assembler,
                 self._document_assembler,
-                self._population_assembler,
                 self._amendments_assembler,
-                self._timeline_assembler,
-                self._designs or None,
+                self._designs,
             )
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")

@@ -5,14 +5,17 @@ from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.assembler.identification_assembler import IdentificationAssembler
-from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
-from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
-from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.assembler.design_assemblers import DesignAssemblers
+from usdm4.assembler.schema.study_schema import (
+    SafetyEventReportingInput,
+    StudyInput,
+    StudyName,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.study import Study
+from usdm4.api.study_role import StudyRole
 from usdm4.api.study_version import (
     StudyVersion,
     CS_EXT_URL,
@@ -37,11 +40,8 @@ from usdm4.api.extensions_d4k import (
 
 class StudyAssembler(BaseAssembler):
     """
-    Assembler responsible for creating the top-level Study object and its associated StudyVersion.
-
-    This assembler coordinates data from multiple other assemblers to create the complete study
-    structure, including study metadata, versions, governance dates, and cross-references to
-    study designs, documents, and identification information.
+    Builds the top-level ``Study`` and its ``StudyVersion`` from a validated
+    ``StudyInput`` and what the other assemblers built.
     """
 
     MODULE = "usdm4.assembler.study_assembler.StudyAssembler"
@@ -59,272 +59,186 @@ class StudyAssembler(BaseAssembler):
         self.clear()
 
     def clear(self):
-        self._study = None
-        self._dates = []
+        self._study: Study | None = None
 
     def execute(
         self,
-        data: dict,
+        data: StudyInput,
         identification_assembler: IdentificationAssembler,
-        study_design_assembler: StudyDesignAssembler,
         document_assembler: DocumentAssembler,
-        population_assembler: PopulationAssembler,
         amendments_assembler: AmendmentsAssembler,
-        timeline_assembler: TimelineAssembler,
-        designs: list[DesignAssemblers] | None = None,
+        designs: list[DesignAssemblers],
     ) -> None:
         """
-        Creates the top-level Study object and its associated StudyVersion from study data.
+        Creates the top-level Study object and its associated StudyVersion.
 
         Args:
-            data (dict): A dictionary containing core study information.
-                        The data parameter must have the following structure:
-
-                        {
-                            "name": str,               # Internal name/identifier for the study
-                            "label": str,              # Human-readable display label for the study
-                            "version": str,            # Version identifier for this study version
-                            "rationale": str,          # Rationale or reason for this study version
-                            # Additional optional fields may include:
-                            # "description": str,       # Detailed study description
-                            # "objectives": list,       # List of study objectives
-                            # "indications": list,      # List of study indications
-                            # "interventions": list,    # List of study interventions
-                            # "sponsor_approval_date": str,  # Date of sponsor approval (ISO format)
-                            # "safety_event_reporting": list,  # M11 9.2 reporting table rows
-                        }
-
-                        Required fields:
-                        - "name": Internal identifier/name for the study
-                        - "label": Display label for the study
-                        - "version": Version identifier (e.g., "1.0", "2.1", etc.)
-                        - "rationale": Explanation for this version of the study
-
+            data (StudyInput): The validated core study information.
             identification_assembler (IdentificationAssembler): Assembler containing study
-                identifiers, titles, and organization information
-            study_design_assembler (StudyDesignAssembler): Assembler containing the complete
-                study design structure (arms, epochs, activities, etc.)
-            document_assembler (DocumentAssembler): Assembler containing protocol documents
-                and governance dates
-            designs (list[DesignAssemblers] | None): For a study with several
-                designs (GitHub 108), the assemblers of each. ``None`` is the
-                single design given by ``study_design_assembler``,
-                ``population_assembler`` and ``timeline_assembler``. What a
-                design builds that lives on the StudyVersion (criterion
-                items, interventions, products, devices, conditions, BCs,
-                roles) is gathered from every design, in design order.
+                identifiers, titles, roles and organization information
+            document_assembler (DocumentAssembler): Assembler containing the protocol document
+            amendments_assembler (AmendmentsAssembler): Assembler containing the amendments
+            designs (list[DesignAssemblers]): The assemblers of each study
+                design, in design order (GitHub 108). What a design builds
+                that lives on the StudyVersion (criterion items,
+                interventions, products, devices, conditions, BCs, roles) is
+                gathered from every design.
 
         Returns:
-            None: The created study is stored in self._study property
-
-        Note:
-            This method creates both a StudyVersion object (containing version-specific data)
-            and a top-level Study object (containing the study container and metadata).
-            The StudyVersion aggregates data from all other assemblers, while the Study
-            object serves as the root container.
+            None: The created study is exposed via the ``study`` property.
         """
+        self.clear()
         try:
-            if designs is None:
-                designs = [
-                    DesignAssemblers(
-                        population_assembler,
-                        timeline_assembler,
-                        study_design_assembler,
-                        None,
-                    )
-                ]
-
-            def gather(read) -> list:
-                return [x for d in designs for x in read(d)]
-
-            # Create the dates
-            valid_date = self._create_date(data)
-
-            # Extensions
-            extensions = []
-            if not valid_date and data.get("sponsor_approval_date"):
-                # Create where approval infomration is extension
-                self._create_extension(
-                    extensions, SAL_EXT_URL, data["sponsor_approval_date"]
-                )
-            if data.get("confidentiality"):
-                # Create confidentiality extension
-                self._create_extension(extensions, CS_EXT_URL, data["confidentiality"])
-            if data.get("original_protocol"):
-                # Create original protocol
-                extensions.append(
-                    self._builder.create(
-                        ExtensionAttribute,
-                        {
-                            "url": OV_EXT_URL,
-                            "valueBoolean": self._encoder.to_boolean(
-                                data["original_protocol"]
-                            ),
-                        },
-                    )
-                )
-            if identification_assembler.compound_codes:
-                # Compound codes
-                self._create_extension(
-                    extensions, CC_EXT_URL, identification_assembler.compound_codes
-                )
-            if identification_assembler.compound_names:
-                # compound names
-                self._create_extension(
-                    extensions, CN_EXT_URL, identification_assembler.compound_names
-                )
-            if identification_assembler.sponsor_signatory_location:
-                # Sponsor signatory location (GitHub 113)
-                self._create_extension(
-                    extensions,
-                    SSL_EXT_URL,
-                    identification_assembler.sponsor_signatory_location,
-                )
-            if identification_assembler.medical_expert_contact_details_location:
-                # Medical expert contact details location
-                self._create_extension(
-                    extensions,
-                    MECDL_EXT_URL,
-                    identification_assembler.medical_expert_contact_details_location,
-                )
-            if amendments_assembler.prior_amendments_location:
-                # Prior amendments details location (GitHub 114)
-                self._create_extension(
-                    extensions,
-                    PADL_EXT_URL,
-                    amendments_assembler.prior_amendments_location,
-                )
-            extensions += self._safety_event_reporting_extensions(
-                data.get("safety_event_reporting")
+            approval_date = self._create_date(data.sponsor_approval_date)
+            study_version = self._builder.create(
+                StudyVersion,
+                {
+                    "versionIdentifier": data.version,
+                    "rationale": data.rationale,
+                    # Dates about the study version. The document's own dates
+                    # stay on the document version.
+                    "dateValues": [approval_date] if approval_date else [],
+                    "extensionAttributes": self._extensions(
+                        data,
+                        identification_assembler,
+                        amendments_assembler,
+                        approval_date,
+                    ),
+                    "titles": identification_assembler.titles,
+                    "studyIdentifiers": identification_assembler.identifiers,
+                    "organizations": identification_assembler.organizations,
+                    "documentVersionIds": [document_assembler.document_version.id]
+                    if document_assembler.document_version
+                    else [],
+                    "narrativeContentItems": document_assembler.contents,
+                    "amendments": amendments_assembler.amendments,
+                    **self._design_params(designs, identification_assembler.roles),
+                },
             )
-
-            # Create StudyVersion parameters by combining data from all assemblers.
-            #
-            # ``StudyVersion.dateValues`` holds dates *about the study version*
-            # (e.g. sponsor approval); ``StudyDefinitionDocumentVersion.dateValues``
-            # holds dates *about the document version* (when the document was
-            # signed off). They are different scopes — document_assembler's
-            # dates stay on the document version and are not re-attached here.
-            params = {
-                "versionIdentifier": data["version"],  # Version ID from input data
-                "rationale": data["rationale"],  # Version rationale from input data
-                "titles": identification_assembler.titles,  # Study titles from identification
-                "dateValues": self._dates,  # Study-version-scoped governance dates
-                "studyDesigns": [
-                    d.study_design.study_design for d in designs
-                ],  # Study design structure, one per design
-                "documentVersionIds": [document_assembler.document_version.id]
-                if document_assembler.document_version
-                else [],  # Document references
-                "studyIdentifiers": identification_assembler.identifiers,  # Study identifiers
-                "organizations": identification_assembler.organizations,  # Sponsor/organization info
-                "eligibilityCriterionItems": gather(
-                    lambda d: d.population.criteria_items
-                ),
-                "narrativeContentItems": document_assembler.contents,
-                "amendments": amendments_assembler.amendments,
-                "conditions": gather(lambda d: d.timeline.conditions),
-                "biomedicalConcepts": gather(lambda d: d.timeline.biomedical_concepts),
-                "bcSurrogates": gather(
-                    lambda d: d.timeline.biomedical_concept_surrogates
-                ),
-                "roles": self._merge_roles(
-                    identification_assembler.roles,
-                    gather(lambda d: d.study_design.roles),
-                ),
-                "extensionAttributes": extensions,
-                # Interventions live on StudyVersion, not StudyDesign —
-                # StudyDesign only holds the id references in
-                # studyInterventionIds.
-                "studyInterventions": gather(
-                    lambda d: d.study_design.study_interventions
-                ),
-                # Products likewise live on StudyVersion; administrations
-                # reference them via administrableProductId.
-                "administrableProducts": gather(
-                    lambda d: d.study_design.administrable_products
-                ),
-                # Devices likewise; administrations reference them via
-                # medicalDeviceId.
-                "medicalDevices": gather(lambda d: d.study_design.medical_devices),
-            }
-            study_version = self._builder.create(StudyVersion, params)
-
-            # Wire each StudyRole back to the StudyVersion it lives under.
-            # ``StudyRole.appliesToIds`` is required by DDF00189 ("every role
-            # must apply to a version or to one-or-more designs") and, for
-            # the sponsor role specifically, by DDF00203 ("the sponsor role
-            # must be applicable to a study version"). It can only be set
-            # here — the StudyVersion id isn't known at the point the role
-            # is created in IdentificationAssembler.
-            #
-            # The version:design relationship is 1:1 today, so applying every
-            # role to the version is the correct choice. When multiple
-            # designs land per version, IdentificationAssembler should tag
-            # each role at creation time with whether it applies to the
-            # version or to specific designs, and this loop should resolve
-            # the right ids accordingly.
-            #
-            # With several designs (GitHub 108), a role a design's input
-            # stated (blinded roles, committees) applies to that design;
-            # the identification roles still apply to the version.
             if study_version is not None:
-                design_of = {}
-                if len(designs) > 1:
-                    # Every design was built: a failed one would have
-                    # failed the StudyVersion above.
-                    for d in designs:
-                        for role in d.study_design.roles:
-                            design_of[id(role)] = d.study_design.study_design.id
-                for role in study_version.roles or []:
-                    role.appliesToIds = [design_of.get(id(role), study_version.id)]
-
-            # Create the top-level Study container object
-            study_name, study_label = self._get_study_name_label(data["name"])
+                self._apply_roles(study_version, designs)
+            study_name, study_label = self._get_study_name_label(data.name)
             self._study = self._builder.create(
                 Study,
                 {
-                    "id": uuid4(),  # Generate unique study ID
-                    "name": study_name,  # Internal study name
-                    "label": study_label,  # Display study label
-                    "description": "The top-level study container",  # Default description
-                    "versions": [study_version],  # Include the created version
+                    "id": uuid4(),
+                    "name": study_name,
+                    "label": study_label,
+                    "description": "The top-level study container",
+                    "versions": [study_version],
                     "documentedBy": [document_assembler.document]
                     if document_assembler.document
-                    else [],  # Reference to protocol document
+                    else [],
                 },
             )
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception("Failed during creation of study", e, location)
 
+    def _design_params(
+        self, designs: list[DesignAssemblers], identification_roles: list[StudyRole]
+    ) -> dict:
+        """The study designs, and what each builds that lives on the
+        StudyVersion because a design holds only references to it."""
+
+        def gather(read) -> list:
+            return [x for design in designs for x in read(design)]
+
+        return {
+            "studyDesigns": [d.study_design.study_design for d in designs],
+            "eligibilityCriterionItems": gather(lambda d: d.population.criteria_items),
+            "conditions": gather(lambda d: d.timeline.conditions),
+            "biomedicalConcepts": gather(lambda d: d.timeline.biomedical_concepts),
+            "bcSurrogates": gather(lambda d: d.timeline.biomedical_concept_surrogates),
+            "studyInterventions": gather(lambda d: d.study_design.study_interventions),
+            "administrableProducts": gather(
+                lambda d: d.study_design.administrable_products
+            ),
+            "medicalDevices": gather(lambda d: d.study_design.medical_devices),
+            "roles": self._merge_roles(
+                identification_roles, gather(lambda d: d.study_design.roles)
+            ),
+        }
+
+    def _apply_roles(
+        self, study_version: StudyVersion, designs: list[DesignAssemblers]
+    ) -> None:
+        """Set what each role applies to, now the StudyVersion has an id.
+
+        Every role must apply to a version or to designs (DDF00189), and the
+        sponsor role to a version (DDF00203), so a role applies to the version.
+        The exception, in a study with several designs (GitHub 108), is a role
+        one design's input stated (blinded roles, committees): it applies to
+        that design.
+        """
+        design_ids = {}
+        if len(designs) > 1:
+            # Every design was built: a failed one would have failed the
+            # StudyVersion.
+            design_ids = {
+                role.id: design.study_design.study_design.id
+                for design in designs
+                for role in design.study_design.roles
+            }
+        for role in study_version.roles:
+            role.appliesToIds = [design_ids.get(role.id, study_version.id)]
+
     @property
     def study(self) -> Study:
         return self._study
 
-    def _create_extension(
-        self, extensions: list[ExtensionAttribute], url: str, value: str
-    ) -> None:
+    def _extensions(
+        self,
+        data: StudyInput,
+        identification_assembler: IdentificationAssembler,
+        amendments_assembler: AmendmentsAssembler,
+        approval_date: GovernanceDate | None,
+    ) -> list[ExtensionAttribute]:
+        """The extensions on the StudyVersion, one for each value there is. The
+        sponsor approval text is held as the approval location when it is not a
+        date."""
+        texts = [
+            (SAL_EXT_URL, None if approval_date else data.sponsor_approval_date),
+            (CS_EXT_URL, data.confidentiality),
+            (OV_EXT_URL, data.original_protocol),
+            (CC_EXT_URL, identification_assembler.compound_codes),
+            (CN_EXT_URL, identification_assembler.compound_names),
+            (SSL_EXT_URL, identification_assembler.sponsor_signatory_location),
+            (
+                MECDL_EXT_URL,
+                identification_assembler.medical_expert_contact_details_location,
+            ),
+            (PADL_EXT_URL, amendments_assembler.prior_amendments_location),
+        ]
+        result = [self._create_extension(url, text) for url, text in texts if text]
+        return [
+            extension for extension in result if extension
+        ] + self._safety_event_reporting_extensions(data.safety_event_reporting)
+
+    def _create_extension(self, url: str, text: str) -> ExtensionAttribute | None:
+        """The text as an extension. The original protocol answer is a boolean."""
+        value = (
+            {"valueBoolean": self._encoder.to_boolean(text)}
+            if url == OV_EXT_URL
+            else {"valueString": text}
+        )
         try:
-            extensions.append(
-                self._builder.create(
-                    ExtensionAttribute, {"url": url, "valueString": value}
-                )
-            )
+            return self._builder.create(ExtensionAttribute, {"url": url, **value})
         except Exception as e:
             self._errors.exception(
-                "Failed during creation of extesnion",
+                f"Failed during creation of extension '{url}'",
                 e,
                 KlassMethodLocation(self.MODULE, "_create_extension"),
             )
+            return None
 
     def _safety_event_reporting_extensions(
-        self, rows: list[dict] | None
+        self, rows: list[SafetyEventReportingInput]
     ) -> list[ExtensionAttribute]:
         """The M11 9.2 reporting table as one SER_EXT_URL extension per row, or
         none when there are no rows (GitHub 109)."""
         try:
-            result = [self._safety_event_row(row) for row in rows or []]
+            result = [self._safety_event_row(row) for row in rows]
             return [extension for extension in result if extension]
         except Exception as e:
             self._errors.exception(
@@ -334,14 +248,16 @@ class StudyAssembler(BaseAssembler):
             )
             return []
 
-    def _safety_event_row(self, row: dict) -> ExtensionAttribute | None:
+    def _safety_event_row(
+        self, row: SafetyEventReportingInput
+    ) -> ExtensionAttribute | None:
         """One row as a SER_EXT_URL extension whose value is a SERC_EXT_URL
         extension class holding the event type and an attribute per stated
         column. A row with a blank event type is warned and dropped: the event
         type is required."""
         location = KlassMethodLocation(self.MODULE, "_safety_event_row")
-        texts = {name: (row.get(name) or "").strip() for name in SER_TEXT_URLS}
-        event_type = (row.get("event_type") or "").strip()
+        texts = {name: getattr(row, name).strip() for name in SER_TEXT_URLS}
+        event_type = row.event_type.strip()
         if not event_type:
             self._errors.warning(
                 f"Safety event reporting row has no event type; not recorded: {texts}",
@@ -381,46 +297,37 @@ class StudyAssembler(BaseAssembler):
             {"url": SER_EXT_URL, "valueExtensionClass": row_class},
         )
 
-    def _create_date(self, data: dict) -> bool:
-        result = False
+    def _create_date(self, text: str) -> GovernanceDate | None:
+        """The sponsor approval date, or ``None`` when the text is not a date."""
+        location = KlassMethodLocation(self.MODULE, "_create_date")
         try:
-            if actual_date := self._encoder.to_date(data["sponsor_approval_date"]):
-                sponsor_approval_date_code = self._builder.cdisc_code(
-                    "C71476", "Approval Date"
-                )
-                global_code = self._builder.cdisc_code("C68846", "Global")
-                global_scope = self._builder.create(
-                    GeographicScope, {"type": global_code}
-                )
-                approval_date = self._builder.create(
-                    GovernanceDate,
-                    {
-                        "name": "SPONSOR-APPROVAL-DATE",  # Human-readable name
-                        "type": sponsor_approval_date_code,  # CDISC code for date type
-                        "dateValue": actual_date,
-                        "geographicScopes": [global_scope],  # Global scope application
-                    },
-                )
-                if approval_date:
-                    self._dates.append(approval_date)
-                    result = True
-            else:
-                self._errors.warning(
-                    "No sponsor approval date detected",
-                    KlassMethodLocation(self.MODULE, "_create_date"),
-                )
-            return result
+            date = self._encoder.to_date(text)
+            if date is None:
+                self._errors.warning("No sponsor approval date detected", location)
+                return None
+            type_code = self._builder.cdisc_code("C71476", "Approval Date")
+            global_code = self._builder.cdisc_code("C68846", "Global")
+            scope = self._builder.create(GeographicScope, {"type": global_code})
+            return self._builder.create(
+                GovernanceDate,
+                {
+                    "name": "SPONSOR-APPROVAL-DATE",
+                    "type": type_code,
+                    "dateValue": date,
+                    "geographicScopes": [scope],
+                },
+            )
         except Exception as e:
             self._errors.exception(
-                "Failed during creation of governance date",
-                e,
-                KlassMethodLocation(self.MODULE, "_create_date"),
+                "Failed during creation of governance date", e, location
             )
-            return False
+            return None
 
     SPONSOR_ROLE = "C70793"
 
-    def _merge_roles(self, identification_roles: list, design_roles: list) -> list:
+    def _merge_roles(
+        self, identification_roles: list[StudyRole], design_roles: list[StudyRole]
+    ) -> list[StudyRole]:
         """Identification roles plus the M11 1.1.2 design roles.
 
         A blinded design role whose code matches an identification role
@@ -430,16 +337,14 @@ class StudyAssembler(BaseAssembler):
         sponsor role belongs to the sponsor organisation (DDF00201 /
         DDF00202), which only the identification input creates.
         """
-        roles = list(identification_roles or [])
-        for role in design_roles or []:
+        roles = list(identification_roles)
+        for role in design_roles:
             if role.masking is not None:
                 existing = next(
                     (
                         r
                         for r in roles
-                        if r.masking is None
-                        and r.code
-                        and r.code.code == role.code.code
+                        if r.masking is None and r.code.code == role.code.code
                     ),
                     None,
                 )
@@ -456,14 +361,15 @@ class StudyAssembler(BaseAssembler):
             roles.append(role)
         return roles
 
-    def _get_study_name_label(self, options: dict) -> tuple[str, str]:
-        items = ["identifier", "acronym", "compound"]
-        for item in items:
-            if item in options and options[item]:
-                name = re.sub(r"[\W_]+", "", options[item].upper())
-                self._errors.info(
-                    f"Study name set to '{name}'",
-                    location=KlassMethodLocation(self.MODULE, "_get_study_name_label"),
-                )
-                return name, options[item]
-        return "", ""
+    def _get_study_name_label(self, data: StudyName) -> tuple[str, str]:
+        """The name and label of the study, from the first of its identifier,
+        acronym and compound that is stated."""
+        label = data.identifier or data.acronym or data.compound
+        if not label:
+            return "", ""
+        name = re.sub(r"[\W_]+", "", label.upper())
+        self._errors.info(
+            f"Study name set to '{name}'",
+            location=KlassMethodLocation(self.MODULE, "_get_study_name_label"),
+        )
+        return name, label

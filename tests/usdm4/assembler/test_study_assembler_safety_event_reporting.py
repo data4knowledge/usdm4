@@ -7,6 +7,7 @@ from simple_error_log.errors import Errors
 from usdm4.api import extensions_d4k as d4k
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.study_version import StudyVersion
+from usdm4.assembler.schema.study_schema import SafetyEventReportingInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.builder.builder import Builder
 
@@ -37,21 +38,25 @@ def assembler(shared_builder):
     return StudyAssembler(shared_builder, Errors())
 
 
-def version(extensions):
+def version(items):
     return StudyVersion(
         id="StudyVersion_1",
         versionIdentifier="1",
         rationale="r",
         studyIdentifiers=[],
         titles=[],
-        extensionAttributes=[ExtensionAttribute(**e.model_dump()) for e in extensions],
+        extensionAttributes=[ExtensionAttribute(**e.model_dump()) for e in items],
+    )
+
+
+def extensions(assembler, *data):
+    return assembler._safety_event_reporting_extensions(
+        [SafetyEventReportingInput(**row) for row in data]
     )
 
 
 def rows(assembler, *data):
-    return version(
-        assembler._safety_event_reporting_extensions(list(data))
-    ).safety_event_reporting()
+    return version(extensions(assembler, *data)).safety_event_reporting()
 
 
 def event(assembler, event_type, other=""):
@@ -61,15 +66,13 @@ def event(assembler, event_type, other=""):
 
 class TestExtensions:
     def test_none_given(self, assembler):
-        for value in (None, []):
-            assert assembler._safety_event_reporting_extensions(value) == []
+        assert extensions(assembler) == []
 
     def test_structure(self, assembler):
-        result = assembler._safety_event_reporting_extensions(
-            [
-                {"event_type": "Serious Adverse Event", **TEXT},
-                {"event_type": "Adverse Event"},
-            ]
+        result = extensions(
+            assembler,
+            {"event_type": "Serious Adverse Event", **TEXT},
+            {"event_type": "Adverse Event"},
         )
         assert [e.url for e in result] == [d4k.SER_EXT_URL, d4k.SER_EXT_URL]
         assert all(e.extensionAttributes == [] for e in result)
@@ -131,10 +134,7 @@ class TestFailure:
             raise ValueError("no")
 
         monkeypatch.setattr(assembler._encoder, "safety_event_type", fail)
-        assert (
-            assembler._safety_event_reporting_extensions([{"event_type": "Other"}])
-            == []
-        )
+        assert extensions(assembler, {"event_type": "Other"}) == []
         assert "safety event reporting" in str(assembler._errors.dump(0))
 
 
@@ -152,8 +152,8 @@ class TestAccessor:
         )
 
     def test_not_a_row(self):
-        extensions = [self.ext(d4k.CS_EXT_URL), self.ext(d4k.SER_EXT_URL)]
-        assert version(extensions).safety_event_reporting() == []
+        items = [self.ext(d4k.CS_EXT_URL), self.ext(d4k.SER_EXT_URL)]
+        assert version(items).safety_event_reporting() == []
 
     def test_row_without_event_type(self):
         row_class = ExtensionClass(
