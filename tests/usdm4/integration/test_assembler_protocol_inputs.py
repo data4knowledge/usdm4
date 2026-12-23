@@ -6,32 +6,21 @@ been written to JSON and loaded back (GitHub 119). Both protocols are made-up
 examples.
 """
 
-import json
 import pathlib
 
 import pytest
-from simple_error_log.errors import Errors
 
-from usdm4 import USDM4
 from usdm4.api.extensions_d4k import CS_EXT_URL, OV_EXT_URL, SAL_EXT_URL
 from usdm4.api.study_version import StudyVersion
 from usdm4.api.wrapper import Wrapper
 
-INPUTS = pathlib.Path(__file__).parents[1] / "test_files" / "integration"
-
 
 @pytest.fixture
-def study_version(tmp_path: pathlib.Path):
+def study_version(assemble, protocol_input, tmp_path: pathlib.Path):
     """Assembles a saved input, writes the USDM, and returns the loaded version."""
 
     def build(stem: str) -> StudyVersion:
-        source = json.loads(
-            (INPUTS / f"assembler_input_{stem}.json").read_text(encoding="utf-8")
-        )
-        errors = Errors()
-        assembler = USDM4().assembler(errors)
-        assembler.execute(source)
-        assert assembler.study is not None, errors.dump(level=Errors.ERROR)
+        assembler = assemble(protocol_input(stem))
         path = tmp_path / f"{stem}_usdm.json"
         path.write_text(
             assembler.wrapper("usdm4-integration-tests", "0.0.1").to_json(),

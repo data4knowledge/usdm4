@@ -11,9 +11,7 @@ Inputs live in ``tests/usdm4/test_files/timeline_pin/input_*.json`` (a
 ``source`` note, a ``converted`` note, and the ``soa`` list). Expected output
 is written next to them as ``expected_*.json``.
 
-To re-create the expected files: turn the save flag on, run this file once,
-turn it off, run again. Only ever re-save on purpose — a re-save is a
-statement that the new output is the right output.
+To re-create the expected files, see ``tests/usdm4/helpers/saved_output.py``.
 """
 
 import json
@@ -30,9 +28,8 @@ from usdm4.assembler.schema.schedule_timeline_schema import (
 )
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.helpers.files import read_json_file, write_json_file
-
-SAVE = False
+from tests.usdm4.helpers.files import read_json_file
+from tests.usdm4.helpers.saved_output import assert_matches_saved
 
 SUB_DIR = "timeline_pin"
 CASES = [
@@ -89,11 +86,7 @@ def test_timeline_pin(builder, case):
     builder.clear()
     assembler = TimelineAssembler(builder, Errors())
     assembler.execute(_input(case))
-    actual = _output(assembler)
-    if SAVE:
-        write_json_file(SUB_DIR, f"expected_{case}.json", actual)
-    expected = read_json_file(SUB_DIR, f"expected_{case}.json")
-    assert json.loads(actual) == json.loads(expected)
+    assert_matches_saved(SUB_DIR, f"expected_{case}.json", _output(assembler))
 
 
 def test_pin_is_deterministic(builder):

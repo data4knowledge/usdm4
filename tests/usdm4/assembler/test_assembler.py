@@ -5,6 +5,7 @@ from simple_error_log.errors import Errors
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
 from usdm4.__info__ import __model_version__ as usdm_version
+from tests.usdm4.helpers.saved_output import assert_study_matches_saved
 
 
 def root_path():
@@ -708,6 +709,8 @@ class TestAssemblerIntegration:
         assert population.plannedEnrollmentNumber is not None
         assert population.plannedEnrollmentNumber.value == 80.0
 
+        assert_study_matches_saved(assembler, "arms_and_cohorts")
+
     def test_full_assembly_places_medical_devices(self, minimal_study_data):
         """A device embedding a product (GitHub 103) lands on StudyVersion,
         and the administration reaches the product through the device."""
@@ -749,6 +752,8 @@ class TestAssemblerIntegration:
         administration = version.studyInterventions[0].administrations[0]
         assert administration.medicalDeviceId == device.id
         assert administration.administrableProductId is None
+
+        assert_study_matches_saved(assembler, "medical_devices")
 
 
 class TestAssemblerEdgeCases:

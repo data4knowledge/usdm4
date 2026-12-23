@@ -17,6 +17,7 @@ from simple_error_log.errors import Errors
 
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
+from tests.usdm4.helpers.saved_output import assert_study_matches_saved
 
 
 def root_path():
@@ -144,6 +145,10 @@ class TestTwoDesigns:
     def test_no_errors(self, assembled):
         _, errors = assembled
         assert errors.error_count() == 0, errors.dump(Errors.ERROR)
+
+    def test_whole_study(self, assembled):
+        assembler, _ = assembled
+        assert_study_matches_saved(assembler, "two_designs")
 
     def test_two_designs(self, version):
         assert [d.label for d in version.studyDesigns] == ["Substudy A", "Substudy B"]

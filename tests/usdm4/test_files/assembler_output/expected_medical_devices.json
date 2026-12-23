@@ -1,0 +1,725 @@
+{
+  "study": {
+    "id": null,
+    "name": "TST",
+    "description": "The top-level study container",
+    "label": "TST",
+    "versions": [
+      {
+        "id": "StudyVersion_1",
+        "extensionAttributes": [],
+        "versionIdentifier": "1.0",
+        "rationale": "Test study rationale",
+        "documentVersionIds": [
+          "StudyDefinitionDocumentVersion_1"
+        ],
+        "dateValues": [],
+        "amendments": [
+          {
+            "id": "StudyAmendment_1",
+            "extensionAttributes": [],
+            "name": "AMENDMENT 1",
+            "label": null,
+            "description": null,
+            "number": "",
+            "summary": "Initial version",
+            "primaryReason": {
+              "id": "StudyAmendmentReason_1",
+              "extensionAttributes": [],
+              "code": {
+                "id": "Code_15",
+                "extensionAttributes": [],
+                "code": "C17649",
+                "codeSystem": "http://www.cdisc.org",
+                "codeSystemVersion": "2026-09-25",
+                "decode": "Other",
+                "instanceType": "Code"
+              },
+              "otherReason": "First version",
+              "instanceType": "StudyAmendmentReason"
+            },
+            "secondaryReasons": [],
+            "changes": [],
+            "impacts": [
+              {
+                "id": "StudyAmendmentImpact_1",
+                "extensionAttributes": [],
+                "type": {
+                  "id": "Code_17",
+                  "extensionAttributes": [],
+                  "code": "C215665",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Study Subject Safety",
+                  "instanceType": "Code"
+                },
+                "text": "",
+                "isSubstantial": false,
+                "notes": [],
+                "instanceType": "StudyAmendmentImpact"
+              },
+              {
+                "id": "StudyAmendmentImpact_2",
+                "extensionAttributes": [],
+                "type": {
+                  "id": "Code_18",
+                  "extensionAttributes": [],
+                  "code": "C215666",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Study Subject Rights",
+                  "instanceType": "Code"
+                },
+                "text": "",
+                "isSubstantial": false,
+                "notes": [],
+                "instanceType": "StudyAmendmentImpact"
+              },
+              {
+                "id": "StudyAmendmentImpact_3",
+                "extensionAttributes": [],
+                "type": {
+                  "id": "Code_19",
+                  "extensionAttributes": [],
+                  "code": "C215667",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Study Data Reliability",
+                  "instanceType": "Code"
+                },
+                "text": "",
+                "isSubstantial": false,
+                "notes": [],
+                "instanceType": "StudyAmendmentImpact"
+              },
+              {
+                "id": "StudyAmendmentImpact_4",
+                "extensionAttributes": [],
+                "type": {
+                  "id": "Code_20",
+                  "extensionAttributes": [],
+                  "code": "C215668",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Study Data Robustness",
+                  "instanceType": "Code"
+                },
+                "text": "",
+                "isSubstantial": false,
+                "notes": [],
+                "instanceType": "StudyAmendmentImpact"
+              }
+            ],
+            "geographicScopes": [
+              {
+                "id": "GeographicScope_2",
+                "extensionAttributes": [],
+                "type": {
+                  "id": "Code_16",
+                  "extensionAttributes": [],
+                  "code": "C68846",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Global",
+                  "instanceType": "Code"
+                },
+                "code": null,
+                "instanceType": "GeographicScope"
+              }
+            ],
+            "enrollments": [
+              {
+                "id": "SubjectEnrollment_1",
+                "extensionAttributes": [],
+                "name": "ENROLLMENT",
+                "label": null,
+                "description": null,
+                "quantity": {
+                  "id": "Quantity_1",
+                  "extensionAttributes": [],
+                  "value": 100.0,
+                  "unit": null,
+                  "instanceType": "Quantity"
+                },
+                "forGeographicScope": {
+                  "id": "GeographicScope_3",
+                  "extensionAttributes": [],
+                  "type": {
+                    "id": "Code_21",
+                    "extensionAttributes": [],
+                    "code": "C68846",
+                    "codeSystem": "http://www.cdisc.org",
+                    "codeSystemVersion": "2026-09-25",
+                    "decode": "Global",
+                    "instanceType": "Code"
+                  },
+                  "code": null,
+                  "instanceType": "GeographicScope"
+                },
+                "forStudyCohortId": null,
+                "forStudySiteId": null,
+                "instanceType": "SubjectEnrollment"
+              }
+            ],
+            "dateValues": [],
+            "previousId": null,
+            "notes": [],
+            "instanceType": "StudyAmendment"
+          }
+        ],
+        "businessTherapeuticAreas": [],
+        "studyIdentifiers": [
+          {
+            "id": "StudyIdentifier_1",
+            "extensionAttributes": [
+              {
+                "id": "ExtensionAttribute_1",
+                "url": "www.d4k.dk/usdm/extensions/009",
+                "valueCode": {
+                  "id": "Code_5",
+                  "code": "C172240",
+                  "codeSystem": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl",
+                  "codeSystemVersion": "25.12e",
+                  "decode": "Clinicaltrials.gov Identifier",
+                  "instanceType": "Code",
+                  "extensionAttributes": []
+                },
+                "extensionAttributes": [],
+                "instanceType": "ExtensionAttribute"
+              }
+            ],
+            "text": "NCT12345678",
+            "scopeId": "Organization_1",
+            "instanceType": "StudyIdentifier"
+          }
+        ],
+        "referenceIdentifiers": [],
+        "studyDesigns": [
+          {
+            "id": "InterventionalStudyDesign_1",
+            "extensionAttributes": [
+              {
+                "id": "ExtensionAttribute_2",
+                "url": "www.d4k.dk/usdm/extensions/015",
+                "valueString": "defaulted: no intervention model supplied",
+                "extensionAttributes": [],
+                "instanceType": "ExtensionAttribute"
+              }
+            ],
+            "name": "DEVICE-DESIGN",
+            "label": "Device Design",
+            "description": "A study design",
+            "studyType": {
+              "id": "Code_29",
+              "extensionAttributes": [],
+              "code": "C98388",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Interventional Study",
+              "instanceType": "Code"
+            },
+            "studyPhase": {
+              "id": "AliasCode_3",
+              "extensionAttributes": [],
+              "standardCode": {
+                "id": "Code_30",
+                "extensionAttributes": [],
+                "code": "C48660",
+                "codeSystem": "http://www.cdisc.org",
+                "codeSystemVersion": "2026-09-25",
+                "decode": "Not Applicable",
+                "instanceType": "Code"
+              },
+              "standardCodeAliases": [],
+              "instanceType": "AliasCode"
+            },
+            "therapeuticAreas": [],
+            "characteristics": [],
+            "encounters": [],
+            "activities": [],
+            "arms": [],
+            "studyCells": [],
+            "rationale": "Combination product",
+            "epochs": [],
+            "elements": [],
+            "estimands": [],
+            "indications": [],
+            "studyInterventionIds": [
+              "StudyIntervention_1"
+            ],
+            "objectives": [],
+            "population": {
+              "id": "StudyDesignPopulation_1",
+              "extensionAttributes": [],
+              "name": "TEST-POPULATION",
+              "label": "Test Population",
+              "description": "The study population, currently blank",
+              "includesHealthySubjects": false,
+              "plannedEnrollmentNumber": null,
+              "plannedCompletionNumber": null,
+              "plannedSex": [
+                {
+                  "id": "Code_13",
+                  "extensionAttributes": [],
+                  "code": "C16576",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Female",
+                  "instanceType": "Code"
+                },
+                {
+                  "id": "Code_14",
+                  "extensionAttributes": [],
+                  "code": "C20197",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Male",
+                  "instanceType": "Code"
+                }
+              ],
+              "criterionIds": [
+                "EligibilityCriterion_1",
+                "EligibilityCriterion_2"
+              ],
+              "plannedAge": null,
+              "notes": [],
+              "instanceType": "StudyDesignPopulation",
+              "cohorts": []
+            },
+            "scheduleTimelines": [],
+            "biospecimenRetentions": [],
+            "documentVersionIds": [],
+            "eligibilityCriteria": [
+              {
+                "id": "EligibilityCriterion_1",
+                "extensionAttributes": [],
+                "name": "INC1",
+                "label": "Inclusion criterion 1 ",
+                "description": "",
+                "category": {
+                  "id": "Code_11",
+                  "extensionAttributes": [],
+                  "code": "C25532",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Inclusion Criteria",
+                  "instanceType": "Code"
+                },
+                "identifier": "1",
+                "criterionItemId": "EligibilityCriterionItem_1",
+                "nextId": null,
+                "previousId": null,
+                "notes": [],
+                "instanceType": "EligibilityCriterion"
+              },
+              {
+                "id": "EligibilityCriterion_2",
+                "extensionAttributes": [],
+                "name": "EXC1",
+                "label": "Exclusion criterion 1 ",
+                "description": "",
+                "category": {
+                  "id": "Code_12",
+                  "extensionAttributes": [],
+                  "code": "C25370",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Exclusion Criteria",
+                  "instanceType": "Code"
+                },
+                "identifier": "1",
+                "criterionItemId": "EligibilityCriterionItem_2",
+                "nextId": null,
+                "previousId": null,
+                "notes": [],
+                "instanceType": "EligibilityCriterion"
+              }
+            ],
+            "analysisPopulations": [],
+            "notes": [],
+            "instanceType": "InterventionalStudyDesign",
+            "subTypes": [],
+            "model": {
+              "id": "Code_28",
+              "extensionAttributes": [],
+              "code": "C82639",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Parallel Study",
+              "instanceType": "Code"
+            },
+            "intentTypes": [],
+            "blindingSchema": null
+          }
+        ],
+        "titles": [
+          {
+            "id": "StudyTitle_1",
+            "extensionAttributes": [],
+            "text": "Test Study",
+            "type": {
+              "id": "Code_1",
+              "extensionAttributes": [],
+              "code": "C207615",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Brief Study Title",
+              "instanceType": "Code"
+            },
+            "instanceType": "StudyTitle"
+          },
+          {
+            "id": "StudyTitle_2",
+            "extensionAttributes": [],
+            "text": "Official Test Study",
+            "type": {
+              "id": "Code_2",
+              "extensionAttributes": [],
+              "code": "C207616",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Official Study Title",
+              "instanceType": "Code"
+            },
+            "instanceType": "StudyTitle"
+          }
+        ],
+        "eligibilityCriterionItems": [
+          {
+            "id": "EligibilityCriterionItem_1",
+            "extensionAttributes": [],
+            "name": "INC-I1",
+            "label": "Inclusion item 1 ",
+            "description": "",
+            "text": "Age >= 18 years",
+            "dictionaryId": null,
+            "notes": [],
+            "instanceType": "EligibilityCriterionItem"
+          },
+          {
+            "id": "EligibilityCriterionItem_2",
+            "extensionAttributes": [],
+            "name": "EXC-I1",
+            "label": "Exclusion item 1 ",
+            "description": "",
+            "text": "Pregnant",
+            "dictionaryId": null,
+            "notes": [],
+            "instanceType": "EligibilityCriterionItem"
+          }
+        ],
+        "narrativeContentItems": [
+          {
+            "id": "NarrativeContentItem_1",
+            "extensionAttributes": [],
+            "name": "NCI-0",
+            "text": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Introduction text</div>",
+            "instanceType": "NarrativeContentItem"
+          }
+        ],
+        "abbreviations": [],
+        "roles": [],
+        "organizations": [
+          {
+            "id": "Organization_1",
+            "extensionAttributes": [],
+            "name": "CT.GOV",
+            "label": "ClinicalTrials.gov",
+            "type": {
+              "id": "Code_4",
+              "extensionAttributes": [],
+              "code": "C93453",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Study Registry",
+              "instanceType": "Code"
+            },
+            "identifierScheme": "National Institute of Health, US Government",
+            "identifier": "ClinicalTrials.gov",
+            "legalAddress": {
+              "id": "Address_1",
+              "extensionAttributes": [],
+              "text": "National Library of Medicine, 8600 Rockville Pike, Bethesda, MD, 20894, United States of America",
+              "lines": [
+                "National Library of Medicine",
+                "8600 Rockville Pike"
+              ],
+              "city": "Bethesda",
+              "district": "",
+              "state": "MD",
+              "postalCode": "20894",
+              "country": {
+                "id": "Code_3",
+                "extensionAttributes": [],
+                "code": "USA",
+                "codeSystem": "ISO 3166 1 alpha3",
+                "codeSystemVersion": "2020-08",
+                "decode": "United States of America",
+                "instanceType": "Code"
+              },
+              "instanceType": "Address"
+            },
+            "managedSites": [],
+            "instanceType": "Organization"
+          }
+        ],
+        "studyInterventions": [
+          {
+            "id": "StudyIntervention_1",
+            "extensionAttributes": [],
+            "name": "ACE",
+            "label": "Ace",
+            "description": "",
+            "role": {
+              "id": "Code_26",
+              "extensionAttributes": [],
+              "code": "C41161",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Protocol Agent",
+              "instanceType": "Code"
+            },
+            "type": {
+              "id": "Code_27",
+              "extensionAttributes": [],
+              "code": "C54696",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Combination Product",
+              "instanceType": "Code"
+            },
+            "minimumResponseDuration": null,
+            "codes": [],
+            "administrations": [
+              {
+                "id": "Administration_1",
+                "extensionAttributes": [],
+                "name": "ADM-ACE",
+                "label": "Ace",
+                "description": "",
+                "duration": {
+                  "id": "Duration_1",
+                  "extensionAttributes": [],
+                  "text": null,
+                  "quantity": null,
+                  "durationWillVary": false,
+                  "reasonDurationWillVary": null,
+                  "instanceType": "Duration"
+                },
+                "dose": {
+                  "id": "Quantity_2",
+                  "extensionAttributes": [],
+                  "value": 200.0,
+                  "unit": {
+                    "id": "AliasCode_2",
+                    "extensionAttributes": [],
+                    "standardCode": {
+                      "id": "Code_25",
+                      "extensionAttributes": [],
+                      "code": "C48152",
+                      "codeSystem": "http://www.cdisc.org",
+                      "codeSystemVersion": "2026-09-25",
+                      "decode": "Microgram",
+                      "instanceType": "Code"
+                    },
+                    "standardCodeAliases": [],
+                    "instanceType": "AliasCode"
+                  },
+                  "instanceType": "Quantity"
+                },
+                "route": null,
+                "frequency": null,
+                "administrableProductId": null,
+                "medicalDeviceId": "MedicalDevice_1",
+                "notes": [],
+                "instanceType": "Administration"
+              }
+            ],
+            "notes": [],
+            "instanceType": "StudyIntervention"
+          }
+        ],
+        "administrableProducts": [
+          {
+            "id": "AdministrableProduct_1",
+            "extensionAttributes": [],
+            "name": "ACE-POWDER",
+            "label": "Ace Powder",
+            "description": "",
+            "pharmacologicClass": null,
+            "administrableDoseForm": {
+              "id": "AliasCode_1",
+              "extensionAttributes": [],
+              "standardCode": {
+                "id": "Code_23",
+                "extensionAttributes": [],
+                "code": "C17998",
+                "codeSystem": "http://www.cdisc.org",
+                "codeSystemVersion": "2026-09-25",
+                "decode": "Unknown",
+                "instanceType": "Code"
+              },
+              "standardCodeAliases": [
+                {
+                  "id": "Code_22",
+                  "extensionAttributes": [],
+                  "code": "11109000",
+                  "codeSystem": "http://standardterms.edqm.eu",
+                  "codeSystemVersion": "2026-11-11",
+                  "decode": "Inhalation powder",
+                  "instanceType": "Code"
+                }
+              ],
+              "instanceType": "AliasCode"
+            },
+            "productDesignation": {
+              "id": "Code_24",
+              "extensionAttributes": [],
+              "code": "C202579",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Investigational Medicinal Product",
+              "instanceType": "Code"
+            },
+            "sourcing": null,
+            "properties": [],
+            "identifiers": [],
+            "ingredients": [],
+            "notes": [],
+            "instanceType": "AdministrableProduct"
+          }
+        ],
+        "medicalDevices": [
+          {
+            "id": "MedicalDevice_1",
+            "extensionAttributes": [],
+            "name": "ACE-INHALER",
+            "label": "Ace Inhaler",
+            "description": "Breath-actuated dry powder inhaler",
+            "hardwareVersion": null,
+            "softwareVersion": null,
+            "embeddedProductId": "AdministrableProduct_1",
+            "sourcing": null,
+            "identifiers": [],
+            "notes": [],
+            "instanceType": "MedicalDevice"
+          }
+        ],
+        "productOrganizationRoles": [],
+        "biomedicalConcepts": [],
+        "bcCategories": [],
+        "bcSurrogates": [],
+        "dictionaries": [],
+        "conditions": [],
+        "notes": [],
+        "instanceType": "StudyVersion"
+      }
+    ],
+    "documentedBy": [
+      {
+        "id": "StudyDefinitionDocument_1",
+        "extensionAttributes": [],
+        "name": "TEST-PROTOCOL",
+        "label": "Test Protocol",
+        "description": "Protocol Document",
+        "language": {
+          "id": "Code_9",
+          "extensionAttributes": [],
+          "code": "en",
+          "codeSystem": "ISO 639-1",
+          "codeSystemVersion": "2007",
+          "decode": "English",
+          "instanceType": "Code"
+        },
+        "type": {
+          "id": "Code_10",
+          "extensionAttributes": [],
+          "code": "C70817",
+          "codeSystem": "http://www.cdisc.org",
+          "codeSystemVersion": "2026-09-25",
+          "decode": "Study Protocol",
+          "instanceType": "Code"
+        },
+        "templateName": "Protocol Template",
+        "versions": [
+          {
+            "id": "StudyDefinitionDocumentVersion_1",
+            "extensionAttributes": [],
+            "version": "1.0",
+            "status": {
+              "id": "Code_8",
+              "extensionAttributes": [],
+              "code": "C25508",
+              "codeSystem": "http://www.cdisc.org",
+              "codeSystemVersion": "2026-09-25",
+              "decode": "Final",
+              "instanceType": "Code"
+            },
+            "dateValues": [
+              {
+                "id": "GovernanceDate_1",
+                "extensionAttributes": [],
+                "name": "PROTOCOL-DATE",
+                "label": null,
+                "description": null,
+                "type": {
+                  "id": "Code_6",
+                  "extensionAttributes": [],
+                  "code": "C71476",
+                  "codeSystem": "http://www.cdisc.org",
+                  "codeSystemVersion": "2026-09-25",
+                  "decode": "Approval Date",
+                  "instanceType": "Code"
+                },
+                "dateValue": "2024-01-01",
+                "geographicScopes": [
+                  {
+                    "id": "GeographicScope_1",
+                    "extensionAttributes": [],
+                    "type": {
+                      "id": "Code_7",
+                      "extensionAttributes": [],
+                      "code": "C68846",
+                      "codeSystem": "http://www.cdisc.org",
+                      "codeSystemVersion": "2026-09-25",
+                      "decode": "Global",
+                      "instanceType": "Code"
+                    },
+                    "code": null,
+                    "instanceType": "GeographicScope"
+                  }
+                ],
+                "instanceType": "GovernanceDate"
+              }
+            ],
+            "contents": [
+              {
+                "id": "NarrativeContent_1",
+                "extensionAttributes": [],
+                "name": "NC-0",
+                "sectionNumber": "1",
+                "sectionTitle": "Introduction",
+                "displaySectionNumber": true,
+                "displaySectionTitle": true,
+                "childIds": [],
+                "previousId": null,
+                "nextId": null,
+                "contentItemId": "NarrativeContentItem_1",
+                "instanceType": "NarrativeContent"
+              }
+            ],
+            "notes": [],
+            "instanceType": "StudyDefinitionDocumentVersion"
+          }
+        ],
+        "childIds": [],
+        "notes": [],
+        "instanceType": "StudyDefinitionDocument"
+      }
+    ],
+    "instanceType": "Study"
+  },
+  "usdmVersion": "4.0.0",
+  "systemName": "usdm4-tests",
+  "systemVersion": "0.0.1"
+}

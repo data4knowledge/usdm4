@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+from collections.abc import Callable
 
 import pytest
 from simple_error_log.errors import Errors
@@ -141,33 +142,54 @@ def minimum_assembler_input() -> dict:
     }
 
 
+@pytest.fixture
+def protocol_input() -> Callable[[str], dict]:
+    """Reads an input saved from a usdm4_protocol M11 import, by its stem."""
+    folder = pathlib.Path(__file__).parents[1] / "test_files" / "integration"
+
+    def read(stem: str) -> dict:
+        path = folder / f"assembler_input_{stem}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    return read
+
+
 # ---------------------------------------------------------------------------
-# Assembled-study fixture
+# Assembled-study fixtures
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture
-def assembled_study_json_path(
-    minimum_assembler_input: dict, tmp_path: pathlib.Path
-) -> pathlib.Path:
-    """Run the assembler over the minimum input and write Wrapper JSON to disk.
+def assemble() -> Callable[[dict], Assembler]:
+    """Runs the assembler over an input and returns it, its study built.
 
-    Fails the test outright if the assembler can't build a study from the
-    minimum fixture — that is itself a regression we want surfaced.
+    Fails the test outright if the assembler can't build a study — that is
+    itself a regression we want surfaced.
     """
-    errors = Errors()
-    assembler = Assembler(_root_path(), errors)
-    assembler.execute(minimum_assembler_input)
 
-    assert assembler.study is not None, (
-        f"Assembler produced no Study from the minimum fixture. "
-        f"Errors:\n{errors.dump(level=Errors.ERROR)}"
-    )
+    def run(source: dict) -> Assembler:
+        errors = Errors()
+        assembler = Assembler(_root_path(), errors)
+        assembler.execute(source)
+        assert assembler.study is not None, (
+            f"Assembler produced no Study. "
+            f"Errors:\n{errors.dump(level=Errors.ERROR)}"
+        )
+        return assembler
 
+    return run
+
+
+@pytest.fixture
+def assembled_study_json_path(
+    assemble: Callable[[dict], Assembler],
+    minimum_assembler_input: dict,
+    tmp_path: pathlib.Path,
+) -> pathlib.Path:
+    """Run the assembler over the minimum input and write Wrapper JSON to disk."""
+    assembler = assemble(minimum_assembler_input)
     wrapper = assembler.wrapper(name="usdm4-integration-tests", version="0.0.1")
-    assert wrapper is not None, (
-        f"Assembler.wrapper returned None. Errors:\n{errors.dump(level=Errors.ERROR)}"
-    )
+    assert wrapper is not None, "Assembler.wrapper returned None"
 
     out_path = tmp_path / "assembled_minimum.json"
     with out_path.open("w") as fh:
