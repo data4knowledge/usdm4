@@ -18,7 +18,6 @@ from simple_error_log.errors import Errors
 from usdm4.api.activity import Activity
 from usdm4.api.biomedical_concept import BiomedicalConcept
 from usdm4.api.biomedical_concept_surrogate import BiomedicalConceptSurrogate
-from usdm4.api.code import Code
 from usdm4.api.condition import Condition
 from usdm4.api.encounter import Encounter
 from usdm4.api.extension import ExtensionAttribute
@@ -29,7 +28,6 @@ from usdm4.api.extensions_d4k import (
     TLT_EXT_URL,
     TLU_EXT_URL,
 )
-from usdm4.api.procedure import Procedure
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.scheduled_instance import (
@@ -413,7 +411,7 @@ class TimelineBuild:
                 "group with the same name; kept as a separate activity",
                 KlassMethodLocation(self.MODULE, "_add_activities"),
             )
-        bc_ids, sbc_ids, procedures = self._biomedical_concepts(row)
+        bc_ids, sbc_ids = self._biomedical_concepts(row)
         seq = len(self._state.activity_by_name) + 1
         activity: Activity | None = self._builder.create(
             Activity,
@@ -423,7 +421,7 @@ class TimelineBuild:
                 ),
                 "description": None,
                 "label": row.name.strip(),
-                "definedProcedures": procedures,
+                "definedProcedures": [],
                 "biomedicalConceptIds": bc_ids,
                 "bcCategoryIds": [],
                 "bcSurrogateIds": sbc_ids,
@@ -437,12 +435,11 @@ class TimelineBuild:
         created.append(activity)
         return activity
 
-    def _biomedical_concepts(
-        self, row: ActivityInput
-    ) -> tuple[list[str], list[str], list[Procedure]]:
+    def _biomedical_concepts(self, row: ActivityInput) -> tuple[list[str], list[str]]:
+        """The ids of the row's biomedical concepts, and of the surrogates of
+        those the CDISC library does not have."""
         bc_ids: list[str] = []
         sbc_ids: list[str] = []
-        procedures: list[Procedure] = []
         for bc_name in row.bcs:
             if self._builder.cdisc_bc_library.exists(bc_name):
                 bc: BiomedicalConcept = self._builder.bc(bc_name)
@@ -468,33 +465,7 @@ class TimelineBuild:
                     self._errors.warning(
                         f"Failed to create surrogate BC with name '{bc_name}'"
                     )
-            # Placeholder code — noted in the design, § 8; out of scope here.
-            procedure = self._builder.create(
-                Procedure,
-                {
-                    "name": bc_name,
-                    "description": bc_name,
-                    "label": bc_name,
-                    "procedureType": row.name,
-                    "code": self._builder.create(
-                        Code,
-                        {
-                            "code": "12345",
-                            "codeSystem": "LOINC",
-                            "codeSystemVersion": "1",
-                            "decode": bc_name,
-                        },
-                    ),
-                    "reference": "Not applicable",
-                },
-            )
-            if procedure:
-                procedures.append(procedure)
-            else:
-                self._errors.warning(
-                    f"Failed to create procedure with name '{bc_name}'"
-                )
-        return bc_ids, sbc_ids, procedures
+        return bc_ids, sbc_ids
 
     # ------------------------------------------------------------------
     # Scheduled activity instances — a straight chain

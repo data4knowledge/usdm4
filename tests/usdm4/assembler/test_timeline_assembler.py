@@ -15,6 +15,7 @@ from simple_error_log.errors import Errors
 
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.activity import Activity
+from usdm4.api.biomedical_concept_surrogate import BiomedicalConceptSurrogate
 from usdm4.api.encounter import Encounter
 from usdm4.api.extensions_d4k import (
     TLF_EXT_URL,
@@ -1641,15 +1642,8 @@ class TestBiomedicalConcepts:
         ]
         assert vitals.biomedicalConceptIds == [assembler.biomedical_concepts[0].id]
         assert vitals.bcSurrogateIds == [assembler.biomedical_concept_surrogates[0].id]
-        assert [p.name for p in vitals.definedProcedures] == [
-            "Sex",
-            "Unlisted Local Measurement",
-        ]
-
-    def test_a_procedure_still_carries_the_placeholder_code(self, assembler):
-        """Design § 8 — out of scope for issue 63, pinned until fixed."""
-        vitals = self._run(assembler, ["Unlisted Local Measurement"])
-        assert vitals.definedProcedures[0].code.code == "12345"
+        # The input has no code for a procedure, so none is made up.
+        assert vitals.definedProcedures == []
 
     def test_a_library_bc_that_fails_is_warned(self, assembler, errors, monkeypatch):
         monkeypatch.setattr(
@@ -1669,26 +1663,11 @@ class TestBiomedicalConcepts:
         vitals = self._run(assembler, ["Blood Pressure"])
         assert vitals.biomedicalConceptIds == ["BC-X"]
 
-    @pytest.mark.parametrize(
-        "klass, message",
-        [
-            ("BiomedicalConceptSurrogate", "Failed to create surrogate BC"),
-            ("Procedure", "Failed to create procedure"),
-        ],
-    )
-    def test_a_create_that_fails_is_warned(
-        self, assembler, errors, monkeypatch, klass, message
-    ):
-        real_create = assembler._builder.create
-
-        def create(k, params, *args, **kwargs):
-            if k.__name__ == klass:
-                return None
-            return real_create(k, params, *args, **kwargs)
-
-        monkeypatch.setattr(assembler._builder, "create", create)
-        self._run(assembler, ["MadeUpBC"])
-        assert any(message in m for m in messages(errors))
+    def test_a_surrogate_that_fails_is_warned(self, assembler, errors):
+        with create_fails(assembler._builder, BiomedicalConceptSurrogate, raises=False):
+            vitals = self._run(assembler, ["MadeUpBC"])
+        assert vitals.bcSurrogateIds == []
+        assert any("Failed to create surrogate BC" in m for m in messages(errors))
 
 
 # ----------------------------------------------------------------------

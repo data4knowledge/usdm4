@@ -32,7 +32,7 @@
           "label": "Day -14",
           "description": null,
           "type": {
-            "id": "Code_26",
+            "id": "Code_24",
             "extensionAttributes": [],
             "code": "C201357",
             "codeSystem": "http://www.cdisc.org",
@@ -43,7 +43,7 @@
           "value": "P14D",
           "valueLabel": "Day -14",
           "relativeToFrom": {
-            "id": "Code_27",
+            "id": "Code_25",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -65,7 +65,7 @@
           "label": "Day 1",
           "description": null,
           "type": {
-            "id": "Code_28",
+            "id": "Code_26",
             "extensionAttributes": [],
             "code": "C201358",
             "codeSystem": "http://www.cdisc.org",
@@ -76,7 +76,7 @@
           "value": "PT0M",
           "valueLabel": "Day 1",
           "relativeToFrom": {
-            "id": "Code_29",
+            "id": "Code_27",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -98,7 +98,7 @@
           "label": "Week 2",
           "description": null,
           "type": {
-            "id": "Code_30",
+            "id": "Code_28",
             "extensionAttributes": [],
             "code": "C201356",
             "codeSystem": "http://www.cdisc.org",
@@ -109,7 +109,7 @@
           "value": "P2W",
           "valueLabel": "Week 2",
           "relativeToFrom": {
-            "id": "Code_31",
+            "id": "Code_29",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -131,7 +131,7 @@
           "label": "Day 29",
           "description": null,
           "type": {
-            "id": "Code_32",
+            "id": "Code_30",
             "extensionAttributes": [],
             "code": "C201356",
             "codeSystem": "http://www.cdisc.org",
@@ -142,7 +142,7 @@
           "value": "P28D",
           "valueLabel": "Day 29",
           "relativeToFrom": {
-            "id": "Code_33",
+            "id": "Code_31",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -164,7 +164,7 @@
           "label": "Cycle 2 Day 1",
           "description": null,
           "type": {
-            "id": "Code_34",
+            "id": "Code_32",
             "extensionAttributes": [],
             "code": "C201356",
             "codeSystem": "http://www.cdisc.org",
@@ -175,7 +175,7 @@
           "value": "PT0M",
           "valueLabel": "Cycle 2 Day 1",
           "relativeToFrom": {
-            "id": "Code_35",
+            "id": "Code_33",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -342,7 +342,7 @@
           "label": "0 h",
           "description": null,
           "type": {
-            "id": "Code_46",
+            "id": "Code_44",
             "extensionAttributes": [],
             "code": "C201358",
             "codeSystem": "http://www.cdisc.org",
@@ -353,7 +353,7 @@
           "value": "PT0M",
           "valueLabel": "0 h",
           "relativeToFrom": {
-            "id": "Code_47",
+            "id": "Code_45",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -375,7 +375,7 @@
           "label": "2 h",
           "description": null,
           "type": {
-            "id": "Code_48",
+            "id": "Code_46",
             "extensionAttributes": [],
             "code": "C201356",
             "codeSystem": "http://www.cdisc.org",
@@ -386,7 +386,7 @@
           "value": "PT2H",
           "valueLabel": "2 h",
           "relativeToFrom": {
-            "id": "Code_49",
+            "id": "Code_47",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -408,7 +408,7 @@
           "label": "24 h",
           "description": null,
           "type": {
-            "id": "Code_50",
+            "id": "Code_48",
             "extensionAttributes": [],
             "code": "C201356",
             "codeSystem": "http://www.cdisc.org",
@@ -419,7 +419,7 @@
           "value": "PT24H",
           "valueLabel": "24 h",
           "relativeToFrom": {
-            "id": "Code_51",
+            "id": "Code_49",
             "extensionAttributes": [],
             "code": "C201355",
             "codeSystem": "http://www.cdisc.org",
@@ -558,7 +558,7 @@
       "label": "Treatment",
       "description": null,
       "type": {
-        "id": "Code_36",
+        "id": "Code_34",
         "extensionAttributes": [],
         "code": "C101526",
         "codeSystem": "http://www.cdisc.org",
@@ -805,7 +805,7 @@
       "label": "Pre-dose",
       "description": null,
       "type": {
-        "id": "Code_37",
+        "id": "Code_35",
         "extensionAttributes": [],
         "code": "C25716",
         "codeSystem": "http://www.cdisc.org",
@@ -818,7 +818,7 @@
       "scheduledAtId": null,
       "environmentalSettings": [
         {
-          "id": "Code_38",
+          "id": "Code_36",
           "extensionAttributes": [],
           "code": "C211570",
           "codeSystem": "http://www.cdisc.org",
@@ -829,7 +829,7 @@
       ],
       "contactModes": [
         {
-          "id": "Code_39",
+          "id": "Code_37",
           "extensionAttributes": [],
           "code": "C175574",
           "codeSystem": "http://www.cdisc.org",
@@ -850,7 +850,7 @@
       "label": "2 h",
       "description": null,
       "type": {
-        "id": "Code_40",
+        "id": "Code_38",
         "extensionAttributes": [],
         "code": "C25716",
         "codeSystem": "http://www.cdisc.org",
@@ -863,7 +863,7 @@
       "scheduledAtId": null,
       "environmentalSettings": [
         {
-          "id": "Code_41",
+          "id": "Code_39",
           "extensionAttributes": [],
           "code": "C211570",
           "codeSystem": "http://www.cdisc.org",
@@ -874,7 +874,7 @@
       ],
       "contactModes": [
         {
-          "id": "Code_42",
+          "id": "Code_40",
           "extensionAttributes": [],
           "code": "C175574",
           "codeSystem": "http://www.cdisc.org",
@@ -895,7 +895,7 @@
       "label": "24 h",
       "description": null,
       "type": {
-        "id": "Code_43",
+        "id": "Code_41",
         "extensionAttributes": [],
         "code": "C25716",
         "codeSystem": "http://www.cdisc.org",
@@ -908,7 +908,7 @@
       "scheduledAtId": null,
       "environmentalSettings": [
         {
-          "id": "Code_44",
+          "id": "Code_42",
           "extensionAttributes": [],
           "code": "C211570",
           "codeSystem": "http://www.cdisc.org",
@@ -919,7 +919,7 @@
       ],
       "contactModes": [
         {
-          "id": "Code_45",
+          "id": "Code_43",
           "extensionAttributes": [],
           "code": "C175574",
           "codeSystem": "http://www.cdisc.org",
@@ -961,48 +961,7 @@
       "previousId": "Activity_1",
       "nextId": "Activity_3",
       "childIds": [],
-      "definedProcedures": [
-        {
-          "id": "Procedure_1",
-          "extensionAttributes": [],
-          "name": "Sex",
-          "label": "Sex",
-          "description": "Sex",
-          "procedureType": "Vital signs",
-          "code": {
-            "id": "Code_24",
-            "extensionAttributes": [],
-            "code": "12345",
-            "codeSystem": "LOINC",
-            "codeSystemVersion": "1",
-            "decode": "Sex",
-            "instanceType": "Code"
-          },
-          "studyInterventionId": null,
-          "notes": [],
-          "instanceType": "Procedure"
-        },
-        {
-          "id": "Procedure_2",
-          "extensionAttributes": [],
-          "name": "Unlisted Local Measurement",
-          "label": "Unlisted Local Measurement",
-          "description": "Unlisted Local Measurement",
-          "procedureType": "Vital signs",
-          "code": {
-            "id": "Code_25",
-            "extensionAttributes": [],
-            "code": "12345",
-            "codeSystem": "LOINC",
-            "codeSystemVersion": "1",
-            "decode": "Unlisted Local Measurement",
-            "instanceType": "Code"
-          },
-          "studyInterventionId": null,
-          "notes": [],
-          "instanceType": "Procedure"
-        }
-      ],
+      "definedProcedures": [],
       "biomedicalConceptIds": [
         "BiomedicalConcept_1"
       ],
