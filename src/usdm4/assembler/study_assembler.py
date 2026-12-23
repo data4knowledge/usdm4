@@ -363,8 +363,8 @@ class StudyAssembler(BaseAssembler):
 
     def _get_study_name_label(self, data: StudyName) -> tuple[str, str]:
         """The name and label of the study, from the first of its identifier,
-        acronym and compound that is stated."""
-        label = data.identifier or data.acronym or data.compound
+        acronym and compound code that is stated."""
+        label = data.identifier or data.acronym or data.compound_code
         if not label:
             return "", ""
         name = re.sub(r"[\W_]+", "", label.upper())

@@ -6,7 +6,7 @@ class StudyName(BaseModel):
 
     identifier: str = ""
     acronym: str = ""
-    compound: str = ""
+    compound_code: str = ""
 
 
 class SafetyEventReportingInput(BaseModel):

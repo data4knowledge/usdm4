@@ -192,14 +192,18 @@ class TestStudy:
             ({"identifier": "STUDY_ID-001"}, "STUDYID001", "STUDY_ID-001"),
             ({"acronym": "TST-123_@#$"}, "TST123", "TST-123_@#$"),
             ({"acronym": "Étude"}, "ÉTUDE", "Étude"),
-            ({"compound": "Test-Compound-123"}, "TESTCOMPOUND123", "Test-Compound-123"),
-            # Identifier first, then acronym, then compound.
             (
-                {"compound": "COMP", "acronym": "ACR", "identifier": "ID-1"},
+                {"compound_code": "Test-Compound-123"},
+                "TESTCOMPOUND123",
+                "Test-Compound-123",
+            ),
+            # Identifier first, then acronym, then compound code.
+            (
+                {"compound_code": "COMP", "acronym": "ACR", "identifier": "ID-1"},
                 "ID1",
                 "ID-1",
             ),
-            ({"compound": "COMP", "acronym": "ACR"}, "ACR", "ACR"),
+            ({"compound_code": "COMP", "acronym": "ACR"}, "ACR", "ACR"),
             ({"identifier": "", "acronym": "ACR"}, "ACR", "ACR"),
         ],
     )

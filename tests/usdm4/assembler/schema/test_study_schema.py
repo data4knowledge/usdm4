@@ -8,7 +8,7 @@ class TestStudyName:
         n = StudyName()
         assert n.identifier == ""
         assert n.acronym == ""
-        assert n.compound == ""
+        assert n.compound_code == ""
 
     def test_partial(self):
         n = StudyName.model_validate({"acronym": "TST"})

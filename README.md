@@ -602,7 +602,7 @@ Core study information and metadata.
   "name": {
     "identifier": "string",
     "acronym": "string",
-    "compound": "string"
+    "compound_code": "string"
   },
   "label": "string",
   "version": "string",
@@ -628,7 +628,7 @@ Core study information and metadata.
 
 **Notes:**
 
-- `name` is required. At least one of `identifier`, `acronym`, or `compound` must be non-empty. Priority order: `identifier` > `acronym` > `compound`. The name is auto-generated (uppercased, non-alphanumeric characters removed).
+- `name` is required. At least one of `identifier`, `acronym`, or `compound_code` must be non-empty. Priority order: `identifier` > `acronym` > `compound_code`. The name is auto-generated (uppercased, non-alphanumeric characters removed).
 - `version` and `rationale` are required.
 - `label` is optional; used as fallback if name generation produces an empty string.
 - `description`, `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
