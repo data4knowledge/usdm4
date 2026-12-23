@@ -89,17 +89,17 @@ activities:
 # epoch label and looks for a match before falling back to generation.
 epochs:
   PRE-SCREENING:          {name: PRESCR,   match: [pre-screening, prescreening, pre screen]}
-  SCREENING:              {name: SCR,      match: [screening, screen, screening period, screening visit]}
+  SCREENING:              {name: SCR,      match: [screening, screen, scr, screen-ing, screening period, screening visit, screening/baseline, screening/ baseline]}
   RUN-IN:                 {name: RUNIN,    match: [run-in, runin, run in, lead-in, lead in]}
-  BASELINE:               {name: BASE,     match: [baseline, base, day 0, randomisation, randomization]}
-  TREATMENT:              {name: TREAT,    match: [treatment, treatment period, on-treatment, on treatment, therapy]}
+  BASELINE:               {name: BASE,     match: [baseline, base, randomisation, randomization]}
+  TREATMENT:              {name: TREAT,    match: [treatment, treatment period, on-treatment, on treatment, therapy, end of treatment, treatment and follow-up period]}
   BLINDED TREATMENT:      {name: BLTREAT,  match: [blinded treatment, double-blind treatment, double blind]}
-  OPEN LABEL TREATMENT:   {name: OLTREAT,  match: [open label treatment, open-label treatment, open label, ole]}
+  OPEN LABEL TREATMENT:   {name: OLTREAT,  match: [open label treatment, open-label treatment, open label, open-label, ole]}
   INDUCTION TREATMENT:    {name: INDTREAT, match: [induction, induction treatment, induction therapy]}
   CONTINUATION TREATMENT: {name: CONTREAT, match: [continuation, continuation treatment, maintenance, consolidation]}
   INTERVENTION:           {name: INTV,     match: [intervention, investigational intervention]}
   PRODUCT EXPOSURE:       {name: PEXP,     match: [product exposure, exposure]}
   OBSERVATION:            {name: OBS,      match: [observation, observational]}
   WASHOUT:                {name: WASH,     match: [washout, wash-out, wash out]}
-  FOLLOW-UP:              {name: FU,       match: [follow-up, follow up, followup, post-treatment, safety follow-up, end of treatment, end of study]}
-  LONG-TERM FOLLOW-UP:    {name: LTFU,     match: [long-term follow-up, long term follow-up, ltfu, extension, continued access]}
+  FOLLOW-UP:              {name: FU,       match: [follow-up, follow up, followup, follow-up period, fu, f/u, sfu, post-treatment, posttreatment, safety follow-up, end of study, end of trial, eos]}
+  LONG-TERM FOLLOW-UP:    {name: LTFU,     match: [long-term follow-up, long term follow-up, ltfu, long-term fu, lt fu]}

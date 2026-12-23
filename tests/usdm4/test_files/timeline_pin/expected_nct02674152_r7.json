@@ -1326,16 +1326,16 @@
     {
       "id": "StudyEpoch_5",
       "extensionAttributes": [],
-      "name": "T1-FE",
+      "name": "T1-FU",
       "label": "FU / EoFU",
       "description": null,
       "type": {
         "id": "Code_5",
         "extensionAttributes": [],
-        "code": "C101526",
+        "code": "C202578",
         "codeSystem": "http://www.cdisc.org",
         "codeSystemVersion": "2026-09-25",
-        "decode": "Treatment Epoch",
+        "decode": "Follow-Up Epoch",
         "instanceType": "Code"
       },
       "previousId": "StudyEpoch_4",

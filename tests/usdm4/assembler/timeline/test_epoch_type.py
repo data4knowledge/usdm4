@@ -49,16 +49,45 @@ class TestEpochTerm:
         [
             ("Screening", "SCREENING"),
             ("Period I - Screening", "SCREENING"),
+            ("SCR", "SCREENING"),
+            ("Screen-ing", "SCREENING"),
+            ("Screening/Baseline", "SCREENING"),
+            ("Screening/ Baseline", "SCREENING"),
+            ("Randomisation", "BASELINE"),
             ("Treatment Period", "TREATMENT"),
+            ("End of Treatment", "TREATMENT"),
+            ("Treatment and Follow-up Period", "TREATMENT"),
+            ("Open-label", "OPEN LABEL TREATMENT"),
+            ("Open-Label Extension", "OPEN LABEL TREATMENT"),
             ("Wash-out", "WASHOUT"),
             ("Follow-Up", "FOLLOW-UP"),
+            ("Safety Follow-up Period", "FOLLOW-UP"),
+            ("FU", "FOLLOW-UP"),
+            ("F/U", "FOLLOW-UP"),
+            ("SFU", "FOLLOW-UP"),
+            ("Posttreatment", "FOLLOW-UP"),
+            ("End of Study", "FOLLOW-UP"),
+            ("End of Trial", "FOLLOW-UP"),
+            ("EOS", "FOLLOW-UP"),
             ("Long-term follow-up", "LONG-TERM FOLLOW-UP"),
+            ("Long-term FU", "LONG-TERM FOLLOW-UP"),
+            ("LT FU", "LONG-TERM FOLLOW-UP"),
+            ("Extension", None),
+            ("Continued Access", None),
+            ("EOT", None),
             ("Days 3-28", None),
             ("", None),
         ],
     )
     def test_match(self, label, term):
         assert Naming().epoch_term(label) == term
+
+    def test_a_wording_can_match_and_names_one_term(self):
+        """A wording not written as ``name_key`` leaves a label never matches."""
+        epochs = Naming.house()["epochs"].values()
+        wordings = [wording for entry in epochs for wording in entry["match"]]
+        assert [Naming.name_key(wording) for wording in wordings] == wordings
+        assert len(wordings) == len(set(wordings))
 
     @pytest.mark.parametrize(
         "label, name",
