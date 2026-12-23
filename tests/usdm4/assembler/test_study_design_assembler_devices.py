@@ -3,8 +3,8 @@
 Covers:
 - Device construction: name, label, description, sourcing (decoded,
   undecoded warned, absent)
-- Embedded product resolved by name to embeddedProductId; unknown name warned
-- Administration -> device linkage by name, unknown reference warned
+- Embedded product resolved by name to embeddedProductId; one not built warned
+- Administration -> device linkage by name, one not built warned
 - DDF00205: an administration whose device embeds its product does not also
   set administrableProductId; a different product is kept
 - Devices exposed for StudyVersion via the assembler property
@@ -13,13 +13,16 @@ Covers:
 
 import os
 import pathlib
-from unittest.mock import patch
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.administrable_product import AdministrableProduct
+from usdm4.api.medical_device import MedicalDevice
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -62,12 +65,9 @@ def assembler(builder, errors):
 
 
 def _execute(assembler, population_assembler, timeline_assembler, **overrides):
-    data = {
-        "label": "Design",
-        "rationale": "Rationale",
-        "trial_phase": "1",
-    }
-    data.update(overrides)
+    data = StudyDesignInput(
+        label="Design", rationale="Rationale", trial_phase="1", **overrides
+    )
     assembler.execute(data, population_assembler, timeline_assembler)
     return assembler
 
@@ -127,17 +127,19 @@ class TestDevices:
         product = next(p for p in a.administrable_products if p.label == "Ace Powder")
         assert a.medical_devices[0].embeddedProductId == product.id
 
-    def test_unknown_embedded_product_warned(
-        self, assembler, population_assembler, timeline_assembler, errors
+    def test_embedded_product_not_built_warned(
+        self, assembler, population_assembler, timeline_assembler, builder, errors
     ):
-        a = _execute(
-            assembler,
-            population_assembler,
-            timeline_assembler,
-            devices=[{"name": "Ace Inhaler", "embedded_product": "Ghost"}],
-        )
+        with create_fails(builder, AdministrableProduct, raises=False):
+            a = _execute(
+                assembler,
+                population_assembler,
+                timeline_assembler,
+                products=PRODUCTS,
+                devices=DEVICES,
+            )
         assert a.medical_devices[0].embeddedProductId is None
-        assert "embeds undeclared product 'Ghost'" in str(
+        assert "embeds undeclared product 'Ace Powder'" in str(
             errors.to_dict(Errors.WARNING)
         )
 
@@ -220,22 +222,24 @@ class TestAdministrationDeviceLink:
         assert admin.medicalDeviceId == a.medical_devices[0].id
         assert admin.administrableProductId is None
 
-    def test_unknown_device_reference_warned_and_null(
-        self, assembler, population_assembler, timeline_assembler, errors
+    def test_device_not_built_warned_and_null(
+        self, assembler, population_assembler, timeline_assembler, builder, errors
     ):
-        a = _execute(
-            assembler,
-            population_assembler,
-            timeline_assembler,
-            products=PRODUCTS,
-            interventions=_intervention(
-                route="Oral", product_name="Ace Powder", device_name="Ghost"
-            ),
-        )
+        with create_fails(builder, MedicalDevice, raises=False):
+            a = _execute(
+                assembler,
+                population_assembler,
+                timeline_assembler,
+                products=PRODUCTS,
+                devices=DEVICES,
+                interventions=_intervention(
+                    route="Oral", product_name="Ace Powder", device_name="Ace Inhaler"
+                ),
+            )
         admin = a.study_interventions[0].administrations[0]
         assert admin.medicalDeviceId is None
         assert admin.administrableProductId == a.administrable_products[0].id
-        assert "undeclared device 'Ghost'" in str(errors.to_dict(Errors.WARNING))
+        assert "undeclared device 'Ace Inhaler'" in str(errors.to_dict(Errors.WARNING))
 
     def test_no_device_reference_stays_null(
         self, assembler, population_assembler, timeline_assembler
@@ -253,14 +257,7 @@ class TestDeviceExceptions:
     def test_device_creation_exception_logged(
         self, assembler, population_assembler, timeline_assembler, builder, errors
     ):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == "MedicalDevice":
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_raise):
+        with create_fails(builder, MedicalDevice):
             a = _execute(
                 assembler,
                 population_assembler,
@@ -276,14 +273,7 @@ class TestDeviceExceptions:
     def test_device_create_none_skipped(
         self, assembler, population_assembler, timeline_assembler, builder
     ):
-        original_create = builder.create
-
-        def maybe_none(cls, params):
-            if cls.__name__ == "MedicalDevice":
-                return None
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_none):
+        with create_fails(builder, MedicalDevice, raises=False):
             a = _execute(
                 assembler,
                 population_assembler,

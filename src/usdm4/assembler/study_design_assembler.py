@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
@@ -9,11 +10,14 @@ from usdm4.assembler.product_assembler import ProductAssembler
 from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.assembler.schema.study_design_schema import (
     AdministrationDurationInput,
-    DeviceInput,
-    InterventionInput,
-    ProductInput,
+    ArmInput,
+    CellInput,
+    ElementInput,
+    StudyDesignInput,
 )
 from usdm4.builder.builder import Builder
+from usdm4.api.code import Code
+from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.study_design import InterventionalStudyDesign
 from usdm4.api.study_arm import StudyArm
 from usdm4.api.study_cell import StudyCell
@@ -40,11 +44,8 @@ from usdm4.api.extensions_d4k import (
 
 class StudyDesignAssembler(BaseAssembler):
     """
-    Assembler responsible for creating InterventionalStudyDesign objects from study design data.
-
-    This assembler processes study design information including intervention models, study phases,
-    arms, epochs, cells, and other structural elements that define how the study is conducted.
-    It creates the core study design structure that serves as the framework for the clinical trial.
+    Builds the ``InterventionalStudyDesign``, and the interventions, products,
+    devices and roles that go with it, from a validated ``StudyDesignInput``.
     """
 
     MODULE = "usdm4.assembler.study_design_assembler.StudyDesignAssembler"
@@ -80,7 +81,7 @@ class StudyDesignAssembler(BaseAssembler):
 
     def execute(
         self,
-        data: dict,
+        data: StudyDesignInput,
         population_assembler: PopulationAssembler,
         timeline_assembler: TimelineAssembler,
     ) -> None:
@@ -88,19 +89,7 @@ class StudyDesignAssembler(BaseAssembler):
         Creates an InterventionalStudyDesign object from study design data.
 
         Args:
-            data (dict): A dictionary containing study design information.
-                        See ``StudyDesignInput`` (``usdm4.assembler.schema``) for
-                        the full list of supported fields. Commonly used:
-
-                        - "label": Display name for the study design
-                        - "rationale": Explanation for this design choice
-                        - "trial_phase": Clinical development phase
-                        - "intervention_model": Parallel / Crossover / ...
-                        - "arms": list[dict]     (name, type, intervention_names, ...)
-                        - "interventions": list[dict] (name, type, role, dose, route, frequency)
-                        - "elements": list[dict] (name, intervention_names)
-                        - "cells": list[dict]    (arm, epoch, elements)
-
+            data (StudyDesignInput): The validated study design.
             population_assembler (PopulationAssembler): Assembler containing the study
                 population definition. Cohorts live on that assembler and are wired
                 back onto ``StudyArm.populationIds`` here.
@@ -113,142 +102,95 @@ class StudyDesignAssembler(BaseAssembler):
             so ``StudyAssembler`` can thread it onto ``StudyVersion.studyInterventions``.
         """
         try:
-            # Pass 0 — administrable products and medical devices. Built first:
-            # administrations reference them by name.
-            products_by_name, devices_by_name = self._product_assembler.execute(
-                [ProductInput.model_validate(p) for p in data.get("products", [])],
-                [DeviceInput.model_validate(d) for d in data.get("devices", [])],
-            )
-            self._administrable_products = list(products_by_name.values())
-            self._medical_devices = list(devices_by_name.values())
-
-            # Pass 1 — interventions. Build once, index by name for pass 2a.
-            interventions_by_name = self._intervention_assembler.execute(
-                [
-                    InterventionInput.model_validate(i)
-                    for i in data.get("interventions", [])
-                ],
-                products_by_name,
-                devices_by_name,
-            )
-
-            # Pass 2a — elements. Resolve intervention_names → studyInterventionIds.
+            interventions_by_name = self._build_interventions(data)
             elements_by_name = self._build_elements(
-                data.get("elements", []), interventions_by_name
+                data.elements, interventions_by_name
             )
-
-            # Pass 2b — arms. Resolve type via encoder; populationIds is finalised
-            # later once cohorts know which arms they belong to.
-            arms_by_name = self._build_arms(data.get("arms", []))
-
-            # Epochs come from the timeline build. With none, arms that name
-            # interventions get one synthesised Treatment Epoch so a cell can
-            # carry the arm → intervention link (see _synthesised_epochs).
+            arms_by_name = self._build_arms(data.arms)
             epochs = timeline_assembler.epochs or self._synthesised_epochs(
                 data, arms_by_name, interventions_by_name
             )
-
-            # Pass 2c — cells. Synthesise arm×epoch grid if the input has arms
-            # but no cells; label lookups are case-insensitive (_add_epochs
-            # convention).
-            cells_list = self._build_cells(
-                data.get("cells", []),
-                arms_by_name,
-                elements_by_name,
-                epochs,
+            cells = self._build_cells(
+                data.cells, arms_by_name, elements_by_name, epochs
             )
-
-            # Arm → intervention wiring. ``ArmInput.intervention_names`` has
-            # no direct home on the API StudyArm (USDM expresses the
-            # linkage as cell → element → intervention), so it is encoded
-            # via elements — synthesised ones when the input declared none.
             self._wire_arm_interventions(
-                data.get("arms", []),
-                arms_by_name,
-                interventions_by_name,
-                elements_by_name,
-                cells_list,
-                had_explicit_elements=bool(data.get("elements")),
+                data, arms_by_name, interventions_by_name, elements_by_name, cells
             )
-
-            # Cohort → arm wiring. Cohorts were assembled in PopulationAssembler
-            # with arm_names already captured; finalise StudyArm.populationIds
-            # here, the one place with visibility into both the population and
-            # the arm objects.
             self._wire_cohorts_to_arms(population_assembler, arms_by_name)
-
-            # Persist for StudyAssembler (interventions live on StudyVersion,
-            # not on StudyDesign — StudyDesign only stores the id references).
-            self._study_interventions = list(interventions_by_name.values())
-
-            # Intervention model — human label → CDISC Code via encoder.
-            #
-            # ``model`` is required on InterventionalStudyDesign and validated
-            # against C99076, so a design whose model the caller never stated
-            # still has to carry a term from that codelist. Record on the
-            # design that the term was defaulted, so a consumer can tell it
-            # from one the caller asserted.
-            raw_intervention_model = data.get("intervention_model")
-            intervention_model_code = self._encoder.intervention_model(
-                raw_intervention_model or ""
-            )
-
-            # Create the InterventionalStudyDesign object.
-            #
-            # ``studyType`` is required by DDF00227 ("an interventional study
-            # must be specified using the InterventionalStudyDesign class").
-            # We always set the SDTM ``Interventional Study`` code (C98388);
-            # there's no ``observational`` branch in this assembler today, so
-            # the choice is unambiguous. The decode is overridden by Bug 2's
-            # canonical-CT-decode lookup at Code-creation time.
             self._study_design = self._builder.create(
                 InterventionalStudyDesign,
                 {
-                    "name": self._label_to_name(data["label"]),
-                    "label": data["label"],
-                    "description": "A study design",
-                    "rationale": data["rationale"],
-                    "model": intervention_model_code,
-                    "studyType": self._builder.cdisc_code(
-                        "C98388", "Interventional Study"
-                    ),
+                    **self._stated_params(data),
                     "arms": list(arms_by_name.values()),
-                    "studyCells": cells_list,
+                    "studyCells": cells,
                     "elements": list(elements_by_name.values()),
                     "epochs": epochs,
                     "encounters": timeline_assembler.encounters,
                     "activities": timeline_assembler.activities,
+                    "scheduleTimelines": timeline_assembler.timelines,
                     "population": population_assembler.population,
+                    "eligibilityCriteria": population_assembler.criteria,
+                    "studyInterventionIds": [i.id for i in self._study_interventions],
+                    # Attached by ObjectivesAssembler.
                     "objectives": [],
                     "estimands": [],
-                    "studyInterventionIds": [i.id for i in self._study_interventions],
                     "analysisPopulations": [],
-                    "studyPhase": self._encoder.phase(data["trial_phase"]),
-                    "scheduleTimelines": timeline_assembler.timelines,
-                    "eligibilityCriteria": population_assembler.criteria,
-                    "extensionAttributes": self._model_extensions(
-                        raw_intervention_model
-                    )
-                    + self._control_type_extensions(data.get("control_type"))
-                    + self._intervention_assignment_extensions(data),
-                    "indications": self._build_indications(
-                        data.get("indications") or []
-                    ),
-                    "characteristics": self._build_characteristics(data),
-                    "blindingSchema": self._encoder.blinding_schema(
-                        data.get("blinding_schema")
-                    ),
                 },
             )
             self._roles = self._build_roles(data)
             self._set_participation_duration(
-                data.get("participation_duration"), timeline_assembler.timelines
+                data.participation_duration, timeline_assembler.timelines
             )
         except Exception as e:
             location = KlassMethodLocation(self.MODULE, "execute")
             self._errors.exception(
                 "Failed during creation of study design", e, location
             )
+
+    def _build_interventions(
+        self, data: StudyDesignInput
+    ) -> dict[str, StudyIntervention]:
+        """The interventions, by the name the input gives each.
+
+        Products and devices are built first, because administrations refer to
+        them by name. All three are kept for ``StudyAssembler``: their home is
+        StudyVersion, and the design holds only the intervention ids.
+        """
+        products_by_name, devices_by_name = self._product_assembler.execute(
+            data.products, data.devices
+        )
+        self._administrable_products = list(products_by_name.values())
+        self._medical_devices = list(devices_by_name.values())
+        interventions_by_name = self._intervention_assembler.execute(
+            data.interventions, products_by_name, devices_by_name
+        )
+        self._study_interventions = list(interventions_by_name.values())
+        return interventions_by_name
+
+    def _stated_params(self, data: StudyDesignInput) -> dict:
+        """The design attributes that come from the input's own values, not
+        from the structure, population or timelines.
+
+        ``model`` is required and validated against C99076, so a design whose
+        model was never stated still carries a term; ``_model_extensions``
+        records that it was defaulted. ``studyType`` is required by DDF00227
+        and is always Interventional Study: this assembler builds no other.
+        """
+        return {
+            "name": self._label_to_name(data.label),
+            "label": data.label,
+            "description": "A study design",
+            "rationale": data.rationale,
+            "model": self._encoder.intervention_model(data.intervention_model or ""),
+            "studyType": self._builder.cdisc_code("C98388", "Interventional Study"),
+            "studyPhase": self._encoder.phase(data.trial_phase),
+            "extensionAttributes": self._model_extensions(data.intervention_model)
+            + self._control_type_extensions(data.control_type)
+            + self._intervention_assignment_extensions(data),
+            "indications": self._build_indications(data.indications),
+            "characteristics": self._build_characteristics(data),
+            "blindingSchema": self._encoder.blinding_schema(data.blinding_schema),
+        }
 
     # ------------------------------------------------------------------
     # M11 1.1.2 (Overall Design)
@@ -269,7 +211,7 @@ class StudyDesignAssembler(BaseAssembler):
         """
         result = []
         for index, text in enumerate(items):
-            text = (text or "").strip()
+            text = text.strip()
             if not text:
                 continue
             try:
@@ -314,21 +256,20 @@ class StudyDesignAssembler(BaseAssembler):
             )
             return []
 
-    def _stratified(self, data: dict) -> bool | None:
+    def _stratified(self, data: StudyDesignInput) -> bool | None:
         """As stated; when not stated, True if the method text says stratified,
         otherwise ``None``. Never defaulted to False."""
-        stated = data.get("stratified")
-        if stated is not None:
-            return stated
-        text = data.get("intervention_assignment_method")
+        if data.stratified is not None:
+            return data.stratified
+        text = data.intervention_assignment_method
         return True if self._encoder.assignment_is_stratified(text) else None
 
     def _assignment_text(
-        self, data: dict, key: str, method, code: str, label: str
+        self, text: str | None, method: Code | None, code: str, label: str
     ) -> str | None:
-        """Stripped text for ``key``, kept only when the method's term is
-        ``code``. Stated with any other method it is warned and dropped."""
-        text = (data.get(key) or "").strip()
+        """The stripped text, kept only when the method's term is ``code``.
+        Stated with any other method it is warned and dropped."""
+        text = (text or "").strip()
         if not text:
             return None
         if method is not None and method.code == code:
@@ -341,21 +282,21 @@ class StudyDesignAssembler(BaseAssembler):
         return None
 
     def _intervention_assignment_extensions(
-        self, data: dict
+        self, data: StudyDesignInput
     ) -> list[ExtensionAttribute]:
         """The M11 intervention assignment values as one IA_EXT_URL extension
         holding a child for each stated value, or none when nothing is stated
         (GitHub 98)."""
         try:
             method = self._encoder.intervention_assignment_term(
-                data.get("intervention_assignment_method")
+                data.intervention_assignment_method
             )
             stratified = self._stratified(data)
             other = self._assignment_text(
-                data, "other_assignment_method", method, "C17649", "Other method"
+                data.other_assignment_method, method, "C17649", "Other method"
             )
             randomisation = self._assignment_text(
-                data, "randomisation_type", method, "C25196", "Randomisation type"
+                data.randomisation_type, method, "C25196", "Randomisation type"
             )
             values = [
                 (IAM_EXT_URL, "valueCode", self._base_code(method) if method else None),
@@ -384,20 +325,20 @@ class StudyDesignAssembler(BaseAssembler):
             )
             return []
 
-    def _build_characteristics(self, data: dict) -> list:
+    def _build_characteristics(self, data: StudyDesignInput) -> list[Code]:
         """Site distribution, geographic scope and assignment method, each
         one StudyDesign characteristic when stated and decoded; Adaptive
         Design when ``adaptive_design`` is True (False and None add nothing:
         no characteristic is No)."""
         codes = [
-            self._encoder.site_distribution(data.get("site_distribution")),
-            self._encoder.site_geographic_scope(data.get("site_geographic_scope")),
+            self._encoder.site_distribution(data.site_distribution),
+            self._encoder.site_geographic_scope(data.site_geographic_scope),
             self._encoder.intervention_assignment_method(
-                data.get("intervention_assignment_method"),
+                data.intervention_assignment_method,
                 self._stratified(data) is True,
             ),
         ]
-        if data.get("adaptive_design") is True:
+        if data.adaptive_design:
             codes.append(
                 self._builder.cdisc_code(
                     self.ADAPTIVE_DESIGN["code"], self.ADAPTIVE_DESIGN["decode"]
@@ -405,55 +346,53 @@ class StudyDesignAssembler(BaseAssembler):
             )
         return [c for c in codes if c is not None]
 
-    def _build_roles(self, data: dict) -> list[StudyRole]:
+    def _build_roles(self, data: StudyDesignInput) -> list[StudyRole]:
         """Blinded roles (masked) and committees, as StudyRoles.
 
         ``appliesToIds`` is set by ``StudyAssembler`` once the StudyVersion
         exists, as for the identification roles.
         """
-        roles = []
-        for text in data.get("blinded_roles") or []:
-            code = self._encoder.blinded_role(text)
-            if code is None:
-                continue
-            masking = self._create(
-                Masking, {"text": f"{code.decode} blinded", "isMasked": True}
+        roles: list[StudyRole] = []
+        for code, label, masking in self._stated_roles(data):
+            role = self._create(
+                StudyRole,
+                {
+                    "name": f"DESIGN_ROLE_{len(roles) + 1}",
+                    "label": label.strip(),
+                    "code": code,
+                    "masking": masking,
+                },
             )
-            role = self._create_role(code, text, masking, len(roles))
-            if role:
-                roles.append(role)
-        for text in data.get("independent_committees") or []:
-            code = self._encoder.independent_committee(text)
-            if code is None:
-                continue
-            role = self._create_role(code, text, None, len(roles))
-            if role:
-                roles.append(role)
-        for text in data.get("other_committees") or []:
-            text = (text or "").strip()
-            if (
-                not text
-                or self._encoder._normalise_label(text) in self._encoder.NOT_APPLICABLE
-            ):
-                continue
-            code = self._builder.cdisc_code(
-                self.OTHER_COMMITTEE["code"], self.OTHER_COMMITTEE["decode"]
-            )
-            role = self._create_role(code, text, None, len(roles))
             if role:
                 roles.append(role)
         return roles
 
-    def _create_role(self, code, label: str, masking, index: int) -> StudyRole | None:
-        return self._create(
-            StudyRole,
-            {
-                "name": f"DESIGN_ROLE_{index + 1}",
-                "label": (label or "").strip(),
-                "code": code,
-                "masking": masking,
-            },
-        )
+    def _stated_roles(
+        self, data: StudyDesignInput
+    ) -> Iterator[tuple[Code, str, Masking | None]]:
+        """The code, label and masking of each role the input states. One whose
+        text the encoder does not know is warned there and left out."""
+        for text in data.blinded_roles:
+            code = self._encoder.blinded_role(text)
+            if code:
+                masking = self._create(
+                    Masking, {"text": f"{code.decode} blinded", "isMasked": True}
+                )
+                yield code, text, masking
+        for text in data.independent_committees:
+            code = self._encoder.independent_committee(text)
+            if code:
+                yield code, text, None
+        for text in data.other_committees:
+            if (
+                text.strip()
+                and self._encoder._normalise_label(text)
+                not in self._encoder.NOT_APPLICABLE
+            ):
+                code = self._builder.cdisc_code(
+                    self.OTHER_COMMITTEE["code"], self.OTHER_COMMITTEE["decode"]
+                )
+                yield code, text, None
 
     def _create(self, klass, params: dict):
         try:
@@ -467,14 +406,14 @@ class StudyDesignAssembler(BaseAssembler):
             return None
 
     def _set_participation_duration(
-        self, duration: dict | None, timelines: list
+        self,
+        duration: AdministrationDurationInput | None,
+        timelines: list[ScheduleTimeline],
     ) -> None:
         """Planned duration of trial participation -> main timeline."""
-        if not duration:
+        if duration is None or not (duration.quantity or duration.will_vary):
             return
-        if not (duration.get("quantity") or duration.get("will_vary")):
-            return
-        main = next((t for t in timelines or [] if t.mainTimeline), None)
+        main = next((t for t in timelines if t.mainTimeline), None)
         if main is None:
             self._errors.warning(
                 "Planned duration of trial participation supplied but there is no "
@@ -482,9 +421,7 @@ class StudyDesignAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "_set_participation_duration"),
             )
             return
-        main.plannedDuration = self._quantities.duration(
-            AdministrationDurationInput.model_validate(duration)
-        )
+        main.plannedDuration = self._quantities.duration(duration)
 
     @property
     def roles(self) -> list[StudyRole]:
@@ -505,12 +442,12 @@ class StudyDesignAssembler(BaseAssembler):
         not read" is a different fact from "the caller said nothing".
         """
         try:
-            if text is None or not str(text).strip():
+            if not (text or "").strip():
                 value = self.MODEL_NOT_SUPPLIED
             elif self._encoder.decodes_intervention_model(text):
                 return []
             else:
-                value = self.MODEL_NOT_DECODED + str(text).strip()
+                value = self.MODEL_NOT_DECODED + text.strip()
             return [
                 self._builder.create(
                     ExtensionAttribute, {"url": IMP_EXT_URL, "valueString": value}
@@ -532,7 +469,7 @@ class StudyDesignAssembler(BaseAssembler):
 
     def _synthesised_epochs(
         self,
-        data: dict,
+        data: StudyDesignInput,
         arms_by_name: dict[str, StudyArm],
         interventions_by_name: dict[str, StudyIntervention],
     ) -> list[StudyEpoch]:
@@ -555,15 +492,12 @@ class StudyDesignAssembler(BaseAssembler):
         type every built epoch has, so the extension is the only marker that
         it was not stated.
         """
-        if data.get("cells") or data.get("elements"):
+        if data.cells or data.elements:
             return []
         wanted = any(
-            item.get("name") in arms_by_name
-            and any(
-                name in interventions_by_name
-                for name in item.get("intervention_names", [])
-            )
-            for item in data.get("arms", [])
+            arm.name in arms_by_name
+            and any(name in interventions_by_name for name in arm.intervention_names)
+            for arm in data.arms
         )
         if not wanted:
             return []
@@ -628,58 +562,68 @@ class StudyDesignAssembler(BaseAssembler):
         return self._medical_devices
 
     # ------------------------------------------------------------------
-    # Pass 2a — StudyElement
+    # StudyElement
     # ------------------------------------------------------------------
 
     def _build_elements(
         self,
-        items: list[dict],
+        items: list[ElementInput],
         interventions_by_name: dict[str, StudyIntervention],
     ) -> dict[str, StudyElement]:
         """Build one ``StudyElement`` per input item; return ``{name: obj}``.
 
-        ``intervention_names`` are resolved to intervention ids. Unknown
-        names are logged as warnings and dropped — the ``StudyDesignInput``
-        validator already constrains cell→element references, but
-        element→intervention references are not yet enforced at the schema
-        level.
+        ``intervention_names`` are resolved to intervention ids.
         """
         result: dict[str, StudyElement] = {}
         for item in items:
             try:
-                intervention_ids: list[str] = []
-                for ref in item.get("intervention_names", []):
-                    intervention = interventions_by_name.get(ref)
-                    if intervention is None:
-                        self._errors.warning(
-                            f"Element '{item['name']}' references undeclared "
-                            f"intervention '{ref}'; skipping reference.",
-                            KlassMethodLocation(self.MODULE, "_build_elements"),
-                        )
-                        continue
-                    intervention_ids.append(intervention.id)
                 params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description") or "",
-                    "studyInterventionIds": intervention_ids,
+                    "name": self._label_to_name(item.name),
+                    "label": item.label or item.name,
+                    "description": item.description,
+                    "studyInterventionIds": self._intervention_ids(
+                        f"Element '{item.name}'",
+                        item.intervention_names,
+                        interventions_by_name,
+                    ),
                 }
                 obj = self._builder.create(StudyElement, params)
                 if obj is not None:
-                    result[item["name"]] = obj
+                    result[item.name] = obj
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of element '{item.get('name', '?')}'",
+                    f"Failed during creation of element '{item.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_elements"),
                 )
         return result
 
+    def _intervention_ids(
+        self,
+        owner: str,
+        names: list[str],
+        interventions_by_name: dict[str, StudyIntervention],
+    ) -> list[str]:
+        """The ids of the interventions ``owner`` names. A name with no built
+        intervention is warned and skipped."""
+        ids: list[str] = []
+        for name in names:
+            intervention = interventions_by_name.get(name)
+            if intervention is None:
+                self._errors.warning(
+                    f"{owner} references undeclared intervention '{name}'; "
+                    "skipping reference.",
+                    KlassMethodLocation(self.MODULE, "_intervention_ids"),
+                )
+                continue
+            ids.append(intervention.id)
+        return ids
+
     # ------------------------------------------------------------------
-    # Pass 2b — StudyArm
+    # StudyArm
     # ------------------------------------------------------------------
 
-    def _build_arms(self, items: list[dict]) -> dict[str, StudyArm]:
+    def _build_arms(self, items: list[ArmInput]) -> dict[str, StudyArm]:
         """Build one ``StudyArm`` per input item; return ``{name: obj}``.
 
         ``populationIds`` is seeded empty here and finalised in
@@ -696,34 +640,32 @@ class StudyDesignAssembler(BaseAssembler):
                     self.DATA_ORIGIN_TYPE_CODE, self.DATA_ORIGIN_TYPE_DECODE
                 )
                 params = {
-                    "name": self._label_to_name(item["name"]),
-                    "label": item.get("label") or item["name"],
-                    "description": item.get("description")
-                    or item.get("label")
-                    or item["name"],
-                    "type": self._encoder.arm_type(item.get("type", "")),
-                    "dataOriginDescription": item.get("description") or "",
+                    "name": self._label_to_name(item.name),
+                    "label": item.label or item.name,
+                    "description": item.description or item.label or item.name,
+                    "type": self._encoder.arm_type(item.type),
+                    "dataOriginDescription": item.description,
                     "dataOriginType": data_origin_type,
                     "populationIds": [],
                 }
                 obj = self._builder.create(StudyArm, params)
                 if obj is not None:
-                    result[item["name"]] = obj
+                    result[item.name] = obj
             except Exception as e:
                 self._errors.exception(
-                    f"Failed during creation of arm '{item.get('name', '?')}'",
+                    f"Failed during creation of arm '{item.name}'",
                     e,
                     KlassMethodLocation(self.MODULE, "_build_arms"),
                 )
         return result
 
     # ------------------------------------------------------------------
-    # Pass 2c — StudyCell
+    # StudyCell
     # ------------------------------------------------------------------
 
     def _build_cells(
         self,
-        items: list[dict],
+        items: list[CellInput],
         arms_by_name: dict[str, StudyArm],
         elements_by_name: dict[str, StudyElement],
         epochs: list[StudyEpoch],
@@ -745,29 +687,28 @@ class StudyDesignAssembler(BaseAssembler):
         result: list[StudyCell] = []
         for item in items:
             try:
-                arm = arms_ci.get(item["arm"].upper())
-                epoch = epochs_ci.get(item["epoch"].upper())
+                arm = arms_ci.get(item.arm.upper())
+                epoch = epochs_ci.get(item.epoch.upper())
                 if arm is None:
                     self._errors.warning(
-                        f"Cell references unknown arm '{item['arm']}'; skipping.",
+                        f"Cell references unknown arm '{item.arm}'; skipping.",
                         KlassMethodLocation(self.MODULE, "_build_cells"),
                     )
                     continue
                 if epoch is None:
                     self._errors.warning(
-                        f"Cell ({item['arm']}, {item['epoch']}) references unknown "
-                        f"epoch '{item['epoch']}'; skipping.",
+                        f"Cell ({item.arm}, {item.epoch}) references unknown "
+                        f"epoch '{item.epoch}'; skipping.",
                         KlassMethodLocation(self.MODULE, "_build_cells"),
                     )
                     continue
                 element_ids: list[str] = []
-                for ref in item.get("elements", []):
+                for ref in item.elements:
                     element = elements_ci.get(ref.upper())
                     if element is None:
-                        # Shouldn't happen — StudyDesignInput validates this
-                        # up front — but guard anyway.
+                        # Declared (StudyDesignInput checks that) but not built.
                         self._errors.warning(
-                            f"Cell ({item['arm']}, {item['epoch']}) references "
+                            f"Cell ({item.arm}, {item.epoch}) references "
                             f"unknown element '{ref}'; skipping reference.",
                             KlassMethodLocation(self.MODULE, "_build_cells"),
                         )
@@ -830,12 +771,11 @@ class StudyDesignAssembler(BaseAssembler):
 
     def _wire_arm_interventions(
         self,
-        items: list[dict],
+        data: StudyDesignInput,
         arms_by_name: dict[str, StudyArm],
         interventions_by_name: dict[str, StudyIntervention],
         elements_by_name: dict[str, StudyElement],
         cells: list[StudyCell],
-        had_explicit_elements: bool,
     ) -> None:
         """Encode ``ArmInput.intervention_names`` into the design.
 
@@ -854,47 +794,24 @@ class StudyDesignAssembler(BaseAssembler):
           on the design so the linkage survives, just without cell
           placement.
         """
-        for item in items:
-            names = item.get("intervention_names", [])
-            if not names:
-                continue
-            arm = arms_by_name.get(item["name"])
+        for item in data.arms:
+            arm = arms_by_name.get(item.name)
             if arm is None:
                 continue  # Arm creation already failed and was logged.
-            intervention_ids = self._resolve_arm_interventions(
-                item["name"], names, interventions_by_name
+            intervention_ids = self._intervention_ids(
+                f"Arm '{item.name}'", item.intervention_names, interventions_by_name
             )
             if not intervention_ids:
                 continue
             arm_cells = [c for c in cells if c.armId == arm.id]
-            if had_explicit_elements:
+            if data.elements:
                 self._check_arm_intervention_reachability(
-                    item["name"], intervention_ids, arm_cells, elements_by_name
+                    item.name, intervention_ids, arm_cells, elements_by_name
                 )
             else:
                 self._attach_arm_element(
-                    item["name"], arm_cells, intervention_ids, elements_by_name
+                    item.name, arm_cells, intervention_ids, elements_by_name
                 )
-
-    def _resolve_arm_interventions(
-        self,
-        arm_name: str,
-        names: list[str],
-        interventions_by_name: dict[str, StudyIntervention],
-    ) -> list[str]:
-        """Resolve intervention name references for one arm; warn on misses."""
-        ids: list[str] = []
-        for ref in names:
-            intervention = interventions_by_name.get(ref)
-            if intervention is None:
-                self._errors.warning(
-                    f"Arm '{arm_name}' references undeclared intervention "
-                    f"'{ref}'; skipping reference.",
-                    KlassMethodLocation(self.MODULE, "_resolve_arm_interventions"),
-                )
-                continue
-            ids.append(intervention.id)
-        return ids
 
     def _check_arm_intervention_reachability(
         self,

@@ -5,6 +5,7 @@ from simple_error_log.errors import Errors
 from usdm4.api.extensions_d4k import OV_EXT_URL
 from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
@@ -123,11 +124,11 @@ def prepared_assemblers(
     timeline_assembler._conditions = []
 
     # Prepare study design assembler with minimal data
-    study_design_data = {
-        "label": "Test Study Design Label",
-        "rationale": "Test study design rationale",
-        "trial_phase": "phase-1",
-    }
+    study_design_data = StudyDesignInput(
+        label="Test Study Design Label",
+        rationale="Test study design rationale",
+        trial_phase="phase-1",
+    )
     study_design_assembler.execute(
         study_design_data, population_assembler, timeline_assembler
     )
@@ -1295,7 +1296,9 @@ class TestStudyAssemblerExtensions:
         ta._activities = []
         ta._conditions = []
         sda.execute(
-            {"label": "Design", "rationale": "Rat", "trial_phase": "phase-1"}, pa, ta
+            StudyDesignInput(label="Design", rationale="Rat", trial_phase="phase-1"),
+            pa,
+            ta,
         )
         da.execute(
             DocumentInput.model_validate(
@@ -1401,7 +1404,9 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
         ta._activities = []
         ta._conditions = []
         sda.execute(
-            {"label": "Design", "rationale": "Rat", "trial_phase": "phase-1"}, pa, ta
+            StudyDesignInput(label="Design", rationale="Rat", trial_phase="phase-1"),
+            pa,
+            ta,
         )
         da.execute(
             DocumentInput.model_validate(

@@ -19,6 +19,7 @@ from simple_error_log.errors import Errors
 from usdm4.assembler.objectives_assembler import ObjectivesAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -67,16 +68,16 @@ def timeline_assembler(builder, errors):
 def study_design_assembler(builder, errors, population_assembler, timeline_assembler):
     sda = StudyDesignAssembler(builder, errors)
     sda.execute(
-        {
-            "label": "Design",
-            "rationale": "Rationale",
-            "trial_phase": "1",
-            "intervention_model": "Parallel",
-            "interventions": [
+        StudyDesignInput(
+            label="Design",
+            rationale="Rationale",
+            trial_phase="1",
+            intervention_model="Parallel",
+            interventions=[
                 {"name": "Drug A", "label": "Drug A Label"},
                 {"name": "Drug B"},
             ],
-        },
+        ),
         population_assembler,
         timeline_assembler,
     )

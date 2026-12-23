@@ -10,21 +10,25 @@ cell → element → studyInterventionIds. Covers:
   interventions or with explicit cells / elements
 - Explicit elements are authoritative: reachability check warns, never
   mutates
-- Unknown intervention references warn and are skipped
+- References to interventions that were not built warn and are skipped
 - Exception / None-return handling in element synthesis
 """
 
 import os
 import pathlib
-from unittest.mock import patch
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extensions_d4k import EPP_EXT_URL
+from usdm4.api.study_arm import StudyArm
+from usdm4.api.study_element import StudyElement
 from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.study_intervention import StudyIntervention
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -86,7 +90,7 @@ def assembler(builder, errors):
     return StudyDesignAssembler(builder, errors)
 
 
-def _base_data(**overrides) -> dict:
+def _base_data(**overrides) -> StudyDesignInput:
     data = {
         "label": "Design",
         "rationale": "Rationale",
@@ -101,8 +105,7 @@ def _base_data(**overrides) -> dict:
             {"name": "Placebo Arm", "type": "Placebo Comparator"},
         ],
     }
-    data.update(overrides)
-    return data
+    return StudyDesignInput.model_validate({**data, **overrides})
 
 
 class TestArmInterventionWiring:
@@ -148,7 +151,7 @@ class TestArmInterventionWiring:
         self, assembler, population_assembler, timeline_with_epoch
     ):
         data = _base_data()
-        data["arms"][0]["intervention_names"] = ["Drug A", "Placebo"]
+        data.arms[0].intervention_names = ["Drug A", "Placebo"]
         assembler.execute(data, population_assembler, timeline_with_epoch)
         element = [
             e for e in assembler.study_design.elements if e.name == "EL-ACTIVE-ARM"
@@ -182,28 +185,22 @@ class TestArmInterventionWiring:
         assert [e.name for e in design.elements] == ["EL1"]
         assert "not reachable" in str(errors.to_dict(Errors.WARNING))
 
-    def test_unknown_intervention_reference_warns_and_skips(
-        self, assembler, population_assembler, timeline_with_epoch
+    def test_intervention_not_built_warns_and_skips(
+        self, assembler, population_assembler, timeline_with_epoch, builder, errors
     ):
-        data = _base_data()
-        data["arms"][0]["intervention_names"] = ["Drug X"]
-        assembler.execute(data, population_assembler, timeline_with_epoch)
-        # All references unresolved → no synthetic element at all.
-        assert [
-            e for e in assembler.study_design.elements if e.name == "EL-ACTIVE-ARM"
-        ] == []
+        with create_fails(builder, StudyIntervention, "DRUG-A", raises=False):
+            assembler.execute(_base_data(), population_assembler, timeline_with_epoch)
+        # The arm's only intervention is missing → no synthetic element at all.
+        assert assembler.study_design.elements == []
+        assert (
+            "Arm 'Active Arm' references undeclared intervention 'Drug A'; "
+            "skipping reference."
+        ) in str(errors.to_dict(Errors.WARNING))
 
     def test_arm_creation_failure_skips_wiring(
         self, assembler, population_assembler, timeline_with_epoch, builder
     ):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == "StudyArm":
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_raise):
+        with create_fails(builder, StudyArm):
             assembler.execute(_base_data(), population_assembler, timeline_with_epoch)
         # No arms → no wiring, and no crash.
         assert assembler.study_design.arms == []
@@ -211,28 +208,14 @@ class TestArmInterventionWiring:
     def test_element_synthesis_exception_logged(
         self, assembler, population_assembler, timeline_with_epoch, builder
     ):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == "StudyElement":
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_raise):
+        with create_fails(builder, StudyElement):
             assembler.execute(_base_data(), population_assembler, timeline_with_epoch)
         assert assembler.study_design.elements == []
 
     def test_element_synthesis_none_return_handled(
         self, assembler, population_assembler, timeline_with_epoch, builder
     ):
-        original_create = builder.create
-
-        def maybe_none(cls, params):
-            if cls.__name__ == "StudyElement":
-                return None
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_none):
+        with create_fails(builder, StudyElement, raises=False):
             assembler.execute(_base_data(), population_assembler, timeline_with_epoch)
         design = assembler.study_design
         assert design.elements == []
@@ -282,17 +265,16 @@ class TestSynthesisedEpoch:
         self, assembler, population_assembler, timeline_empty
     ):
         data = _base_data()
-        data["arms"][0].pop("intervention_names")
+        data.arms[0].intervention_names = []
         assembler.execute(data, population_assembler, timeline_empty)
         assert assembler.study_design.epochs == []
         assert assembler.study_design.studyCells == []
 
-    def test_unresolved_interventions_no_epoch(
-        self, assembler, population_assembler, timeline_empty
+    def test_interventions_not_built_no_epoch(
+        self, assembler, population_assembler, timeline_empty, builder
     ):
-        data = _base_data()
-        data["arms"][0]["intervention_names"] = ["Drug X"]
-        assembler.execute(data, population_assembler, timeline_empty)
+        with create_fails(builder, StudyIntervention, "DRUG-A", raises=False):
+            assembler.execute(_base_data(), population_assembler, timeline_empty)
         assert assembler.study_design.epochs == []
 
     def test_explicit_elements_no_epoch(
@@ -305,14 +287,7 @@ class TestSynthesisedEpoch:
     def test_epoch_synthesis_exception_logged(
         self, assembler, population_assembler, timeline_empty, builder, errors
     ):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == "StudyEpoch":
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_raise):
+        with create_fails(builder, StudyEpoch):
             assembler.execute(_base_data(), population_assembler, timeline_empty)
         design = assembler.study_design
         assert design.epochs == []
@@ -322,13 +297,6 @@ class TestSynthesisedEpoch:
     def test_epoch_synthesis_none_return_handled(
         self, assembler, population_assembler, timeline_empty, builder
     ):
-        original_create = builder.create
-
-        def maybe_none(cls, params):
-            if cls.__name__ == "StudyEpoch":
-                return None
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_none):
+        with create_fails(builder, StudyEpoch, raises=False):
             assembler.execute(_base_data(), population_assembler, timeline_empty)
         assert assembler.study_design.epochs == []

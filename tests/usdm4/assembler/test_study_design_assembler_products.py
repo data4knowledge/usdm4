@@ -6,20 +6,24 @@ Covers:
 - Ingredients: one Active-Ingredient per substance (NCI other-code role)
 - Strength parsing: "10 mg", "50 mg/5 mL", "50 mg/mL" (unit-only
   denominator), unparseable dropped with warning
-- Administration -> product linkage by name, unknown reference warned
+- Administration -> product linkage by name, one not built warned
 - Products flow to StudyVersion via the assembler property
 - Exception handlers
 """
 
 import os
 import pathlib
-from unittest.mock import patch
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.administrable_product import AdministrableProduct
+from usdm4.api.ingredient import Ingredient
+from usdm4.api.substance import Substance
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -62,12 +66,9 @@ def assembler(builder, errors):
 
 
 def _execute(assembler, population_assembler, timeline_assembler, **overrides):
-    data = {
-        "label": "Design",
-        "rationale": "Rationale",
-        "trial_phase": "1",
-    }
-    data.update(overrides)
+    data = StudyDesignInput(
+        label="Design", rationale="Rationale", trial_phase="1", **overrides
+    )
     assembler.execute(data, population_assembler, timeline_assembler)
     return assembler
 
@@ -430,27 +431,27 @@ class TestAdministrationProductLink:
         admin = a.study_interventions[0].administrations[0]
         assert admin.administrableProductId == a.administrable_products[0].id
 
-    def test_unknown_product_reference_warned_and_null(
-        self, assembler, population_assembler, timeline_assembler, errors
+    def test_product_not_built_warned_and_null(
+        self, assembler, population_assembler, timeline_assembler, builder, errors
     ):
-        # Direct assembler use bypasses schema validation; the assembler
-        # must guard the reference itself.
-        a = _execute(
-            assembler,
-            population_assembler,
-            timeline_assembler,
-            interventions=[
-                {
-                    "name": "Drug A",
-                    "administrations": [
-                        {"route": "Oral", "product_name": "Nonexistent"}
-                    ],
-                }
-            ],
-        )
+        with create_fails(builder, AdministrableProduct, raises=False):
+            a = _execute(
+                assembler,
+                population_assembler,
+                timeline_assembler,
+                products=[{"name": "Tablet"}],
+                interventions=[
+                    {
+                        "name": "Drug A",
+                        "administrations": [
+                            {"route": "Oral", "product_name": "Tablet"}
+                        ],
+                    }
+                ],
+            )
         admin = a.study_interventions[0].administrations[0]
         assert admin.administrableProductId is None
-        assert "undeclared product" in str(errors.to_dict(Errors.WARNING))
+        assert "undeclared product 'Tablet'" in str(errors.to_dict(Errors.WARNING))
 
     def test_no_product_reference_stays_null(
         self, assembler, population_assembler, timeline_assembler
@@ -467,24 +468,10 @@ class TestAdministrationProductLink:
 
 
 class TestProductExceptions:
-    def _raiser(self, builder, class_name):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == class_name:
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        return maybe_raise
-
     def test_product_creation_exception_logged(
         self, assembler, population_assembler, timeline_assembler, builder
     ):
-        with patch.object(
-            builder,
-            "create",
-            side_effect=self._raiser(builder, "AdministrableProduct"),
-        ):
+        with create_fails(builder, AdministrableProduct):
             a = _execute(
                 assembler,
                 population_assembler,
@@ -496,9 +483,7 @@ class TestProductExceptions:
     def test_ingredient_exception_logged(
         self, assembler, population_assembler, timeline_assembler, builder
     ):
-        with patch.object(
-            builder, "create", side_effect=self._raiser(builder, "Ingredient")
-        ):
+        with create_fails(builder, Ingredient):
             a = _execute(
                 assembler,
                 population_assembler,
@@ -510,14 +495,7 @@ class TestProductExceptions:
     def test_substance_none_skipped(
         self, assembler, population_assembler, timeline_assembler, builder
     ):
-        original_create = builder.create
-
-        def maybe_none(cls, params):
-            if cls.__name__ == "Substance":
-                return None
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_none):
+        with create_fails(builder, Substance, raises=False):
             a = _execute(
                 assembler,
                 population_assembler,

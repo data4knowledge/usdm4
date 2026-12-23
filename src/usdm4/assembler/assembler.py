@@ -73,8 +73,8 @@ class Assembler:
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
         In both cases the input is validated against ``AssemblerInput``. The
-        identification, document, population and amendments assemblers take
-        their typed part of it; the others still take the **fully-defaulted**
+        identification, document, population, study design and amendments
+        assemblers take their typed part of it; the others still take the **fully-defaulted**
         dict (schema-injected defaults included), so they can rely on every
         optional key being present (GitHub 124).
 
@@ -152,7 +152,7 @@ class Assembler:
 
                 # Process study design data - requires population assembler for cross-references
                 self._study_design_assembler.execute(
-                    data["study_design"],
+                    validated.study_design,
                     self._population_assembler,
                     self._timeline_assembler,
                 )
@@ -225,7 +225,7 @@ class Assembler:
                 if design.get("soa"):
                     assemblers.timeline.execute(design["soa"])
                 assemblers.study_design.execute(
-                    design["study_design"],
+                    typed.study_design,
                     assemblers.population,
                     assemblers.timeline,
                 )

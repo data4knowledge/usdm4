@@ -11,13 +11,15 @@ Covers:
 
 import os
 import pathlib
-from unittest.mock import patch
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.administration import Administration
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
@@ -61,12 +63,12 @@ def assembler(builder, errors):
 
 def _execute(assembler, population_assembler, timeline_assembler, interventions):
     assembler.execute(
-        {
-            "label": "Design",
-            "rationale": "Rationale",
-            "trial_phase": "1",
-            "interventions": interventions,
-        },
+        StudyDesignInput(
+            label="Design",
+            rationale="Rationale",
+            trial_phase="1",
+            interventions=interventions,
+        ),
         population_assembler,
         timeline_assembler,
     )
@@ -263,14 +265,7 @@ class TestAdministrationsList:
     def test_administration_creation_exception_logged(
         self, assembler, population_assembler, timeline_assembler, builder
     ):
-        original_create = builder.create
-
-        def maybe_raise(cls, params):
-            if cls.__name__ == "Administration":
-                raise RuntimeError("forced")
-            return original_create(cls, params)
-
-        with patch.object(builder, "create", side_effect=maybe_raise):
+        with create_fails(builder, Administration):
             interventions = _execute(
                 assembler,
                 population_assembler,

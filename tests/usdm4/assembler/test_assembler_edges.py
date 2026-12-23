@@ -12,6 +12,7 @@ from unittest.mock import patch
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.indication import Indication
@@ -25,6 +26,7 @@ from usdm4.assembler.schema.amendments_schema import AmendmentEnrollment
 from usdm4.assembler.schema.document_schema import DocumentInput, DocumentMetadata
 from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import DemographicsInput
+from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.builder.builder import Builder
 
@@ -46,17 +48,6 @@ def errors():
 
 def _messages(errors: Errors, level=Errors.DEBUG) -> list[str]:
     return [e["message"] for e in errors.to_dict(level=level)]
-
-
-def _raising(builder, klass):
-    original = builder.create
-
-    def create(cls, params, *args, **kwargs):
-        if cls is klass:
-            raise RuntimeError("forced")
-        return original(cls, params, *args, **kwargs)
-
-    return create
 
 
 class TestAmendments:
@@ -99,7 +90,7 @@ class TestDocument:
         data = DocumentInput(
             document=DocumentMetadata(label="Protocol", version_date="2024-01-01")
         )
-        with patch.object(builder, "create", side_effect=_raising(builder, klass)):
+        with create_fails(builder, klass):
             assembler.execute(data)
         assert any(m.startswith(message) for m in _messages(errors))
 
@@ -171,7 +162,7 @@ class TestStudyDesign:
         return StudyDesignAssembler(builder, errors)
 
     def test_indication_failure_logged(self, assembler, builder, errors):
-        with patch.object(builder, "create", side_effect=_raising(builder, Indication)):
+        with create_fails(builder, Indication):
             assert assembler._build_indications(["Asthma"]) == []
         assert any(
             m.startswith("Failed during creation of indication 'Asthma'")
@@ -179,9 +170,7 @@ class TestStudyDesign:
         )
 
     def test_control_type_failure_logged(self, assembler, builder, errors):
-        with patch.object(
-            builder, "create", side_effect=_raising(builder, ExtensionAttribute)
-        ):
+        with create_fails(builder, ExtensionAttribute):
             assert assembler._control_type_extensions("Placebo") == []
         assert any(
             m.startswith("Failed during creation of control type 'Placebo'")
@@ -189,7 +178,7 @@ class TestStudyDesign:
         )
 
     def test_create_failure_logged(self, assembler, builder, errors):
-        with patch.object(builder, "create", side_effect=_raising(builder, StudyEpoch)):
+        with create_fails(builder, StudyEpoch):
             assert assembler._create(StudyEpoch, {}) is None
         assert any(
             m.startswith("Failed during creation of StudyEpoch")
@@ -197,13 +186,13 @@ class TestStudyDesign:
         )
 
     def test_participation_duration_with_nothing_to_record(self, assembler, errors):
-        assembler._set_participation_duration({"description": "Some text"}, [])
+        assembler._set_participation_duration(
+            AdministrationDurationInput(description="Some text"), []
+        )
         assert _messages(errors, Errors.WARNING) == []
 
     def test_model_provenance_failure_logged(self, assembler, builder, errors):
-        with patch.object(
-            builder, "create", side_effect=_raising(builder, ExtensionAttribute)
-        ):
+        with create_fails(builder, ExtensionAttribute):
             assert assembler._model_extensions(None) == []
         assert any(
             m.startswith("Failed during creation of intervention model provenance")
