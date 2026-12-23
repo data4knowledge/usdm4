@@ -12,7 +12,7 @@ from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
-from usdm4.assembler.schema import DocumentInput
+from usdm4.assembler.schema import AmendmentsInput, DocumentInput
 from usdm4.builder.builder import Builder
 
 
@@ -159,10 +159,11 @@ def prepared_assemblers(
     amendments_data = {
         "summary": "First amendment to the protocol",
         "reasons": {"primary": "Safety update", "secondary": "Protocol clarification"},
-        "impact": {"safety": True, "reliability": False},
         "enrollment": {"value": 100, "unit": "subjects"},
     }
-    amendments_assembler.execute(amendments_data, document_assembler)
+    amendments_assembler.execute(
+        AmendmentsInput.model_validate(amendments_data), document_assembler.document
+    )
 
     return {
         "identification": identification_assembler,
@@ -1316,7 +1317,6 @@ class TestStudyAssemblerExtensions:
                 }
             )
         )
-        aa.execute(None, da)
 
         data = {
             "name": {"acronym": "TST"},
@@ -1423,7 +1423,6 @@ class TestStudyAssemblerMedicalExpertContactDetailsLocation:
                 }
             )
         )
-        aa.execute(None, da)
         # The prior amendments details location (GitHub 114)
         aa._prior_amendments_location = "In the Clinical Study Report"
 

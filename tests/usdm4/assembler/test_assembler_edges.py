@@ -21,6 +21,7 @@ from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.amendments_schema import AmendmentEnrollment
 from usdm4.assembler.schema.document_schema import DocumentInput, DocumentMetadata
 from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import DemographicsInput
@@ -70,7 +71,9 @@ class TestAmendments:
             assembler, "_enrollment_geographic_scope", side_effect=RuntimeError("x")
         ):
             assert (
-                assembler._create_enrollment({"enrollment": {"value": 5, "unit": "%"}})
+                assembler._create_enrollment(
+                    AmendmentEnrollment(value=5, unit="%"), None
+                )
                 is None
             )
         assert any(

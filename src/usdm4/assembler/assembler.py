@@ -73,14 +73,14 @@ class Assembler:
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
         In both cases the input is validated against ``AssemblerInput``. The
-        identification, document and population assemblers take their typed
-        part of it; the others still take the **fully-defaulted** dict
-        (schema-injected defaults included), so they can rely on every
+        identification, document, population and amendments assemblers take
+        their typed part of it; the others still take the **fully-defaulted**
+        dict (schema-injected defaults included), so they can rely on every
         optional key being present (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
-        ``amendments.impact.global`` aliased from ``global_``) are emitted
-        under their alias names — sub-assemblers index by alias.
+        ``from`` aliased from ``from_`` in a timeline) are emitted under their
+        alias names: those sub-assemblers index by alias.
 
         Args:
             data: A dict (or ``AssemblerInput``) with the top-level keys
@@ -126,24 +126,21 @@ class Assembler:
             if data.get("study_designs"):
                 # Amendments first, as for one design they follow the
                 # population; nothing in them depends on a design.
-                if data.get("amendments"):
+                if validated.amendments:
                     self._amendments_assembler.execute(
-                        data["amendments"], self._document_assembler
+                        validated.amendments, self._document_assembler.document
                     )
                 self._execute_designs(validated, data)
             else:
                 # Process population data - defines subject populations and analysis sets
                 self._population_assembler.execute(validated.population)
 
-                # Process amendments data — truthy check, not key presence:
-                # ``amendments`` is always present on the validated dict (Pydantic
-                # default) but its value is ``None`` when no amendment was
-                # supplied. Mirrors the ``soa`` branch below — and prevents the
-                # sub-assembler from synthesising a default Global-scope amendment
-                # for every protocol that has none (regression hunted in 0.24.0).
-                if data.get("amendments"):
+                # Process amendments data — ``None`` when no amendment was
+                # supplied, so that a protocol that has none does not get a
+                # default Global-scope one (regression hunted in 0.24.0).
+                if validated.amendments:
                     self._amendments_assembler.execute(
-                        data["amendments"], self._document_assembler
+                        validated.amendments, self._document_assembler.document
                     )
 
                 # Timelines data — truthy check, not key presence: ``soa`` is

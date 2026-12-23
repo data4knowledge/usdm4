@@ -1,3 +1,5 @@
+import pytest
+from pydantic import ValidationError
 from usdm4.assembler.schema.amendments_schema import (
     AmendmentsInput,
     AmendmentScope,
@@ -43,6 +45,24 @@ class TestAmendmentsInput:
         assert result.identifier == "AMD-001"
         assert result.enrollment.value == 100
         assert len(result.changes) == 1
+
+    @pytest.mark.parametrize(
+        "data",
+        [
+            {"summary": None},
+            {"reasons": "not a dict"},
+            {"reasons": {"primary": None}},
+            {"reasons": {"secondary": None}},
+            {"impact": ["not", "a", "dict"]},
+            {"impact": {"safety_and_rights": {"safety": {"substantial": "maybe"}}}},
+            {"enrollment": "not a dict"},
+            {"scope": ""},
+            {"scope": "Not Global"},
+        ],
+    )
+    def test_rejected(self, data):
+        with pytest.raises(ValidationError):
+            AmendmentsInput.model_validate(data)
 
 
 class TestAmendmentScope:

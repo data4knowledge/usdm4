@@ -4,7 +4,13 @@ import pytest
 from simple_error_log.errors import Errors
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
-from usdm4.assembler.schema import DocumentInput
+from usdm4.assembler.schema import AmendmentsInput, DocumentInput
+from usdm4.assembler.schema.amendments_schema import (
+    AmendmentEnrollment,
+    AmendmentReasons,
+    AmendmentScope,
+    PriorAmendmentInput,
+)
 from usdm4.builder.builder import Builder
 
 
@@ -27,8 +33,8 @@ def errors():
 
 
 @pytest.fixture
-def document_assembler(builder, errors):
-    """Create a DocumentAssembler instance for testing with a mock document."""
+def document(builder, errors):
+    """The protocol document that the changed sections refer to."""
     assembler = DocumentAssembler(builder, errors)
     # Execute with minimal document data to create a real document with an id
     document_data = {
@@ -48,7 +54,7 @@ def document_assembler(builder, errors):
         ],
     }
     assembler.execute(DocumentInput.model_validate(document_data))
-    return assembler
+    return assembler.document
 
 
 @pytest.fixture
@@ -121,9 +127,7 @@ def make_changes():
 class TestAmendmentsAssemblerValidData:
     """Test AmendmentsAssembler with valid data."""
 
-    def test_execute_with_complete_valid_data(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_complete_valid_data(self, amendments_assembler, document):
         """Test execute with complete valid amendment data."""
         data = {
             "identifier": "1",
@@ -137,7 +141,7 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should have created an amendment
         assert amendments_assembler.amendment is not None
@@ -161,9 +165,7 @@ class TestAmendmentsAssemblerValidData:
         assert amendment.geographicScopes is not None
         assert len(amendment.geographicScopes) == 1
 
-    def test_execute_with_minimal_valid_data(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_minimal_valid_data(self, amendments_assembler, document):
         """Test execute with minimal valid amendment data."""
         data = {
             "identifier": "1",
@@ -176,7 +178,7 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should have created an amendment
         assert amendments_assembler.amendment is not None
@@ -190,9 +192,7 @@ class TestAmendmentsAssemblerValidData:
         # No enrollment given: no enrollment, never a 0 (GitHub 105)
         assert amendment.enrollments == []
 
-    def test_execute_with_safety_impact_true(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_safety_impact_true(self, amendments_assembler, document):
         """Test execute with safety impact set to true."""
         data = {
             "identifier": "1",
@@ -206,15 +206,12 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         _ = amendments_assembler.amendment
-        # Test that amendment was created successfully
 
-    def test_execute_with_reliability_impact_true(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_reliability_impact_true(self, amendments_assembler, document):
         """Test execute with reliability impact set to true."""
         data = {
             "identifier": "1",
@@ -228,15 +225,12 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         _ = amendments_assembler.amendment
-        # Test that amendment was created successfully
 
-    def test_execute_with_both_impacts_false(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_both_impacts_false(self, amendments_assembler, document):
         """Test execute with both safety and reliability impacts false."""
         data = {
             "identifier": "1",
@@ -250,15 +244,12 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         _ = amendments_assembler.amendment
-        # Test that amendment was created successfully
 
-    def test_execute_with_both_impacts_true(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_both_impacts_true(self, amendments_assembler, document):
         """Test execute with both safety and reliability impacts true."""
         data = {
             "identifier": "1",
@@ -272,14 +263,13 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         _ = amendments_assembler.amendment
-        # Test that amendment was created successfully
 
     def test_execute_with_different_enrollment_units(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test execute with different enrollment unit values."""
         # Test with percentage unit
@@ -295,7 +285,7 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -304,7 +294,7 @@ class TestAmendmentsAssemblerValidData:
         assert enrollment.quantity.unit is not None  # Should have percentage unit
 
     def test_execute_with_non_percentage_enrollment_unit(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test execute with non-percentage enrollment unit."""
         data = {
@@ -319,7 +309,7 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -330,7 +320,7 @@ class TestAmendmentsAssemblerValidData:
         )  # Should be None for non-percentage units
 
     def test_execute_with_percent_word_enrollment_unit(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test execute with 'percent' as unit string (AI extraction path)."""
         data = {
@@ -345,7 +335,7 @@ class TestAmendmentsAssemblerValidData:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -353,9 +343,7 @@ class TestAmendmentsAssemblerValidData:
         assert enrollment.quantity.value == 66
         assert enrollment.quantity.unit is not None  # Should have percentage unit
 
-    def test_execute_with_all_valid_reason_codes(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_all_valid_reason_codes(self, amendments_assembler, document):
         """Test execute with various valid amendment reason codes."""
         valid_reasons = [
             "Regulatory Agency Request To Amend",
@@ -391,237 +379,65 @@ class TestAmendmentsAssemblerValidData:
                 "changes": make_changes(),
             }
 
-            amendments_assembler.execute(data, document_assembler)
+            amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
             assert amendments_assembler.amendment is not None
             amendment = amendments_assembler.amendment
             assert amendment.summary == f"Test amendment {i + 1}"
 
 
-class TestAmendmentsAssemblerInvalidData:
-    """Test AmendmentsAssembler with invalid data."""
+class TestAmendmentsAssemblerMissingData:
+    """What the schema's defaults give when the input leaves something out."""
 
-    def test_execute_with_empty_data(self, amendments_assembler, document_assembler):
-        """Test execute with empty data dictionary."""
-        data = {}
+    def test_nothing_stated(self, amendments_assembler, document):
+        amendments_assembler.execute(AmendmentsInput(), document)
+        amendment = amendments_assembler.amendment
+        assert amendment.number == ""
+        assert amendment.summary == ""
+        assert amendment.primaryReason.code.code == "C17649"
+        assert amendment.primaryReason.otherReason == "No reason text found"
+        assert amendment.secondaryReasons == []
+        assert amendment.enrollments == []
+        assert amendment.changes == []
+        assert [i.isSubstantial for i in amendment.impacts] == [False] * 4
 
-        amendments_assembler.execute(data, document_assembler)
+    def test_reason_not_in_codelist_kept_as_other(self, amendments_assembler, document):
+        data = AmendmentsInput(reasons={"primary": "A reason (special: @#$%)"})
+        amendments_assembler.execute(data, document)
+        reason = amendments_assembler.amendment.primaryReason
+        assert reason.code.code == "C17649"
+        assert reason.otherReason == "A reason (special: @#$%)"
 
-        # Should handle empty data gracefully
-        assert amendments_assembler.amendment is None
+    def test_enrollment_without_value(self, amendments_assembler, document):
+        data = AmendmentsInput(enrollment={"unit": "%"})
+        amendments_assembler.execute(data, document)
+        assert amendments_assembler.amendment.enrollments == []
 
-    def test_execute_with_none_data(self, amendments_assembler, document_assembler):
-        """Test execute with None data."""
-        amendments_assembler.execute(None, document_assembler)
+    def test_enrollment_without_unit(self, amendments_assembler, document):
+        data = AmendmentsInput(enrollment={"value": 100})
+        amendments_assembler.execute(data, document)
+        quantity = amendments_assembler.amendment.enrollments[0].quantity
+        assert quantity.value == 100
+        assert quantity.unit is None
 
-        # Should handle None data gracefully
-        assert amendments_assembler.amendment is None
 
-    def test_execute_with_missing_summary(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing summary field."""
-        data = {
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing summary - may create amendment with None summary or fail
-        # The exact behavior depends on the Builder's handling of None values
-
-    def test_execute_with_missing_reasons(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing reasons field."""
-        data = {
-            "summary": "Test amendment without reasons",
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing reasons gracefully - likely will fail during creation
-        # The amendment should be None due to the exception handling
-
-    def test_execute_with_missing_impact(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing impact field."""
-        data = {
-            "summary": "Test amendment without impact",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing impact gracefully - likely will fail during creation
-
-    def test_execute_with_invalid_reason_format(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with invalid reason format."""
-        data = {
-            "summary": "Test amendment with invalid reasons",
-            "reasons": {
-                "primary": "Invalid reason format",
-                "secondary": "Another invalid reason",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle invalid reason format - encoder should handle this gracefully
-        # May create amendment with "Other" reason codes
-
-    def test_execute_with_missing_primary_reason(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing primary reason."""
-        data = {
-            "summary": "Test amendment without primary reason",
-            "reasons": {"secondary": "IRB/IEC Feedback"},
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing primary reason - likely will fail during creation
-
-    def test_execute_with_missing_secondary_reason(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing secondary reason."""
-        data = {
-            "summary": "Test amendment without secondary reason",
-            "reasons": {"primary": "New Safety Information Available"},
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing secondary reason - likely will fail during creation
-
-    def test_execute_with_invalid_enrollment_value(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with invalid enrollment value."""
-        data = {
-            "summary": "Test amendment with invalid enrollment",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "enrollment": {"value": "invalid_number", "unit": "%"},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle invalid enrollment value - may fail during quantity creation
-
-    def test_execute_with_missing_enrollment_value(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing enrollment value."""
-        data = {
-            "summary": "Test amendment with missing enrollment value",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "enrollment": {"unit": "%"},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing enrollment value - may fail during quantity creation
-
-    def test_execute_with_missing_enrollment_unit(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with missing enrollment unit."""
-        data = {
-            "summary": "Test amendment with missing enrollment unit",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "enrollment": {"value": 100},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle missing enrollment unit - may create quantity with None unit
-
-    def test_execute_with_invalid_impact_values(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with invalid impact values."""
-        data = {
-            "summary": "Test amendment with invalid impact",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": "not_boolean", "reliability": "also_not_boolean"},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle invalid impact values - may fail during boolean evaluation
-
-    def test_execute_with_malformed_data_structure(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with malformed data structure."""
-        malformed_data = {
-            "summary": "Test amendment",
-            "reasons": "not_a_dict",  # Should be a dict
-            "impact": ["not", "a", "dict"],  # Should be a dict
-            "enrollment": "not_a_dict",  # Should be a dict
-        }
-
-        # Should handle malformed data gracefully without crashing
-        try:
-            amendments_assembler.execute(malformed_data, document_assembler)
-        except (AttributeError, TypeError, KeyError):
-            # Expected behavior - the method doesn't handle malformed data gracefully
-            pass
-
-        # Amendment should be None due to exception handling
-        # The exact behavior depends on where the exception occurs
-
-    def test_execute_with_none_values_in_data(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with None values in data fields."""
-        data = {
-            "summary": None,
-            "reasons": {"primary": None, "secondary": None},
-            "impact": {"safety": None, "reliability": None},
-            "enrollment": None,
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle None values - may fail during processing
+class TestAmendmentsAssemblerImpacts:
+    def test_one_impact_per_area(self, amendments_assembler, document):
+        data = AmendmentsInput(impact=make_impact(rights=True, robustness=True))
+        amendments_assembler.execute(data, document)
+        impacts = amendments_assembler.amendment.impacts
+        assert [(i.type.code, i.isSubstantial, i.text) for i in impacts] == [
+            ("C215665", False, ""),
+            ("C215666", True, "Rights reason"),
+            ("C215667", False, ""),
+            ("C215668", True, "Robustness reason"),
+        ]
 
 
 class TestAmendmentsAssemblerEdgeCases:
     """Test AmendmentsAssembler edge cases."""
 
-    def test_execute_with_empty_summary(self, amendments_assembler, document_assembler):
+    def test_execute_with_empty_summary(self, amendments_assembler, document):
         """Test execute with empty summary string."""
         data = {
             "summary": "",
@@ -629,18 +445,16 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle empty summary
-        if amendments_assembler.amendment is not None:
-            assert amendments_assembler.amendment.summary == ""
+        assert amendments_assembler.amendment is not None
+        assert amendments_assembler.amendment.summary == ""
 
-    def test_execute_with_very_long_summary(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_very_long_summary(self, amendments_assembler, document):
         """Test execute with very long summary text."""
         long_summary = "A" * 1000  # 1000 character summary
         data = {
@@ -649,18 +463,16 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle long summary
-        if amendments_assembler.amendment is not None:
-            assert amendments_assembler.amendment.summary == long_summary
+        assert amendments_assembler.amendment is not None
+        assert amendments_assembler.amendment.summary == long_summary
 
-    def test_execute_with_unicode_summary(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_unicode_summary(self, amendments_assembler, document):
         """Test execute with unicode characters in summary."""
         unicode_summary = (
             "Amendment with émojis 🧬💊 and special characters: àáâãäåæçèéêë"
@@ -671,18 +483,16 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle unicode characters
-        if amendments_assembler.amendment is not None:
-            assert amendments_assembler.amendment.summary == unicode_summary
+        assert amendments_assembler.amendment is not None
+        assert amendments_assembler.amendment.summary == unicode_summary
 
-    def test_execute_with_zero_enrollment_value(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_zero_enrollment_value(self, amendments_assembler, document):
         """Test execute with zero enrollment value."""
         data = {
             "summary": "Amendment with zero enrollment",
@@ -690,19 +500,19 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
             "enrollment": {"value": 0, "unit": "%"},
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle zero enrollment value
-        if amendments_assembler.amendment is not None:
-            enrollment = amendments_assembler.amendment.enrollments[0]
-            assert enrollment.quantity.value == 0
+        assert amendments_assembler.amendment is not None
+        enrollment = amendments_assembler.amendment.enrollments[0]
+        assert enrollment.quantity.value == 0
 
     def test_execute_with_negative_enrollment_value(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test execute with negative enrollment value."""
         data = {
@@ -711,19 +521,19 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
             "enrollment": {"value": -50, "unit": "%"},
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle negative enrollment value
-        if amendments_assembler.amendment is not None:
-            enrollment = amendments_assembler.amendment.enrollments[0]
-            assert enrollment.quantity.value == -50
+        assert amendments_assembler.amendment is not None
+        enrollment = amendments_assembler.amendment.enrollments[0]
+        assert enrollment.quantity.value == -50
 
     def test_execute_with_very_large_enrollment_value(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test execute with very large enrollment value."""
         data = {
@@ -732,20 +542,18 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
             "enrollment": {"value": 999999, "unit": "%"},
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle large enrollment value
-        if amendments_assembler.amendment is not None:
-            enrollment = amendments_assembler.amendment.enrollments[0]
-            assert enrollment.quantity.value == 999999
+        assert amendments_assembler.amendment is not None
+        enrollment = amendments_assembler.amendment.enrollments[0]
+        assert enrollment.quantity.value == 999999
 
-    def test_execute_with_float_enrollment_value(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_float_enrollment_value(self, amendments_assembler, document):
         """Test execute with float enrollment value."""
         data = {
             "summary": "Amendment with float enrollment",
@@ -753,218 +561,72 @@ class TestAmendmentsAssemblerEdgeCases:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
             "enrollment": {"value": 123.45, "unit": "%"},
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle float enrollment value
-        if amendments_assembler.amendment is not None:
-            enrollment = amendments_assembler.amendment.enrollments[0]
-            assert enrollment.quantity.value == 123.45
+        assert amendments_assembler.amendment is not None
+        enrollment = amendments_assembler.amendment.enrollments[0]
+        assert enrollment.quantity.value == 123.45
 
-    def test_execute_with_special_characters_in_reasons(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with special characters in reason strings."""
-        data = {
-            "summary": "Amendment with special reason characters",
-            "reasons": {
-                "primary": "New Safety Information Available (with special chars: @#$%)",
-                "secondary": "IRB/IEC Feedback & Additional Notes",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
+    def test_second_study_replaces_the_amendment(self, amendments_assembler, document):
+        """Between studies the builder and the assembler are both cleared."""
+        amendments_assembler.execute(AmendmentsInput(summary="First"), document)
+        assert amendments_assembler.amendment.summary == "First"
 
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle special characters in reasons
-        # The encoder should process these and likely fall back to "Other" category
-
-    def test_execute_multiple_times_overwrites_amendment(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test that multiple execute calls overwrite the previous amendment."""
-        # First call
-        data1 = {
-            "summary": "First amendment",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-        amendments_assembler.execute(data1, document_assembler)
-        first_amendment = amendments_assembler.amendment
-
-        # Second call
-        data2 = {
-            "summary": "Second amendment",
-            "reasons": {
-                "primary": "Protocol Design Error",
-                "secondary": "Change In Strategy",
-            },
-            "impact": {"safety": False, "reliability": True},
-        }
-        amendments_assembler.execute(data2, document_assembler)
-        second_amendment = amendments_assembler.amendment
-
-        # Should have overwritten the first amendment
-        if second_amendment is not None:
-            assert second_amendment.summary == "Second amendment"
-            assert second_amendment is not first_amendment
+        amendments_assembler._builder.clear()
+        amendments_assembler.clear()
+        amendments_assembler.execute(AmendmentsInput(summary="Second"), document)
+        assert amendments_assembler.amendment.summary == "Second"
 
 
-class TestAmendmentsAssemblerPrivateMethods:
-    """Test AmendmentsAssembler private methods."""
+class TestAmendmentsAssemblerEnrollment:
+    """_create_enrollment."""
 
-    def test_create_amendment_with_valid_data(self, amendments_assembler):
-        """Test _create_amendment with valid data."""
-        data = {
-            "summary": "Test amendment creation",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "enrollment": {"value": 100, "unit": "%"},
-        }
+    @staticmethod
+    def create(assembler, value, unit):
+        return assembler._create_enrollment(
+            AmendmentEnrollment(value=value, unit=unit), None
+        )
 
-        amendment = amendments_assembler._create_amendment(data)
+    @pytest.mark.parametrize("unit", ["%", "percent", "percentage"])
+    def test_percentage(self, amendments_assembler, unit):
+        enrollment = self.create(amendments_assembler, 66, unit)
+        assert enrollment.instanceType == "SubjectEnrollment"
+        assert enrollment.name == "ENROLLMENT"
+        assert enrollment.quantity.value == 66
+        assert enrollment.quantity.unit.standardCode.code == "C25613"
 
-        if amendment is not None:
-            assert amendment.instanceType == "StudyAmendment"
-            assert amendment.name == "AMENDMENT 1"
-            assert amendment.number == "1"
-            assert amendment.summary == "Test amendment creation"
-            # Test that amendment was created successfully
+    def test_other_unit(self, amendments_assembler):
+        enrollment = self.create(amendments_assembler, 75, "subjects")
+        assert enrollment.quantity.value == 75
+        assert enrollment.quantity.unit is None
 
-    def test_create_enrollment_with_valid_data(self, amendments_assembler):
-        """Test _create_enrollment with valid enrollment data."""
-        data = {"enrollment": {"value": 150, "unit": "%"}}
-
-        enrollment = amendments_assembler._create_enrollment(data)
-
-        if enrollment is not None:
-            assert enrollment.instanceType == "SubjectEnrollment"
-            assert enrollment.name == "ENROLLMENT"
-            assert enrollment.quantity.value == 150
-            assert enrollment.quantity.unit is not None  # Should have percentage unit
-
-    def test_create_enrollment_with_percent_word(self, amendments_assembler):
-        """Test _create_enrollment with 'percent' string (AI extraction path)."""
-        data = {"enrollment": {"value": 66, "unit": "percent"}}
-
-        enrollment = amendments_assembler._create_enrollment(data)
-
-        if enrollment is not None:
-            assert enrollment.instanceType == "SubjectEnrollment"
-            assert enrollment.name == "ENROLLMENT"
-            assert enrollment.quantity.value == 66
-            assert enrollment.quantity.unit is not None  # Should have percentage unit
-
-    def test_create_enrollment_with_percentage_word(self, amendments_assembler):
-        """Test _create_enrollment with 'percentage' string (FHIR round-trip path)."""
-        data = {"enrollment": {"value": 66, "unit": "percentage"}}
-
-        enrollment = amendments_assembler._create_enrollment(data)
-
-        if enrollment is not None:
-            assert enrollment.instanceType == "SubjectEnrollment"
-            assert enrollment.name == "ENROLLMENT"
-            assert enrollment.quantity.value == 66
-            assert enrollment.quantity.unit is not None  # Should have percentage unit
-
-    def test_create_enrollment_without_enrollment_data(self, amendments_assembler):
-        """Test _create_enrollment without enrollment data."""
-        data = {}
-
-        # No enrollment data: no enrollment (GitHub 105)
-        assert amendments_assembler._create_enrollment(data) is None
-
-    def test_create_enrollment_with_non_percentage_unit(self, amendments_assembler):
-        """Test _create_enrollment with non-percentage unit."""
-        data = {"enrollment": {"value": 75, "unit": "subjects"}}
-
-        enrollment = amendments_assembler._create_enrollment(data)
-
-        if enrollment is not None:
-            assert enrollment.instanceType == "SubjectEnrollment"
-            assert enrollment.quantity.value == 75
-            assert enrollment.quantity.unit is None  # Should be None for non-percentage
+    def test_none_stated(self, amendments_assembler):  # GitHub 105
+        assert amendments_assembler._create_enrollment(None, None) is None
 
 
 class TestAmendmentsAssemblerErrorHandling:
-    """Test AmendmentsAssembler error handling (without mocking Errors)."""
-
-    def test_error_handling_with_exception_in_create_amendment(
-        self, amendments_assembler, document_assembler, errors
+    def test_failed_amendment_logged(
+        self, amendments_assembler, document, errors, monkeypatch
     ):
-        """Test error handling when _create_amendment raises an exception."""
-        # This will likely cause an exception due to missing required fields
-        data = {
-            "summary": "Test amendment",
-            "reasons": {},  # Empty reasons dict
-            "impact": {"safety": True, "reliability": False},
-        }
+        def fail(scope):
+            raise RuntimeError("boom")
 
-        initial_error_count = errors.error_count()
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should have logged an error
-        assert errors.error_count() > initial_error_count
+        monkeypatch.setattr(amendments_assembler, "_create_scopes", fail)
+        before = errors.error_count()
+        amendments_assembler.execute(AmendmentsInput(), document)
         assert amendments_assembler.amendment is None
-
-    def test_error_handling_with_exception_in_create_enrollment(
-        self, amendments_assembler, document_assembler, errors
-    ):
-        """Test error handling when _create_enrollment raises an exception."""
-        # Create a scenario that might cause enrollment creation to fail
-        data = {
-            "summary": "Test amendment",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "enrollment": {
-                "value": "invalid_value",  # This might cause an exception
-                "unit": "%",
-            },
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # May have logged an error depending on where the exception occurs
-        # The amendment might still be None due to exception handling
-
-    def test_error_handling_with_builder_failures(
-        self, amendments_assembler, document_assembler, errors
-    ):
-        """Test error handling when Builder operations fail."""
-        # This test depends on the Builder's behavior with invalid data
-        data = {
-            "summary": "Test amendment with potential builder failures",
-            "reasons": {
-                "primary": "Invalid Reason",
-                "secondary": "Another Invalid Reason",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # The encoder should handle invalid reason codes gracefully
-        # May still create an amendment with "Other" reason codes
+        assert errors.error_count() == before + 1
 
 
 class TestAmendmentsAssemblerBuilderIntegration:
     """Test AmendmentsAssembler integration with Builder (without mocking)."""
 
-    def test_builder_cdisc_code_integration(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_builder_cdisc_code_integration(self, amendments_assembler, document):
         """Test integration with Builder's cdisc_code method."""
         data = {
             "summary": "Test builder integration",
@@ -972,20 +634,17 @@ class TestAmendmentsAssemblerBuilderIntegration:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should integrate with Builder's cdisc_code functionality
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            assert amendment.primaryReason is not None
-            # The reason should have a code created by Builder
+        assert amendments_assembler.amendment is not None
+        amendment = amendments_assembler.amendment
+        assert amendment.primaryReason is not None
 
-    def test_builder_create_method_integration(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_builder_create_method_integration(self, amendments_assembler, document):
         """Test integration with Builder's create method."""
         data = {
             "summary": "Test create method integration",
@@ -993,26 +652,24 @@ class TestAmendmentsAssemblerBuilderIntegration:
                 "primary": "Protocol Design Error",
                 "secondary": "Change In Strategy",
             },
-            "impact": {"safety": False, "reliability": True},
+            "impact": make_impact(reliability=True),
             "enrollment": {"value": 200, "unit": "%"},
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should use Builder's create method to create objects
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            assert hasattr(
-                amendment, "id"
-            )  # Objects created by Builder should have IDs
-            assert amendment.summary == "Test create method integration"
+        assert amendments_assembler.amendment is not None
+        amendment = amendments_assembler.amendment
+        assert hasattr(amendment, "id")  # Objects created by Builder should have IDs
+        assert amendment.summary == "Test create method integration"
 
-            # Check enrollment object creation
-            enrollment = amendment.enrollments[0]
-            assert hasattr(enrollment, "id")
-            assert enrollment.name == "ENROLLMENT"
+        # Check enrollment object creation
+        enrollment = amendment.enrollments[0]
+        assert hasattr(enrollment, "id")
+        assert enrollment.name == "ENROLLMENT"
 
-    def test_encoder_integration(self, amendments_assembler, document_assembler):
+    def test_encoder_integration(self, amendments_assembler, document):
         """Test integration with Encoder for amendment reasons."""
         data = {
             "summary": "Test encoder integration",
@@ -1020,24 +677,24 @@ class TestAmendmentsAssemblerBuilderIntegration:
                 "primary": "New Safety Information Available",
                 "secondary": "This should fall back to Other",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should use Encoder to process amendment reasons
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            assert amendment.primaryReason is not None
-            assert amendment.secondaryReasons is not None
-            assert len(amendment.secondaryReasons) == 1
+        assert amendments_assembler.amendment is not None
+        amendment = amendments_assembler.amendment
+        assert amendment.primaryReason is not None
+        assert amendment.secondaryReasons is not None
+        assert len(amendment.secondaryReasons) == 1
 
 
 class TestAmendmentsAssemblerStateManagement:
     """Test AmendmentsAssembler state management."""
 
     def test_amendment_property_reflects_current_state(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test that amendment property reflects current state after operations."""
         # Initially None
@@ -1049,16 +706,16 @@ class TestAmendmentsAssemblerStateManagement:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should reflect current state
-        if amendments_assembler.amendment is not None:
-            assert amendments_assembler.amendment.summary == "Test state management"
-            # Property should return the same object
-            assert amendments_assembler.amendment is amendments_assembler._amendment
+        assert amendments_assembler.amendment is not None
+        assert amendments_assembler.amendment.summary == "Test state management"
+        # Property should return the same object
+        assert amendments_assembler.amendment is amendments_assembler._amendment
 
     def test_inheritance_from_base_assembler(self, amendments_assembler):
         """Test that AmendmentsAssembler properly inherits BaseAssembler methods."""
@@ -1076,9 +733,7 @@ class TestAmendmentsAssemblerStateManagement:
 class TestAmendmentsAssemblerScopeCreation:
     """Test AmendmentsAssembler scope creation methods for coverage of lines 101-143, 168-176, 188."""
 
-    def test_create_scopes_with_global_scope(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_scopes_with_global_scope(self, amendments_assembler, document):
         """Test _create_scopes with GLOBAL scope (covers lines 106-107)."""
         data = {
             "identifier": "1",
@@ -1098,7 +753,7 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -1106,7 +761,7 @@ class TestAmendmentsAssemblerScopeCreation:
         assert len(amendment.geographicScopes) >= 1
 
     def test_create_scopes_with_not_applicable_scope(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test _create_scopes with NOT APPLICABLE scope (treated as global)."""
         data = {
@@ -1127,7 +782,7 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -1135,7 +790,7 @@ class TestAmendmentsAssemblerScopeCreation:
         assert len(amendment.geographicScopes) >= 1
 
     def test_create_scopes_with_not_global_country(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test _create_scopes with country in countries array (covers lines 108-122)."""
         data = {
@@ -1156,15 +811,13 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         assert amendment.geographicScopes is not None
 
-    def test_create_scopes_with_local_country(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_scopes_with_local_country(self, amendments_assembler, document):
         """Test _create_scopes with LOCAL country code (covers lines 108-122)."""
         data = {
             "identifier": "1",
@@ -1184,14 +837,14 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         assert amendment.geographicScopes is not None
 
     def test_create_scopes_with_multiple_countries(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test _create_scopes with multiple country codes (covers lines 114-122)."""
         data = {
@@ -1212,15 +865,13 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         assert amendment.geographicScopes is not None
 
-    def test_create_scopes_with_region_code(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_scopes_with_region_code(self, amendments_assembler, document):
         """Test _create_scopes with region code (covers lines 124-129)."""
         data = {
             "identifier": "1",
@@ -1240,34 +891,12 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
 
-    def test_create_scopes_with_invalid_identifier(
-        self, amendments_assembler, document_assembler, errors
-    ):
-        """Test _create_scopes with invalid country/region identifier (covers lines 130-134)."""
-        initial_error_count = errors.error_count()
-        data = {
-            "identifier": "1",
-            "summary": "Test with invalid identifier",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": make_impact(safety=True),
-            "scope": "Not Global INVALIDCODE",
-            "changes": make_changes(),
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should log an error for invalid scope identifier
-        assert errors.error_count() > initial_error_count
-
     def test_create_scopes_with_unrecognized_scope_format(
-        self, amendments_assembler, document_assembler, errors
+        self, amendments_assembler, document, errors
     ):
         """Test _create_scopes with unrecognized scope in unknown array - now creates site scope extension."""
         data = {
@@ -1288,7 +917,7 @@ class TestAmendmentsAssemblerScopeCreation:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Unknown codes that are not countries or regions are now treated as site identifiers
         # and create site scope extensions instead of logging errors
@@ -1298,120 +927,54 @@ class TestAmendmentsAssemblerScopeCreation:
         assert amendment.extensionAttributes is not None
         assert len(amendment.extensionAttributes) == 1
 
-    def test_create_scopes_with_empty_scope(
-        self, amendments_assembler, document_assembler, errors
+    def test_no_scope_is_global_with_an_error(
+        self, amendments_assembler, document, errors
     ):
-        """Test _create_scopes with empty scope string (covers lines 141-146)."""
-        initial_error_count = errors.error_count()
-        data = {
-            "identifier": "1",
-            "summary": "Test with empty scope",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "scope": "",
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should log an error for empty scope and default to global
-        assert errors.error_count() > initial_error_count
-
-    def test_create_scopes_with_whitespace_only_scope(
-        self, amendments_assembler, document_assembler, errors
-    ):
-        """Test _create_scopes with whitespace-only scope (covers lines 101-102)."""
-        initial_error_count = errors.error_count()
-        data = {
-            "identifier": "1",
-            "summary": "Test with whitespace scope",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-            "scope": "   ",
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should log an error for empty/whitespace scope
-        assert errors.error_count() > initial_error_count
+        before = errors.error_count()
+        amendments_assembler.execute(AmendmentsInput(), document)
+        scopes = amendments_assembler.amendment.geographicScopes
+        assert [s.type.code for s in scopes] == ["C68846"]
+        assert errors.error_count() == before + 1
+        assert "Empty scope found" in errors.dump(0)
 
 
 class TestAmendmentsAssemblerCreateScopeMethod:
-    """Test _create_scope private method for coverage of lines 168-176, 188."""
+    """_create_scope and the scopes built with it."""
 
-    def test_create_scope_with_country_code(self, amendments_assembler):
-        """Test _create_scope with valid country code (covers lines 168-174)."""
-        results = []
-        country_code = amendments_assembler._encoder.geographic_scope("COUNTRY")
+    def test_country(self, amendments_assembler):
+        scope = amendments_assembler._create_scope("COUNTRY", "USA")
+        assert scope.type.decode == "Country"
+        assert scope.code.standardCode.code == "USA"
 
-        amendments_assembler._create_scope(results, country_code, "US", "United States")
-
-        assert len(results) == 1
-        scope = results[0]
-        assert scope.instanceType == "GeographicScope"
-        assert scope.code is not None
-
-    def test_create_scope_with_region_code(self, amendments_assembler):
-        """Test _create_scope with region code type (covers lines 168-174)."""
-        results = []
-        region_code = amendments_assembler._encoder.geographic_scope("REGION")
-
-        amendments_assembler._create_scope(results, region_code, "150", "Europe")
-
-        assert len(results) == 1
-        scope = results[0]
-        assert scope.instanceType == "GeographicScope"
+    def test_region(self, amendments_assembler):
+        scope = amendments_assembler._create_scope("REGION", "150")
+        assert scope.type.decode == "Region"
         assert scope.code.standardCode.code == "150"
         assert scope.code.standardCode.decode == "Europe"
 
-    def test_create_scope_without_code_and_decode(self, amendments_assembler):
-        """Test _create_scope without code/decode (covers line 166-167 branch)."""
-        results = []
-        global_code = amendments_assembler._encoder.geographic_scope("GLOBAL")
-
-        amendments_assembler._create_scope(results, global_code)
-
-        assert len(results) == 1
-        scope = results[0]
-        assert scope.instanceType == "GeographicScope"
+    def test_global(self, amendments_assembler):
+        scope = amendments_assembler._global_scope()
+        assert scope.type.decode == "Global"
         assert scope.code is None
 
-    def test_create_scope_with_invalid_country_code(self, amendments_assembler, errors):
-        """Test _create_scope with invalid country code that fails lookup (covers lines 175-179)."""
-        initial_error_count = errors.error_count()
-        results = []
-        country_code = amendments_assembler._encoder.geographic_scope("COUNTRY")
+    def test_unknown_country_code_logged(self, amendments_assembler, errors):
+        before = errors.error_count()
+        amendments_assembler._create_scope("COUNTRY", "ZZZZ")
+        assert errors.error_count() > before
+        assert "Failed to create standard code for 'ZZZZ'" in errors.dump(0)
 
-        # Use a code that won't be found in ISO3166 library
-        amendments_assembler._create_scope(
-            results, country_code, "ZZZZ", "Invalid Country"
+    def test_failure_logged(self, amendments_assembler, errors, monkeypatch):
+        monkeypatch.setattr(
+            amendments_assembler._builder, "create", lambda klass, params: None
         )
-
-        # Should log an error for failed standard code creation
-        assert errors.error_count() > initial_error_count
-
-    def test_global_scope_method(self, amendments_assembler):
-        """Test _global_scope helper method."""
-        results = []
-
-        amendments_assembler._global_scope(results)
-
-        assert len(results) == 1
-        scope = results[0]
-        assert scope.instanceType == "GeographicScope"
+        assert amendments_assembler._global_scope() is None
+        assert "Failed to create GLOBAL scope" in errors.dump(0)
 
 
 class TestAmendmentsAssemblerExceptionHandling:
     """Test exception handling in execute method (covers lines 29-31)."""
 
-    def test_execute_exception_logged(
-        self, amendments_assembler, document_assembler, errors
-    ):
+    def test_execute_exception_logged(self, amendments_assembler, document, errors):
         """Test that exceptions in execute are properly caught and logged (covers lines 29-31)."""
         # Force an exception by passing data that will cause _create_amendment to fail
         # We need data that passes the initial check but fails during processing
@@ -1420,7 +983,7 @@ class TestAmendmentsAssemblerExceptionHandling:
         # Create a mock that will raise an exception
         original_create_amendment = amendments_assembler._create_amendment
 
-        def raise_exception(data):
+        def raise_exception(data, previous_id):
             raise RuntimeError("Test exception for coverage")
 
         amendments_assembler._create_amendment = raise_exception
@@ -1433,10 +996,10 @@ class TestAmendmentsAssemblerExceptionHandling:
                     "primary": "New Safety Information Available",
                     "secondary": "IRB/IEC Feedback",
                 },
-                "impact": {"safety": True, "reliability": False},
+                "impact": make_impact(safety=True),
             }
 
-            amendments_assembler.execute(data, document_assembler)
+            amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
             # Exception should have been caught and logged
             assert errors.error_count() > initial_error_count
@@ -1449,9 +1012,7 @@ class TestAmendmentsAssemblerExceptionHandling:
 class TestAmendmentsAssemblerAdditionalCoverage:
     """Additional test cases to improve coverage."""
 
-    def test_execute_with_complex_mixed_data(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_complex_mixed_data(self, amendments_assembler, document):
         """Test execute with complex mixed valid and invalid data."""
         data = {
             "summary": "Complex mixed data test",
@@ -1459,28 +1020,26 @@ class TestAmendmentsAssemblerAdditionalCoverage:
                 "primary": "New Safety Information Available",
                 "secondary": "This will be handled by encoder",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
             "enrollment": {
                 "value": 150.5,  # Float value
                 "unit": "%",
             },
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should process valid data and handle invalid data gracefully
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            assert amendment.summary == "Complex mixed data test"
-            # Test that amendment was created successfully
+        assert amendments_assembler.amendment is not None
+        amendment = amendments_assembler.amendment
+        assert amendment.summary == "Complex mixed data test"
+        # Test that amendment was created successfully
 
-            # Check enrollment with float value
-            enrollment = amendment.enrollments[0]
-            assert enrollment.quantity.value == 150.5
+        # Check enrollment with float value
+        enrollment = amendment.enrollments[0]
+        assert enrollment.quantity.value == 150.5
 
-    def test_execute_with_whitespace_in_summary(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_whitespace_in_summary(self, amendments_assembler, document):
         """Test execute with whitespace in summary."""
         data = {
             "summary": "  Amendment with leading and trailing spaces  ",
@@ -1488,21 +1047,19 @@ class TestAmendmentsAssemblerAdditionalCoverage:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should preserve whitespace in summary
-        if amendments_assembler.amendment is not None:
-            assert (
-                amendments_assembler.amendment.summary
-                == "  Amendment with leading and trailing spaces  "
-            )
+        assert amendments_assembler.amendment is not None
+        assert (
+            amendments_assembler.amendment.summary
+            == "  Amendment with leading and trailing spaces  "
+        )
 
-    def test_execute_with_newlines_in_summary(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_execute_with_newlines_in_summary(self, amendments_assembler, document):
         """Test execute with newlines in summary."""
         multiline_summary = "Amendment summary\nwith multiple\nlines of text"
         data = {
@@ -1511,133 +1068,21 @@ class TestAmendmentsAssemblerAdditionalCoverage:
                 "primary": "New Safety Information Available",
                 "secondary": "IRB/IEC Feedback",
             },
-            "impact": {"safety": True, "reliability": False},
+            "impact": make_impact(safety=True),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should handle multiline summary
-        if amendments_assembler.amendment is not None:
-            assert amendments_assembler.amendment.summary == multiline_summary
-
-    def test_execute_with_boolean_string_impact_values(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with string boolean values in impact."""
-        data = {
-            "summary": "Test with string boolean values",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {
-                "safety": "true",  # String instead of boolean
-                "reliability": "false",  # String instead of boolean
-            },
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle string boolean values - behavior depends on Python's truthiness
-        # Non-empty strings are truthy in Python
-        if amendments_assembler.amendment is not None:
-            # Test that amendment was created successfully
-            assert (
-                amendments_assembler.amendment.summary
-                == "Test with string boolean values"
-            )
-
-    def test_execute_with_numeric_impact_values(
-        self, amendments_assembler, document_assembler
-    ):
-        """Test execute with numeric impact values."""
-        data = {
-            "summary": "Test with numeric impact values",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {
-                "safety": 1,  # Numeric instead of boolean
-                "reliability": 0,  # Numeric instead of boolean
-            },
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        # Should handle numeric values - 1 is truthy, 0 is falsy
-        if amendments_assembler.amendment is not None:
-            # Test that amendment was created successfully
-            assert (
-                amendments_assembler.amendment.summary
-                == "Test with numeric impact values"
-            )
-
-    def test_create_enrollment_edge_cases(self, amendments_assembler):
-        """Test _create_enrollment with various edge cases."""
-        # Test with empty enrollment dict
-        data_empty = {"enrollment": {}}
-        enrollment_empty = amendments_assembler._create_enrollment(data_empty)
-
-        # Test with None enrollment
-        data_none = {"enrollment": None}
-        enrollment_none = amendments_assembler._create_enrollment(data_none)
-
-        # Test with missing enrollment key entirely
-        data_missing = {}
-        enrollment_missing = amendments_assembler._create_enrollment(data_missing)
-
-        # None of them states an enrollment: none is created (GitHub 105)
-        for enrollment in [enrollment_empty, enrollment_none, enrollment_missing]:
-            assert enrollment is None
-
-    def test_geographic_scope_creation(self, amendments_assembler, document_assembler):
-        """Test that geographic scope is properly created."""
-        data = {
-            "summary": "Test geographic scope creation",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            assert amendment.geographicScopes is not None
-            assert len(amendment.geographicScopes) == 1
-
-            geo_scope = amendment.geographicScopes[0]
-            assert geo_scope.instanceType == "GeographicScope"
-            # Should have Global code (C68846)
-
-    def test_amendment_fixed_values(self, amendments_assembler, document_assembler):
-        """Test that amendment has fixed name and number values."""
-        data = {
-            "summary": "Test fixed values",
-            "reasons": {
-                "primary": "New Safety Information Available",
-                "secondary": "IRB/IEC Feedback",
-            },
-            "impact": {"safety": True, "reliability": False},
-        }
-
-        amendments_assembler.execute(data, document_assembler)
-
-        if amendments_assembler.amendment is not None:
-            amendment = amendments_assembler.amendment
-            # These values are hardcoded in the implementation
-            assert amendment.name == "AMENDMENT 1"
-            assert amendment.number == "1"
+        assert amendments_assembler.amendment is not None
+        assert amendments_assembler.amendment.summary == multiline_summary
 
 
 class TestAmendmentsAssemblerChanges:
     """Test AmendmentsAssembler _create_changes and _extract_section_number_and_title methods."""
 
     def test_create_changes_with_valid_section_data(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test _create_changes with valid section data (covers lines 125-133)."""
         data = {
@@ -1657,7 +1102,7 @@ class TestAmendmentsAssemblerChanges:
             ],
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -1667,9 +1112,7 @@ class TestAmendmentsAssemblerChanges:
         assert change.summary == "Updated introduction text"
         assert change.rationale == "Clarify study objectives"
 
-    def test_create_changes_with_multiple_changes(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_changes_with_multiple_changes(self, amendments_assembler, document):
         """Test _create_changes with multiple change items."""
         data = {
             "identifier": "1",
@@ -1693,16 +1136,14 @@ class TestAmendmentsAssemblerChanges:
             ],
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         assert amendment.changes is not None
         assert len(amendment.changes) == 2
 
-    def test_create_changes_with_section_prefix(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_changes_with_section_prefix(self, amendments_assembler, document):
         """Test _create_changes with 'Section' prefix in section text."""
         data = {
             "identifier": "1",
@@ -1721,7 +1162,7 @@ class TestAmendmentsAssemblerChanges:
             ],
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -1739,7 +1180,7 @@ class TestAmendmentsAssemblerChanges:
         )
 
     def test_create_changes_with_multiline_sections(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test _create_changes with multiple section references in one change."""
         data = {
@@ -1759,7 +1200,7 @@ class TestAmendmentsAssemblerChanges:
             ],
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -1770,7 +1211,7 @@ class TestAmendmentsAssemblerChanges:
         assert len(change.changedSections) == 3
 
     def test_extract_section_with_invalid_format(
-        self, amendments_assembler, document_assembler, errors
+        self, amendments_assembler, document, errors
     ):
         """Test _extract_section_number_and_title with invalid section format (covers line 150-151)."""
         initial_error_count = errors.error_count()
@@ -1791,17 +1232,15 @@ class TestAmendmentsAssemblerChanges:
             ],
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         # Should log an error for invalid section format
         assert errors.error_count() > initial_error_count
 
-    def test_extract_section_direct_call(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_extract_section_direct_call(self, amendments_assembler, document):
         """Test _extract_section_number_and_title directly with various formats."""
-        # Set up the _document_assembler attribute needed by _extract_section_number_and_title
-        amendments_assembler._document_assembler = document_assembler
+        # Set up the _document attribute needed by _extract_section_number_and_title
+        amendments_assembler._document = document
 
         # Valid section number without prefix
         result = amendments_assembler._extract_section_number_and_title(
@@ -1833,11 +1272,11 @@ class TestAmendmentsAssemblerChanges:
         )
 
     def test_extract_section_with_mixed_valid_invalid(
-        self, amendments_assembler, document_assembler, errors
+        self, amendments_assembler, document, errors
     ):
         """Test _extract_section_number_and_title with mix of valid and invalid lines."""
-        # Set up the _document_assembler attribute needed by _extract_section_number_and_title
-        amendments_assembler._document_assembler = document_assembler
+        # Set up the _document attribute needed by _extract_section_number_and_title
+        amendments_assembler._document = document
 
         initial_error_count = errors.error_count()
 
@@ -1855,36 +1294,13 @@ class TestAmendmentsAssemblerChanges:
 class TestAmendmentsAssemblerRegionScope:
     """Test region scope creation specifically (covers lines 282-283)."""
 
-    def test_create_scope_with_region_direct(self, amendments_assembler):
-        """Test _create_scope directly with region type."""
-        results = []
-        region_code = amendments_assembler._encoder.geographic_scope("REGION")
-
-        # Use a valid region code and decode
-        amendments_assembler._create_scope(results, region_code, "150", "Europe")
-
-        assert len(results) == 1
-        scope = results[0]
-        assert scope.instanceType == "GeographicScope"
-        assert scope.code.standardCode.code == "150"
-
     def test_region_given_as_a_code(self, amendments_assembler):
         """A region read back from FHIR arrives as its code (GitHub 101)."""
-        scopes, _ = amendments_assembler._create_scopes(
-            {
-                "scope": {
-                    "global": False,
-                    "countries": [],
-                    "regions": ["150"],
-                    "sites": [],
-                    "unknown": [],
-                }
-            }
-        )
+        scopes, _ = amendments_assembler._create_scopes(AmendmentScope(regions=["150"]))
         assert [s.code.standardCode.decode for s in scopes] == ["Europe"]
 
     def test_execute_with_region_scope_in_amendment(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test full amendment creation with region scope (covers lines 282-283)."""
         data = {
@@ -1905,46 +1321,13 @@ class TestAmendmentsAssemblerRegionScope:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         # Should have region scope created
         assert amendment.geographicScopes is not None
         assert len(amendment.geographicScopes) >= 1
-
-
-class TestAmendmentsAssemblerGeographicScopeFailure:
-    """Test geographic scope creation failure path (covers line 365)."""
-
-    def test_create_scope_failure_logged(self, amendments_assembler, errors):
-        """Test that failure to create geographic scope is logged (covers line 365)."""
-        initial_error_count = errors.error_count()
-        results = []
-
-        # Mock the builder.create to return None
-        original_create = amendments_assembler._builder.create
-
-        def mock_create(cls, params):
-            from usdm4.api.geographic_scope import GeographicScope
-
-            if cls == GeographicScope:
-                return None
-            return original_create(cls, params)
-
-        amendments_assembler._builder.create = mock_create
-
-        try:
-            global_code = amendments_assembler._encoder.geographic_scope("GLOBAL")
-            amendments_assembler._create_scope(results, global_code)
-
-            # Should have logged an error
-            assert errors.error_count() > initial_error_count
-            # Results should be empty since creation failed
-            assert len(results) == 0
-        finally:
-            # Restore original create method
-            amendments_assembler._builder.create = original_create
 
 
 class TestAmendmentsAssemblerEnrollmentValue:
@@ -1969,19 +1352,17 @@ class TestAmendmentsAssemblerEnrollmentValue:
     def test_not_a_number_is_none(self, amendments_assembler):
         assert amendments_assembler._enrollment_value("not_a_number", False) is None
         assert amendments_assembler._enrollment_value("", True) is None
-        assert amendments_assembler._enrollment_value(None, True) is None
-        assert amendments_assembler._enrollment_value(True, False) is None
 
     def test_decimal_percentage_enrollment(self, amendments_assembler):
         enrollment = amendments_assembler._create_enrollment(
-            {"enrollment": {"value": 12.5, "unit": "%"}}
+            AmendmentEnrollment(value=12.5, unit="%"), None
         )
         assert enrollment.quantity.value == 12.5
         assert enrollment.quantity.unit.standardCode.code == "C25613"
 
     def test_not_a_number_no_enrollment(self, amendments_assembler, errors):
         enrollment = amendments_assembler._create_enrollment(
-            {"enrollment": {"value": "invalid_number", "unit": "%"}}
+            AmendmentEnrollment(value="invalid_number", unit="%"), None
         )
         assert enrollment is None
         assert "ENROLLMENT 'invalid_number' is not a number" in errors.dump(0)
@@ -1991,7 +1372,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
     """Test unknown scope resolution to country/region codes (covers lines 319, 323-324, 329-330, 344)."""
 
     def test_create_scopes_unknown_empty_string_skipped(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test that empty strings in unknown array are skipped (covers line 318-319)."""
         data = {
@@ -2012,12 +1393,12 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
 
     def test_create_scopes_unknown_resolved_as_country(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test unknown item resolved as country code (covers lines 321-324)."""
         data = {
@@ -2038,7 +1419,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -2046,7 +1427,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
         assert len(amendment.geographicScopes) >= 1
 
     def test_create_scopes_unknown_resolved_as_region(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         """Test unknown item resolved as region code (covers lines 327-330)."""
         data = {
@@ -2067,15 +1448,13 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
         assert len(amendment.geographicScopes) >= 1
 
-    def test_create_scopes_with_sites_array(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_create_scopes_with_sites_array(self, amendments_assembler, document):
         """Test scope with sites array creates site scope extensions (covers line 344)."""
         data = {
             "identifier": "1",
@@ -2095,7 +1474,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
             "changes": make_changes(),
         }
 
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
 
         assert amendments_assembler.amendment is not None
         amendment = amendments_assembler.amendment
@@ -2109,8 +1488,8 @@ class TestAmendmentsAssemblerNamedSections:
     Amendment Details) are recognised by name and stored with an empty
     section number, instead of being discarded like unparseable text."""
 
-    def test_title_page_named_section(self, amendments_assembler, document_assembler):
-        amendments_assembler._document_assembler = document_assembler
+    def test_title_page_named_section(self, amendments_assembler, document):
+        amendments_assembler._document = document
 
         result = amendments_assembler._extract_section_number_and_title("Title Page")
 
@@ -2118,10 +1497,8 @@ class TestAmendmentsAssemblerNamedSections:
         assert result[0].sectionNumber == ""
         assert result[0].sectionTitle == "Title Page"
 
-    def test_amendment_details_named_section(
-        self, amendments_assembler, document_assembler
-    ):
-        amendments_assembler._document_assembler = document_assembler
+    def test_amendment_details_named_section(self, amendments_assembler, document):
+        amendments_assembler._document = document
 
         result = amendments_assembler._extract_section_number_and_title(
             "Amendment Details"
@@ -2131,10 +1508,8 @@ class TestAmendmentsAssemblerNamedSections:
         assert result[0].sectionNumber == ""
         assert result[0].sectionTitle == "Amendment Details"
 
-    def test_named_section_is_case_insensitive(
-        self, amendments_assembler, document_assembler
-    ):
-        amendments_assembler._document_assembler = document_assembler
+    def test_named_section_is_case_insensitive(self, amendments_assembler, document):
+        amendments_assembler._document = document
 
         result = amendments_assembler._extract_section_number_and_title("TITLE PAGE")
 
@@ -2143,10 +1518,8 @@ class TestAmendmentsAssemblerNamedSections:
         # Canonical casing is stored regardless of input casing
         assert result[0].sectionTitle == "Title Page"
 
-    def test_numbered_and_named_sections_mix(
-        self, amendments_assembler, document_assembler
-    ):
-        amendments_assembler._document_assembler = document_assembler
+    def test_numbered_and_named_sections_mix(self, amendments_assembler, document):
+        amendments_assembler._document = document
 
         result = amendments_assembler._extract_section_number_and_title(
             "5.2 Inclusion Criteria\nTitle Page"
@@ -2163,9 +1536,9 @@ class TestAmendmentsAssemblerNamedSections:
         )
 
     def test_unrecognised_unnumbered_line_still_drops(
-        self, amendments_assembler, document_assembler, errors
+        self, amendments_assembler, document, errors
     ):
-        amendments_assembler._document_assembler = document_assembler
+        amendments_assembler._document = document
         initial_error_count = errors.error_count()
 
         result = amendments_assembler._extract_section_number_and_title(
@@ -2181,8 +1554,8 @@ class TestAmendmentsAssemblerMultiSection:
     list ("Sections 3.1, 4.1 and 6.1") or one per line. Each must become
     its own DocumentContentReference."""
 
-    def test_plural_sections_comma_list(self, amendments_assembler, document_assembler):
-        amendments_assembler._document_assembler = document_assembler
+    def test_plural_sections_comma_list(self, amendments_assembler, document):
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title(
             "Sections 3.1, 4.1, 6.1, 9.5"
         )
@@ -2194,8 +1567,8 @@ class TestAmendmentsAssemblerMultiSection:
             ("9.5", ""),
         ]
 
-    def test_plural_sections_with_and(self, amendments_assembler, document_assembler):
-        amendments_assembler._document_assembler = document_assembler
+    def test_plural_sections_with_and(self, amendments_assembler, document):
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title(
             "Sections 6.1 and 6.4.1"
         )
@@ -2204,10 +1577,8 @@ class TestAmendmentsAssemblerMultiSection:
             ("6.4.1", ""),
         ]
 
-    def test_multiple_sections_one_per_line(
-        self, amendments_assembler, document_assembler
-    ):
-        amendments_assembler._document_assembler = document_assembler
+    def test_multiple_sections_one_per_line(self, amendments_assembler, document):
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title(
             "Section 1.3\nSection 6.4"
         )
@@ -2217,11 +1588,11 @@ class TestAmendmentsAssemblerMultiSection:
         ]
 
     def test_singular_section_with_comma_title_is_not_split(
-        self, amendments_assembler, document_assembler
+        self, amendments_assembler, document
     ):
         # "Section 5.3, criteria 2 and 17" is ONE section whose title text
         # happens to contain commas and 'and' — it must not be split.
-        amendments_assembler._document_assembler = document_assembler
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title(
             "Section 5.3, criteria 2 and 17"
         )
@@ -2236,8 +1607,8 @@ class TestAmendmentsAssemblerSectionTitles:
     codelist C217272: the title is the codelist's title for the number
     (GitHub 81)."""
 
-    def test_document_title_corrected(self, amendments_assembler, document_assembler):
-        amendments_assembler._document_assembler = document_assembler
+    def test_document_title_corrected(self, amendments_assembler, document):
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title("1.1 Synopsis")
         assert (result[0].sectionNumber, result[0].sectionTitle) == (
             "1.1",
@@ -2245,9 +1616,9 @@ class TestAmendmentsAssemblerSectionTitles:
         )
 
     def test_number_not_in_codelist_keeps_title_and_warns(
-        self, amendments_assembler, document_assembler, errors
+        self, amendments_assembler, document, errors
     ):
-        amendments_assembler._document_assembler = document_assembler
+        amendments_assembler._document = document
         before = errors.count()
         result = amendments_assembler._extract_section_number_and_title(
             "4.2.1.1.1 Sponsor Sub-section"
@@ -2258,8 +1629,8 @@ class TestAmendmentsAssemblerSectionTitles:
         )
         assert errors.count() > before
 
-    def test_named_section_unchanged(self, amendments_assembler, document_assembler):
-        amendments_assembler._document_assembler = document_assembler
+    def test_named_section_unchanged(self, amendments_assembler, document):
+        amendments_assembler._document = document
         result = amendments_assembler._extract_section_number_and_title(
             "Amendment Details"
         )
@@ -2269,9 +1640,9 @@ class TestAmendmentsAssemblerSectionTitles:
         )
 
     def test_codelist_not_loaded_keeps_titles_and_logs(
-        self, amendments_assembler, document_assembler, errors, monkeypatch
+        self, amendments_assembler, document, errors, monkeypatch
     ):
-        amendments_assembler._document_assembler = document_assembler
+        amendments_assembler._document = document
         monkeypatch.setattr(
             amendments_assembler._builder, "codelist", lambda codelist_id: None
         )
@@ -2300,7 +1671,7 @@ class TestAmendmentsAssemblerSectionTitles:
 
 class TestAmendmentsAssemblerSecondaryReasons:  # GitHub 99
     @staticmethod
-    def secondary(amendments_assembler, document_assembler, value) -> list[str]:
+    def secondary(amendments_assembler, document, value) -> list[str]:
         data = {
             "identifier": "1",
             "summary": "Amendment",
@@ -2312,91 +1683,66 @@ class TestAmendmentsAssemblerSecondaryReasons:  # GitHub 99
             "enrollment": {"value": 150, "unit": "%"},
             "changes": make_changes(),
         }
-        amendments_assembler.execute(data, document_assembler)
+        amendments_assembler.execute(AmendmentsInput.model_validate(data), document)
         return amendments_assembler.amendment.secondary_reasons_as_text()
 
-    def test_one_string(self, amendments_assembler, document_assembler):
-        result = self.secondary(
-            amendments_assembler, document_assembler, "IRB/IEC Feedback"
-        )
+    def test_one_string(self, amendments_assembler, document):
+        result = self.secondary(amendments_assembler, document, "IRB/IEC Feedback")
         assert result == ["IRB/IEC Feedback"]
 
-    def test_list_in_order(self, amendments_assembler, document_assembler):
+    def test_list_in_order(self, amendments_assembler, document):
         result = self.secondary(
             amendments_assembler,
-            document_assembler,
+            document,
             ["IRB/IEC Feedback", "Change In Strategy"],
         )
         assert result == ["IRB/IEC Feedback", "Change In Strategy"]
 
-    def test_empty_entries_dropped(self, amendments_assembler, document_assembler):
+    def test_empty_entries_dropped(self, amendments_assembler, document):
         result = self.secondary(
-            amendments_assembler, document_assembler, ["", "IRB/IEC Feedback"]
+            amendments_assembler, document, ["", "IRB/IEC Feedback"]
         )
         assert result == ["IRB/IEC Feedback"]
 
-    @pytest.mark.parametrize("value", ["", [], None])
-    def test_none_stated(self, amendments_assembler, document_assembler, value):
-        result = self.secondary(amendments_assembler, document_assembler, value)
+    @pytest.mark.parametrize("value", ["", []])
+    def test_none_stated(self, amendments_assembler, document, value):
+        result = self.secondary(amendments_assembler, document, value)
         assert result == []
 
-    def test_failed_reason_left_out(
-        self, amendments_assembler, document_assembler, monkeypatch
-    ):
+    def test_failed_reason_left_out(self, amendments_assembler, monkeypatch):
         monkeypatch.setattr(amendments_assembler, "_create_reason", lambda text: None)
-        reasons = amendments_assembler._create_primary_secondary_reasons(
-            {"reasons": {"secondary": ["IRB/IEC Feedback"]}}
-        )
-        assert reasons == {"secondary": []}
+        reasons = AmendmentReasons(secondary=["IRB/IEC Feedback"])
+        assert amendments_assembler._create_reasons(reasons) == (None, [])
 
 
 class TestAmendmentsAssemblerEnrollmentScope:
-    """Enrollment scope derived from a non-global amendment scope. Since
-    GitHub 105 an enrollment, and so its scope, is only built when the input
-    gives one, so these tests pass an enrollment."""
+    """Enrollment scope derived from a non-global amendment scope."""
 
     @staticmethod
-    def enrollment(scope: dict):
-        return {
-            "enrollment": {"value": 40, "unit": "%"},
-            "scope": {
-                "global": False,
-                "countries": [],
-                "regions": [],
-                "sites": [],
-                "unknown": [],
-                **scope,
-            },
-        }
+    def scope(assembler, **scope):
+        enrollment = AmendmentEnrollment(value=40, unit="%")
+        return assembler._create_enrollment(
+            enrollment, AmendmentScope(**scope)
+        ).forGeographicScope
 
     def test_country(self, amendments_assembler):
-        e = amendments_assembler._create_enrollment(
-            self.enrollment({"countries": ["Nowhere", "France"]})
-        )
-        scope = e.forGeographicScope
+        scope = self.scope(amendments_assembler, countries=["Nowhere", "France"])
         assert scope.type.decode == "Country"
         assert scope.code.standardCode.code == "FRA"
 
     def test_country_from_unknown(self, amendments_assembler):
-        e = amendments_assembler._create_enrollment(
-            self.enrollment({"unknown": ["Denmark"]})
-        )
-        assert e.forGeographicScope.code.standardCode.code == "DNK"
+        scope = self.scope(amendments_assembler, unknown=["Denmark"])
+        assert scope.code.standardCode.code == "DNK"
 
     def test_region(self, amendments_assembler):
-        e = amendments_assembler._create_enrollment(
-            self.enrollment({"regions": ["Nowhere", "Europe"]})
-        )
-        scope = e.forGeographicScope
+        scope = self.scope(amendments_assembler, regions=["Nowhere", "Europe"])
         assert scope.type.decode == "Region"
         assert scope.code.standardCode.code == "150"
 
     def test_unresolvable_falls_back_to_global(self, amendments_assembler):
-        e = amendments_assembler._create_enrollment(
-            self.enrollment({"sites": ["Site 1"], "unknown": ["Nowhere"]})
-        )
-        assert e.forGeographicScope.type.decode == "Global"
-        assert e.forGeographicScope.code is None
+        scope = self.scope(amendments_assembler, sites=["Site 1"], unknown=["Nowhere"])
+        assert scope.type.decode == "Global"
+        assert scope.code is None
         assert "defaulting to global" in amendments_assembler._errors.dump(0)
 
 
@@ -2405,10 +1751,8 @@ def test_country_scope_on_a_fresh_builder():
     a country before anything else has used the builder (GitHub 107)."""
     errors = Errors()
     assembler = AmendmentsAssembler(Builder(root_path(), errors), errors)
-    enrollment = assembler._create_enrollment(
-        TestAmendmentsAssemblerEnrollmentScope.enrollment({"countries": ["France"]})
-    )
-    assert enrollment.forGeographicScope.code.standardCode.code == "FRA"
+    scope = assembler._enrollment_geographic_scope(AmendmentScope(countries=["France"]))
+    assert scope.code.standardCode.code == "FRA"
 
 
 # ---------------------------------------------------------------------------
@@ -2424,28 +1768,31 @@ def prior(identifier, date="", enrollment=None, changes=None):
     }
 
 
-def current_with(prior_amendments):
-    return {
-        "identifier": "Amendment 4",
-        "summary": "Current",
-        "reasons": {"primary": "Change In Strategy", "secondary": ""},
-        "impact": make_impact(),
-        "enrollment": None,
-        "scope": {"global": True},
-        "changes": [
-            {"section": "4.1 Overall Design", "description": "a", "rationale": "b"}
-        ],
-        "prior_amendments": prior_amendments,
-    }
+def current_with(prior_amendments, **others) -> AmendmentsInput:
+    return AmendmentsInput.model_validate(
+        {
+            "identifier": "Amendment 4",
+            "summary": "Current",
+            "reasons": {"primary": "Change In Strategy", "secondary": ""},
+            "impact": make_impact(),
+            "enrollment": None,
+            "scope": {"global": True},
+            "changes": [
+                {"section": "4.1 Overall Design", "description": "a", "rationale": "b"}
+            ],
+            "prior_amendments": prior_amendments,
+            **others,
+        }
+    )
 
 
 class TestPriorAmendments:
-    def test_chain_most_recent_first(self, amendments_assembler, document_assembler):
+    def test_chain_most_recent_first(self, amendments_assembler, document):
         amendments_assembler.execute(
             current_with(
                 [prior("Amendment 3"), prior("Amendment 2"), prior("Amendment 1")]
             ),
-            document_assembler,
+            document,
         )
         result = amendments_assembler.amendments
         assert [a.number for a in result] == [
@@ -2462,12 +1809,8 @@ class TestPriorAmendments:
         ]
         assert amendments_assembler.amendment is result[0]
 
-    def test_reason_scope_and_no_impacts(
-        self, amendments_assembler, document_assembler
-    ):
-        amendments_assembler.execute(
-            current_with([prior("Amendment 1")]), document_assembler
-        )
+    def test_reason_scope_and_no_impacts(self, amendments_assembler, document):
+        amendments_assembler.execute(current_with([prior("Amendment 1")]), document)
         amendment = amendments_assembler.amendments[1]
         assert amendment.primaryReason.code.code == "C17649"
         assert amendment.primaryReason.otherReason == "Not in source document"
@@ -2476,22 +1819,22 @@ class TestPriorAmendments:
         assert amendment.impacts == []
         assert amendment.summary == ""
 
-    def test_approval_date(self, amendments_assembler, document_assembler):
+    def test_approval_date(self, amendments_assembler, document):
         amendments_assembler.execute(
-            current_with([prior("Amendment 1", "13 SEP 2022")]), document_assembler
+            current_with([prior("Amendment 1", "13 SEP 2022")]), document
         )
         date = amendments_assembler.amendments[1].dateValues[0]
         assert date.type.code == "C71476"
         assert str(date.dateValue) == "2022-09-13"
         assert [s.type.code for s in date.geographicScopes] == ["C68846"]
 
-    def test_unparsed_date_left_out(self, amendments_assembler, document_assembler):
+    def test_unparsed_date_left_out(self, amendments_assembler, document):
         amendments_assembler.execute(
-            current_with([prior("Amendment 1", "Not stated")]), document_assembler
+            current_with([prior("Amendment 1", "Not stated")]), document
         )
         assert amendments_assembler.amendments[1].dateValues == []
 
-    def test_enrollment_number(self, amendments_assembler, document_assembler):
+    def test_enrollment_number(self, amendments_assembler, document):
         amendments_assembler.execute(
             current_with(
                 [
@@ -2499,26 +1842,22 @@ class TestPriorAmendments:
                     prior("Amendment 1", enrollment={"value": 10, "unit": "%"}),
                 ]
             ),
-            document_assembler,
+            document,
         )
         first, second = amendments_assembler.amendments[1:]
         assert first.enrollments[0].quantity.value == 250
         assert second.enrollments[0].quantity.unit.standardCode.code == "C25613"
 
-    def test_enrollment_decimal_percentage(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_enrollment_decimal_percentage(self, amendments_assembler, document):
         amendments_assembler.execute(
             current_with(
                 [prior("Amendment 1", enrollment={"value": "12.5", "unit": "%"})]
             ),
-            document_assembler,
+            document,
         )
         assert amendments_assembler.amendments[1].enrollments[0].quantity.value == 12.5
 
-    def test_enrollment_text_left_out(
-        self, amendments_assembler, document_assembler, errors
-    ):
+    def test_enrollment_text_left_out(self, amendments_assembler, document, errors):
         amendments_assembler.execute(
             current_with(
                 [
@@ -2528,30 +1867,28 @@ class TestPriorAmendments:
                     )
                 ]
             ),
-            document_assembler,
+            document,
         )
         assert amendments_assembler.amendments[1].enrollments == []
         assert "is not a number" in errors.dump(0)
 
-    def test_changes_named_apart(self, amendments_assembler, document_assembler):
+    def test_changes_named_apart(self, amendments_assembler, document):
         change = {
             "section": "5.2 Inclusion Criteria",
             "description": "c",
             "rationale": "d",
         }
         amendments_assembler.execute(
-            current_with([prior("Amendment 1", changes=[change])]), document_assembler
+            current_with([prior("Amendment 1", changes=[change])]), document
         )
         current, previous = amendments_assembler.amendments
         assert [c.name for c in current.changes] == ["CHANGE_1"]
         assert [c.name for c in previous.changes] == ["PRIOR_1_CHANGE_1"]
         assert previous.changes[0].summary == "c"
 
-    def test_no_identifier_left_out(
-        self, amendments_assembler, document_assembler, errors
-    ):
+    def test_no_identifier_left_out(self, amendments_assembler, document, errors):
         amendments_assembler.execute(
-            current_with([prior(" "), prior("Amendment 1")]), document_assembler
+            current_with([prior(" "), prior("Amendment 1")]), document
         )
         assert [a.number for a in amendments_assembler.amendments] == [
             "Amendment 4",
@@ -2559,25 +1896,23 @@ class TestPriorAmendments:
         ]
         assert "no identifier" in errors.dump(0)
 
-    def test_none_given(self, amendments_assembler, document_assembler):
-        amendments_assembler.execute(current_with([]), document_assembler)
+    def test_none_given(self, amendments_assembler, document):
+        amendments_assembler.execute(current_with([]), document)
         assert len(amendments_assembler.amendments) == 1
         assert amendments_assembler.amendment.previousId is None
 
-    def test_failed_prior_amendment_skipped(
-        self, amendments_assembler, document_assembler
-    ):
+    def test_failed_prior_amendment_skipped(self, amendments_assembler, document):
         original = amendments_assembler._create_prior_amendment
         amendments_assembler._create_prior_amendment = lambda item, index, previous: (
             None
-            if item["identifier"] == "Amendment 2"
+            if item.identifier == "Amendment 2"
             else original(item, index, previous)
         )
         amendments_assembler.execute(
             current_with(
                 [prior("Amendment 3"), prior("Amendment 2"), prior("Amendment 1")]
             ),
-            document_assembler,
+            document,
         )
         result = amendments_assembler.amendments
         assert [a.number for a in result] == [
@@ -2587,21 +1922,17 @@ class TestPriorAmendments:
         ]
         assert result[1].previousId == result[2].id
 
-    def test_exception_logged(self, amendments_assembler, document_assembler, errors):
-        def fail(results):
+    def test_exception_logged(self, amendments_assembler, errors):
+        def fail():
             raise ValueError("boom")
 
         amendments_assembler._global_scope = fail
-        assert (
-            amendments_assembler._create_prior_amendment(prior("Amendment 1"), 0, None)
-            is None
-        )
+        item = PriorAmendmentInput(identifier="Amendment 1")
+        assert amendments_assembler._create_prior_amendment(item, 0, None) is None
         assert "Failed during creation of prior amendment" in errors.dump(0)
 
-    def test_clear(self, amendments_assembler, document_assembler):
-        amendments_assembler.execute(
-            current_with([prior("Amendment 1")]), document_assembler
-        )
+    def test_clear(self, amendments_assembler, document):
+        amendments_assembler.execute(current_with([prior("Amendment 1")]), document)
         amendments_assembler.clear()
         assert amendments_assembler.amendments == []
 
@@ -2609,21 +1940,15 @@ class TestPriorAmendments:
 class TestPriorAmendmentsLocation:
     """GitHub 114: M11 12.3 "specify alternative location"."""
 
-    def test_location_held(self, amendments_assembler, document_assembler):
-        data = current_with([])
-        data["prior_amendments_location"] = "  In the Clinical Study Report  "
-        amendments_assembler.execute(data, document_assembler)
-        assert (
-            amendments_assembler.prior_amendments_location
-            == "In the Clinical Study Report"
-        )
-
-    def test_blank_location_is_none(self, amendments_assembler, document_assembler):
-        data = current_with([])
-        data["prior_amendments_location"] = "   "
-        amendments_assembler.execute(data, document_assembler)
-        assert amendments_assembler.prior_amendments_location is None
-
-    def test_no_data_is_none(self, amendments_assembler, document_assembler):
-        amendments_assembler.execute(None, document_assembler)
-        assert amendments_assembler.prior_amendments_location is None
+    @pytest.mark.parametrize(
+        "text, expected",
+        [
+            ("  In the Clinical Study Report  ", "In the Clinical Study Report"),
+            ("   ", None),
+            ("", None),
+        ],
+    )
+    def test_location(self, amendments_assembler, document, text, expected):
+        data = current_with([], prior_amendments_location=text)
+        amendments_assembler.execute(data, document)
+        assert amendments_assembler.prior_amendments_location == expected
