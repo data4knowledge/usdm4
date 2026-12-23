@@ -355,7 +355,9 @@ class StudyDesignAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "_set_participation_duration"),
             )
             return
-        main.plannedDuration = self._quantities.duration(duration)
+        main.plannedDuration = self._quantities.duration(
+            duration, "trial participation"
+        )
 
     @property
     def roles(self) -> list[StudyRole]:

@@ -215,7 +215,7 @@ class TestAdministrationsList:
         assert duration.durationWillVary is True
         assert duration.reasonDurationWillVary == "Adaptive dosing"
         assert duration.quantity is None
-        assert duration.text is None
+        assert duration.text == "Not stated"
 
     def test_duration_unknown_unit_falls_back_to_text(
         self, assembler, population_assembler, timeline_assembler
@@ -297,8 +297,9 @@ class TestFlatBackCompat:
         assert admins[0].name == "ADM-FLAT-DRUG"
         assert admins[0].route is not None
         assert admins[0].frequency is not None
-        # Placeholder duration, as before.
+        # No duration in the input.
         assert admins[0].duration.quantity is None
+        assert admins[0].duration.text == "Not stated"
         assert admins[0].duration.durationWillVary is False
 
     def test_no_administration_data_yields_empty_list(

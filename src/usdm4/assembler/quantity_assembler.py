@@ -19,6 +19,9 @@ class QuantityAssembler(BaseAssembler):
         r"^\s*(\d+(?:\.\d+)?)\s*([A-Za-z%\u00b5\u03bc][A-Za-z0-9/%\u00b5\u03bc]*)\s*$"
     )
 
+    # The text of a duration that the input does not state.
+    NOT_STATED = "Not stated"
+
     # Spellings the CT unit lookup does not know; normalised before lookup.
     UNIT_ALIASES = {"mcg": "ug", "\u00b5g": "ug", "\u03bcg": "ug"}
 
@@ -76,21 +79,33 @@ class QuantityAssembler(BaseAssembler):
             Quantity, {"value": 1.0, "unit": self._builder.alias_code(unit_code)}
         )
 
-    def duration(self, duration: AdministrationDurationInput | None) -> Duration | None:
-        """Build a ``Duration``.
+    def duration(
+        self, duration: AdministrationDurationInput | None, of: str
+    ) -> Duration | None:
+        """The ``Duration`` for the input.
 
-        With no input a zero-content placeholder is created (``Duration`` is
-        required on ``Administration``). With input, ``quantity`` is parsed
-        as a value+unit string; when it does not parse ("until progression")
-        the raw string is kept on ``Duration.text`` alongside any description
-        rather than being dropped.
+        ``quantity`` is parsed as a value+unit string; when it does not parse
+        ("until progression") the raw string is kept on ``Duration.text``
+        alongside any description rather than being dropped. A duration needs
+        a text or a quantity (DDF00033), so one with neither says that it is
+        not stated, and is warned.
+
+        Args:
+            duration: The input, or None when there is none.
+            of: What the duration is of, for the warning.
         """
         duration = duration or AdministrationDurationInput()
-        text = duration.description or None
-        raw = duration.quantity
+        text = duration.description.strip() or None
+        raw = (duration.quantity or "").strip()
         quantity = self.quantity(raw, "duration")
         if raw and quantity is None:
             text = f"{text} ({raw})" if text else raw
+        if not text and quantity is None:
+            text = self.NOT_STATED
+            self._errors.warning(
+                f"No duration stated for {of}; recorded as '{text}'",
+                KlassMethodLocation(self.MODULE, "duration"),
+            )
         return self._builder.create(
             Duration,
             {

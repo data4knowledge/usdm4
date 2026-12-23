@@ -500,7 +500,7 @@
                 "duration": {
                   "id": "Duration_1",
                   "extensionAttributes": [],
-                  "text": null,
+                  "text": "Not stated",
                   "quantity": null,
                   "durationWillVary": false,
                   "reasonDurationWillVary": null,

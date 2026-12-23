@@ -4894,7 +4894,7 @@
                 "duration": {
                   "id": "Duration_1",
                   "extensionAttributes": [],
-                  "text": null,
+                  "text": "Not stated",
                   "quantity": null,
                   "durationWillVary": false,
                   "reasonDurationWillVary": null,
@@ -4965,7 +4965,7 @@
                 "duration": {
                   "id": "Duration_2",
                   "extensionAttributes": [],
-                  "text": null,
+                  "text": "Not stated",
                   "quantity": null,
                   "durationWillVary": false,
                   "reasonDurationWillVary": null,
@@ -5036,7 +5036,7 @@
                 "duration": {
                   "id": "Duration_3",
                   "extensionAttributes": [],
-                  "text": null,
+                  "text": "Not stated",
                   "quantity": null,
                   "durationWillVary": false,
                   "reasonDurationWillVary": null,
@@ -5107,7 +5107,7 @@
                 "duration": {
                   "id": "Duration_4",
                   "extensionAttributes": [],
-                  "text": null,
+                  "text": "Not stated",
                   "quantity": null,
                   "durationWillVary": false,
                   "reasonDurationWillVary": null,

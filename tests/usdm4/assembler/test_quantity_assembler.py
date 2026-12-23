@@ -100,22 +100,37 @@ class TestDuration:
             ),
         ],
     )
-    def test_text_and_quantity(self, assembler, data, text, value):
-        duration = assembler.duration(AdministrationDurationInput(**data))
+    def test_text_and_quantity(self, assembler, errors, data, text, value):
+        duration = assembler.duration(AdministrationDurationInput(**data), "a dose")
         assert duration.text == text
         assert (duration.quantity.value if duration.quantity else None) == value
         assert duration.durationWillVary is False
+        assert _warnings(errors) == []
 
     def test_will_vary(self, assembler):
         duration = assembler.duration(
-            AdministrationDurationInput(will_vary=True, will_vary_reason="Weight")
+            AdministrationDurationInput(will_vary=True, will_vary_reason="Weight"),
+            "a dose",
         )
+        assert duration.text == "Not stated"
         assert duration.durationWillVary is True
         assert duration.reasonDurationWillVary == "Weight"
 
-    def test_none_stated(self, assembler):
-        duration = assembler.duration(None)
-        assert duration.text is None
+    @pytest.mark.parametrize(
+        "data",
+        [
+            None,
+            AdministrationDurationInput(),
+            AdministrationDurationInput(description=" ", quantity=" "),
+        ],
+    )
+    def test_none_stated(self, assembler, errors, data):
+        """DDF00033: a duration has a text or a quantity."""
+        duration = assembler.duration(data, "a dose")
+        assert duration.text == "Not stated"
         assert duration.quantity is None
         assert duration.durationWillVary is False
         assert duration.reasonDurationWillVary is None
+        assert _warnings(errors) == [
+            "No duration stated for a dose; recorded as 'Not stated'"
+        ]

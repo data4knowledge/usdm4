@@ -124,7 +124,9 @@ class InterventionAssembler(BaseAssembler):
                 "name": name,
                 "label": admin.label or input_name or item.label or item.name,
                 "description": description,
-                "duration": self._quantities.duration(admin.duration),
+                "duration": self._quantities.duration(
+                    admin.duration, f"administration '{name}'"
+                ),
                 "dose": dose,
                 "route": self._encoder.route(admin.route) if admin.route else None,
                 "frequency": self._encoder.frequency(admin.frequency)
