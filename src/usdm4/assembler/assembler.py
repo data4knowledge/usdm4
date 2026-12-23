@@ -72,11 +72,11 @@ class Assembler:
         Executes the assembly process to build a complete Study object from structured data.
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
-        In both cases the input is validated against ``AssemblerInput``. The
-        identification, document, population, study design and amendments
-        assemblers take their typed part of it; the others still take the **fully-defaulted**
-        dict (schema-injected defaults included), so they can rely on every
-        optional key being present (GitHub 124).
+        In both cases the input is validated against ``AssemblerInput``. Most
+        assemblers take their typed part of it; the timeline and study
+        assemblers still take the **fully-defaulted** dict (schema-injected
+        defaults included), so they can rely on every optional key being
+        present (GitHub 124).
 
         ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
         ``from`` aliased from ``from_`` in a timeline) are emitted under their
@@ -157,16 +157,14 @@ class Assembler:
                     self._timeline_assembler,
                 )
 
-                # Objectives / endpoints / estimands — truthy check, mirroring
-                # ``amendments`` and ``soa``: the key is always present on the
-                # validated dict but ``None`` when not supplied. Runs after the
-                # study design assembler because estimands resolve intervention
-                # references and the results attach onto the created design.
-                if data.get("objectives"):
+                # Objectives / endpoints / estimands, ``None`` when not
+                # supplied. After the study design, because estimands refer to
+                # its interventions and the results are placed on it.
+                if validated.objectives:
                     self._objectives_assembler.execute(
-                        data["objectives"],
-                        self._study_design_assembler,
-                        self._population_assembler,
+                        validated.objectives,
+                        self._study_design_assembler.study_design,
+                        self._study_design_assembler.study_interventions,
                     )
 
             # Process core study data - requires all other assemblers for final assembly
@@ -229,11 +227,11 @@ class Assembler:
                     assemblers.population,
                     assemblers.timeline,
                 )
-                if design.get("objectives"):
+                if typed.objectives:
                     assemblers.objectives.execute(
-                        design["objectives"],
-                        assemblers.study_design,
-                        assemblers.population,
+                        typed.objectives,
+                        assemblers.study_design.study_design,
+                        assemblers.study_design.study_interventions,
                     )
             finally:
                 cross_reference.scope = ""

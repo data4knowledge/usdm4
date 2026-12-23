@@ -2,28 +2,32 @@ from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.encoder import Encoder
-from usdm4.assembler.population_assembler import PopulationAssembler
-from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.schema.objectives_schema import (
+    EndpointInput,
+    EstimandInput,
+    IntercurrentEventInput,
+    ObjectiveInput,
+    ObjectivesInput,
+)
 from usdm4.builder.builder import Builder
 from usdm4.api.objective import Objective
 from usdm4.api.endpoint import Endpoint
 from usdm4.api.estimand import Estimand
 from usdm4.api.intercurrent_event import IntercurrentEvent
 from usdm4.api.analysis_population import AnalysisPopulation
+from usdm4.api.population_definition import PopulationDefinition, StudyDesignPopulation
+from usdm4.api.study_design import InterventionalStudyDesign
+from usdm4.api.study_intervention import StudyIntervention
 
 
 class ObjectivesAssembler(BaseAssembler):
     """
-    Assembler responsible for creating Objective, Endpoint, Estimand,
-    IntercurrentEvent and AnalysisPopulation objects from objectives data.
+    Builds the objectives, endpoints, estimands, intercurrent events and
+    analysis populations from a validated ``ObjectivesInput``, and places them
+    on the study design.
 
-    Runs *after* StudyDesignAssembler: estimands reference interventions by
-    name (``treatment_names``) and analysis populations reference cohorts,
-    so both the study design and the population must already be assembled.
-    The created objects are attached onto the existing
-    ``InterventionalStudyDesign`` (``objectives`` / ``estimands`` /
-    ``analysisPopulations``), following the same post-creation wiring
-    precedent as cohort→arm linkage.
+    Runs after ``StudyDesignAssembler``: estimands refer to interventions, and
+    analysis populations to the study population and its cohorts.
     """
 
     MODULE = "usdm4.assembler.objectives_assembler.ObjectivesAssembler"
@@ -48,60 +52,43 @@ class ObjectivesAssembler(BaseAssembler):
 
     def execute(
         self,
-        data: dict,
-        study_design_assembler: StudyDesignAssembler,
-        population_assembler: PopulationAssembler,
+        data: ObjectivesInput,
+        study_design: InterventionalStudyDesign | None,
+        interventions: list[StudyIntervention],
     ) -> None:
         """
         Creates objectives, endpoints, estimands and analysis populations and
-        attaches them to the assembled study design.
+        places them on the study design.
 
         Args:
-            data (dict): A dictionary matching ``ObjectivesInput``
-                        (``usdm4.assembler.schema``):
-
-                        - "objectives": list[dict] (text, level, endpoints)
-                        - "estimands": list[dict]  (summary_measure,
-                          population_text, endpoint_name, treatment_names,
-                          intercurrent_events, ...)
-
-            study_design_assembler (StudyDesignAssembler): Supplies the
-                assembled study design (attachment target) and the
-                interventions used to resolve ``treatment_names``.
-            population_assembler (PopulationAssembler): Supplies the
-                population and cohorts used to resolve
-                ``population_subset_names``.
+            data (ObjectivesInput): The validated objectives and estimands.
+            study_design (InterventionalStudyDesign | None): The design they
+                belong to, whose population and cohorts resolve
+                ``population_subset_names``. ``None`` when it was not built:
+                there is nothing to place them on, so nothing is built.
+            interventions (list[StudyIntervention]): The design's
+                interventions, which resolve ``treatment_names``.
 
         Returns:
-            None: Results are attached to the study design and exposed via
-            the ``objectives`` / ``estimands`` / ``analysis_populations``
+            None: Results are placed on the study design and exposed via the
+            ``objectives`` / ``estimands`` / ``analysis_populations``
             properties.
         """
-        try:
-            if not data:
-                self._errors.info(
-                    "No objectives to build, no data",
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
-                return
-
-            self._objectives = self._build_objectives(data.get("objectives", []))
-            self._build_estimands(
-                data.get("estimands", []),
-                study_design_assembler,
-                population_assembler,
+        self.clear()
+        if study_design is None:
+            self._errors.warning(
+                "No study design available; objectives not built",
+                KlassMethodLocation(self.MODULE, "execute"),
             )
-
-            study_design = study_design_assembler.study_design
-            if study_design is not None:
-                study_design.objectives = self._objectives
-                study_design.estimands = self._estimands
-                study_design.analysisPopulations = self._analysis_populations
-            else:
-                self._errors.warning(
-                    "No study design available; objectives assembled but not attached",
-                    KlassMethodLocation(self.MODULE, "execute"),
-                )
+            return
+        try:
+            self._objectives = self._build_objectives(data.objectives)
+            self._build_estimands(
+                data.estimands, interventions, study_design.population
+            )
+            study_design.objectives = self._objectives
+            study_design.estimands = self._estimands
+            study_design.analysisPopulations = self._analysis_populations
         except Exception as e:
             self._errors.exception(
                 "Failed during creation of objectives",
@@ -125,23 +112,22 @@ class ObjectivesAssembler(BaseAssembler):
     # Objectives + endpoints
     # ------------------------------------------------------------------
 
-    def _build_objectives(self, items: list[dict]) -> list[Objective]:
+    def _build_objectives(self, items: list[ObjectiveInput]) -> list[Objective]:
         """Build one ``Objective`` (with nested ``Endpoint``s) per item.
 
         Names are taken from the input where present, generated
-        (``OBJECTIVE-<n>`` / ``ENDPOINT-<n>-<m>``) where absent. Named
-        endpoints are indexed for estimand reference resolution.
+        (``OBJECTIVE-<n>`` / ``ENDPOINT-<n>-<m>``) where absent.
         """
         result: list[Objective] = []
         for index, item in enumerate(items, start=1):
             try:
-                endpoints = self._build_endpoints(item.get("endpoints", []), index)
+                endpoints = self._build_endpoints(item.endpoints, index)
                 params = {
                     "name": self._object_name(item, f"OBJECTIVE-{index}"),
-                    "label": item.get("label") or "",
-                    "description": item.get("description") or "",
-                    "text": item["text"],
-                    "level": self._encoder.objective_level(item.get("level", "")),
+                    "label": item.label,
+                    "description": item.description,
+                    "text": item.text,
+                    "level": self._encoder.objective_level(item.level),
                     "endpoints": endpoints,
                 }
                 obj = self._builder.create(Objective, params)
@@ -156,25 +142,25 @@ class ObjectivesAssembler(BaseAssembler):
         return result
 
     def _build_endpoints(
-        self, items: list[dict], objective_index: int
+        self, items: list[EndpointInput], objective_index: int
     ) -> list[Endpoint]:
+        """Build one ``Endpoint`` per item. Each is kept by the name the input
+        gives it, which is how an estimand refers to it."""
         result: list[Endpoint] = []
         for index, item in enumerate(items, start=1):
             try:
-                input_name = (item.get("name") or "").strip()
                 params = {
-                    "name": input_name or f"ENDPOINT-{objective_index}-{index}",
-                    "label": item.get("label") or "",
-                    "description": item.get("description") or "",
-                    "text": item["text"],
-                    "purpose": item.get("purpose") or "",
-                    "level": self._encoder.endpoint_level(item.get("level", "")),
+                    "name": item.name.strip() or f"ENDPOINT-{objective_index}-{index}",
+                    "label": item.label,
+                    "description": item.description,
+                    "text": item.text,
+                    "purpose": item.purpose,
+                    "level": self._encoder.endpoint_level(item.level),
                 }
                 obj = self._builder.create(Endpoint, params)
                 if obj is not None:
                     result.append(obj)
-                    if input_name:
-                        self._endpoints_by_name[input_name] = obj
+                    self._endpoints_by_name[item.name] = obj
             except Exception as e:
                 self._errors.exception(
                     f"Failed during creation of endpoint {objective_index}-{index}",
@@ -189,45 +175,43 @@ class ObjectivesAssembler(BaseAssembler):
 
     def _build_estimands(
         self,
-        items: list[dict],
-        study_design_assembler: StudyDesignAssembler,
-        population_assembler: PopulationAssembler,
+        items: list[EstimandInput],
+        interventions: list[StudyIntervention],
+        population: StudyDesignPopulation,
     ) -> None:
-        interventions_ci = self._interventions_by_ref(study_design_assembler)
+        """Build one ``Estimand`` and its ``AnalysisPopulation`` per item. The
+        analysis population is kept only when the estimand is built."""
         for index, item in enumerate(items, start=1):
             try:
-                endpoint = self._endpoints_by_name.get(item["endpoint_name"])
+                endpoint = self._endpoints_by_name.get(item.endpoint_name)
                 if endpoint is None:
-                    # Schema validation enforces this up front for dict
-                    # input routed through AssemblerInput — guard anyway
-                    # for direct assembler use.
+                    # Declared (ObjectivesInput checks that) but not built.
                     self._errors.warning(
                         f"Estimand {index} references unknown endpoint "
-                        f"'{item['endpoint_name']}'; skipping.",
+                        f"'{item.endpoint_name}'; skipping.",
                         KlassMethodLocation(self.MODULE, "_build_estimands"),
                     )
                     continue
 
-                intervention_ids = self._resolve_treatments(
-                    item.get("treatment_names", []), interventions_ci, index
+                intervention_ids = self._resolve(
+                    item.treatment_names, "intervention", index, interventions
                 )
                 analysis_population = self._build_analysis_population(
-                    item, population_assembler, index
+                    item, population, index
                 )
                 if analysis_population is None:
                     continue
-                intercurrent_events = self._build_intercurrent_events(
-                    item.get("intercurrent_events", []), index
-                )
                 params = {
                     "name": self._object_name(item, f"ESTIMAND-{index}"),
-                    "label": item.get("label") or "",
-                    "description": item.get("description") or "",
-                    "populationSummary": item["summary_measure"],
+                    "label": item.label,
+                    "description": item.description,
+                    "populationSummary": item.summary_measure,
                     "analysisPopulationId": analysis_population.id,
                     "interventionIds": intervention_ids,
                     "variableOfInterestId": endpoint.id,
-                    "intercurrentEvents": intercurrent_events,
+                    "intercurrentEvents": self._build_intercurrent_events(
+                        item.intercurrent_events, index
+                    ),
                 }
                 obj = self._builder.create(Estimand, params)
                 if obj is not None:
@@ -241,28 +225,31 @@ class ObjectivesAssembler(BaseAssembler):
                 )
 
     def _build_analysis_population(
-        self,
-        item: dict,
-        population_assembler: PopulationAssembler,
-        index: int,
+        self, item: EstimandInput, population: StudyDesignPopulation, index: int
     ) -> AnalysisPopulation | None:
         """One ``AnalysisPopulation`` per estimand.
 
-        ``population_subset_names`` resolve against cohort names (input or
-        assembled form) and the population label; when empty, the analysis
-        population subsets the whole study population.
+        ``population_subset_names`` resolve against the cohorts, then the
+        population itself; when empty, the analysis population subsets the
+        whole study population.
         """
         try:
-            subset_ids = self._resolve_population_subsets(
-                item.get("population_subset_names", []),
-                population_assembler,
-                index,
+            subset_ids = (
+                self._resolve(
+                    item.population_subset_names,
+                    "population subset",
+                    index,
+                    population.cohorts,
+                    [population],
+                )
+                if item.population_subset_names
+                else [population.id]
             )
             params = {
                 "name": f"AP-{index}",
-                "label": item.get("label") or "",
+                "label": item.label,
                 "description": "",
-                "text": item.get("population_text") or "",
+                "text": item.population_text,
                 "subsetOfIds": subset_ids,
             }
             return self._builder.create(AnalysisPopulation, params)
@@ -275,17 +262,17 @@ class ObjectivesAssembler(BaseAssembler):
             return None
 
     def _build_intercurrent_events(
-        self, items: list[dict], estimand_index: int
+        self, items: list[IntercurrentEventInput], estimand_index: int
     ) -> list[IntercurrentEvent]:
         result: list[IntercurrentEvent] = []
         for index, item in enumerate(items, start=1):
             try:
                 params = {
                     "name": self._object_name(item, f"ICE-{estimand_index}-{index}"),
-                    "label": item.get("label") or "",
-                    "description": item.get("description") or "",
-                    "text": item["text"],
-                    "strategy": item.get("strategy") or "",
+                    "label": item.label,
+                    "description": item.description,
+                    "text": item.text,
+                    "strategy": item.strategy,
                 }
                 obj = self._builder.create(IntercurrentEvent, params)
                 if obj is not None:
@@ -300,91 +287,56 @@ class ObjectivesAssembler(BaseAssembler):
         return result
 
     # ------------------------------------------------------------------
-    # Reference resolution
+    # Helpers
     # ------------------------------------------------------------------
 
-    def _interventions_by_ref(
-        self, study_design_assembler: StudyDesignAssembler
-    ) -> dict:
-        """Case-insensitive lookup over assembled interventions.
-
-        Keys cover both the assembled ``name`` (upper, dash-separated) and
-        the original ``label``, so input references written either way
-        resolve.
-        """
-        result = {}
-        for intervention in study_design_assembler.study_interventions:
-            result[intervention.name.upper()] = intervention
-            if intervention.label:
-                result[intervention.label.upper()] = intervention
-        return result
-
-    def _resolve_treatments(
-        self, refs: list[str], interventions_ci: dict, index: int
-    ) -> list[str]:
-        ids: list[str] = []
-        for ref in refs:
-            intervention = interventions_ci.get(
-                self._label_to_name(ref)
-            ) or interventions_ci.get(ref.upper())
-            if intervention is None:
-                self._errors.warning(
-                    f"Estimand {index} references unknown intervention "
-                    f"'{ref}'; skipping reference.",
-                    KlassMethodLocation(self.MODULE, "_resolve_treatments"),
-                )
-                continue
-            ids.append(intervention.id)
-        return ids
-
-    def _resolve_population_subsets(
+    def _resolve(
         self,
         refs: list[str],
-        population_assembler: PopulationAssembler,
+        kind: str,
         index: int,
+        *groups: list[StudyIntervention] | list[PopulationDefinition],
     ) -> list[str]:
-        population = population_assembler.population
-        if not refs:
-            return [population.id] if population is not None else []
-        cohorts_ci = {}
-        for cohort in population_assembler.cohorts:
-            cohorts_ci[cohort.name.upper()] = cohort
-            if cohort.label:
-                cohorts_ci[cohort.label.upper()] = cohort
+        """The ids of the objects an estimand refers to, each found in the
+        first of ``groups`` that has it. A reference may be written as the
+        object's name or its label, in any case. One that matches nothing is
+        warned and skipped."""
+        lookups = [self._by_name_and_label(group) for group in groups]
         ids: list[str] = []
         for ref in refs:
-            target = cohorts_ci.get(self._label_to_name(ref)) or cohorts_ci.get(
-                ref.upper()
+            matches = (
+                lookup.get(key)
+                for lookup in lookups
+                for key in (self._label_to_name(ref), ref.upper())
             )
-            if (
-                target is None
-                and population is not None
-                and (
-                    ref.upper() == (population.label or "").upper()
-                    or self._label_to_name(ref) == population.name.upper()
-                )
-            ):
-                target = population
+            target = next((match for match in matches if match), None)
             if target is None:
                 self._errors.warning(
-                    f"Estimand {index} references unknown population subset "
+                    f"Estimand {index} references unknown {kind} "
                     f"'{ref}'; skipping reference.",
-                    KlassMethodLocation(self.MODULE, "_resolve_population_subsets"),
+                    KlassMethodLocation(self.MODULE, "_resolve"),
                 )
                 continue
             ids.append(target.id)
         return ids
 
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
+    @staticmethod
+    def _by_name_and_label(
+        objects: list[StudyIntervention] | list[PopulationDefinition],
+    ) -> dict[str, StudyIntervention | PopulationDefinition]:
+        """The objects by upper-case name and, where there is one, label."""
+        result = {}
+        for obj in objects:
+            result[obj.name.upper()] = obj
+            if obj.label:
+                result[obj.label.upper()] = obj
+        return result
 
-    def _object_name(self, item: dict, generated: str) -> str:
-        """Input name → assembled name, or the generated fallback."""
-        input_name = (item.get("name") or "").strip()
-        if input_name:
-            return self._label_to_name(input_name)
-        label = (item.get("label") or "").strip()
-        if label:
-            return self._label_to_name(label)
-        return generated
+    def _object_name(
+        self,
+        item: ObjectiveInput | EstimandInput | IntercurrentEventInput,
+        generated: str,
+    ) -> str:
+        """The name from the input's name, or its label, or ``generated``."""
+        text = item.name.strip() or item.label.strip()
+        return self._label_to_name(text) if text else generated

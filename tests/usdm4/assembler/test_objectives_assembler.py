@@ -6,8 +6,9 @@ Covers:
 - Estimand construction: endpoint / intervention / population-subset
   reference resolution (case-insensitive, name or label)
 - AnalysisPopulation defaulting to the whole study population
-- Attachment onto the assembled study design
-- Warning branches: unknown endpoint / intervention / subset references
+- Placement on the study design
+- Unknown intervention and subset references, and an endpoint not built
+- An object of each kind that fails to build
 """
 
 import os
@@ -16,8 +17,16 @@ import pathlib
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.analysis_population import AnalysisPopulation
+from usdm4.api.endpoint import Endpoint
+from usdm4.api.estimand import Estimand
+from usdm4.api.intercurrent_event import IntercurrentEvent
+from usdm4.api.objective import Objective
+from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.objectives_assembler import ObjectivesAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema.objectives_schema import ObjectivesInput
 from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
@@ -85,11 +94,27 @@ def study_design_assembler(builder, errors, population_assembler, timeline_assem
 
 
 @pytest.fixture
-def objectives_assembler(builder, errors):
-    return ObjectivesAssembler(builder, errors)
+def assemble(builder, errors, study_design_assembler):
+    """Runs an ObjectivesAssembler on the study design and returns it."""
+
+    def run(data: dict) -> ObjectivesAssembler:
+        assembler = ObjectivesAssembler(builder, errors)
+        assembler.execute(
+            ObjectivesInput.model_validate(data),
+            study_design_assembler.study_design,
+            study_design_assembler.study_interventions,
+        )
+        return assembler
+
+    return run
 
 
-def _objectives_data() -> dict:
+def _messages(errors: Errors, level: int) -> list[str]:
+    return [e["message"] for e in errors.to_dict(level)]
+
+
+def _objectives_data(**estimand) -> dict:
+    """Two objectives and an estimand, with ``estimand`` added to it."""
     return {
         "objectives": [
             {
@@ -124,34 +149,15 @@ def _objectives_data() -> dict:
                         "strategy": "Treatment policy",
                     }
                 ],
+                **estimand,
             }
         ],
     }
 
 
-class TestObjectivesAssembler:
-    def test_initialization(self, builder, errors):
-        assembler = ObjectivesAssembler(builder, errors)
-        assert assembler._builder is builder
-        assert assembler._errors is errors
-        assert assembler.objectives == []
-        assert assembler.estimands == []
-        assert assembler.analysis_populations == []
-
-    def test_execute_no_data(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        objectives_assembler.execute({}, study_design_assembler, population_assembler)
-        assert objectives_assembler.objectives == []
-        assert objectives_assembler.estimands == []
-
-    def test_objectives_and_endpoints(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        objectives_assembler.execute(
-            _objectives_data(), study_design_assembler, population_assembler
-        )
-        objectives = objectives_assembler.objectives
+class TestObjectives:
+    def test_objectives_and_endpoints(self, assemble):
+        objectives = assemble(_objectives_data()).objectives
         assert len(objectives) == 2
 
         # Explicit names are normalised; generated names fill the gaps.
@@ -168,9 +174,7 @@ class TestObjectivesAssembler:
         assert objectives[1].endpoints[0].level.code == "C139173"
         assert objectives[0].endpoints[0].purpose == "Efficacy"
 
-    def test_exploratory_and_default_levels(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
+    def test_exploratory_and_default_levels(self, assemble):
         data = {
             "objectives": [
                 {
@@ -180,21 +184,28 @@ class TestObjectivesAssembler:
                 }
             ]
         }
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        objective = objectives_assembler.objectives[0]
+        objective = assemble(data).objectives[0]
         assert objective.level.code == "C163559"
         # Unknown endpoint level falls back to the default (primary).
         assert objective.endpoints[0].level.code == "C94496"
 
-    def test_estimand_wiring(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        objectives_assembler.execute(
-            _objectives_data(), study_design_assembler, population_assembler
-        )
-        assert len(objectives_assembler.estimands) == 1
-        estimand = objectives_assembler.estimands[0]
-        endpoint = objectives_assembler.objectives[0].endpoints[0]
+    def test_name_from_label_when_name_absent(self, assemble):
+        data = {"objectives": [{"label": "Main objective", "text": "Objective text"}]}
+        assert assemble(data).objectives[0].name == "MAIN-OBJECTIVE"
+
+    def test_nothing_stated(self, assemble):
+        assembler = assemble({})
+        assert assembler.objectives == []
+        assert assembler.estimands == []
+        assert assembler.analysis_populations == []
+
+
+class TestEstimands:
+    def test_wiring(self, assemble, study_design_assembler, population_assembler):
+        assembler = assemble(_objectives_data())
+        assert len(assembler.estimands) == 1
+        estimand = assembler.estimands[0]
+        endpoint = assembler.objectives[0].endpoints[0]
         intervention = study_design_assembler.study_interventions[0]
 
         assert estimand.name == "ESTIMAND-1"
@@ -205,239 +216,136 @@ class TestObjectivesAssembler:
         assert estimand.intercurrentEvents[0].strategy == "Treatment policy"
 
         # Analysis population defaults to subsetting the study population.
-        assert len(objectives_assembler.analysis_populations) == 1
-        ap = objectives_assembler.analysis_populations[0]
+        assert len(assembler.analysis_populations) == 1
+        ap = assembler.analysis_populations[0]
         assert estimand.analysisPopulationId == ap.id
         assert ap.text == "All randomised participants"
         assert ap.subsetOfIds == [population_assembler.population.id]
 
-    def test_estimand_treatment_resolution_by_label_case_insensitive(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        data = _objectives_data()
-        data["estimands"][0]["treatment_names"] = ["drug a label"]
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        intervention = study_design_assembler.study_interventions[0]
-        assert objectives_assembler.estimands[0].interventionIds == [intervention.id]
+    @pytest.mark.parametrize("ref", ["Drug A", "drug a label", "DRUG-A"])
+    def test_treatment_by_name_or_label(self, assemble, study_design_assembler, ref):
+        estimand = assemble(_objectives_data(treatment_names=[ref])).estimands[0]
+        assert estimand.interventionIds == [
+            study_design_assembler.study_interventions[0].id
+        ]
 
-    def test_estimand_unknown_treatment_skipped_with_warning(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        errors,
-    ):
-        data = _objectives_data()
-        data["estimands"][0]["treatment_names"] = ["Drug X"]
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        assert objectives_assembler.estimands[0].interventionIds == []
-
-    def test_estimand_cohort_subset_resolution(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        data = _objectives_data()
-        data["estimands"][0]["population_subset_names"] = ["Cohort A"]
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        cohort = population_assembler.cohorts[0]
-        ap = objectives_assembler.analysis_populations[0]
-        assert ap.subsetOfIds == [cohort.id]
-
-    def test_estimand_unknown_subset_skipped(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        data = _objectives_data()
-        data["estimands"][0]["population_subset_names"] = ["Cohort Z"]
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        ap = objectives_assembler.analysis_populations[0]
-        assert ap.subsetOfIds == []
-
-    def test_estimand_unknown_endpoint_skipped(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        # Direct assembler use bypasses schema validation; the assembler
-        # must guard the reference itself.
-        data = _objectives_data()
-        data["estimands"][0]["endpoint_name"] = "END99"
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        assert objectives_assembler.estimands == []
-        assert objectives_assembler.analysis_populations == []
-
-    def test_attachment_to_study_design(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        objectives_assembler.execute(
-            _objectives_data(), study_design_assembler, population_assembler
-        )
-        study_design = study_design_assembler.study_design
-        assert study_design.objectives == objectives_assembler.objectives
-        assert study_design.estimands == objectives_assembler.estimands
+    def test_unknown_treatment_skipped_with_warning(self, assemble, errors):
+        assembler = assemble(_objectives_data(treatment_names=["Drug X"]))
+        assert assembler.estimands[0].interventionIds == []
         assert (
-            study_design.analysisPopulations
-            == objectives_assembler.analysis_populations
-        )
+            "Estimand 1 references unknown intervention 'Drug X'; skipping reference."
+        ) in _messages(errors, Errors.WARNING)
 
-    def test_no_study_design_logs_warning(self, builder, errors, population_assembler):
-        sda = StudyDesignAssembler(builder, errors)  # not executed
+    @pytest.mark.parametrize("ref", ["Cohort A", "cohort a label"])
+    def test_subset_is_a_cohort(self, assemble, population_assembler, ref):
+        assembler = assemble(_objectives_data(population_subset_names=[ref]))
+        assert assembler.analysis_populations[0].subsetOfIds == [
+            population_assembler.cohorts[0].id
+        ]
+
+    @pytest.mark.parametrize("ref", ["Main population", "MAIN-POPULATION"])
+    def test_subset_is_the_population(self, assemble, population_assembler, ref):
+        assembler = assemble(_objectives_data(population_subset_names=[ref]))
+        assert assembler.analysis_populations[0].subsetOfIds == [
+            population_assembler.population.id
+        ]
+
+    def test_unknown_subset_skipped_with_warning(self, assemble, errors):
+        assembler = assemble(_objectives_data(population_subset_names=["Cohort Z"]))
+        assert assembler.analysis_populations[0].subsetOfIds == []
+        assert (
+            "Estimand 1 references unknown population subset 'Cohort Z'; "
+            "skipping reference."
+        ) in _messages(errors, Errors.WARNING)
+
+    def test_endpoint_name_with_a_trailing_space_linked(self, assemble):
+        data = _objectives_data(endpoint_name="END1 ")
+        data["objectives"][0]["endpoints"][0]["name"] = "END1 "
+        assembler = assemble(data)
+        endpoint = assembler.objectives[0].endpoints[0]
+        assert endpoint.name == "END1"
+        assert assembler.estimands[0].variableOfInterestId == endpoint.id
+
+
+class TestStudyDesign:
+    def test_placed_on_the_study_design(self, assemble, study_design_assembler):
+        assembler = assemble(_objectives_data())
+        design = study_design_assembler.study_design
+        assert len(design.objectives) == 2
+        assert design.objectives == assembler.objectives
+        assert design.estimands == assembler.estimands
+        assert design.analysisPopulations == assembler.analysis_populations
+
+    def test_no_study_design(self, builder, errors):
         assembler = ObjectivesAssembler(builder, errors)
-        assembler.execute(
-            {"objectives": [{"text": "Objective"}]}, sda, population_assembler
+        assembler.execute(ObjectivesInput(objectives=[{"text": "O"}]), None, [])
+        assert assembler.objectives == []
+        assert _messages(errors, Errors.WARNING) == [
+            "No study design available; objectives not built"
+        ]
+
+    def test_clear(self, assemble):
+        assembler = assemble(_objectives_data())
+        assembler.clear()
+        assert assembler.objectives == []
+        assert assembler.estimands == []
+        assert assembler.analysis_populations == []
+
+
+class TestFailures:
+    """An object that fails is logged and left out."""
+
+    def test_objective(self, assemble, builder, errors):
+        with create_fails(builder, Objective):
+            assembler = assemble({"objectives": [{"text": "Objective"}]})
+        assert assembler.objectives == []
+        assert _messages(errors, Errors.ERROR)[0].startswith(
+            "Failed during creation of objective 1"
         )
-        # Objectives are still assembled, just not attached.
-        assert len(assembler.objectives) == 1
 
-    def test_clear(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        objectives_assembler.execute(
-            _objectives_data(), study_design_assembler, population_assembler
+    def test_endpoint(self, assemble, builder, errors):
+        """The objective is kept; the estimand has nothing to measure."""
+        with create_fails(builder, Endpoint):
+            assembler = assemble(_objectives_data())
+        assert [o.endpoints for o in assembler.objectives] == [[], []]
+        assert assembler.estimands == []
+        assert assembler.analysis_populations == []
+        assert _messages(errors, Errors.ERROR)[0].startswith(
+            "Failed during creation of endpoint 1-1"
         )
-        objectives_assembler.clear()
-        assert objectives_assembler.objectives == []
-        assert objectives_assembler.estimands == []
-        assert objectives_assembler.analysis_populations == []
-
-
-# ----------------------------------------------------------------------
-# Branch coverage — exception handlers and name-generation fallbacks
-# ----------------------------------------------------------------------
-
-from unittest.mock import patch  # noqa: E402
-
-from usdm4.assembler.assembler import Assembler  # noqa: E402
-
-
-def _forced_raise(target_class_name, builder):
-    original_create = builder.create
-
-    def maybe_raise(cls, params):
-        if cls.__name__ == target_class_name:
-            raise RuntimeError("forced")
-        return original_create(cls, params)
-
-    return maybe_raise
-
-
-class TestObjectivesAssemblerBranches:
-    def test_name_from_label_when_name_absent(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        data = {"objectives": [{"label": "Main objective", "text": "Objective text"}]}
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        assert objectives_assembler.objectives[0].name == "MAIN-OBJECTIVE"
-
-    def test_subset_resolution_by_population_label(
-        self, objectives_assembler, study_design_assembler, population_assembler
-    ):
-        data = _objectives_data()
-        data["estimands"][0]["population_subset_names"] = ["Main population"]
-        objectives_assembler.execute(data, study_design_assembler, population_assembler)
-        ap = objectives_assembler.analysis_populations[0]
-        assert ap.subsetOfIds == [population_assembler.population.id]
-
-    def test_objective_creation_exception_logged(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        builder,
-    ):
-        with patch.object(
-            builder, "create", side_effect=_forced_raise("Objective", builder)
-        ):
-            objectives_assembler.execute(
-                {"objectives": [{"text": "Objective"}]},
-                study_design_assembler,
-                population_assembler,
-            )
-        assert objectives_assembler.objectives == []
-
-    def test_endpoint_creation_exception_logged(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        builder,
-    ):
-        with patch.object(
-            builder, "create", side_effect=_forced_raise("Endpoint", builder)
-        ):
-            objectives_assembler.execute(
-                {
-                    "objectives": [
-                        {"text": "Objective", "endpoints": [{"text": "Endpoint"}]}
-                    ]
-                },
-                study_design_assembler,
-                population_assembler,
-            )
-        # Objective still assembled, endpoint list empty.
-        assert len(objectives_assembler.objectives) == 1
-        assert objectives_assembler.objectives[0].endpoints == []
-
-    def test_estimand_creation_exception_logged(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        builder,
-    ):
-        with patch.object(
-            builder, "create", side_effect=_forced_raise("Estimand", builder)
-        ):
-            objectives_assembler.execute(
-                _objectives_data(), study_design_assembler, population_assembler
-            )
-        assert objectives_assembler.estimands == []
-
-    def test_analysis_population_exception_skips_estimand(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        builder,
-    ):
-        with patch.object(
-            builder,
-            "create",
-            side_effect=_forced_raise("AnalysisPopulation", builder),
-        ):
-            objectives_assembler.execute(
-                _objectives_data(), study_design_assembler, population_assembler
-            )
-        assert objectives_assembler.estimands == []
-        assert objectives_assembler.analysis_populations == []
-
-    def test_intercurrent_event_exception_logged(
-        self,
-        objectives_assembler,
-        study_design_assembler,
-        population_assembler,
-        builder,
-    ):
-        with patch.object(
-            builder,
-            "create",
-            side_effect=_forced_raise("IntercurrentEvent", builder),
-        ):
-            objectives_assembler.execute(
-                _objectives_data(), study_design_assembler, population_assembler
-            )
-        # Estimand still built, with an empty intercurrent event list.
-        assert len(objectives_assembler.estimands) == 1
-        assert objectives_assembler.estimands[0].intercurrentEvents == []
-
-    def test_execute_top_level_exception_logged(
-        self, objectives_assembler, population_assembler, errors
-    ):
-        # Passing an object without the expected attributes forces the
-        # top-level handler (study_design_assembler=None → attribute error
-        # inside _build_estimands' intervention lookup).
-        objectives_assembler.execute(
-            {"objectives": [{"text": "Objective"}], "estimands": []},
-            None,
-            population_assembler,
+        assert "Estimand 1 references unknown endpoint 'END1'; skipping." in _messages(
+            errors, Errors.WARNING
         )
-        assert objectives_assembler.estimands == []
+
+    @pytest.mark.parametrize(
+        "klass, message",
+        [
+            (Estimand, "Failed during creation of estimand 1"),
+            (AnalysisPopulation, "Failed during creation of analysis population 1"),
+        ],
+    )
+    def test_estimand(self, assemble, builder, errors, klass, message):
+        with create_fails(builder, klass):
+            assembler = assemble(_objectives_data())
+        assert assembler.estimands == []
+        assert assembler.analysis_populations == []
+        assert _messages(errors, Errors.ERROR)[0].startswith(message)
+
+    def test_intercurrent_event(self, assemble, builder, errors):
+        with create_fails(builder, IntercurrentEvent):
+            assembler = assemble(_objectives_data())
+        assert len(assembler.estimands) == 1
+        assert assembler.estimands[0].intercurrentEvents == []
+        assert _messages(errors, Errors.ERROR)[0].startswith(
+            "Failed during creation of intercurrent event 1-1"
+        )
+
+    def test_anything_else(self, builder, errors, study_design_assembler):
+        assembler = ObjectivesAssembler(builder, errors)
+        assembler.execute(None, study_design_assembler.study_design, [])
+        assert _messages(errors, Errors.ERROR)[0].startswith(
+            "Failed during creation of objectives"
+        )
 
 
 class TestAssemblerObjectivesWiring:
