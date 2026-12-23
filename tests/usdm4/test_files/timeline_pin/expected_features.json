@@ -1136,7 +1136,7 @@
         {
           "id": "BiomedicalConceptProperty_1",
           "extensionAttributes": [],
-          "name": "Sex",
+          "name": "Sex (Sex)",
           "label": "Sex",
           "isRequired": true,
           "isEnabled": true,
@@ -1145,7 +1145,7 @@
             {
               "id": "ResponseCode_1",
               "extensionAttributes": [],
-              "name": "RC_C20197",
+              "name": "RC_C20197 (Sex, Sex)",
               "label": "",
               "isEnabled": true,
               "code": {
@@ -1162,7 +1162,7 @@
             {
               "id": "ResponseCode_2",
               "extensionAttributes": [],
-              "name": "RC_C16576",
+              "name": "RC_C16576 (Sex, Sex)",
               "label": "",
               "isEnabled": true,
               "code": {
@@ -1198,7 +1198,7 @@
         {
           "id": "BiomedicalConceptProperty_2",
           "extensionAttributes": [],
-          "name": "Collection Date Time",
+          "name": "Collection Date Time (Sex)",
           "label": "Collection Date Time",
           "isRequired": true,
           "isEnabled": true,

@@ -56,10 +56,13 @@ class Library:
         self._bcs = self._api.refresh(all_ct)
 
     def _create_bc_index(self) -> None:
+        """Every synonym, then every name, so that a name always finds its own
+        concept: many are a synonym of another ("Heart Rate" is one of "Heart
+        Rate Extended")."""
         for name, item in self._bcs.items():
-            self._bc_index[name] = name
             for synonym in item["synonyms"]:
                 self._bc_index[synonym.upper()] = name
+        self._bc_index.update({name: name for name in self._bcs})
 
     def _get_bc_data(self, name: str) -> dict:
         return self._bcs[self._bc_index[name.upper()]]

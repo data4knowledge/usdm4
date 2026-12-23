@@ -1,0 +1,689 @@
+{
+  "identification": {
+    "titles": {
+      "brief": "Examplin in Hypertension",
+      "official": "A Phase 3, Randomised, Double-Blind Study of Examplin Versus Placebo in Adults With Hypertension",
+      "public": "A study of Examplin in people with high blood pressure",
+      "scientific": "Efficacy and Safety of Examplin in Essential Hypertension",
+      "acronym": "EXAMPLE-1"
+    },
+    "identifiers": [
+      {
+        "identifier": "EXP-301",
+        "scope": {
+          "non_standard": {
+            "type": "pharma",
+            "role": "sponsor",
+            "name": "EXAMPLE PHARMA",
+            "description": "The sponsor organization",
+            "label": "Example Pharma Ltd",
+            "identifier": "123456789",
+            "identifierScheme": "DUNS",
+            "legalAddress": {
+              "lines": [
+                "1 Example Road"
+              ],
+              "city": "Exampleton",
+              "district": "",
+              "state": "",
+              "postalCode": "EX1 2AB",
+              "country": "GBR"
+            }
+          }
+        }
+      },
+      {
+        "identifier": "NCT99999999",
+        "scope": {
+          "standard": "nct"
+        }
+      }
+    ],
+    "roles": {
+      "co_sponsor": {
+        "name": "Example Partner Ltd",
+        "address": {
+          "lines": [
+            "2 Example Road"
+          ],
+          "city": "Exampleton",
+          "district": "",
+          "state": "",
+          "postalCode": "EX1 2AB",
+          "country": "GBR"
+        }
+      }
+    },
+    "other": {
+      "sponsor_signatory": {
+        "name": "Dr Ann Example",
+        "job_title": "Chief Medical Officer"
+      },
+      "medical_expert": {
+        "name": "Dr Bo Example",
+        "reference": [
+          "Telephone: +44 1234 567890"
+        ]
+      },
+      "compound_codes": "EXP-001",
+      "compound_names": "Examplin"
+    }
+  },
+  "document": {
+    "document": {
+      "label": "Clinical Study Protocol",
+      "version": "2.0",
+      "status": "Final",
+      "template": "M11",
+      "version_date": "2026-02-01",
+      "language": "en"
+    },
+    "sections": [
+      {
+        "section_number": "1",
+        "section_title": "Protocol Summary",
+        "text": "<p>A summary of the study.</p>"
+      },
+      {
+        "section_number": "1.1",
+        "section_title": "Protocol Synopsis",
+        "text": "<p>Examplin is compared with placebo.</p>"
+      },
+      {
+        "section_number": "1.2",
+        "section_title": "Trial Schema",
+        "text": "<p>Screening, treatment and follow-up.</p>"
+      },
+      {
+        "section_number": "2",
+        "section_title": "Introduction",
+        "text": "<p>Hypertension is common.</p>"
+      }
+    ]
+  },
+  "population": {
+    "label": "Adults with hypertension",
+    "demographics": {
+      "age_min": 18,
+      "age_max": 75,
+      "age_unit": "Years",
+      "sex": "ALL",
+      "healthy_volunteers": false
+    },
+    "planned_enrollment": 200,
+    "inclusion_exclusion": {
+      "inclusion": [
+        {
+          "identifier": "1",
+          "text": "Aged 18 to 75 years."
+        },
+        {
+          "identifier": "2",
+          "text": "Diagnosed with essential hypertension."
+        }
+      ],
+      "exclusion": [
+        {
+          "identifier": "1",
+          "text": "Pregnant or breast-feeding."
+        }
+      ]
+    }
+  },
+  "study_design": {
+    "label": "Study Design 1",
+    "rationale": "A placebo comparison is the standard for this indication.",
+    "trial_phase": "Phase 3",
+    "intervention_model": "Parallel",
+    "indications": [
+      "Essential hypertension"
+    ],
+    "site_distribution": "Multicentre",
+    "site_geographic_scope": "Multiple Countries",
+    "intervention_assignment_method": "Randomisation",
+    "randomisation_type": "Block Randomisation",
+    "stratified": true,
+    "control_type": "Placebo",
+    "blinding_schema": "Double Blind",
+    "blinded_roles": [
+      "Participant",
+      "Investigator"
+    ],
+    "independent_committees": [
+      "Independent Data Monitoring Committee"
+    ],
+    "participation_duration": {
+      "quantity": "8 weeks",
+      "description": "From screening to the last follow-up visit"
+    },
+    "products": [
+      {
+        "name": "Examplin Tablet",
+        "description": "Examplin 10 mg film-coated tablet",
+        "dose_form": "Tablet",
+        "product_designation": "IMP",
+        "sourcing": "Centrally Sourced",
+        "substances": [
+          {
+            "name": "Examplin",
+            "description": "The active substance",
+            "strength": "10 mg"
+          }
+        ]
+      },
+      {
+        "name": "Placebo Tablet",
+        "description": "Matching placebo tablet",
+        "dose_form": "Tablet",
+        "product_designation": "IMP",
+        "sourcing": "Centrally Sourced"
+      }
+    ],
+    "interventions": [
+      {
+        "name": "Examplin",
+        "description": "Examplin 10 mg once daily",
+        "type": "Drug",
+        "role": "Experimental Intervention",
+        "administrations": [
+          {
+            "name": "Examplin 10 mg daily",
+            "description": "One tablet each morning",
+            "dose": "10 mg",
+            "route": "Oral",
+            "frequency": "Daily",
+            "duration": {
+              "description": "The treatment period",
+              "quantity": "4 weeks"
+            },
+            "product_name": "Examplin Tablet"
+          }
+        ]
+      },
+      {
+        "name": "Placebo",
+        "description": "Matching placebo once daily",
+        "type": "Drug",
+        "role": "Placebo",
+        "administrations": [
+          {
+            "name": "Placebo daily",
+            "description": "One tablet each morning",
+            "dose": "1 tablet",
+            "route": "Oral",
+            "frequency": "Daily",
+            "duration": {
+              "description": "The treatment period",
+              "quantity": "4 weeks"
+            },
+            "product_name": "Placebo Tablet"
+          }
+        ]
+      }
+    ],
+    "arms": [
+      {
+        "name": "Examplin Arm",
+        "description": "Participants given Examplin",
+        "type": "Experimental",
+        "intervention_names": [
+          "Examplin"
+        ]
+      },
+      {
+        "name": "Placebo Arm",
+        "description": "Participants given placebo",
+        "type": "Placebo Comparator",
+        "intervention_names": [
+          "Placebo"
+        ]
+      }
+    ]
+  },
+  "objectives": {
+    "objectives": [
+      {
+        "name": "OBJ-1",
+        "description": "Primary objective",
+        "text": "To show that Examplin lowers systolic blood pressure more than placebo.",
+        "level": "Primary",
+        "endpoints": [
+          {
+            "name": "END-1",
+            "description": "Primary endpoint",
+            "text": "Change from baseline to Day 29 in systolic blood pressure.",
+            "purpose": "Efficacy",
+            "level": "Primary"
+          }
+        ]
+      },
+      {
+        "name": "OBJ-2",
+        "description": "Secondary objective",
+        "text": "To assess the safety of Examplin.",
+        "level": "Secondary",
+        "endpoints": [
+          {
+            "name": "END-2",
+            "description": "Secondary endpoint",
+            "text": "Number of participants with an adverse event.",
+            "purpose": "Safety",
+            "level": "Secondary"
+          }
+        ]
+      }
+    ],
+    "estimands": [
+      {
+        "name": "EST-1",
+        "description": "Primary estimand",
+        "summary_measure": "Difference in means",
+        "population_text": "All randomised participants",
+        "treatment_names": [
+          "Examplin",
+          "Placebo"
+        ],
+        "endpoint_name": "END-1",
+        "intercurrent_events": [
+          {
+            "name": "ICE-1",
+            "description": "Treatment stopped early",
+            "text": "Discontinuation of study treatment",
+            "strategy": "Treatment policy"
+          }
+        ]
+      }
+    ]
+  },
+  "amendments": {
+    "identifier": "2",
+    "summary": "The upper age limit was raised.",
+    "reasons": {
+      "primary": "Recruitment Difficulty",
+      "secondary": [
+        "Investigator/Site Feedback"
+      ]
+    },
+    "impact": {
+      "safety_and_rights": {
+        "safety": {
+          "substantial": true,
+          "reason": "Older participants may have more adverse events."
+        }
+      }
+    },
+    "enrollment": {
+      "value": 40
+    },
+    "scope": {
+      "global": false,
+      "countries": [
+        "GBR"
+      ]
+    },
+    "changes": [
+      {
+        "section": "1.1, Protocol Synopsis",
+        "description": "The upper age limit is 75 years.",
+        "rationale": "To help recruitment."
+      }
+    ],
+    "prior_amendments": [
+      {
+        "identifier": "1",
+        "approval_date": "2026-01-15",
+        "enrollment": {
+          "value": 10
+        },
+        "changes": [
+          {
+            "section": "2, Introduction",
+            "description": "A reference was corrected.",
+            "rationale": "An error in the protocol."
+          }
+        ]
+      }
+    ]
+  },
+  "study": {
+    "name": {
+      "identifier": "EXP-301",
+      "acronym": "EXAMPLE-1",
+      "compound_code": "EXP-001"
+    },
+    "version": "2.0",
+    "rationale": "Hypertension is not well controlled by existing treatment.",
+    "sponsor_approval_date": "2026-02-01",
+    "confidentiality": "This document is confidential.",
+    "original_protocol": "No",
+    "safety_event_reporting": [
+      {
+        "event_type": "SAEs",
+        "situational_scope": "All",
+        "reporting_period_start": "Informed consent",
+        "reporting_period_end": "Last visit",
+        "reporting_timing": "Within 24 hours",
+        "reporting_method": "Electronic data capture",
+        "backup_reporting_method": "Paper form"
+      }
+    ]
+  },
+  "soa": [
+    {
+      "type": "main",
+      "id": "main",
+      "title": "Schedule of Activities",
+      "columns": [
+        {
+          "id": "c1",
+          "epoch": {
+            "text": "Screening"
+          },
+          "visit": {
+            "text": "Visit 1",
+            "markers": [
+              "a"
+            ]
+          },
+          "timing": {
+            "text": "Day -14",
+            "value": -14,
+            "unit": "days"
+          },
+          "window": {
+            "text": "±3 days",
+            "before": 3,
+            "after": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "c2",
+          "epoch": {
+            "text": "Treatment"
+          },
+          "visit": {
+            "text": "Visit 2"
+          },
+          "timing": {
+            "text": "Day 1",
+            "value": 1,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "c3",
+          "epoch": {
+            "text": "Treatment"
+          },
+          "visit": {
+            "text": "Visit 3"
+          },
+          "timing": {
+            "text": "Day 15",
+            "value": 15,
+            "unit": "days"
+          },
+          "window": {
+            "text": "±2 days",
+            "before": 2,
+            "after": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "c4",
+          "epoch": {
+            "text": "Treatment"
+          },
+          "visit": {
+            "text": "Visit 4"
+          },
+          "timing": {
+            "text": "Day 29",
+            "value": 29,
+            "unit": "days"
+          },
+          "window": {
+            "text": "±2 days",
+            "before": 2,
+            "after": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "c5",
+          "epoch": {
+            "text": "Follow-up"
+          },
+          "visit": {
+            "text": "Visit 5"
+          },
+          "timing": {
+            "text": "Day 43",
+            "value": 43,
+            "unit": "days"
+          },
+          "window": {
+            "text": "±3 days",
+            "before": 3,
+            "after": 3,
+            "unit": "days"
+          }
+        }
+      ],
+      "activities": [
+        {
+          "name": "Informed Consent",
+          "bcs": [
+            "Informed Consent"
+          ],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "name": "Demography",
+          "bcs": [
+            "Sex",
+            "Race"
+          ],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "name": "Vital Signs"
+        },
+        {
+          "name": "Blood Pressure",
+          "parent": "Vital Signs",
+          "bcs": [
+            "Systolic Blood Pressure",
+            "Diastolic Blood Pressure"
+          ],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X"
+            },
+            {
+              "column": "c2",
+              "text": "X"
+            },
+            {
+              "column": "c3",
+              "text": "X"
+            },
+            {
+              "column": "c4",
+              "text": "X"
+            },
+            {
+              "column": "c5",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "name": "Heart Rate",
+          "parent": "Vital Signs",
+          "bcs": [
+            "Heart Rate"
+          ],
+          "cells": [
+            {
+              "column": "c1",
+              "text": "X"
+            },
+            {
+              "column": "c2",
+              "text": "X"
+            },
+            {
+              "column": "c3",
+              "text": "X"
+            },
+            {
+              "column": "c4",
+              "text": "X"
+            },
+            {
+              "column": "c5",
+              "text": "X",
+              "markers": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PK Sampling",
+          "bcs": [
+            "PK Sampling"
+          ],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "name": "Dispense Study Drug",
+          "bcs": [
+            "Study Drug Dispensed"
+          ],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X"
+            },
+            {
+              "column": "c3",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "name": "Adverse Events",
+          "bcs": [
+            "Adverse Event Review"
+          ],
+          "cells": [
+            {
+              "column": "c2",
+              "text": "X"
+            },
+            {
+              "column": "c3",
+              "text": "X"
+            },
+            {
+              "column": "c4",
+              "text": "X"
+            },
+            {
+              "column": "c5",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "footnotes": [
+        {
+          "marker": "a",
+          "text": "May be done over two days."
+        },
+        {
+          "marker": "b",
+          "text": "Only if clinically indicated."
+        }
+      ]
+    },
+    {
+      "type": "profile",
+      "id": "pk",
+      "title": "PK Sampling",
+      "attaches_to": "PK Sampling",
+      "entry_condition": "Study drug given",
+      "columns": [
+        {
+          "id": "h0",
+          "visit": {
+            "text": "Pre-dose"
+          },
+          "timing": {
+            "text": "0 h",
+            "value": 0,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "h2",
+          "timing": {
+            "text": "2 h",
+            "value": 2,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "h4",
+          "timing": {
+            "text": "4 h",
+            "value": 4,
+            "unit": "hours"
+          }
+        }
+      ],
+      "activities": [
+        {
+          "name": "PK Blood Sample",
+          "bcs": [
+            "PK Blood Sample Collection"
+          ],
+          "cells": [
+            {
+              "column": "h0",
+              "text": "X"
+            },
+            {
+              "column": "h2",
+              "text": "X"
+            },
+            {
+              "column": "h4",
+              "text": "X"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -356,12 +356,16 @@ class Builder:
         return self.create(AliasCode, {"standardCode": standard_code})
 
     def bc(self, name) -> BiomedicalConcept | None:
+        """The CDISC library's biomedical concept, by its name or a synonym.
+        A synonym that only repeats the label is left out (DDF00236)."""
         self._ensure_ct_loaded()
         if self.cdisc_bc_library.exists(name):
             bc_params = self.cdisc_bc_library.usdm(name)
             self._set_ids(bc_params)
+            label = (bc_params.get("label") or "").lower()
+            synonyms = [s for s in bc_params.get("synonyms", []) if s.lower() != label]
             return self.create(
-                BiomedicalConcept, bc_params, False
+                BiomedicalConcept, {**bc_params, "synonyms": synonyms}, False
             )  # No cross reference for BCs
         else:
             return None

@@ -30,7 +30,16 @@ def test_minimum(builder):
 
 def test_bc(builder):
     bc = builder.bc("Sex")
-    print(f"BC: {bc}")
+    assert bc.name == "Sex"
+    assert [p.name for p in bc.properties] == ["Sex", "Collection Date Time"]
+
+
+def test_bc_leaves_out_a_synonym_that_repeats_the_label(builder):
+    library = builder.cdisc_bc_library.usdm("Weight")
+    label = library["label"].lower()
+    assert label in [s.lower() for s in library["synonyms"]]
+    bc = builder.bc("Weight")
+    assert bc.synonyms == [s for s in library["synonyms"] if s.lower() != label]
 
 
 def test_seed(builder):

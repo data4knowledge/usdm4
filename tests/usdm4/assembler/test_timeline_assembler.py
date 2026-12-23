@@ -8,8 +8,6 @@ Today's defects that later rules fix are pinned as they are, and say so.
 Issue 65 (R4, timing without cycles) fixed the timing ones.
 """
 
-import types
-
 import pytest
 from simple_error_log.errors import Errors
 
@@ -1656,22 +1654,37 @@ class TestBiomedicalConcepts:
         assert vitals.definedProcedures == []
 
     def test_a_library_bc_that_fails_is_warned(self, assembler, errors, monkeypatch):
-        monkeypatch.setattr(
-            assembler._builder.cdisc_bc_library, "exists", lambda name: True
-        )
         monkeypatch.setattr(assembler._builder, "bc", lambda name: None)
-        vitals = self._run(assembler, ["Blood Pressure"])
+        vitals = self._run(assembler, ["Sex"])
         assert vitals.biomedicalConceptIds == []
         assert any("Failed to create BC" in m for m in messages(errors))
 
-    def test_a_library_bc_is_used(self, assembler, monkeypatch):
-        fake = types.SimpleNamespace(id="BC-X")
-        monkeypatch.setattr(
-            assembler._builder.cdisc_bc_library, "exists", lambda name: True
+    def test_property_and_response_names_carry_the_concept(self, assembler):
+        self._run(assembler, ["Sex"])
+        sex = assembler.biomedical_concepts[0].properties[0]
+        assert (sex.name, sex.label) == ("Sex (Sex)", "Sex")
+        assert [r.name for r in sex.responseCodes] == [
+            "RC_C20197 (Sex, Sex)",
+            "RC_C16576 (Sex, Sex)",
+        ]
+
+    def test_a_concept_named_twice_is_built_once(self, assembler):
+        assembler.execute(
+            [
+                timeline(
+                    [column("c1")],
+                    [
+                        activity("Vitals", bcs=["Sex", "sex", "Local", "local "]),
+                        activity("Demographics", bcs=["Sex", "Local"]),
+                    ],
+                )
+            ]
         )
-        monkeypatch.setattr(assembler._builder, "bc", lambda name: fake)
-        vitals = self._run(assembler, ["Blood Pressure"])
-        assert vitals.biomedicalConceptIds == ["BC-X"]
+        (concept,) = assembler.biomedical_concepts
+        (surrogate,) = assembler.biomedical_concept_surrogates
+        for item in assembler.activities:
+            assert item.biomedicalConceptIds == [concept.id]
+            assert item.bcSurrogateIds == [surrogate.id]
 
     def test_a_surrogate_that_fails_is_warned(self, assembler, errors):
         with create_fails(assembler._builder, BiomedicalConceptSurrogate, raises=False):

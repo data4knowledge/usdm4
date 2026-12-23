@@ -611,7 +611,7 @@ A column has an `id`, unique in its timeline, and any of these:
 | `copy_of` | The column of an earlier timeline that this one prints again, as `{ "timeline": "<timeline id>", "column": "<column id>" }`. The two share one encounter. |
 | `notes` | Further header rows, each a `role`, a `text` and `markers`. |
 
-An activity has a `name`, the `parent` row it sits under (by name), `markers`, `bcs` (Biomedical Concept names) and `cells`. A cell has its `column`, its printed `text` and `markers`.
+An activity has a `name`, the `parent` row it sits under (by name), `markers`, `bcs` (Biomedical Concept names; one named by several activities is built once) and `cells`. A cell has its `column`, its printed `text` and `markers`.
 
 **Notes:**
 

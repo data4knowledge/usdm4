@@ -71,9 +71,10 @@ class SharedState:
     naming: Naming = field(default_factory=Naming)
     activities: list[Activity] = field(default_factory=list)
     activity_by_name: dict[str, Activity] = field(default_factory=dict)
-    biomedical_concepts: list[BiomedicalConcept] = field(default_factory=list)
-    biomedical_concept_surrogates: list[BiomedicalConceptSurrogate] = field(
-        default_factory=list
+    # By the CDISC library's name for the concept, and by the surrogate's identity.
+    bc_by_name: dict[str, BiomedicalConcept] = field(default_factory=dict)
+    surrogate_by_name: dict[str, BiomedicalConceptSurrogate] = field(
+        default_factory=dict
     )
     # (timeline id, column id) -> the column's Encounter, for copied columns
     # (issue 75). Only timelines with an id register.
@@ -443,35 +444,59 @@ class TimelineBuild:
 
     def _biomedical_concepts(self, row: ActivityInput) -> tuple[list[str], list[str]]:
         """The ids of the row's biomedical concepts, and of the surrogates of
-        those the CDISC library does not have."""
-        bc_ids: list[str] = []
-        sbc_ids: list[str] = []
-        for bc_name in row.bcs:
-            if self._builder.cdisc_bc_library.exists(bc_name):
-                bc: BiomedicalConcept = self._builder.bc(bc_name)
-                if bc:
-                    self._state.biomedical_concepts.append(bc)
-                    bc_ids.append(bc.id)
-                else:
-                    self._errors.warning(f"Failed to create BC with name '{bc_name}'")
-            else:
-                sbc: BiomedicalConceptSurrogate = self._builder.create(
-                    BiomedicalConceptSurrogate,
-                    {
-                        "name": bc_name,
-                        "description": bc_name,
-                        "label": bc_name,
-                        "reference": "None set",
-                    },
+        those the CDISC library does not have. One concept is built once,
+        however many activities, or its synonyms, name it."""
+        found: dict[str, None] = {}
+        surrogates: dict[str, None] = {}
+        for name in row.bcs:
+            in_library = self._builder.cdisc_bc_library.exists(name)
+            concept = (
+                self._library_concept(name) if in_library else self._surrogate(name)
+            )
+            if concept:
+                (found if in_library else surrogates)[concept.id] = None
+        return list(found), list(surrogates)
+
+    def _library_concept(self, name: str) -> BiomedicalConcept | None:
+        key = self._builder.cdisc_bc_library.usdm(name)["name"]
+        concept = self._state.bc_by_name.get(key)
+        if concept is None and (concept := self._builder.bc(name)):
+            self._name_parts(concept)
+            self._state.bc_by_name[key] = concept
+        if concept is None:
+            self._errors.warning(f"Failed to create BC with name '{name}'")
+        return concept
+
+    @staticmethod
+    def _name_parts(concept: BiomedicalConcept) -> None:
+        """Make the names of a concept's properties and response codes unique
+        in the study (DDF00010): the library gives every vital sign a
+        ``VSTESTCD``. The labels stay as the library has them."""
+        for item in concept.properties:
+            for response in item.responseCodes:
+                response.name = f"{response.name} ({item.name}, {concept.name})"
+            item.name = f"{item.name} ({concept.name})"
+
+    def _surrogate(self, name: str) -> BiomedicalConceptSurrogate | None:
+        key = self._naming.identity(name)
+        surrogate = self._state.surrogate_by_name.get(key)
+        if surrogate is None:
+            surrogate = self._builder.create(
+                BiomedicalConceptSurrogate,
+                {
+                    "name": name,
+                    "description": name,
+                    "label": name,
+                    "reference": "None set",
+                },
+            )
+            if surrogate is None:
+                self._errors.warning(
+                    f"Failed to create surrogate BC with name '{name}'"
                 )
-                if sbc:
-                    self._state.biomedical_concept_surrogates.append(sbc)
-                    sbc_ids.append(sbc.id)
-                else:
-                    self._errors.warning(
-                        f"Failed to create surrogate BC with name '{bc_name}'"
-                    )
-        return bc_ids, sbc_ids
+            else:
+                self._state.surrogate_by_name[key] = surrogate
+        return surrogate
 
     # ------------------------------------------------------------------
     # Scheduled activity instances — a straight chain

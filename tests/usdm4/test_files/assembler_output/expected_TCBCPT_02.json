@@ -795,7 +795,7 @@
                   "id": "Code_131",
                   "code": "C218505",
                   "codeSystem": "http://www.cdisc.org",
-                  "codeSystemVersion": "2025-12-19",
+                  "codeSystemVersion": "2026-09-25",
                   "decode": "Different Dose or Regimen",
                   "instanceType": "Code",
                   "extensionAttributes": []
@@ -814,7 +814,7 @@
                       "id": "Code_132",
                       "code": "C25196",
                       "codeSystem": "http://www.cdisc.org",
-                      "codeSystemVersion": "2025-12-19",
+                      "codeSystemVersion": "2026-09-25",
                       "decode": "Randomisation",
                       "instanceType": "Code",
                       "extensionAttributes": []

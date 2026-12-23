@@ -123,3 +123,20 @@ def test_usdm_returns_bc_dict_for_known_and_none_for_unknown(
 
     assert lib.usdm("Height") == _sample_bcs()["HEIGHT"]
     assert lib.usdm("Unknown") is None
+
+
+@patch("usdm4.bc.cdisc.library.LibraryAPI")
+@patch("usdm4.bc.cdisc.library.LibraryCache")
+def test_a_name_finds_its_own_concept_not_one_it_is_a_synonym_of(
+    mock_cache_cls, mock_api_cls, tmp_path
+):
+    bcs = {
+        "HEART RATE": {"synonyms": ["HR"]},
+        "HEART RATE EXTENDED": {"synonyms": ["Heart Rate", "Pulse"]},
+    }
+    mock_cache_cls.return_value.read.return_value = bcs
+    lib = Library(str(tmp_path), ct_library=MagicMock())
+    lib.load()
+
+    assert lib.usdm("Heart Rate") is bcs["HEART RATE"]
+    assert lib.usdm("Pulse") is bcs["HEART RATE EXTENDED"]

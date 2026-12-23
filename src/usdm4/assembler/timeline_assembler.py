@@ -408,8 +408,8 @@ class TimelineAssembler(BaseAssembler):
 
     @property
     def biomedical_concepts(self) -> list[BiomedicalConcept]:
-        return self._state.biomedical_concepts
+        return list(self._state.bc_by_name.values())
 
     @property
     def biomedical_concept_surrogates(self) -> list[BiomedicalConceptSurrogate]:
-        return self._state.biomedical_concept_surrogates
+        return list(self._state.surrogate_by_name.values())

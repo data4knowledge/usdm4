@@ -15,6 +15,6 @@ def test_minimum(assemble, minimum_assembler_input) -> None:
     assert_study_matches_saved(assemble(minimum_assembler_input), "minimum")
 
 
-@pytest.mark.parametrize("stem", ["IG_Example_Source_CPT", "TCBCPT_02"])
-def test_protocol_input(assemble, protocol_input, stem) -> None:
+@pytest.mark.parametrize("stem", ["IG_Example_Source_CPT", "TCBCPT_02", "full"])
+def test_saved_input(assemble, protocol_input, stem) -> None:
     assert_study_matches_saved(assemble(protocol_input(stem)), stem)

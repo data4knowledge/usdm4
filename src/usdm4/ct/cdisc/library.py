@@ -101,19 +101,13 @@ class Library:
         self._get_usdm_ct() if self._usdm() else self._get_all_ct()
 
     def _complete_load(self) -> None:
+        # Version reflects the loaded CDISC CT, not a hardcoded default: the
+        # newest effective_date across its codelists. Taken before the
+        # additional codelists, which take it as theirs.
+        if dates := self.effective_dates():
+            self.version = max(dates)
         self._add_missing_ct()  # Add any additional required terminology
         self._add_former_names()
-        # Version reflects the loaded CT data, not a hardcoded default: the
-        # newest effective_date across loaded codelists (missing/sponsor
-        # codelists without a source are skipped).
-        dates = [
-            cl.get("source", {}).get("effective_date")
-            for cl in self._by_code_list.values()
-            if isinstance(cl, dict) and isinstance(cl.get("source"), dict)
-        ]
-        dates = [d for d in dates if d]
-        if dates:
-            self.version = max(dates)
 
     def klass_and_attribute(self, klass, attribute) -> dict:
         """Resolve ``(klass, attribute)`` to its codelist dict.
@@ -540,6 +534,11 @@ class Library:
         is already loaded — duplicate codelist declarations are a
         mistake; use ``extends:`` to add terms to an existing one.
         Each term is stamped with the entry's ``source`` tag.
+
+        The codelist's date is the loaded CDISC version, not the date of its
+        own release: a code states the CDISC code system, which has no
+        release on that date, and a study uses one version of a code system
+        (DDF00073).
         """
         codelist_id = entry["codelist"]
         if codelist_id in self._by_code_list:
@@ -557,7 +556,7 @@ class Library:
             "submissionValue": entry.get("submissionValue", ""),
             "synonyms": entry.get("synonyms", []) or [],
             "source": {
-                "effective_date": entry.get("effective_date", ""),
+                "effective_date": self.version,
                 "package": source_tag,
             },
             "terms": terms,

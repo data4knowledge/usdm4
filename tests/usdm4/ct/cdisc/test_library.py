@@ -586,6 +586,19 @@ def test_add_whole_codelist_stamps_source_on_terms(loaded_library):
     assert all(t["source"] == "NCIt-M11" for t in terms)
 
 
+def test_a_whole_codelist_takes_the_loaded_cdisc_version():
+    """A study's codes all state one CDISC version, and the M11 codelists'
+    own release date is not one of CDISC's (DDF00073, DDF00155)."""
+    lib = Library(ROOT)
+    lib.load()
+    control_type = lib.codelist("C217279")
+    assert control_type["source"] == {
+        "effective_date": lib.version,
+        "package": "NCIt-M11",
+    }
+    assert lib.effective_dates() == {lib.version}
+
+
 def test_add_whole_codelist_indexes_terms(loaded_library):
     loaded_library._add_whole_codelist(
         _whole_codelist_entry(

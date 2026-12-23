@@ -20,41 +20,35 @@ deterministic.
 
 | File | Engine | Run by default? |
 | --- | --- | --- |
-| `conftest.py` | — | builds the minimum AssemblerInput + assembled JSON fixture |
+| `conftest.py` | — | the minimum input, and the assembled full study as a JSON file |
 | `test_assembler_to_d4k.py` | d4k (Python rules) | yes |
-| `test_assembler_to_core.py` | CDISC CORE | no — gated on `@pytest.mark.slow` |
+| `test_assembler_to_core.py` | CDISC CORE | yes, if the CORE cache is populated; marked `slow` |
 | `test_assembler_protocol_inputs.py` | — | yes — the assembler on input saved from two usdm4_protocol M11 imports (`test_files/integration/assembler_input_*.json`); checks the values in the USDM (GitHub 119) |
 | `test_assembler_saved_output.py` | — | yes — the whole USDM for each saved input, compared with the saved output in `test_files/assembler_output` (GitHub 124); to re-save, see `tests/usdm4/helpers/saved_output.py` |
 | `test_fixer_d4k.py` | d4k (Python rules) | yes — `USDM4().fix()` on sample 7 with injected duplicate ids and CT faults; the fixed file must fail only what the sample fails (GitHub 106) |
 
-## Current state and the baseline tests
+## The full study and the minimum study
 
-The minimum fixture's assembled output is not yet conformant — `docs/issues.md`
-N2. Until it is, the integration tests use **baseline assertions** rather
-than strict pass assertions:
+`test_files/integration/assembler_input_full.json` is a made-up study with
+everything the assembler can build. d4k and CORE must report nothing on it
+except the findings in `tests/usdm4/helpers/accepted_findings.py`, each of
+which has its reason. A new finding is a fault to fix, not an entry to add,
+unless it can't be met from what the input holds. An accepted finding that
+goes away fails the test too, so take it off the list.
 
-- The number of finding-count, failing-rule-count, and exception-rule-count
-  values are pinned to current observed values.
-- Tests fail if those counts grow.
-- The "all rules pass" test is `xfail`ed with a `strict=False` flag and a
-  pointer to `docs/issues.md` N2.
-
-This is deliberate. A regression test that records "today's broken state"
-is not strong protection, but it does catch any change that makes things
-worse, which is the most common regression direction. As findings are
-fixed and counts come down, lower the baselines (or — better — delete
-them entirely and remove the `xfail`).
+The minimum study in `conftest.py` only shows that the smallest input still
+builds. It is not validated, because most of what the rules ask for isn't in it.
 
 ## Running
 
 ```bash
-# Default — d4k integration tests
+# Everything, CORE included
 pytest tests/usdm4/integration
 
-# Slow (CORE) tests
+# Only the slow (CORE) tests
 pytest -m slow tests/usdm4/integration
 
-# Skip slow tests explicitly
+# Without the slow tests
 pytest -m "not slow" tests/usdm4/integration
 ```
 
@@ -65,6 +59,7 @@ populated. To populate it once:
 
 ```python
 from usdm4 import USDM4
+
 USDM4().prepare_core(version="4-0")
 ```
 

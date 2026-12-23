@@ -8,17 +8,10 @@ These tests cover the full pipeline:
         -> JSON file
         -> validate (d4k) / validate_core (CDISC CORE)
 
-The fixtures here build a *minimal valid* AssemblerInput. It is not meant to
-exercise every assembler feature; it is the smallest payload that:
-
-  * passes ``AssemblerInput.model_validate``,
-  * runs ``Assembler.execute`` end-to-end without errors,
-  * produces a Wrapper that serialises to JSON,
-  * is conformant enough that d4k reports zero failing rules.
-
-If you find yourself adding fields to make a new test pass, prefer extending
-the dict in a test-local helper rather than bloating the fixture — the value
-of this fixture is that it stays small and obviously correct.
+There are two made-up studies. The minimum input is here: the smallest one
+that still builds, so keep it small. The full input is saved as
+``test_files/integration/assembler_input_full.json``: everything the assembler
+can build, and the one that is validated.
 """
 
 from __future__ import annotations
@@ -143,7 +136,7 @@ def minimum_assembler_input() -> dict:
 
 @pytest.fixture
 def protocol_input() -> Callable[[str], dict]:
-    """Reads an input saved from a usdm4_protocol M11 import, by its stem."""
+    """Reads a saved input, by its stem."""
     folder = pathlib.Path(__file__).parents[1] / "test_files" / "integration"
 
     def read(stem: str) -> dict:
@@ -171,8 +164,7 @@ def assemble() -> Callable[[dict], Assembler]:
         assembler = Assembler(_root_path(), errors)
         assembler.execute(source)
         assert assembler.study is not None, (
-            f"Assembler produced no Study. "
-            f"Errors:\n{errors.dump(level=Errors.ERROR)}"
+            f"Assembler produced no Study. Errors:\n{errors.dump(level=Errors.ERROR)}"
         )
         return assembler
 
@@ -180,17 +172,17 @@ def assemble() -> Callable[[dict], Assembler]:
 
 
 @pytest.fixture
-def assembled_study_json_path(
+def full_study_json_path(
     assemble: Callable[[dict], Assembler],
-    minimum_assembler_input: dict,
+    protocol_input: Callable[[str], dict],
     tmp_path: pathlib.Path,
 ) -> pathlib.Path:
-    """Run the assembler over the minimum input and write Wrapper JSON to disk."""
-    assembler = assemble(minimum_assembler_input)
+    """Run the assembler over the full input and write Wrapper JSON to disk."""
+    assembler = assemble(protocol_input("full"))
     wrapper = assembler.wrapper(name="usdm4-integration-tests", version="0.0.1")
     assert wrapper is not None, "Assembler.wrapper returned None"
 
-    out_path = tmp_path / "assembled_minimum.json"
+    out_path = tmp_path / "assembled_full.json"
     with out_path.open("w") as fh:
         json.dump(wrapper.model_dump(by_alias=True), fh, default=str)
     return out_path
