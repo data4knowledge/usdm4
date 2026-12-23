@@ -45,7 +45,11 @@ def timeline() -> list[dict]:
             ],
             "activities": [
                 {"name": "Consent", "cells": [{"column": "c1", "text": "X"}]},
-                {"name": "Blood Draw", "cells": [{"column": "c2", "text": "X"}]},
+                {
+                    "name": "Blood Draw",
+                    "bcs": ["Glucose", "Bespoke Marker"],
+                    "cells": [{"column": "c2", "text": "X"}],
+                },
             ],
         }
     ]
@@ -160,7 +164,24 @@ class TestTwoDesigns:
             assert d.scheduleTimelines[0].mainTimeline is True
         assert a.scheduleTimelines[0].id != b.scheduleTimelines[0].id
 
-    def test_own_epochs_same_names(self, version):
+    def test_names_unique_across_designs(self, version):  # GitHub 124
+        """Two designs may use a name; the second's gets the design in front."""
+        a, b = version.studyDesigns
+        assert [x.name for x in a.epochs] == ["SCR", "TREAT"]
+        assert [x.name for x in b.epochs] == ["D2-SCR", "D2-TREAT"]
+        assert (a.arms[0].name, b.arms[0].name) == ("ARM-1", "D2-ARM-1")
+        assert (a.arms[0].label, b.arms[0].label) == ("Arm 1", "Arm 1")
+
+    def test_concepts_held_once(self, version):  # GitHub 124
+        assert len(version.biomedicalConcepts) == 1
+        assert [x.name for x in version.bcSurrogates] == ["Bespoke Marker"]
+        a, b = [d.activities[1] for d in version.studyDesigns]
+        assert a.biomedicalConceptIds == [version.biomedicalConcepts[0].id]
+        assert a.biomedicalConceptIds == b.biomedicalConceptIds
+        assert a.bcSurrogateIds == [version.bcSurrogates[0].id]
+        assert a.bcSurrogateIds == b.bcSurrogateIds
+
+    def test_own_epochs(self, version):
         a, b = version.studyDesigns
         assert [e.label for e in a.epochs] == [e.label for e in b.epochs]
         assert not {e.id for e in a.epochs} & {e.id for e in b.epochs}
@@ -242,6 +263,21 @@ class TestTwoDesigns:
         (enrollment,) = version.amendments[0].enrollments
         (cohort,) = version.studyDesigns[1].population.cohorts
         assert enrollment.forStudyCohortId == cohort.id
+
+    def test_enrollment_by_cohort_of_two_designs(self, two_designs):  # GitHub 124
+        """A name two designs use does not say which cohort is meant."""
+        data = copy.deepcopy(two_designs)
+        data["study_designs"][1]["cohorts"][0]["name"] = "Cohort A"
+        data["amendments"]["enrollment"] = {"value": 12, "cohort": "Cohort A"}
+        errors = Errors()
+        assembler = Assembler(root_path(), errors)
+        assembler.execute(data)
+        version = assembler.study.versions[0]
+        (enrollment,) = version.amendments[0].enrollments
+        assert enrollment.forStudyCohortId is None
+        assert "matches 2 of the study's cohorts" in errors.dump(Errors.WARNING)
+        cohorts = [d.population.cohorts[0].name for d in version.studyDesigns]
+        assert cohorts == ["COHORT-A", "D2-COHORT-A"]
 
     def test_design_role_applies_to_its_design(self, version):
         a, _ = version.studyDesigns

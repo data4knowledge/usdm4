@@ -27,6 +27,7 @@ from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 
 
 def _root_path():
@@ -288,6 +289,8 @@ class TestIngredientsAndStrengths:
         role = product.ingredients[0].role
         assert role.code == "C82533"
         assert role.decode == "Active Ingredient"
+        assert role.codeSystem == codes.NCIT_SYSTEM
+        assert role.codeSystemVersion == codes.NCIT_VERSION
         assert product.ingredients[0].substance.name == "SUBSTANCE-ONE"
 
     def test_numerator_only_strength(

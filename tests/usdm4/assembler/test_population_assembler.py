@@ -498,9 +498,8 @@ class TestPopulationAssemblerWiring:
         assert population.cohorts[0].plannedEnrollmentNumber.value == 40.0
         assert population.cohorts[0].characteristics[0].text == "treatment-naive"
 
-        # Overall plannedEnrollmentNumber defaults to the sum of cohort values.
-        assert population.plannedEnrollmentNumber is not None
-        assert population.plannedEnrollmentNumber.value == 100.0
+        # The input states no overall number, so there is none (DDF00133).
+        assert population.plannedEnrollmentNumber is None
 
     def test_partial_demographics_sex_only(self, population_assembler):
         """sex-only demographics → plannedSex set, plannedAge = None."""
@@ -520,10 +519,8 @@ class TestPopulationAssemblerWiring:
         # healthy_volunteers is False unless the input says otherwise.
         assert population.includesHealthySubjects is False
 
-    def test_explicit_planned_enrollment_wins_over_cohort_sum(
-        self, population_assembler
-    ):
-        """planned_enrollment at the population level overrides cohort sum."""
+    def test_planned_enrollment_of_population_and_cohorts(self, population_assembler):
+        """Both are kept when the input states both."""
         data = {
             "label": "Pop",
             "inclusion_exclusion": {"inclusion": [], "exclusion": []},
@@ -538,6 +535,8 @@ class TestPopulationAssemblerWiring:
 
         population = population_assembler.population
         assert population.plannedEnrollmentNumber.value == 999.0
+        numbers = [c.plannedEnrollmentNumber.value for c in population.cohorts]
+        assert numbers == [10.0, 20.0]
 
     @staticmethod
     def _enrollment(population_assembler, planned, cohorts=()):
@@ -565,11 +564,10 @@ class TestPopulationAssemblerWiring:
         assert number.minValue.unit is None and number.maxValue.unit is None
         assert number.isApproximate is False
 
-    def test_cohort_sum_with_an_upper_limit(self, population_assembler):
-        """A target of 40 and a maximum of 60 are 40 to 100."""
+    def test_planned_enrollment_of_cohorts_only(self, population_assembler):
+        """Not added up on the population (DDF00133, GitHub 124)."""
         population = self._enrollment(population_assembler, None, [40, {"maximum": 60}])
-        total = population.plannedEnrollmentNumber
-        assert (total.minValue.value, total.maxValue.value) == (40, 100)
+        assert population.plannedEnrollmentNumber is None
         first, second = [c.plannedEnrollmentNumber for c in population.cohorts]
         assert first.value == 40
         assert second.maxValue.value == 60

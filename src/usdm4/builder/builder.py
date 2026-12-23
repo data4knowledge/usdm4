@@ -459,6 +459,10 @@ class Builder:
             },
         )
 
+    def ncit_code(self, code: str, decode: str) -> Code:
+        """The ``Code`` for an NCIt concept that is in no loaded codelist."""
+        return self.other_code(code, codes.NCIT_SYSTEM, codes.NCIT_VERSION, decode)
+
     def sponsor(self, sponsor_name: str) -> Organization:
         self._ensure_ct_loaded()
         sponsor_code = self.cdisc_code(codes.PHARMACEUTICAL_COMPANY)

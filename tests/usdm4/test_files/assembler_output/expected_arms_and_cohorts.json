@@ -135,7 +135,7 @@
                 "label": null,
                 "description": null,
                 "quantity": {
-                  "id": "Quantity_6",
+                  "id": "Quantity_5",
                   "extensionAttributes": [],
                   "value": 100.0,
                   "unit": null,
@@ -493,13 +493,7 @@
               "label": "Full Population",
               "description": "The study population, currently blank",
               "includesHealthySubjects": false,
-              "plannedEnrollmentNumber": {
-                "id": "Quantity_3",
-                "extensionAttributes": [],
-                "value": 80.0,
-                "unit": null,
-                "instanceType": "Quantity"
-              },
+              "plannedEnrollmentNumber": null,
               "plannedCompletionNumber": null,
               "plannedSex": [
                 {
@@ -584,7 +578,7 @@
                   "description": "Active-arm cohort",
                   "includesHealthySubjects": false,
                   "plannedEnrollmentNumber": {
-                    "id": "Quantity_4",
+                    "id": "Quantity_3",
                     "extensionAttributes": [],
                     "value": 40.0,
                     "unit": null,
@@ -619,7 +613,7 @@
                   "description": "Control-arm cohort",
                   "includesHealthySubjects": false,
                   "plannedEnrollmentNumber": {
-                    "id": "Quantity_5",
+                    "id": "Quantity_4",
                     "extensionAttributes": [],
                     "value": 40.0,
                     "unit": null,

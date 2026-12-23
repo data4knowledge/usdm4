@@ -104,7 +104,6 @@ class PopulationAssembler(BaseAssembler):
             includes_healthy = demographics.healthy_volunteers
             planned_sex = self._build_planned_sex(demographics)
             planned_age = self._build_planned_age(demographics)
-            planned_enrollment = self._build_planned_enrollment(data)
 
             # Cohorts — keep the input so cohort→arm wiring (which needs
             # ``arm_names``, a field that does not survive onto the API
@@ -119,7 +118,9 @@ class PopulationAssembler(BaseAssembler):
                 "criterionIds": [x.id for x in population_criteria],
                 "plannedSex": planned_sex,
                 "plannedAge": planned_age,
-                "plannedEnrollmentNumber": planned_enrollment,
+                "plannedEnrollmentNumber": self._planned_enrollment(
+                    data.planned_enrollment
+                ),
                 "cohorts": self._cohorts,
             }
 
@@ -219,44 +220,6 @@ class PopulationAssembler(BaseAssembler):
         return self._builder.create(
             Quantity, {"value": float(value), "unit": unit_alias}
         )
-
-    def _build_planned_enrollment(
-        self, data: PopulationInput
-    ) -> Quantity | Range | None:
-        """Build the overall ``plannedEnrollmentNumber``.
-
-        Explicit ``planned_enrollment`` wins; otherwise sum the per-cohort
-        planned enrollment values. ``None`` is returned if neither source
-        has a number so the field degrades rather than emitting a bogus
-        zero.
-        """
-        total = data.planned_enrollment
-        if total is None:
-            total = self._total_enrollment(
-                [
-                    cohort.planned_enrollment
-                    for cohort in data.cohorts
-                    if cohort.planned_enrollment is not None
-                ]
-            )
-        return self._planned_enrollment(total)
-
-    @staticmethod
-    def _total_enrollment(
-        planned: list[PlannedEnrollment],
-    ) -> PlannedEnrollment | None:
-        """The sum: a range when any of them is one, a target then counting
-        towards both limits."""
-        if not planned:
-            return None
-        minimum = maximum = 0
-        for item in planned:
-            limits = isinstance(item, EnrollmentRange)
-            minimum += item.minimum if limits else item
-            maximum += item.maximum if limits else item
-        if any(isinstance(item, EnrollmentRange) for item in planned):
-            return EnrollmentRange(minimum=minimum, maximum=maximum)
-        return maximum
 
     def _planned_enrollment(
         self, planned: PlannedEnrollment | None

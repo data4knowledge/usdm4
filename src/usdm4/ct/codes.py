@@ -453,10 +453,14 @@ ORGANIZATION: dict[str, str] = {
     "unknown": "C17998",
 }
 
-# The identifier type extension (SIT_EXT_URL), by the identifier's scope. These
-# NCIt concepts are in no loaded codelist, so each needs its term here.
-IDENTIFIER_TYPE_SYSTEM = "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl"
-IDENTIFIER_TYPE_VERSION = "25.12e"
+# NCIt concepts that are in no loaded codelist, so each needs its term here.
+NCIT_SYSTEM = "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl"
+NCIT_VERSION = "25.12e"
+
+# Ingredient.role
+ACTIVE_INGREDIENT = ("C82533", "Active Ingredient")
+
+# The identifier type extension (SIT_EXT_URL), by the identifier's scope.
 IDENTIFIER_TYPE: dict[str, tuple[str, str]] = {
     "nct": ("C172240", "Clinicaltrials.gov Identifier"),
     "jrct": ("C218687", "Japan Registry for Clinical Trials Number"),

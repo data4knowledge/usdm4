@@ -544,8 +544,7 @@ class TestAssemblerIntegration:
         data = minimal_study_data.copy()
 
         # Population: demographics + two cohorts, each pointing at a
-        # specific arm. Explicit planned_enrollment=None so the assembler
-        # falls back to summing the cohort enrollments.
+        # specific arm, with the planned enrollment.
         data["population"] = {
             "label": "Full Population",
             "inclusion_exclusion": {
@@ -701,10 +700,10 @@ class TestAssemblerIntegration:
         assert population.plannedAge is not None
         assert population.plannedAge.minValue.value == 18.0
         assert population.plannedAge.maxValue.value == 65.0
-        # Cohort enrollments sum (40 + 40) — explicit planned_enrollment
-        # was not supplied, so the sum path is exercised.
-        assert population.plannedEnrollmentNumber is not None
-        assert population.plannedEnrollmentNumber.value == 80.0
+        # Only the cohorts have a planned enrollment (DDF00133).
+        assert population.plannedEnrollmentNumber is None
+        numbers = [c.plannedEnrollmentNumber.value for c in population.cohorts]
+        assert numbers == [40.0, 40.0]
 
         assert_study_matches_saved(assembler, "arms_and_cohorts")
 

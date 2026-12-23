@@ -40,10 +40,6 @@ _TCBCPT = "TCBCPT_02"
 # d4k rule -> why it is accepted, and on which saved studies. They hold only
 # part of a study; the full study has its own list, above.
 PART_STUDIES: dict[str, tuple[str, set[str]]] = {
-    "DDF00010": (
-        "Two designs with the same visits, arms and objectives use the same names.",
-        {"two_designs"},
-    ),
     "DDF00012": ("The input has no schedule.", {_IG, "medical_devices"}),
     "DDF00039": (
         "The input does not say how long the administration lasts.",
@@ -79,10 +75,6 @@ PART_STUDIES: dict[str, tuple[str, set[str]]] = {
     "DDF00126": (
         "The input has no arm, epoch, estimand treatment or amendment change.",
         {_IG, "arms_and_cohorts", "medical_devices", "minimum", "two_designs"},
-    ),
-    "DDF00133": (
-        "The input has only the cohorts' enrolment; the population has the sum.",
-        {"arms_and_cohorts"},
     ),
     "DDF00153": (
         "The input has no planned duration.",
@@ -126,7 +118,6 @@ PART_STUDIES: dict[str, tuple[str, set[str]]] = {
 # value is one the input does not have, unless this says otherwise.
 PLACEHOLDERS: dict[tuple[str, str], str] = {
     ("BiomedicalConceptProperty.datatype", ""): "The CDISC library has none.",
-    ("Code.codeSystemVersion", ""): "The ingredient role is given no version.",
     ("Code.decode", "Unknown"): "The term for a value the input does not have.",
     ("Endpoint.purpose", ""): "Not in the input.",
     ("InterventionalStudyDesign.rationale", "Not set"): "Sent as such.",

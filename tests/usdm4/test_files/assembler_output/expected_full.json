@@ -3080,8 +3080,8 @@
                   "id": "Code_168",
                   "extensionAttributes": [],
                   "code": "C82533",
-                  "codeSystem": "http://ncithesaurus.nci.nih.gov",
-                  "codeSystemVersion": "",
+                  "codeSystem": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl",
+                  "codeSystemVersion": "25.12e",
                   "decode": "Active Ingredient",
                   "instanceType": "Code"
                 },

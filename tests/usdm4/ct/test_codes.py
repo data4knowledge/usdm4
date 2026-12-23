@@ -32,9 +32,7 @@ TABLES = {
     if all(isinstance(entry, tuple) for entry in table)
 }
 SINGLE = {
-    name: code
-    for name, code in _named(str).items()
-    if not name.startswith("IDENTIFIER_TYPE")
+    name: code for name, code in _named(str).items() if not name.startswith("NCIT_")
 }
 BY_NAME = {
     name: table for name, table in _named(dict).items() if name != "IDENTIFIER_TYPE"
@@ -77,12 +75,14 @@ def test_a_code_has_one_entry(name):
     assert len(table_codes) == len(set(table_codes))
 
 
-def test_identifier_types_are_not_in_the_ct(builder):
+@pytest.mark.parametrize(
+    "code, term", [codes.ACTIVE_INGREDIENT, *codes.IDENTIFIER_TYPE.values()]
+)
+def test_codes_with_their_own_term_are_not_in_the_ct(builder, code, term):
     """They carry their own term only because no codelist has them. When one
     does, the entry goes and the CT gives the term."""
-    for code, term in codes.IDENTIFIER_TYPE.values():
-        assert term
-        assert builder.cdisc_ct_library.cl_by_term(code) is None
+    assert term
+    assert builder.cdisc_ct_library.cl_by_term(code) is None
 
 
 def test_code_for():

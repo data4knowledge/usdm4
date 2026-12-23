@@ -403,7 +403,7 @@ Population definitions and eligibility criteria.
 
 **Notes:**
 
-- `planned_enrollment`, on the population, a cohort or an entry of `study_designs`, is a number when it is a target. When it has an upper limit ("Maximum 300 participants") it is `{ "maximum": 300 }`, with a `minimum` when one is stated. Without one on the population, the cohorts' are added up.
+- `planned_enrollment`, on the population, a cohort or an entry of `study_designs`, is a number when it is a target. When it has an upper limit ("Maximum 300 participants") it is `{ "maximum": 300 }`, with a `minimum` when one is stated. It goes on the object it is stated for: state it for the population or for the cohorts, not both.
 - Each inclusion and exclusion item is a text string describing the criterion.
 - The `label` is used to generate the internal name (uppercased, spaces replaced with hyphens). With no label the name is `POPULATION`, with a warning. A study design is named from its `label` in the same way, and is `STUDY-DESIGN` without one.
 
@@ -620,7 +620,7 @@ An activity has a `name`, the `parent` row it sits under (by name), `markers`, `
 - Day numbers are sent as printed.
 - A marker links its footnote to the column, activity or cell it is printed on. Each footnote becomes a `Condition`.
 - Biomedical Concepts known to the CDISC BC library are used; any other name creates a `BiomedicalConceptSurrogate`.
-- With `study_designs`, each design has its own `soa`.
+- With `study_designs`, each design has its own `soa`. Two designs may use the same names, for visits or arms for example: in the study a name that an earlier design uses gets the design in front (`D2-E1`), and the label stays the same.
 
 The full rules are in `docs/spec/timeline_assembler.md`.
 

@@ -30,57 +30,75 @@ class CRTest3:
 
 
 def test_create():
-    object = CrossReference()
-    assert len(object._by_name.keys()) == 0
-    assert object._by_name == {}
+    cross_references = CrossReference()
+    assert cross_references.scope == ""
+    assert cross_references.get_by_name(CRTest, "name") is None
+    assert cross_references.get_by_id(CRTest, "1234") is None
 
 
 def test_clear():
     cross_references = CrossReference()
-    item = CRTest(id="1234", name="name")
-    cross_references._by_name = {}
-    cross_references._by_id = {}
-    cross_references._by_name["CRTest.name"] = item
-    cross_references._by_id["CRTest.1234"] = item
-    assert len(cross_references._by_name.keys()) == 1
-    assert len(cross_references._by_id.keys()) == 1
+    cross_references.scope = "D1"
+    cross_references.add(CRTest(id="1234", name="name"))
     cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
+    assert cross_references.scope == ""
+    assert cross_references.get_by_id(CRTest, "1234") is None
+    cross_references.scope = "D1"
+    assert cross_references.get_by_name(CRTest, "name") is None
 
 
 def test_add():
     cross_references = CrossReference()
     item = CRTest(id="1234", name="name")
-    cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
-    cross_references.add(item, "name")
-    assert len(cross_references._by_name.keys()) == 1
-    assert cross_references._by_name["CRTest.name"] == item
-    assert len(cross_references._by_id.keys()) == 1
-    assert cross_references._by_id["CRTest.1234"] == item
+    cross_references.add(item)
+    assert cross_references.get_by_name(CRTest, "name") is item
+    assert cross_references.get_by_id(CRTest, "1234") is item
 
 
-def test_get_by_name():
+def _scoped(names: dict[str, list[str]]) -> tuple[CrossReference, list[CRTest]]:
+    """A cross reference with an object of each name in each scope."""
     cross_references = CrossReference()
-    item = CRTest(id="1234", name="name")
-    cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
-    cross_references._by_name["CRTest.name"] = item
-    assert cross_references.get_by_name(CRTest, "name") == item
+    items = []
+    for scope, scope_names in names.items():
+        cross_references.scope = scope
+        for name in scope_names:
+            items.append(CRTest(id=f"{len(items)}", name=name))
+            cross_references.add(items[-1])
+    return cross_references, items
 
 
-def test_get_by_id():
-    cross_references = CrossReference()
-    item = CRTest(id="1234", name="name")
-    cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
-    cross_references._by_id["CRTest.1234"] = item
-    assert cross_references.get_by_id(CRTest, "1234") == item
-    assert cross_references.get_by_id("CRTest", "1234") == item
+def test_a_name_belongs_to_its_scope():  # GitHub 108
+    cross_references, (first, second) = _scoped({"D1": ["name"], "D2": ["name"]})
+    assert cross_references.get_by_name(CRTest, "name") is second
+    cross_references.scope = "D1"
+    assert cross_references.get_by_name(CRTest, "name") is first
+    cross_references.scope = ""
+    assert cross_references.get_by_name(CRTest, "name") is None
+
+
+@pytest.mark.parametrize(
+    "names, unique",
+    [
+        ({"D1": ["A", "B"], "D2": ["A", "C"]}, ["A", "B", "D2-A", "C"]),
+        ({"": ["A"], "D1": ["A"], "D2": ["A"]}, ["A", "D1-A", "D2-A"]),
+        ({"D1": ["A"], "D2": ["A", "D2-A"]}, ["A", "D2-D2-A", "D2-A"]),
+        ({"D1": ["A", "D2-A"], "D2": ["A"]}, ["A", "D2-A", "D2-D2-A"]),
+    ],
+)
+def test_make_names_unique(names, unique):  # GitHub 124
+    cross_references, items = _scoped(names)
+    cross_references.make_names_unique()
+    assert [item.name for item in items] == unique
+    assert cross_references.get_by_name(CRTest, unique[-1]) is items[-1]
+
+
+def test_make_names_unique_is_per_class():  # GitHub 124
+    cross_references, _ = _scoped({"D1": ["name"]})
+    other = CRTest2(id="1", name="name", instance=None)
+    cross_references.scope = "D2"
+    cross_references.add(other)
+    cross_references.make_names_unique()
+    assert other.name == "name"
 
 
 def test_get_by_path():
@@ -89,8 +107,6 @@ def test_get_by_path():
     item2 = CRTest2(id="1235", name="name2", instance=item1)
     item3 = CRTest3(id="1236", name="name3", instance=item2)
     cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
     cross_references.add(item1, item1.name)
     cross_references.add(item2, item2.name)
     cross_references.add(item3, item3.name)
@@ -123,8 +139,6 @@ def test_get_by_path_errors():
     item2 = CRTest2(id="1235", name="name2", instance=item1)
     item3 = CRTest3(id="1236", name="name3", instance=item2)
     cross_references.clear()
-    assert len(cross_references._by_name.keys()) == 0
-    assert len(cross_references._by_id.keys()) == 0
     cross_references.add(item1, item1.name)
     cross_references.add(item2, item2.name)
     cross_references.add(item3, item3.name)
@@ -203,7 +217,6 @@ def test_add_without_name_and_nameless_object():
     cross_references = CrossReference()
     item = NoName(id="1234")
     cross_references.add(item)
-    assert len(cross_references._by_name) == 0
     assert cross_references.get_by_id(NoName, "1234") is item
 
 

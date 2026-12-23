@@ -19,15 +19,13 @@ class RuleDDF00039(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("Duration"):
-            a = item.get("durationWillVary") is True
-            b = not bool(item.get("quantity"))
-            if a != b:
-                if a and not b:
-                    msg = "durationWillVary is set but quantity is missing"
-                else:
-                    msg = "quantity is set but durationWillVary is missing"
+            will_vary = item.get("durationWillVary") is True
+            has_quantity = bool(item.get("quantity"))
+            if will_vary == has_quantity:
                 self._add_failure(
-                    msg,
+                    "The duration will vary but a quantity is given"
+                    if will_vary
+                    else "The duration will not vary but no quantity is given",
                     "Duration",
                     "durationWillVary, quantity",
                     data.path_by_id(item["id"]),

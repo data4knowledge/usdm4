@@ -16,7 +16,6 @@ from usdm4.api.organization import Organization
 from usdm4.api.identifier import StudyIdentifier, SIT_EXT_URL, ExtensionAttribute
 from usdm4.api.study_title import StudyTitle
 from usdm4.api.study_role import StudyRole
-from usdm4.api.code import Code
 from usdm4.api.assigned_person import AssignedPerson
 from usdm4.api.person_name import PersonName
 from usdm4.api.extensions_d4k import APCD_EXT_URL
@@ -448,15 +447,7 @@ class IdentificationAssembler(BaseAssembler):
 
     def _identifier_type(self, scope: str) -> ExtensionAttribute | None:
         concept, term = codes.IDENTIFIER_TYPE.get(scope, codes.IDENTIFIER_TYPE["other"])
-        code: Code = self._builder.create(
-            Code,
-            {
-                "code": concept,
-                "decode": term,
-                "codeSystem": codes.IDENTIFIER_TYPE_SYSTEM,
-                "codeSystemVersion": codes.IDENTIFIER_TYPE_VERSION,
-            },
-        )
+        code = self._builder.ncit_code(concept, term)
         return self._builder.create(
             ExtensionAttribute,
             {

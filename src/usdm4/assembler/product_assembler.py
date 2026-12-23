@@ -141,11 +141,7 @@ class ProductAssembler(BaseAssembler):
         )
         if substance is None:
             return None
-        # C82533 is not in the bundled CDISC CT subset, so the role is
-        # emitted as an NCI Thesaurus code directly.
-        role = self._builder.other_code(
-            "C82533", "http://ncithesaurus.nci.nih.gov", "", "Active Ingredient"
-        )
+        role = self._builder.ncit_code(*codes.ACTIVE_INGREDIENT)
         return self._builder.create(Ingredient, {"role": role, "substance": substance})
 
     def _substance_name(self, item: SubstanceInput, product_name: str) -> str:

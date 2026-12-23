@@ -35,9 +35,13 @@ class TestRuleDDF00039:
         )
         assert rule.validate({"data": data}) is False
         assert rule.errors().count() == 1
+        (error,) = rule.errors().to_dict(0)
+        assert "will vary but a quantity is given" in error["message"]
 
     def test_neither_fails(self):
         rule = RuleDDF00039()
         data = self._data([{"id": "D1"}])
         assert rule.validate({"data": data}) is False
         assert rule.errors().count() == 1
+        (error,) = rule.errors().to_dict(0)
+        assert "not vary but no quantity is given" in error["message"]

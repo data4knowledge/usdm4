@@ -143,10 +143,14 @@ class StudyAssembler(BaseAssembler):
         self, designs: list[DesignAssemblers], identification_roles: list[StudyRole]
     ) -> dict:
         """The study designs, and what each builds that lives on the
-        StudyVersion because a design holds only references to it."""
+        StudyVersion because a design holds only references to it. Designs
+        share their biomedical concepts, and each is held once."""
 
         def gather(read) -> list:
             return [x for design in designs for x in read(design)]
+
+        def gather_once(read) -> list:
+            return list({x.id: x for x in gather(read)}.values())
 
         return {
             "studyDesigns": self._created(
@@ -154,8 +158,10 @@ class StudyAssembler(BaseAssembler):
             ),
             "eligibilityCriterionItems": gather(lambda d: d.population.criteria_items),
             "conditions": gather(lambda d: d.timeline.conditions),
-            "biomedicalConcepts": gather(lambda d: d.timeline.biomedical_concepts),
-            "bcSurrogates": gather(lambda d: d.timeline.biomedical_concept_surrogates),
+            "biomedicalConcepts": gather_once(lambda d: d.timeline.biomedical_concepts),
+            "bcSurrogates": gather_once(
+                lambda d: d.timeline.biomedical_concept_surrogates
+            ),
             "studyInterventions": gather(lambda d: d.study_design.study_interventions),
             "administrableProducts": gather(
                 lambda d: d.study_design.administrable_products

@@ -48,8 +48,16 @@ class TimelineAssembler(BaseAssembler):
         # caller id (GitHub 111).
         self._instances: dict[str, dict[str, ScheduledActivityInstance]] = {}
 
-    def execute(self, timelines: list[ScheduleTimelineInput]) -> None:
+    def execute(
+        self,
+        timelines: list[ScheduleTimelineInput],
+        shared: "TimelineAssembler | None" = None,
+    ) -> None:
         """Assemble every timeline in ``timelines``.
+
+        In a study with several designs (GitHub 108), ``shared`` is the
+        timeline assembler of another design. The two then build each
+        biomedical concept and surrogate once between them.
 
         Each timeline is parsed first. A timeline is always built if at all
         possible (U4-17): a value sent as text only is a warning and is not
@@ -62,6 +70,8 @@ class TimelineAssembler(BaseAssembler):
         ``TIMELINE-3``) rather than renaming the others.
         """
         with self._catch("timelines", "execute"):
+            if shared:
+                self._state.concepts = shared._state.concepts
             parsed = self._parse_all(timelines)
             keep = [i for i, p in enumerate(parsed) if p is not None]
             main = self._main_ordinal(parsed, keep)
@@ -408,8 +418,8 @@ class TimelineAssembler(BaseAssembler):
 
     @property
     def biomedical_concepts(self) -> list[BiomedicalConcept]:
-        return list(self._state.bc_by_name.values())
+        return list(self._state.concepts.bc_by_name.values())
 
     @property
     def biomedical_concept_surrogates(self) -> list[BiomedicalConceptSurrogate]:
-        return list(self._state.surrogate_by_name.values())
+        return list(self._state.concepts.surrogate_by_name.values())

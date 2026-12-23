@@ -130,6 +130,9 @@ class Assembler:
                     validated.amendments,
                     [c for d in self._designs for c in d.population.cohorts],
                 )
+
+                # After the amendments, which find a cohort by its name.
+                self._builder.cross_reference.make_names_unique()
             else:
                 # Process population data - defines subject populations and analysis sets
                 self._population_assembler.execute(validated.population)
@@ -199,14 +202,15 @@ class Assembler:
         assemblers, run in the single-design order.
 
         Each design's population is the top-level ``population`` with the
-        design's cohorts and planned enrollment. The population-level
-        criteria are shared: the first design builds their items and every
-        later design references them, so each item is held once at
-        StudyVersion level. A design's ``eligibility`` adds criteria for that
-        design only.
+        design's cohorts and planned enrollment. What the StudyVersion holds
+        for every design is built once, by the first design to need it, and
+        referenced by the others: the items of the population-level criteria,
+        and the biomedical concepts and surrogates. A design's ``eligibility``
+        adds criteria for that design only.
 
-        Names are unique per class within a design, not across designs: each
-        design is built in its own cross-reference scope.
+        Each design is built in its own cross-reference scope (``D1``, ``D2``),
+        so that two designs may use the same name; see
+        ``CrossReference.make_names_unique``.
         """
         cross_reference = self._builder.cross_reference
         shared = None
@@ -214,7 +218,7 @@ class Assembler:
             assemblers = DesignAssemblers.create(self._builder, self._errors)
             self._designs.append(assemblers)
             label = design.study_design.label
-            cross_reference.scope = f"DESIGN-{index + 1}"
+            cross_reference.scope = f"D{index + 1}"
             try:
                 population = validated.population.model_copy(
                     update={
@@ -224,14 +228,15 @@ class Assembler:
                 )
                 assemblers.population.execute(
                     population,
-                    shared=shared,
+                    shared=shared.population if shared else None,
                     design_criteria=design.eligibility,
                     design_prefix=f"{assemblers.population._label_to_name(label)}-",
                 )
-                if shared is None:
-                    shared = assemblers.population
                 if design.soa:
-                    assemblers.timeline.execute(design.soa)
+                    assemblers.timeline.execute(
+                        design.soa, shared=shared.timeline if shared else None
+                    )
+                shared = shared or assemblers
                 assemblers.study_design.execute(
                     design.study_design,
                     assemblers.population,

@@ -15,27 +15,45 @@ class CrossReference:
     Names are unique per class within a ``scope``. The default scope is
     empty, which is the whole build. A study with more than one design sets
     a scope per design (GitHub 108), since two designs may each have, say, a
-    "Screening" epoch. Ids are unique whatever the scope.
+    "Screening" epoch; ``make_names_unique`` then tells them apart. Ids are
+    unique whatever the scope.
     """
 
     def __init__(self):
-        self._by_name = {}
-        self._by_id = {}
-        self.scope = ""
+        self.clear()
 
     def clear(self):
-        self._by_name = {}
-        self._by_id = {}
+        # The objects of each scope, by class and name.
+        self._by_name: dict[str, dict[str, ApiBaseModelWithId]] = {}
+        self._by_id: dict[str, ApiBaseModelWithId] = {}
         self.scope = ""
 
     def add(self, object: ApiBaseModelWithId, name: str = None) -> None:
         name = name if name else getattr(object, "name", None)
         if name:
-            self._add_to_collection(self._scoped(name), self._by_name, object)
+            self._add_to_collection(name, self._names_in_scope(), object)
         self._add_to_collection(object.id, self._by_id, object)
 
-    def _scoped(self, name: str) -> str:
-        return f"{self.scope}::{name}" if self.scope else name
+    def _names_in_scope(self) -> dict[str, ApiBaseModelWithId]:
+        return self._by_name.setdefault(self.scope, {})
+
+    def make_names_unique(self) -> None:
+        """Make names unique per class across the scopes too, as they must be
+        in a study (DDF00010, GitHub 124). A name that an earlier scope uses
+        gets its own scope in front: the epoch ``SCR`` of the scope ``D2``
+        becomes ``D2-SCR``. For when the build has made its last link by name.
+        """
+        used: set[str] = set()
+        for scope, objects in self._by_name.items():
+            for key, object in list(objects.items()):
+                if key not in used:
+                    continue
+                del objects[key]
+                while key in used or key in objects:
+                    object.name = f"{scope}-{object.name}"
+                    key = self._key(object.__class__, object.name)
+                objects[key] = object
+            used.update(objects)
 
     def _add_to_collection(self, key_text: str, collection: dict, object):
         if key_text:
@@ -49,7 +67,7 @@ class CrossReference:
                 )
 
     def get_by_name(self, klass, name: str) -> ApiBaseModelWithId:
-        return self._get(klass, self._scoped(name), self._by_name)
+        return self._get(klass, name, self._names_in_scope())
 
     def get_by_id(self, klass, id: str) -> ApiBaseModelWithId:
         return self._get(klass, id, self._by_id)

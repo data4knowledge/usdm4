@@ -63,6 +63,17 @@ from usdm4.builder.builder import Builder
 
 
 @dataclass
+class Concepts:
+    """The biomedical concepts and surrogates built, each once: by the CDISC
+    library's name for the concept, and by the surrogate's identity."""
+
+    bc_by_name: dict[str, BiomedicalConcept] = field(default_factory=dict)
+    surrogate_by_name: dict[str, BiomedicalConceptSurrogate] = field(
+        default_factory=dict
+    )
+
+
+@dataclass
 class SharedState:
     """What every timeline of one assembly shares. Activities are SHARED
     across timelines: an activity named on both the main and a subsidiary
@@ -71,11 +82,7 @@ class SharedState:
     naming: Naming = field(default_factory=Naming)
     activities: list[Activity] = field(default_factory=list)
     activity_by_name: dict[str, Activity] = field(default_factory=dict)
-    # By the CDISC library's name for the concept, and by the surrogate's identity.
-    bc_by_name: dict[str, BiomedicalConcept] = field(default_factory=dict)
-    surrogate_by_name: dict[str, BiomedicalConceptSurrogate] = field(
-        default_factory=dict
-    )
+    concepts: Concepts = field(default_factory=Concepts)
     # (timeline id, column id) -> the column's Encounter, for copied columns
     # (issue 75). Only timelines with an id register.
     encounter_by_column: dict[tuple[str, str], Encounter] = field(default_factory=dict)
@@ -459,10 +466,10 @@ class TimelineBuild:
 
     def _library_concept(self, name: str) -> BiomedicalConcept | None:
         key = self._builder.cdisc_bc_library.usdm(name)["name"]
-        concept = self._state.bc_by_name.get(key)
+        concept = self._state.concepts.bc_by_name.get(key)
         if concept is None and (concept := self._builder.bc(name)):
             self._name_parts(concept)
-            self._state.bc_by_name[key] = concept
+            self._state.concepts.bc_by_name[key] = concept
         if concept is None:
             self._errors.warning(f"Failed to create BC with name '{name}'")
         return concept
@@ -479,7 +486,7 @@ class TimelineBuild:
 
     def _surrogate(self, name: str) -> BiomedicalConceptSurrogate | None:
         key = self._naming.identity(name)
-        surrogate = self._state.surrogate_by_name.get(key)
+        surrogate = self._state.concepts.surrogate_by_name.get(key)
         if surrogate is None:
             surrogate = self._builder.create(
                 BiomedicalConceptSurrogate,
@@ -495,7 +502,7 @@ class TimelineBuild:
                     f"Failed to create surrogate BC with name '{name}'"
                 )
             else:
-                self._state.surrogate_by_name[key] = surrogate
+                self._state.concepts.surrogate_by_name[key] = surrogate
         return surrogate
 
     # ------------------------------------------------------------------
