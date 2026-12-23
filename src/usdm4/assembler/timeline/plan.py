@@ -337,19 +337,18 @@ class Planner:
 
     @staticmethod
     def _resolve_previous(nodes: list[InstanceNode], anchor: int | str) -> None:
-        """Measure each ``PREVIOUS`` node from the node before it. After a loop
-        that is the loop's pad, where the pass ends: the decision between them
-        has no timing (U4-39). A single cycle's pad is passed over. With no
-        node before it, the node is zero ``Before`` the anchor."""
+        """Measure each ``PREVIOUS`` node from the node before it. After a
+        cycle, an open repeat or a gate that is its pad, where it ends: a
+        loop's decision has no timing (U4-39). With no node before it, the node
+        is zero ``Before`` the anchor."""
         previous: int | str | None = None
-        for node, following in zip(nodes, [*nodes[1:], None]):
+        for node in nodes:
             if node.relative_to == PREVIOUS:
                 if previous is None:
                     node.timing_type, node.relative_to = BEFORE, anchor
                 else:
                     node.relative_to = previous
-            closes_loop = following is not None and following.kind == DECISION
-            if node.kind != DECISION and (node.kind != PAD or closes_loop):
+            if node.kind != DECISION:
                 previous = node.key
 
     # ------------------------------------------------------------------

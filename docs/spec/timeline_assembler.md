@@ -275,8 +275,9 @@ timeline, such as a second period's `Day 1`, is numbered (`D1-2`).
 4. **Windows** from the structured window: `windowLower`, `windowUpper` as ISO 8601
    durations, `windowLabel` the printed text (rendered when there is none).
 5. **Timing sent as text only, or redacted** (U4-3): a zero timing (`PT0M`, `After`
-   the previous column, or the pad of a loop just before it — `Before` the next when it precedes the anchor), `valueLabel`
-   the printed text or `""`, and a warning naming the column. Never a guessed number.
+   the previous column, or the pad of a cycle, repeat or gate just before it — `Before`
+   the next when it precedes the anchor), `valueLabel` the printed text or `""`, and a
+   warning naming the column. Never a guessed number.
    In a timeline with no readable timing the first column is the Fixed Reference.
 6. **Mixed units.** A column whose timing unit differs from the anchor's. An anchor at
    the timeline's start (`0` in any unit, `Day 1`, `Week 1`) is no distance away: a day

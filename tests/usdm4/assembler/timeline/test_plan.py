@@ -519,16 +519,9 @@ class TestSingleCycles:
         )
         assert _links(plan) == [(FIXED, 0, 0), (AFTER, 0, 0), (AFTER, 1, 7)]
 
-    @pytest.mark.parametrize(
-        "cycle, relative_to",
-        [
-            # A repeating cycle ends at its pad.
-            ("Cycle 1+", "C1PAD"),
-            # A single cycle's pad is passed over.
-            ("Cycle 1", 1),
-        ],
-    )
-    def test_no_timing_after_a_cycle(self, cycle, relative_to):
+    @pytest.mark.parametrize("cycle", ["Cycle 1", "Cycle 1+"])
+    def test_no_timing_after_a_cycle_is_from_its_pad(self, cycle):
+        """The cycle ends at its pad, not at its last visit."""
         plan = _cycle_plan(
             [
                 ("Day 1", cycle, "21 days"),
@@ -537,7 +530,7 @@ class TestSingleCycles:
                 (None, None, None),
             ]
         )
-        assert _links(plan)[-2:] == [(AFTER, relative_to, 0), (AFTER, 2, 0)]
+        assert _links(plan)[-2:] == [(AFTER, "C1PAD", 0), (AFTER, 2, 0)]
 
     def test_no_timing_after_an_open_repeat_is_from_its_pad(self):
         repeat = {"text": "Q12W", "period": {"value": 12, "unit": "weeks"}}
@@ -692,7 +685,7 @@ class TestCycleDayOne:
         assert _links(plan) == [
             (FIXED, 0, 0),
             (AFTER, 0, 21),
-            (AFTER, 0, 0),
+            (AFTER, "C1PAD", 0),
             (AFTER, "C3D1", 7),
             (AFTER, "C3D1", 21),
         ]
