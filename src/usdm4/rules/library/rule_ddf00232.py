@@ -1,30 +1,15 @@
-# MANUAL: do not regenerate
-#
-# For each ObservationalStudyDesign, studyPhase must be present and
-# its AliasCode.standardCode.decode must equal "NOT APPLICABLE"
-# (case-insensitive — CDISC preferred term is "Not Applicable" but
-# the rule text upper-cases it).
+from usdm4.rules.primitives import code_of, study_designs
 from usdm4.rules.rule_template import RuleTemplate
 
-
-NOT_APPLICABLE_DECODE = "NOT APPLICABLE"
-
-
-def _phase_decode(design):
-    phase = design.get("studyPhase")
-    if not isinstance(phase, dict):
-        return None
-    standard = phase.get("standardCode")
-    if not isinstance(standard, dict):
-        return None
-    return standard.get("decode")
+OBSERVATIONAL_TYPES = ["C16084", "C129000"]
+NOT_APPLICABLE = "C48660"
 
 
 class RuleDDF00232(RuleTemplate):
     """
     DDF00232: An observational study (including patient registries) is expected to have a study phase decode value of "NOT APPLICABLE".
 
-    Applies to: ObservationalStudyDesign
+    Applies to: Any study design with an observational study type
     Attributes: studyPhase
     """
 
@@ -37,20 +22,16 @@ class RuleDDF00232(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for design in data.instances_by_klass("ObservationalStudyDesign"):
-            decode = _phase_decode(design)
-            if decode is None:
+        for design in study_designs(data):
+            phase = code_of((design.get("studyPhase") or {}).get("standardCode"))
+            if (
+                code_of(design.get("studyType")) in OBSERVATIONAL_TYPES
+                and phase
+                and phase != NOT_APPLICABLE
+            ):
                 self._add_failure(
-                    "ObservationalStudyDesign has no studyPhase decode",
-                    "ObservationalStudyDesign",
-                    "studyPhase",
-                    data.path_by_id(design["id"]),
-                )
-                continue
-            if decode.strip().upper() != NOT_APPLICABLE_DECODE:
-                self._add_failure(
-                    f"ObservationalStudyDesign studyPhase decode is {decode!r}, expected 'NOT APPLICABLE'",
-                    "ObservationalStudyDesign",
+                    f"The study phase of an observational study is {phase}, not {NOT_APPLICABLE}",
+                    design["instanceType"],
                     "studyPhase",
                     data.path_by_id(design["id"]),
                 )

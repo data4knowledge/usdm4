@@ -20,7 +20,7 @@
         "templateName": "Sponsor",
         "type": {
           "code": "C70817",
-          "codeSystem": "cdisc.org",
+          "codeSystem": "http://www.cdisc.org",
           "codeSystemVersion": "2023-12-15",
           "decode": "Study Protocol",
           "id": "Code_5",
@@ -28,7 +28,6 @@
         },
         "versions": [
           {
-            "childIds": [],
             "contents": [],
             "dateValues": [
               {
@@ -41,7 +40,7 @@
                     "instanceType": "GeographicScope",
                     "type": {
                       "code": "C68846",
-                      "codeSystem": "cdisc.org",
+                      "codeSystem": "http://www.cdisc.org",
                       "codeSystemVersion": "2023-12-15",
                       "decode": "Global",
                       "id": "Code_9",
@@ -55,7 +54,7 @@
                 "name": "D_APPROVE_DOC",
                 "type": {
                   "code": "C71476",
-                  "codeSystem": "cdisc.org",
+                  "codeSystem": "http://www.cdisc.org",
                   "codeSystemVersion": "2023-12-15",
                   "decode": "Approval Date",
                   "id": "Code_10",
@@ -68,7 +67,7 @@
             "notes": [],
             "status": {
               "code": "C25425",
-              "codeSystem": "cdisc.org",
+              "codeSystem": "http://www.cdisc.org",
               "codeSystemVersion": "2023-12-15",
               "decode": "Approval",
               "id": "Code_4",
@@ -89,7 +88,6 @@
         "administrableProducts": [],
         "amendments": [],
         "businessTherapeuticAreas": [],
-        "criteria": [],
         "dateValues": [
           {
             "dateValue": "2006-06-01",
@@ -101,7 +99,7 @@
                 "instanceType": "GeographicScope",
                 "type": {
                   "code": "C68846",
-                  "codeSystem": "cdisc.org",
+                  "codeSystem": "http://www.cdisc.org",
                   "codeSystemVersion": "2023-12-15",
                   "decode": "Global",
                   "id": "Code_6",
@@ -115,7 +113,7 @@
             "name": "D_APPROVE",
             "type": {
               "code": "C71476",
-              "codeSystem": "cdisc.org",
+              "codeSystem": "http://www.cdisc.org",
               "codeSystemVersion": "2023-12-15",
               "decode": "Approval Date",
               "id": "Code_7",
@@ -142,7 +140,7 @@
             "name": "Sponsor",
             "type": {
               "code": "C54149",
-              "codeSystem": "cdisc.org",
+              "codeSystem": "http://www.cdisc.org",
               "codeSystemVersion": "2023-12-15",
               "decode": "Drug Company",
               "id": "Code_3",
@@ -164,7 +162,7 @@
               "instanceType": "Code",
               "extensionAttributes": [],
               "code": "C70793",
-              "codeSystem": "cdisc.org",
+              "codeSystem": "http://www.cdisc.org",
               "codeSystemVersion": "2023-12-15",
               "decode": "Clinical Study Sponsor"
             },
@@ -187,8 +185,6 @@
             "text": "SPONSOR-1234"
           }
         ],
-        "studyPhase": null,
-        "studyType": null,
         "titles": [
           {
             "id": "StudyTitle_1",
@@ -196,7 +192,7 @@
             "text": "Test Study",
             "type": {
               "code": "C207616",
-              "codeSystem": "cdisc.org",
+              "codeSystem": "http://www.cdisc.org",
               "codeSystemVersion": "2023-12-15",
               "decode": "Official Study Title",
               "id": "Code_2",

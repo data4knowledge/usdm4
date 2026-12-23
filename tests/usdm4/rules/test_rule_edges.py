@@ -9,7 +9,6 @@ import pytest
 from simple_error_log.errors import Errors
 
 from usdm4.rules.library import (
-    rule_ddf00008,
     rule_ddf00097,
     rule_ddf00098,
     rule_ddf00132,
@@ -33,7 +32,6 @@ def _data(instances):
 @pytest.mark.parametrize(
     "helper",
     [
-        rule_ddf00008._is_set,
         rule_ddf00097._is_specified,
         rule_ddf00098._is_specified,
         rule_ddf00132._is_specified,

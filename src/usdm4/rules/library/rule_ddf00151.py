@@ -1,11 +1,5 @@
-# MANUAL: do not regenerate
-#
-# If a GovernanceDate has any geographic scope marked global (C68846),
-# the total number of geographic scopes on that date must be exactly 1.
+from usdm4.rules.primitives import children, is_global
 from usdm4.rules.rule_template import RuleTemplate
-
-
-GLOBAL_CODE = "C68846"
 
 
 class RuleDDF00151(RuleTemplate):
@@ -26,15 +20,10 @@ class RuleDDF00151(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for date in data.instances_by_klass("GovernanceDate"):
-            scopes = date.get("geographicScopes") or []
-            has_global = any(
-                (s.get("type") or {}).get("code") == GLOBAL_CODE
-                for s in scopes
-                if isinstance(s, dict)
-            )
-            if has_global and len(scopes) != 1:
+            scopes = children(date, "geographicScopes")
+            if len(scopes) > 1 and any(map(is_global, scopes)):
                 self._add_failure(
-                    f"GovernanceDate has a global geographic scope but {len(scopes)} scopes total (must be exactly 1 when global)",
+                    f"A global geographic scope is one of {len(scopes)} scopes, it must be the only one",
                     "GovernanceDate",
                     "geographicScopes",
                     data.path_by_id(date["id"]),

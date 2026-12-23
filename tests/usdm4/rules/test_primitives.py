@@ -110,7 +110,7 @@ def test_not_in_set_handles_none_allowed():
 
 def test_ids_of_reads_one_id_or_a_list():
     assert ids_of({"armId": "A"}, "armId") == ["A"]
-    assert ids_of({"elementIds": ["A", "", "B"]}, "elementIds") == ["A", "B"]
+    assert ids_of({"elementIds": ["A", "", "B"]}, "elementIds") == ["A", "", "B"]
 
 
 def test_ids_of_missing_or_none():

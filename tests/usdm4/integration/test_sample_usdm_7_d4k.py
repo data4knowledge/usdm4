@@ -58,8 +58,7 @@ SAMPLE_PATH: pathlib.Path = (
 
 # Baseline captured against sample 7 with the rule library's `_ct_check`
 # accepting both `preferredTerm` and `submissionValue` (the CDISC-wide
-# policy fix) and HISTORICAL_VERSIONS including "2025-09-26". Three rules
-# still legitimately fail on this file:
+# policy fix). Three rules still legitimately fail on this file:
 #
 #   DDF00101   — Interventional design with no Procedure→Intervention link
 #   DDF00153   — main ScheduleTimeline has no plannedDuration
@@ -182,5 +181,5 @@ def test_d4k_ct_cluster_now_passes_on_sample_7(d4k_result) -> None:
         "These `_ct_check` rules should pass on sample 7 once both "
         "preferredTerm and submissionValue are accepted as valid decodes, "
         f"but are still failing: {still_failing}. "
-        "Check src/usdm4/rules/rule_template.py::_codes_and_decodes."
+        "Check src/usdm4/rules/rule_template.py::_ct_problem."
     )

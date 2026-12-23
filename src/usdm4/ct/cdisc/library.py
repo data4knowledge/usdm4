@@ -3,6 +3,7 @@ import os
 from usdm4.ct.cdisc.library_api import LibraryAPI
 from usdm4.ct.cdisc.config.config import Config
 from usdm4.ct.cdisc.missing.missing import Missing
+from usdm4.ct.cdisc.releases import RELEASES
 from usdm4.ct.cdisc.library_cache.library_cache import LibraryCache
 from usdm4.utility.cdisc_library import CDISCLibraryError
 
@@ -179,8 +180,7 @@ class Library:
         Each loaded codelist carries ``source.effective_date`` (e.g.
         ``"2026-03-27"``); a single CT cache may span multiple package
         releases when codelists from different terminology versions are
-        loaded together. Used by ``DDF00155`` to validate
-        ``Code.codeSystemVersion`` without a hand-maintained allowlist.
+        loaded together.
         """
         dates = set()
         for cl in self._by_code_list.values():
@@ -189,6 +189,10 @@ class Library:
             if ed:
                 dates.add(ed)
         return dates
+
+    def release_dates(self) -> set[str]:
+        """Every date a code may state as its CDISC code system version."""
+        return self.effective_dates() | RELEASES
 
     def codelist(self, codelist_id: str) -> dict | None:
         """The codelist ``codelist_id`` with its terms, or None when it is
@@ -250,6 +254,11 @@ class Library:
         not loaded or is loaded with no terms. See :meth:`is_in_codelist`
         for the ``by`` parameter semantics.
         """
+        return self.find_in_terms(self.terms(codelist_id), value, by)
+
+    def terms(self, codelist_id: str) -> list[dict]:
+        """The terms of a codelist. Raises :class:`MissingCodelistError` when it
+        is not loaded or has none."""
         cl = self._by_code_list.get(codelist_id)
         if cl is None:
             raise MissingCodelistError(
@@ -260,7 +269,7 @@ class Library:
             raise MissingCodelistError(
                 f"Codelist {codelist_id!r} is loaded but has no terms"
             )
-        return self.find_in_terms(terms, value, by)
+        return terms
 
     @staticmethod
     def find_in_terms(

@@ -1,20 +1,4 @@
-# MANUAL: do not regenerate
-#
-# XOR check over (defaultConditionId, timelineExitId): exactly one must
-# be specified. CORE-000404 flags both edges — BOTH empty and BOTH
-# non-empty. Previous implementation only caught the BOTH-set case, and
-# even then required resolving each id to a full instance before flagging
-# (which hid bugs where the id pointed to nothing). Sample 3 exposes the
-# missed BOTH-empty case — 4 findings CORE catches that d4k passed over.
 from usdm4.rules.rule_template import RuleTemplate
-
-
-def _is_set(value) -> bool:
-    if value is None:
-        return False
-    if isinstance(value, str):
-        return value.strip() != ""
-    return bool(value)
 
 
 class RuleDDF00008(RuleTemplate):
@@ -34,23 +18,14 @@ class RuleDDF00008(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for item in data.instances_by_klass("ScheduledActivityInstance"):
-            has_condition = _is_set(item.get("defaultConditionId"))
-            has_exit = _is_set(item.get("timelineExitId"))
-            if has_condition and has_exit:
+        for instance in data.instances_by_klass("ScheduledActivityInstance"):
+            condition = bool(instance.get("defaultConditionId"))
+            timeline_exit = bool(instance.get("timelineExitId"))
+            if condition == timeline_exit:
                 self._add_failure(
-                    "Both defaultConditionId and timelineExitId are "
-                    "specified; set exactly one",
+                    f"{'Both' if condition else 'Neither'} of the default condition and the timeline exit are specified, exactly one is needed",
                     "ScheduledActivityInstance",
                     "defaultConditionId, timelineExitId",
-                    data.path_by_id(item["id"]),
-                )
-            elif not has_condition and not has_exit:
-                self._add_failure(
-                    "Neither defaultConditionId nor timelineExitId is "
-                    "specified; set exactly one",
-                    "ScheduledActivityInstance",
-                    "defaultConditionId, timelineExitId",
-                    data.path_by_id(item["id"]),
+                    data.path_by_id(instance["id"]),
                 )
         return self._result()

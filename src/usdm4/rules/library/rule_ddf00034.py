@@ -18,22 +18,13 @@ class RuleDDF00034(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for item in data.instances_by_klass("Duration"):
-            a = item.get("durationWillVary") is True
-            b = bool(item.get("reasonDurationWillVary"))
-            if a != b:
-                if a and not b:
-                    msg = (
-                        "durationWillVary is set but reasonDurationWillVary is missing"
-                    )
-                else:
-                    msg = (
-                        "reasonDurationWillVary is set but durationWillVary is missing"
-                    )
+        for duration in data.instances_by_klass("Duration"):
+            varies = duration.get("durationWillVary")
+            if varies is not bool(duration.get("reasonDurationWillVary")):
                 self._add_failure(
-                    msg,
+                    f"durationWillVary is {varies}, which does not fit the reason given",
                     "Duration",
                     "durationWillVary, reasonDurationWillVary",
-                    data.path_by_id(item["id"]),
+                    data.path_by_id(duration["id"]),
                 )
         return self._result()

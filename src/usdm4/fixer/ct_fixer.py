@@ -1,16 +1,11 @@
 from collections import Counter
 
 from usdm4.ct.cdisc.library import Library, MissingCodelistError
+from usdm4.ct.cdisc.releases import CDISC
 from usdm4.fixer.fix_result import FixResult
 from usdm4.fixer.walk import instances, super_classes
-from usdm4.rules.library.rule_ddf00155 import RuleDDF00155
 
 STEP = "ct"
-CDISC = "http://www.cdisc.org"
-
-# CDISC terminology release dates as DDF00155 accepts them; the loaded
-# cache dates are added at run time.
-RELEASES = RuleDDF00155.HISTORICAL_VERSIONS
 
 
 class CTFixer:
@@ -61,7 +56,7 @@ class CTFixer:
                             )
 
     def _fix_versions(self, found: list) -> None:
-        valid = RELEASES | self._library.effective_dates()
+        valid = self._library.release_dates()
         codes = [
             i for i in found if i.klass == "Code" and i.node.get("codeSystem") == CDISC
         ]

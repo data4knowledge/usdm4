@@ -1,58 +1,104 @@
-import os
+"""The USDM API as a JSON schema, shared by DDF00081, 82, 125 and 126.
+
+The schema is the one CORE validates against (``core/data``), so the two
+engines hold a file to the same definition.
+"""
+
 import json
-import pathlib
-from urllib.parse import quote
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Iterator
 
-from jsonschema import ValidationError
-from jsonschema.exceptions import best_match
-from jsonschema.validators import validator_for
-from referencing import Registry
-from referencing.jsonschema import DRAFT202012
+from jsonschema import Draft202012Validator, ValidationError
+
+_SCHEMA = Path(__file__).parents[2] / "core" / "data" / "usdm-4-0-schema.json"
 
 
-class SchemaValidation:
-    class Dummy(ValidationError):
-        """Include so ruff doesnot complain about the ValidationError class not being used. Want it to be propagated."""
+@lru_cache(maxsize=1)
+def _validator() -> Draft202012Validator:
+    return Draft202012Validator(json.loads(_SCHEMA.read_text(encoding="utf-8")))
 
-        pass
 
-    def __init__(self, schema_file_path: str):
-        self.schema_file_path = schema_file_path
-        with open(schema_file_path, "r") as f:
-            self.schema = json.load(f)
+@dataclass(frozen=True)
+class SchemaError:
+    """One place where a file does not match the schema. The keyword is the part
+    of the JSON schema that was not met, such as ``type`` or ``required``."""
 
-        # Register the whole file so that $ref references within it resolve
-        self.schema_uri = pathlib.Path(os.path.abspath(schema_file_path)).as_uri()
-        self.registry = Registry().with_resource(
-            self.schema_uri, DRAFT202012.create_resource(self.schema)
-        )
+    keyword: str
+    message: str
+    klass: str
+    attribute: str
+    path: str
 
-    def get_component_schema(self, component_name):
-        if (
-            "components" not in self.schema
-            or "schemas" not in self.schema["components"]
-        ):
-            raise ValueError("Schema does not contain components/schemas section")
 
-        if component_name not in self.schema["components"]["schemas"]:
-            raise ValueError(f"Schema component '{component_name}' not found")
+def schema_errors(data: dict) -> Iterator[SchemaError]:
+    """Every place where the content of a USDM file does not match the schema."""
+    for error in _validator().iter_errors(data):
+        for leaf in _leaves(error):
+            attribute = _attribute(leaf)
+            yield SchemaError(
+                leaf.validator,
+                _message(leaf, attribute),
+                _klass(data, leaf),
+                attribute,
+                leaf.json_path,
+            )
 
-        return self.schema["components"]["schemas"][component_name]
 
-    def validate_against_component(self, data, component_name):
-        component_schema = self.get_component_schema(component_name)
-        cls = validator_for(component_schema)
-        cls.check_schema(component_schema)
-        # Entered by reference, not as the bare component, so that the component's
-        # own "#/components/..." references are read against the whole file.
-        pointer = component_name.replace("~", "~0").replace("/", "~1")
-        root = {"$ref": f"{self.schema_uri}#/components/schemas/{quote(pointer)}"}
-        error = best_match(cls(root, registry=self.registry).iter_errors(data))
-        if error is not None:
-            raise error
-        return True
+def _attribute(error: ValidationError) -> str:
+    if error.validator == "required":
+        return error.message.split("'")[1]
+    if error.validator == "additionalProperties":
+        return ", ".join(sorted(error.instance.keys() - error.schema["properties"]))
+    return next(
+        (part for part in reversed(error.absolute_path) if isinstance(part, str)), ""
+    )
 
-    def validate_file(self, json_file_path, component_name):
-        with open(json_file_path, "r") as f:
-            data = json.load(f)
-        return self.validate_against_component(data, component_name)
+
+def _message(error: ValidationError, attribute: str) -> str:
+    """The message, without the content of a whole instance or list."""
+    if error.instance and isinstance(error.instance, (dict, list)):
+        return error.message.replace(str(error.instance), f"[value of {attribute}]")
+    return error.message
+
+
+def _klass(data: dict, error: ValidationError) -> str:
+    """The class of the closest instance around the error."""
+    klass, node = "Wrapper", data
+    for part in error.absolute_path:
+        node = node[part]
+        if isinstance(node, dict):
+            klass = node.get("instanceType", klass)
+    return klass
+
+
+def _leaves(error: ValidationError) -> Iterator[ValidationError]:
+    """The errors behind an attribute that allows several classes. The classes the
+    instance does not claim to be, and null, are left out."""
+    if error.validator != "anyOf":
+        yield error
+        return
+    classes = {
+        option.get("$ref", "").split("/")[-1] for option in error.schema["anyOf"]
+    }
+    skipped = {
+        cause.schema_path[0]
+        for cause in error.context
+        if _is_other_class(cause, classes) or _is_null_option(cause)
+    }
+    for cause in error.context:
+        if cause.schema_path[0] not in skipped:
+            yield from _leaves(cause)
+
+
+def _is_other_class(cause: ValidationError, classes: set[str]) -> bool:
+    return (
+        cause.validator == "const"
+        and list(cause.relative_path) == ["instanceType"]
+        and cause.instance in classes
+    )
+
+
+def _is_null_option(cause: ValidationError) -> bool:
+    return cause.validator_value == "null" and not cause.relative_path

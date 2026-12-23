@@ -28,7 +28,7 @@ row.
 | N24.3 | Exception handling layered several deep | assembler |
 | N24.4 | CT code tables scattered; `m11_phase_aliases` in the wrong package | assembler / ct |
 | N24.5 | `encoder.py` is a lookup module and a parsing module in one | assembler |
-| N24.6 | Rule library copy-paste; leftover generator markers; delegated rules report success | rules |
+| N24.6 | Rule library copy-paste; leftover generator markers | rules |
 | N24.7 | Data store loses duplicate ids; rules read its private fields | data_store / rules |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
@@ -212,15 +212,14 @@ Each assembler builds its own `Encoder`. Needed: split into the CT lookup (N24.4
 parsing module. `_create_date` is duplicated in `document_assembler.py` and
 `study_assembler.py` — one shared helper.
 
-### N24.6 — Rule library copy-paste; leftover generator markers; delegated rules report success
+### N24.6 — Rule library copy-paste; leftover generator markers
 
-About 88 of 211 rule files fall into 19 groups with identical `validate` bodies: 38 are one-line CT
-checks and about 30 more are one-line calls to a shared check in `rule_template.py`, which need no
-work. `_is_specified` is copied into 6 files and the copies disagree on whitespace. 156 files still
-say `MANUAL: do not regenerate`; there is no generator. DDF00081, 00125 and 00126 `return True` and
-report SUCCESS. Needed: shared checks for the groups still copied (00034/164/165, 00060/61/62,
-00097/98, 00132/133, 00219/220/222, 00234/235); unused primitives removed; strip the markers; a
-"delegated" outcome instead of success.
+Three pairs of rules still have identical `validate` bodies (00097/98, 00132/133, 00234/235) and
+00164/165 are near copies. `_is_specified` is copied into 5 files and the copies disagree on
+whitespace. 133 files still say `MANUAL: do not regenerate`; there is no generator. 55 rules still
+have a test file on mock data, because the study cases do not reach their guards for entries that
+are not instances. Needed: shared checks for the copies; unused primitives removed; strip the
+markers; drop the guards and the mock tests with them.
 
 ### N24.7 — Data store loses duplicate ids; rules read its private fields
 
@@ -293,20 +292,16 @@ version `""`) rather than invent one. usdm4_fhir's export wrote `"1"` in its pla
 round trip changed the value; udp_prism chose to keep the empty value end to end (Dave,
 2026-10-06), which needs this USDM behaviour to stay as it is today.
 
-**The point.** In the USDM 4 schema (`rules/library/schema/usdm_v4-0-0.json`)
+**The point.** In the USDM 4 schema (`core/data/usdm-4-0-schema.json`)
 `versionIdentifier` is required, typed `string`, with no `minLength`, so `""` is valid.
 The same holds for `StudyDefinitionDocumentVersion.version`. A required identifier that may
 be empty is against the spirit of USDM (Dave): it should be `minLength: 1`, and a source
 that does not state a version should say so in a recognisable way rather than with an
 empty string.
 
-**No rule catches it.** d4k: nothing on `versionIdentifier`; DDF00125 / DDF00126
-(required properties present / "required properties have at least one value") are
-delegated to DDF00082's schema validation (`rule_ddf00126.py`, a no-op on purpose), and the
-schema has no `minLength`, so `""` passes. CORE: DDF00126 is CORE-000938, the same
-schema-driven cardinality check, reported only for empty arrays so far; no CORE rule seen in
-the corpus results checks string emptiness. The full CORE catalogue was not read (the CORE
-cache is local), so a rule elsewhere is not ruled out.
+**No rule catches it.** DDF00126 ("required properties have at least one value") checks the file
+against this schema in both engines. The schema gives `name` a `minLength` but not
+`versionIdentifier`, so `""` passes in both (run 2026-12-23).
 
 **Not a usdm4 code change on its own.** The schema is the DDF's; `usdm4` follows it. Options:
 raise with DDF (`minLength: 1` on required identifier strings, or a rule that required

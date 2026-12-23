@@ -32,12 +32,27 @@ STUDY_DESIGN_KLASSES = [
 def ids_of(instance: dict, attribute: str) -> list[str]:
     """The ids in an attribute that holds one id or a list of them."""
     value = instance.get(attribute) or []
-    return [id for id in (value if isinstance(value, list) else [value]) if id]
+    return value if isinstance(value, list) else [value]
 
 
 def code_of(code: Optional[dict]) -> Optional[str]:
     """The code value of a Code, or None when there is no Code."""
     return (code or {}).get("code")
+
+
+def is_global(scope: dict) -> bool:
+    """True for a GeographicScope that covers the whole world."""
+    kind = scope.get("type") or {}
+    return code_of(kind) == "C68846" or (kind.get("decode") or "").lower() == "global"
+
+
+def study_designs(data_store) -> list[dict]:
+    """Every study design in the file, whatever its class."""
+    return [
+        design
+        for klass in STUDY_DESIGN_KLASSES
+        for design in data_store.instances_by_klass(klass)
+    ]
 
 
 def children(instance: dict, attr: str) -> list:

@@ -1,37 +1,13 @@
-# MANUAL: do not regenerate
-#
-# SubjectEnrollment.quantity is an embedded Quantity. Its unit must be
-# absent/empty OR exactly the Percent AliasCode (standardCode with
-# codeSystem=http://www.cdisc.org, code=C25613, decode="%").
-#
-# CORE-000806 is strict on all three: codeSystem, code, AND decode must
-# match. A unit with code C25613 but decode="Percentage" (the preferred
-# term rather than the "%" submission value) is not acceptable. Earlier
-# implementation checked only the code, letting decode="Percentage"
-# through — a real sample in validate/sample_usdm.json exhibited this.
+from usdm4.ct.cdisc.releases import CDISC
 from usdm4.rules.rule_template import RuleTemplate
 
 
-PERCENT_CODE = "C25613"
-PERCENT_DECODE = "%"
-CDISC_CODE_SYSTEM = "http://www.cdisc.org"
-
-
-def _is_acceptable_unit(unit):
-    # Missing / false / empty-dict unit all count as "no unit specified".
-    if unit is None or unit is False:
-        return True
-    if not isinstance(unit, dict):
-        return False
-    if not unit:
-        return True
-    standard = unit.get("standardCode")
-    if not isinstance(standard, dict):
-        return False
-    return (
-        standard.get("codeSystem") == CDISC_CODE_SYSTEM
-        and standard.get("code") == PERCENT_CODE
-        and standard.get("decode") == PERCENT_DECODE
+def _is_percent(unit: dict) -> bool:
+    code = unit.get("standardCode") or {}
+    return (code.get("codeSystem"), code.get("code"), code.get("decode")) == (
+        CDISC,
+        "C25613",
+        "%",
     )
 
 
@@ -53,14 +29,10 @@ class RuleDDF00017(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for enrollment in data.instances_by_klass("SubjectEnrollment"):
-            quantity = enrollment.get("quantity")
-            if not isinstance(quantity, dict):
-                continue
-            if not _is_acceptable_unit(quantity.get("unit")):
+            unit = (enrollment.get("quantity") or {}).get("unit")
+            if unit and not _is_percent(unit):
                 self._add_failure(
-                    "SubjectEnrollment.quantity has a unit that is neither "
-                    "empty nor the Percent AliasCode "
-                    "(codeSystem=http://www.cdisc.org, code=C25613, decode='%')",
+                    "The unit of the enrolled quantity is neither empty nor %",
                     "SubjectEnrollment",
                     "quantity",
                     data.path_by_id(enrollment["id"]),

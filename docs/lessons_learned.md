@@ -506,22 +506,14 @@ is a **display order** (preorder walk of the childIds tree) for SoA
 rendering — not a graph-topology constraint. Once that was said,
 DDF00161 collapsed into three short FK checks.
 
-### Noting the DDF00082 delegation
+### The schema rules
 
-DDF00081 ("class relationships conform to USDM schema"), DDF00125
-("required/additional properties"), and DDF00126 ("cardinalities")
-are all already enforced by DDF00082, which runs full `jsonschema`
-validation against `src/usdm4/rules/library/schema/usdm_v4-0-0.json`.
-The per-rule files for 00081/00125/00126 are deliberate no-ops that
-`return True` with a module-level comment pointing at DDF00082. This
-avoids duplicating the same schema violation as three separate rule
-failures with different wording.
+DDF00081 (class relationships), DDF00082 (data types), DDF00125 (required and additional
+properties) and DDF00126 (cardinalities) share one schema check, `RuleTemplate._schema_check`. Each
+reports its own JSON schema keywords. Until GitHub 122 three of them returned `True` and left the
+work to DDF00082, which stopped at the first error and used a schema that allows extra attributes.
 
-**Lesson.** When a CORE rule's English is "matches the reference
-schema" and a real schema validator already exists in the codebase,
-wire the rule to delegate rather than re-implementing the check.
-Keep the rule registered (so coverage accounting is complete) and
-document the delegation inline.
+**Lesson.** A rule that delegates to another and returns success hides what the other one misses.
 
 **Stub-count caveat.** `grep -l NotImplementedError src/usdm4/rules/library/rule_ddf*.py`
 returns ~75 files, but many of those correspond to DDF IDs outside
@@ -1113,17 +1105,6 @@ approach doesn't care about shape.
 at clinical-trial scale. If a future rule scales worse, invert to
 build a Code-by-SV index once up front.
 
-### Delegation as a coverage strategy
-
-See §10 for the broader framing. The specific case: DDF00081 /
-DDF00125 / DDF00126 each cite "USDM schema" as the check. DDF00082
-runs full `jsonschema` validation against the same schema. Rather
-than three separate re-implementations, make 00081/125/126
-`return True` with a module-level comment pointing at DDF00082. The
-rule files stay registered for coverage accounting; the test files
-assert the no-op behaviour explicitly so a future refactor can't
-silently turn them into real checks.
-
 ## 19. Patterns from Stage 2 (the 98 % push)
 
 Six rules that leaned on existing idioms plus a few new wrinkles.
@@ -1348,15 +1329,7 @@ Blinding Schema code") would report `"None"/"None"` against valid
 data because the lookup was pointed at the wrong level of the
 embedded structure.
 
-The fix is three lines in `_ct_check`:
-
-```python
-target = item
-if "standardCode" in item and isinstance(item["standardCode"], dict):
-    target = item["standardCode"]
-code = target.get("code")
-decode = target.get("decode")
-```
+`_codes` in `rule_template.py` gives the codes behind an attribute of either shape.
 
 **Lesson.** USDM has two parallel Code shapes — plain `Code` and
 `AliasCode` (wrapping a `standardCode` plus `standardCodeAliases`).
@@ -1477,9 +1450,8 @@ membership predicate — `Library.find_in_codelist` (with
 that previously lived on `RuleTemplate` (`_check_codelist`,
 `_codes_and_decodes`, `_find_index`) and the public `has_codelist`
 method are gone. `RuleTemplate._ct_check` delegates to the predicate.
-DDF00229 and DDF00237 call the predicate directly because they
-need shapes `_ct_check` doesn't support (cross-standard PT warning;
-nested attribute path).
+DDF00229 only sets its own level for an M11 name (`_ct_level`), and
+DDF00237 passes the nested codes to the same check (`_codes_check`).
 
 `MissingCodelistError` is raised on two conditions:
 
@@ -1506,11 +1478,8 @@ submissionValue). `concept_id` matching stays case-sensitive
 because NCI conceptIds are normatively uppercase. Empty-terms
 behaviour is consistent across all CT-checking rules.
 
-**Test infrastructure.** A single `FakeCT` stub lives in each repo's
-test tree (`tests/usdm4/rules/ct_helpers.py` and
-`tests/validation/m11/rules/helpers.py`) so DDF00229 / DDF00237 /
-M11_002 tests use the same stub and can't drift from the Library
-contract. The two copies are deliberately not shared across repos.
+**Test infrastructure.** The rule tests run on the real CT cache
+(`tests/usdm4/rules/test_rules_on_study_file.py`), not on a stub.
 
 **How to apply.**
 

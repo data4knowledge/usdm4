@@ -1089,7 +1089,7 @@
           "id": "DocumentTypeCode_1",
           "extensionAttributes": [],
           "code": "C70817",
-          "codeSystem": "cdisc.org",
+          "codeSystem": "http://www.cdisc.org",
           "codeSystemVersion": "2023-12-15",
           "decode": "Protocol",
           "instanceType": "Code"

@@ -1,11 +1,3 @@
-# MANUAL: do not regenerate
-#
-# Across all Code instances, for each (codeSystem, codeSystemVersion),
-# enforce a 1:1 mapping between `code` and `decode`. Uses two
-# dict-of-sets (same idiom as DDF00196): code→decodes and
-# decode→codes. Flags any Code whose (codeSystem, codeSystemVersion,
-# code) shares decodes with >1 value, or whose (codeSystem,
-# codeSystemVersion, decode) shares codes with >1.
 from collections import defaultdict
 
 from usdm4.rules.rule_template import RuleTemplate
@@ -28,32 +20,22 @@ class RuleDDF00035(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        code_to_decodes: dict = defaultdict(set)
-        decode_to_codes: dict = defaultdict(set)
-        for code_inst in data.instances_by_klass("Code"):
-            cs = code_inst.get("codeSystem")
-            csv = code_inst.get("codeSystemVersion")
-            code = code_inst.get("code")
-            decode = code_inst.get("decode")
-            if None in (cs, csv, code, decode):
-                continue
-            code_to_decodes[(cs, csv, code)].add(decode)
-            decode_to_codes[(cs, csv, decode)].add(code)
-        for code_inst in data.instances_by_klass("Code"):
-            cs = code_inst.get("codeSystem")
-            csv = code_inst.get("codeSystemVersion")
-            code = code_inst.get("code")
-            decode = code_inst.get("decode")
-            if None in (cs, csv, code, decode):
-                continue
-            if (
-                len(code_to_decodes[(cs, csv, code)]) > 1
-                or len(decode_to_codes[(cs, csv, decode)]) > 1
-            ):
+        codes = data.instances_by_klass("Code")
+        decodes_of_code = defaultdict(set)
+        codes_of_decode = defaultdict(set)
+        for code in codes:
+            system = (code.get("codeSystem"), code.get("codeSystemVersion"))
+            decodes_of_code[system, code.get("code")].add(code.get("decode"))
+            codes_of_decode[system, code.get("decode")].add(code.get("code"))
+        for code in codes:
+            system = (code.get("codeSystem"), code.get("codeSystemVersion"))
+            decodes = decodes_of_code[system, code.get("code")]
+            values = codes_of_decode[system, code.get("decode")]
+            if len(decodes) > 1 or len(values) > 1:
                 self._add_failure(
-                    f"Code {code!r}/{decode!r} participates in a non-1:1 mapping within {cs}@{csv}",
+                    f"Code {code.get('code')!r} and decode {code.get('decode')!r} are not one-to-one within {system[0]} version {system[1]}",
                     "Code",
                     "code, decode",
-                    data.path_by_id(code_inst["id"]),
+                    data.path_by_id(code["id"]),
                 )
         return self._result()

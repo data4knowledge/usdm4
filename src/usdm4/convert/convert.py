@@ -1,5 +1,6 @@
 from usdm4.__info__ import __model_version__, __package_version__
 from usdm4.api.wrapper import Wrapper
+from usdm4.ct.cdisc.releases import CDISC
 
 
 class Convert:
@@ -37,7 +38,7 @@ class Convert:
             study["documentedBy"]["documentType"] = {
                 "id": "DocumentTypeCode_1",
                 "code": "C70817",
-                "codeSystem": "cdisc.org",
+                "codeSystem": CDISC,
                 "codeSystemVersion": "2023-12-15",
                 "decode": "Study Protocol",
                 "instanceType": "Code",
@@ -45,7 +46,7 @@ class Convert:
             study["documentedBy"]["type"] = {
                 "id": "DocumentTypeCode_1",
                 "code": "C70817",
-                "codeSystem": "cdisc.org",
+                "codeSystem": CDISC,
                 "codeSystemVersion": "2023-12-15",
                 "decode": "Protocol",
                 "instanceType": "Code",
@@ -180,7 +181,7 @@ class Convert:
                         "type": {
                             "id": f"{amendment['id']}_GeoScopeType",
                             "code": "C68846",
-                            "codeSystem": "cdisc.org",
+                            "codeSystem": CDISC,
                             "codeSystemVersion": "2023-12-15",
                             "decode": "Global",
                             "instanceType": "Code",

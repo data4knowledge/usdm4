@@ -43,11 +43,10 @@ setuptools.setup(
             "ct/edqm/dose_forms.yaml",
             "ct/iso/iso3166/iso3166.json",
             "bc/cdisc/library_cache/library_cache.yaml",
-            "rules/library/schema/usdm_v4-0-0.json",
             # CORE USDM JSON Schemas (bundled from cdisc-rules-engine
             # v1.0.0 resources/cache/usdm-*-schema.pkl, stored as JSON) —
             # required by CoreValidator for schema-conformance rules
-            # (CORE-000938 / DDF00126). See issue #54.
+            # (CORE-000938 / DDF00126) and by the matching d4k rules. See issue #54.
             "core/data/usdm-3-0-schema.json",
             "core/data/usdm-4-0-schema.json",
             # USDM-XHTML 1.0 schema (bundled from the CORE cache) —

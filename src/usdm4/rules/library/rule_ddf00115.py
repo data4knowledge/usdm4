@@ -1,12 +1,12 @@
-# MANUAL: do not regenerate
-#
-# Every StudyVersion must have at least one StudyTitle whose
-# type.code is C207616 ("Official Study Title"). Titles live
-# embedded under StudyVersion.titles.
+from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
-OFFICIAL_STUDY_TITLE_CODE = "C207616"
+def _is_official(title: dict) -> bool:
+    kind = title.get("type") or {}
+    return code_of(kind) == "C207616" or (
+        (kind.get("decode") or "").lower() == "official study title"
+    )
 
 
 class RuleDDF00115(RuleTemplate):
@@ -26,19 +26,12 @@ class RuleDDF00115(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for sv in data.instances_by_klass("StudyVersion"):
-            titles = sv.get("titles") or []
-            has_official = any(
-                isinstance(t, dict)
-                and isinstance(t.get("type"), dict)
-                and t["type"].get("code") == OFFICIAL_STUDY_TITLE_CODE
-                for t in titles
-            )
-            if not has_official:
+        for version in data.instances_by_klass("StudyVersion"):
+            if not any(map(_is_official, children(version, "titles"))):
                 self._add_failure(
-                    "StudyVersion has no title of type 'Official Study Title' (C207616)",
+                    "The study version has no official study title",
                     "StudyVersion",
                     "titles",
-                    data.path_by_id(sv["id"]),
+                    data.path_by_id(version["id"]),
                 )
         return self._result()

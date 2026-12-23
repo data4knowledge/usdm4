@@ -101,7 +101,7 @@
                   "id": "StudyAmendment_1_GeoScopeType",
                   "extensionAttributes": [],
                   "code": "C68846",
-                  "codeSystem": "cdisc.org",
+                  "codeSystem": "http://www.cdisc.org",
                   "codeSystemVersion": "2023-12-15",
                   "decode": "Global",
                   "instanceType": "Code"
@@ -15164,7 +15164,7 @@
           "id": "DocumentTypeCode_1",
           "extensionAttributes": [],
           "code": "C70817",
-          "codeSystem": "cdisc.org",
+          "codeSystem": "http://www.cdisc.org",
           "codeSystemVersion": "2023-12-15",
           "decode": "Protocol",
           "instanceType": "Code"

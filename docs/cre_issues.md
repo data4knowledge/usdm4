@@ -83,11 +83,9 @@ reference, not once per instance. d4k is correct; no d4k change.
 | DDF00227 | —           |   234 | d4k rule fault, fixed       | *Changed since the 0.16.0 baseline* |
 | DDF00259 | —           |   227 | d4k stricter (CT)           | *Defensibly d4k-stricter* |
 
-The CT-membership cluster (DDF00075, 084, 110, 155, 166, 200, 259) shares one fingerprint:
-d4k's `_ct_check` and rule-side helpers complete where CORE's `codelist_extensible` operation
-drops into no-data mode (§ 7). Where d4k flags a real invalid decode or `codeSystemVersion`,
-CORE returns pass-or-NA because its operation emitted an execution-error sentinel the wrapper
-filters out.
+The CT-membership rules (DDF00110, 166, 200, 259) report a code and name that are both missing
+from an extensible codelist. CORE accepts them as an extension of the list. The rest of the check
+is the same in the two engines; see *Defensibly d4k-stricter*.
 
 ### Workarounds in place (corpus shows aligned)
 
@@ -127,10 +125,13 @@ on 1.0.0; the corpus has not been re-run.
 | DDF00088 | over=177 | CORE stricter | The same, for epochs |
 | DDF00227 | over=234 | aligned | d4k reported a missing `studyType`; it now reports an interventional study type on another design class, as CORE does |
 
-Fifty-seven rules were corrected with it (GitHub 122). Most of them read a class or attribute the
-model does not have, so they never fired and the baseline counts them as aligned.
-`tests/usdm4/rules/test_rules_on_study_file.py` holds the behaviours that were compared with CORE;
-the differences left are under *Defensibly d4k-stricter*.
+The whole rule library was compared with CORE 1.0.0 in GitHub 122, by running both engines on the
+study in `tests/usdm4/rules/study_file.py` with one thing changed at a time. Rules that read a class
+or attribute the model does not have never fired, so the baseline counts them as aligned.
+`tests/usdm4/rules/test_rules_on_study_file.py` holds a passing and a failing case for every rule.
+The differences left are under *Policy* and *Defensibly d4k-stricter*. The schema rules (DDF00081,
+125, 126) and the code system check are new on the d4k side, so the next corpus run will show more
+d4k findings on them.
 
 
 ## New divergences
@@ -815,11 +816,8 @@ For the record, d4k is legitimately stricter than CORE on these cases —
 by design, not bug. Don't reach for a CRE-issue framing when investigating
 divergences on these rules.
 
-- **DDF00082** — d4k validates the JSON against
-  `src/usdm4/rules/library/schema/usdm_v4-0-0.json` (full JSON Schema). CORE
-  handles schema-shape checks outside its rule engine. d4k will surface
-  schema findings (missing required fields, wrong types, cardinality
-  violations) that CORE doesn't. Scope difference, not a divergence to fix.
+- **DDF00081, 82, 125, 126 — the schema rules.** Not a difference: d4k reads the schema CORE uses
+  (`src/usdm4/core/data/usdm-4-0-schema.json`) and gives each rule the same part of it as CORE does.
 
 - **DDF00071, DDF00072 — arm or epoch of another study design.** CORE-000835 and
   CORE-000836 look for a parent named `StudyDesign`. A v4 file only has the two
@@ -828,11 +826,23 @@ divergences on these rules.
 - **DDF00102 — timeline exit id that is not in the file.** CORE-000819 reports an
   exit of another timeline but not an unknown id. d4k reports both.
 
-- **CT-membership family — on the corpus baseline DDF00075, 00084, 00110, 00155,
-  00166, 00200, 00259; seen earlier on the samples also DDF00051, 00249.**
-  d4k's `_ct_check` and the rule-side helpers complete correctly when
-  CORE's `codelist_extensible` dtype merge fails (see issue 7). On samples
-  where CORE drops into "no data" mode for these rules, d4k continues to
-  surface real CT-membership issues (invalid decode, invalid
-  `codeSystemVersion`, missing criterion item, etc.). Keep flagging — d4k
-  is doing real work CORE can't.
+- **CT-membership rules — terms that are not in the codelist.** For an extensible codelist CORE
+  accepts a code when neither the code nor the name is in the list. d4k reports it, unless the term
+  is added in `ct/cdisc/missing/missing_ct.yaml`.
+
+- **CT-membership rules — upper and lower case.** The other way round: CORE wants the name exactly
+  as in the codelist, d4k ignores case.
+
+- **DDF00237 — a planned age that is one quantity.** CORE-001061 checks the unit of a range only.
+  d4k checks both.
+
+- **DDF00115 — a study with no titles.** CORE-000823 is skipped when the file has no `StudyTitle`.
+  d4k reports that the official title is missing.
+
+- **DDF00196 — sections with no number or title.** CORE-000985 reports a changed section whose
+  number or title is absent or null. d4k compares only the ones that have a value, because an M11 title page
+  has no section number.
+
+- **DDF00204, DDF00205 — attributes that are absent or null.** CORE-001055 reports a narrative content
+  item with no `nextId` or `previousId` key, and CORE-000986 an administration with a device when
+  neither has a product. d4k reports neither: nothing in the file is wrong.

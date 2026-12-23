@@ -2,8 +2,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[0]
   rule: DDF00008
   rule_id: DDF00008
@@ -16,8 +16,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[1]
   rule: DDF00008
   rule_id: DDF00008
@@ -30,8 +30,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[2]
   rule: DDF00008
   rule_id: DDF00008
@@ -44,8 +44,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[3]
   rule: DDF00008
   rule_id: DDF00008
@@ -58,8 +58,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[4]
   rule: DDF00008
   rule_id: DDF00008
@@ -72,8 +72,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[5]
   rule: DDF00008
   rule_id: DDF00008
@@ -86,8 +86,8 @@
   exception: null
   klass: ScheduledActivityInstance
   level: Error
-  message: Neither defaultConditionId nor timelineExitId is specified; set exactly
-    one
+  message: Neither of the default condition and the timeline exit are specified, exactly
+    one is needed
   path: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[6]
   rule: DDF00008
   rule_id: DDF00008
@@ -874,6 +874,75 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00108
+- attribute: arms
+  exception: null
+  klass: InterventionalStudyDesign
+  level: Error
+  message: '[] should be non-empty'
+  path: $.study.versions[0].studyDesigns[0].arms
+  rule: DDF00126
+  rule_id: DDF00126
+  rule_text: Cardinalities must be as defined in the USDM schema based on the API
+    specification (i.e., required properties have at least one value and single-value
+    properties are not lists).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00126
+- attribute: studyCells
+  exception: null
+  klass: InterventionalStudyDesign
+  level: Error
+  message: '[] should be non-empty'
+  path: $.study.versions[0].studyDesigns[0].studyCells
+  rule: DDF00126
+  rule_id: DDF00126
+  rule_text: Cardinalities must be as defined in the USDM schema based on the API
+    specification (i.e., required properties have at least one value and single-value
+    properties are not lists).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00126
+- attribute: epochs
+  exception: null
+  klass: InterventionalStudyDesign
+  level: Error
+  message: '[] should be non-empty'
+  path: $.study.versions[0].studyDesigns[0].epochs
+  rule: DDF00126
+  rule_id: DDF00126
+  rule_text: Cardinalities must be as defined in the USDM schema based on the API
+    specification (i.e., required properties have at least one value and single-value
+    properties are not lists).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00126
+- attribute: eligibilityCriteria
+  exception: null
+  klass: InterventionalStudyDesign
+  level: Error
+  message: '[] should be non-empty'
+  path: $.study.versions[0].studyDesigns[0].eligibilityCriteria
+  rule: DDF00126
+  rule_id: DDF00126
+  rule_text: Cardinalities must be as defined in the USDM schema based on the API
+    specification (i.e., required properties have at least one value and single-value
+    properties are not lists).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00126
+- attribute: type
+  exception: null
+  klass: StudyTitle
+  level: Error
+  message: Invalid code system 'cdisc.org', it must be http://www.cdisc.org
+  path: $.Study.StudyVersion[0].StudyTitle[0]
+  rule: DDF00146
+  rule_id: DDF00146
+  rule_text: A study title type must be specified using the study title type (C207419)
+    DDF codelist.
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00146
 - attribute: plannedDuration
   exception: null
   klass: ScheduleTimeline
@@ -890,8 +959,7 @@
   exception: null
   klass: StudyDefinitionDocumentVersion
   level: Error
-  message: Invalid code and decode 'C98388' and 'Interventional Study', neither the
-    code and decode are in the codelist
+  message: Invalid code system 'cdisc.org', it must be http://www.cdisc.org
   path: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0]
   rule: DDF00169
   rule_id: DDF00169
@@ -914,6 +982,20 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00172
+- attribute: type
+  exception: null
+  klass: Organization
+  level: Error
+  message: Invalid code system 'cdisc.org', it must be http://www.cdisc.org
+  path: $.Study.StudyVersion[0].Organization[0]
+  rule: DDF00200
+  rule_id: DDF00200
+  rule_text: An organization type must be specified according to the extensible organization
+    type (C188724) DDF codelist (e.g. an entry with a code or decode used from the
+    codelist should be consistent with the full entry in the codelist).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00200
 - attribute: roles
   exception: null
   klass: StudyVersion

@@ -1,7 +1,10 @@
+import re
+
 from simple_error_log.error_location import ErrorLocation
 from simple_error_log.errors import Errors
 
 from usdm4.ct.cdisc.library import Library as CTLibrary
+from usdm4.ct.cdisc.releases import CDISC
 from usdm4.rules.primitives import (
     STUDY_DESIGN_KLASSES,
     children,
@@ -9,7 +12,18 @@ from usdm4.rules.primitives import (
     duplicate_values,
     ids_of,
 )
+from usdm4.rules.schema.schema_validation import schema_errors
 from usdm4.rules.usdm_ref import unresolved_references
+
+
+# An ISO 8601 duration. Only its last part may have a decimal.
+_NUMBER = r"\d+(?:[.,]\d+)?"
+DURATION = re.compile(
+    rf"P(?=.)(?!.*[.,]\d+[A-Z]T?\d)"
+    rf"(?:{_NUMBER}Y)?(?:{_NUMBER}M)?(?:{_NUMBER}D)?"
+    rf"(?:T(?=.)(?:{_NUMBER}H)?(?:{_NUMBER}M)?(?:{_NUMBER}S)?)?"
+    rf"|P{_NUMBER}W"
+)
 
 
 class ValidationLocation(ErrorLocation):
@@ -52,6 +66,40 @@ def _date_keys(date: dict) -> set[tuple]:
     }
 
 
+def _codes(value: dict | list | None) -> list[dict]:
+    """The codes in an attribute that holds a Code, an AliasCode or a list of
+    them. An AliasCode carries its code in ``standardCode``."""
+    codes = [
+        item.get("standardCode") if item["instanceType"] == "AliasCode" else item
+        for item in (value if isinstance(value, list) else [value])
+        if item
+    ]
+    return [code for code in codes if code]
+
+
+def _ct_problem(code: dict, terms: list[dict], releases: set[str]) -> str | None:
+    """What is wrong with a code that must come from these codelist terms."""
+    value, decode = code.get("code"), code.get("decode")
+    system, version = code.get("codeSystem"), code.get("codeSystemVersion")
+    if system != CDISC:
+        return f"Invalid code system '{system}', it must be {CDISC}"
+    if version not in releases:
+        return f"Invalid code system version '{version}', it is not a CDISC release"
+    code_term, _ = CTLibrary.find_in_terms(terms, value, by="concept_id")
+    decode_term, _ = CTLibrary.find_in_terms(terms, decode)
+    if code_term and CTLibrary.is_former_name(code_term, decode, version):
+        decode_term = code_term
+    if not code_term and not decode_term:
+        return f"Invalid code and decode '{value}' and '{decode}', neither the code and decode are in the codelist"
+    if not code_term:
+        return f"Invalid code '{value}', the code is not in the codelist"
+    if not decode_term:
+        return f"Invalid decode '{decode}', the decode is not in the codelist"
+    if code_term["conceptId"] != decode_term["conceptId"]:
+        return f"Invalid code and decode pair '{value}' and '{decode}', the code and decode do not match"
+    return None
+
+
 class RuleTemplate:
     """
     Base class for rule templates
@@ -75,11 +123,20 @@ class RuleTemplate:
     def errors(self) -> Errors:
         return self._errors
 
-    def _add_failure(self, message: str, klass: str, attribute: str, path: str):
+    def _add_failure(
+        self,
+        message: str,
+        klass: str,
+        attribute: str,
+        path: str,
+        level: int | None = None,
+    ):
         location = ValidationLocation(
             self._rule, self._rule_text, klass, attribute, path
         )
-        self._errors.add(message, location, self._rule, self._level)
+        self._errors.add(
+            message, location, self._rule, self._level if level is None else level
+        )
 
     def _result(self) -> bool:
         return self._errors.count() == 0
@@ -111,6 +168,24 @@ class RuleTemplate:
                             attribute,
                             data.path_by_id(instance["id"]),
                         )
+        return self._result()
+
+    def _target_klass_check(
+        self, config: dict, klass: str, attribute: str, target_klasses: list[str]
+    ) -> bool:
+        """Every id in the attribute must be an instance of one of the target
+        classes, anywhere in the file."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            for target_id in ids_of(instance, attribute):
+                target = data.instance_by_id(target_id) or {}
+                if target.get("instanceType") not in target_klasses:
+                    self._add_failure(
+                        f"{attribute} {target_id!r} is not a {' or '.join(target_klasses)}",
+                        klass,
+                        attribute,
+                        data.path_by_id(instance["id"]),
+                    )
         return self._result()
 
     def _design_intervention_check(
@@ -153,15 +228,20 @@ class RuleTemplate:
             config, klass, attribute, lambda instance: ids_of(instance, attribute)
         )
 
-    def _distinct_codes_check(self, config: dict, klass: str, attribute: str) -> bool:
+    def _distinct_codes_check(
+        self, config: dict, klass: str, attribute: str, any_system: bool = False
+    ) -> bool:
         """The attribute must not hold the same code twice. Codes are compared
-        within a code system and version."""
+        within a code system and version, unless any system will do."""
+        identity = (
+            ["code"] if any_system else ["codeSystem", "codeSystemVersion", "code"]
+        )
         return self._distinct_check(
             config,
             klass,
             attribute,
             lambda instance: [
-                (code.get("codeSystem"), code.get("codeSystemVersion"), code["code"])
+                tuple(code.get(name) for name in identity)
                 for code in children(instance, attribute)
                 if code_of(code)
             ],
@@ -235,21 +315,38 @@ class RuleTemplate:
                 )
         return self._result()
 
+    def _schema_check(self, config: dict, keywords: set[str]) -> bool:
+        """The file must match the USDM schema, as far as these JSON schema
+        keywords go."""
+        for error in schema_errors(config["data"].data):
+            if error.keyword in keywords:
+                self._add_failure(
+                    error.message, error.klass, error.attribute, error.path
+                )
+        return self._result()
+
+    def _duration_check(self, config: dict, klass: str, attribute: str) -> bool:
+        """The attribute, when it has a value, must be an ISO 8601 duration that
+        is not negative."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            value = instance.get(attribute)
+            if value and not DURATION.fullmatch(str(value)):
+                self._add_failure(
+                    f"{value!r} is not a non-negative ISO 8601 duration",
+                    klass,
+                    attribute,
+                    data.path_by_id(instance["id"]),
+                )
+        return self._result()
+
     def _ct_check(self, config: dict, klass: str, attribute: str) -> bool:
-        """Validate that every ``klass.attribute`` value conforms to its codelist.
+        """Every code in the attribute must be a term of the codelist that the CT
+        configuration gives it.
 
-        Resolves the codelist via ``ct.klass_and_attribute`` (a None return
-        → :class:`CTException`, which is the "rule registered against an
-        unmapped attribute" config flaw), then delegates the per-value
-        match to :meth:`Library.find_in_terms` — the single matching
-        primitive that all CT-checking rules use. (``find_in_codelist``
-        uses the same primitive after resolving a codelist_id.) Both
-        entry points share matching semantics so there's no drift.
-
-        Behaviour on empty terms: the resolved codelist with no terms is
-        a config flaw, same shape as "codelist not loaded". Raise
-        :class:`CTException` (the engine surfaces it as a per-rule
-        EXCEPTION outcome). See ``feedback_missing_codelist_must_raise``.
+        An attribute with no codelist, or a codelist with no terms, is a fault in
+        the configuration and raises :class:`CTException`, so it cannot pass
+        unseen. An absent attribute is left to DDF00125.
         """
         data = config["data"]
         ct = config["ct"]
@@ -258,93 +355,33 @@ class RuleTemplate:
             raise self.CTException(
                 f"Failed to find code list for '{klass}' and '{attribute}'"
             )
-        terms = codelist.get("terms") or []
-        if not terms:
+        if not codelist.get("terms"):
             raise self.CTException(
                 f"Codelist for '{klass}.{attribute}' is loaded but has no terms"
             )
-        # Use the shared matching primitive directly with the resolved
-        # terms — no need to round-trip through find_in_codelist (which
-        # would re-resolve the codelist_id we already have).
         for instance in data.instances_by_klass(klass):
-            if attribute not in instance:
-                self._add_failure(
-                    "Missing attribute",
-                    klass,
-                    attribute,
-                    data.path_by_id(instance["id"]),
-                )
-                continue
-            items = (
-                instance[attribute]
-                if isinstance(instance[attribute], list)
-                else [instance[attribute]]
+            self._codes_check(
+                config, instance, attribute, instance.get(attribute), codelist["terms"]
             )
-            for item in items:
-                # Skip null / non-dict entries — an optional Code attribute
-                # that is absent or set to None is a legitimate empty value,
-                # not an "invalid code". Also protects `"code" in item` from
-                # TypeError when item isn't iterable.
-                if not isinstance(item, dict):
-                    continue
-                # AliasCode-shaped attributes (blindingSchema, studyPhase,
-                # etc.) carry the code/decode on `standardCode`, not
-                # directly on the item. Dive into standardCode when
-                # present; fall back to the item itself for plain Code.
-                target = item
-                if "standardCode" in item and isinstance(item["standardCode"], dict):
-                    target = item["standardCode"]
-                code = target.get("code")
-                decode = target.get("decode")
-                # Call the matching primitive via the Library class
-                # (it's a @staticmethod, so no instance access needed).
-                # Going through the class rather than ct lets existing
-                # rule unit tests stub `ct` with a plain MagicMock —
-                # they don't need to also stub find_in_terms.
-                code_term, _ = (
-                    CTLibrary.find_in_terms(terms, code, by="concept_id")
-                    if code is not None
-                    else (None, None)
-                )
-                decode_term, _ = (
-                    CTLibrary.find_in_terms(terms, decode, by="any")
-                    if decode is not None
-                    else (None, None)
-                )
-                if decode_term is None and CTLibrary.is_former_name(
-                    code_term or {}, decode, target.get("codeSystemVersion")
-                ):
-                    decode_term = code_term
-                if code_term is None and decode_term is not None:
-                    self._add_failure(
-                        f"Invalid code '{code}', the code is not in the codelist",
-                        klass,
-                        attribute,
-                        data.path_by_id(instance["id"]),
-                    )
-                elif code_term is not None and decode_term is None:
-                    self._add_failure(
-                        f"Invalid decode '{decode}', the decode is not in the codelist",
-                        klass,
-                        attribute,
-                        data.path_by_id(instance["id"]),
-                    )
-                elif code_term is None and decode_term is None:
-                    self._add_failure(
-                        f"Invalid code and decode '{code}' and '{decode}', neither the code and decode are in the codelist",
-                        klass,
-                        attribute,
-                        data.path_by_id(instance["id"]),
-                    )
-                elif code_term.get("conceptId") != decode_term.get("conceptId"):
-                    # Pair mismatch — the code resolves to term A and the
-                    # decode resolves to term B. The original index-based
-                    # comparison is preserved as a conceptId comparison
-                    # because find_in_terms returns the full term dict.
-                    self._add_failure(
-                        f"Invalid code and decode pair '{code}' and '{decode}', the code and decode do not match",
-                        klass,
-                        attribute,
-                        data.path_by_id(instance["id"]),
-                    )
         return self._result()
+
+    def _codes_check(
+        self, config: dict, instance: dict, attribute: str, value, terms: list[dict]
+    ) -> None:
+        """The codes in the value must come from the terms. A finding is on the
+        attribute of the instance."""
+        releases = config["ct"].release_dates()
+        for code in _codes(value):
+            problem = _ct_problem(code, terms, releases)
+            if problem:
+                self._add_failure(
+                    problem,
+                    instance["instanceType"],
+                    attribute,
+                    config["data"].path_by_id(instance["id"]),
+                    self._ct_level(code),
+                )
+
+    def _ct_level(self, code: dict) -> int:
+        """The level of a finding on a code that does not fit its codelist."""
+        return self._level

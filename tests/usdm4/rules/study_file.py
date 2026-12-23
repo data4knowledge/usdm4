@@ -23,7 +23,83 @@ START_TO_START = "C201355"
 INTERVENTIONAL = "C98388"
 OBSERVATIONAL = "C16084"
 SINGLE_CENTRE = "C217004"
+SPONSOR = "C70793"
+INVESTIGATOR = "C25936"
+FEMALE = "C16576"
+MALE = "C20197"
+PRIMARY_OBJECTIVE = "C85826"
+SECONDARY_OBJECTIVE = "C85827"
+PRIMARY_ENDPOINT = "C94496"
+SECONDARY_ENDPOINT = "C139173"
+APPROVAL_DATE = "C71476"
+SINGLE_BLIND = "C28233"
+NOT_APPLICABLE = "C48660"
+YEAR = "C29848"
+MILLIGRAM = "C28253"
+DAY = "C25301"
 STUDY_ID = "11111111-1111-4111-8111-111111111111"
+
+# The names of the CDISC terms used in the study
+TERMS = {
+    GLOBAL: "Global",
+    COUNTRY: "Country",
+    FIXED_REFERENCE: "Fixed Reference Timing Type",
+    AFTER: "After Timing Type",
+    START_TO_START: "Start to Start",
+    INTERVENTIONAL: "Interventional Study",
+    OBSERVATIONAL: "Observational Study",
+    SINGLE_CENTRE: "Single-Center Study",
+    SPONSOR: "Sponsor",
+    INVESTIGATOR: "Investigator",
+    FEMALE: "Female",
+    MALE: "Male",
+    PRIMARY_OBJECTIVE: "Trial Primary Objective",
+    SECONDARY_OBJECTIVE: "Trial Secondary Objective",
+    PRIMARY_ENDPOINT: "Primary Endpoint",
+    SECONDARY_ENDPOINT: "Secondary Endpoint",
+    APPROVAL_DATE: "Approval Date",
+    SINGLE_BLIND: "Single Blind Study",
+    NOT_APPLICABLE: "Not Applicable",
+    YEAR: "Year",
+    MILLIGRAM: "Milligram",
+    DAY: "Day",
+    "C15208": "Cohort Study",
+    "C15273": "Longitudinal Study",
+    "C15601": "Phase II Trial",
+    "C1909": "Pharmacologic Substance",
+    "C202487": "Screening Epoch",
+    "C202579": "Investigational Medicinal Product",
+    "C207600": "Change In Standard Of Care",
+    "C207601": "Change In Strategy",
+    "C207615": "Brief Study Title",
+    "C207616": "Official Study Title",
+    "C101526": "Treatment Epoch",
+    "C104504": "Batch Number",
+    "C142424": "Clinical Development Plan",
+    "C174266": "Investigational Arm",
+    "C175574": "In Person",
+    "C188866": "Data Generated Within Study",
+    "C211570": "Clinic",
+    "C215653": "Disease Incidence Study",
+    "C215659": "Centrally Sourced Indicator",
+    "C215665": "Study Subject Safety",
+    "C25392": "Manufacturer",
+    "C25473": "Daily",
+    "C25508": "Final",
+    "C25532": "Inclusion Criteria",
+    "C25716": "Visit",
+    "C38288": "Oral Route of Administration",
+    "C41161": "Protocol Agent",
+    "C42998": "Tablet Dosage Form",
+    "C45997": "pH",
+    "C49656": "Treatment Study",
+    "C49666": "Efficacy Study",
+    "C54149": "Drug Company",
+    "C70817": "Study Protocol",
+    "C71517": "Equal Probability Sampling Method",
+    "C82640": "Single Group Study",
+    "C93453": "Study Registry",
+}
 
 
 def make(klass: str, id: str, **fields) -> ApiBaseModel:
@@ -38,7 +114,7 @@ def code(id: str, value: str = "C1", **fields) -> ApiBaseModel:
     defaults = {
         "codeSystem": "http://www.cdisc.org",
         "codeSystemVersion": "2026-09-25",
-        "decode": f"Decode {value}",
+        "decode": TERMS.get(value, f"Decode {value}"),
     }
     return make("Code", id, code=value, **(defaults | fields))
 
@@ -50,6 +126,46 @@ def alias(id: str, value: str = "C1") -> ApiBaseModel:
 def quantity(id: str, value: float = 1, unit: str | None = None) -> ApiBaseModel:
     return make(
         "Quantity", id, value=value, unit=alias(f"{id}_Unit", unit) if unit else None
+    )
+
+
+def span(id: str, low: float, high: float, unit: str | None = None) -> ApiBaseModel:
+    return make(
+        "Range",
+        id,
+        minValue=quantity(f"{id}_Min", low, unit),
+        maxValue=quantity(f"{id}_Max", high, unit),
+        isApproximate=False,
+    )
+
+
+def strength(id: str) -> ApiBaseModel:
+    return make(
+        "Strength",
+        id,
+        numerator=quantity(f"{id}_Numerator", 5, MILLIGRAM),
+        denominator=quantity(f"{id}_Denominator", 1, MILLIGRAM),
+    )
+
+
+def duration(id: str) -> ApiBaseModel:
+    return make(
+        "Duration",
+        id,
+        text="2 days",
+        quantity=quantity(f"{id}_Quantity", 2, DAY),
+        durationWillVary=False,
+    )
+
+
+def template(klass: str, id: str, **fields) -> ApiBaseModel:
+    """A syntax template: text with a tag that is in the dictionary."""
+    return make(
+        klass,
+        id,
+        text='<p>A <usdm:tag name="dose"/> text</p>',
+        dictionaryId="Dictionary",
+        **fields,
     )
 
 
@@ -72,7 +188,9 @@ def date(id: str, kind: str, *scopes: ApiBaseModel) -> ApiBaseModel:
     )
 
 
-def timing(id: str, kind: str, from_id: str, to_id: str | None) -> ApiBaseModel:
+def timing(
+    id: str, kind: str, from_id: str, to_id: str | None, **fields
+) -> ApiBaseModel:
     return make(
         "Timing",
         id,
@@ -82,6 +200,7 @@ def timing(id: str, kind: str, from_id: str, to_id: str | None) -> ApiBaseModel:
         relativeToFrom=code(f"{id}_ToFrom", START_TO_START),
         relativeFromScheduledInstanceId=from_id,
         relativeToScheduledInstanceId=to_id,
+        **fields,
     )
 
 
@@ -107,8 +226,17 @@ def _timeline(p: str) -> ApiBaseModel:
         exits=[make("ScheduleTimelineExit", f"{p}_Exit")],
         timings=[
             timing(f"{p}_Anchor", FIXED_REFERENCE, f"{p}_Visit_1", None),
-            timing(f"{p}_Timing", AFTER, f"{p}_Visit_2", f"{p}_Visit_1"),
+            timing(
+                f"{p}_Timing",
+                AFTER,
+                f"{p}_Visit_2",
+                f"{p}_Visit_1",
+                windowLabel="-1 to 1 day",
+                windowLower="P1D",
+                windowUpper="P1D",
+            ),
         ],
+        plannedDuration=duration(f"{p}_Duration"),
         instances=[
             make(
                 "ScheduledActivityInstance",
@@ -121,7 +249,14 @@ def _timeline(p: str) -> ApiBaseModel:
             make(
                 "ScheduledDecisionInstance",
                 f"{p}_Decision",
-                conditionAssignments=[],
+                conditionAssignments=[
+                    make(
+                        "ConditionAssignment",
+                        f"{p}_Assignment",
+                        condition="Withdrawn",
+                        conditionTargetId=f"{p}_Visit_2",
+                    )
+                ],
                 defaultConditionId=f"{p}_Visit_2",
                 epochId=f"{p}_Epoch_1",
             ),
@@ -138,25 +273,68 @@ def _timeline(p: str) -> ApiBaseModel:
 
 
 def _design(
-    klass: str, p: str, study_type: str, study_type_decode: str, **fields
+    klass: str, p: str, study_type: str, model: str, phase: str, **fields
 ) -> ApiBaseModel:
     """A study design, with every id in it starting with ``p``."""
     return make(
         klass,
         p,
         rationale="Rationale",
-        studyType=code(f"{p}_StudyType", study_type, decode=study_type_decode),
-        model=code(f"{p}_Model"),
-        characteristics=[
-            code(f"{p}_Characteristic", SINGLE_CENTRE, decode="Single-Center Study")
+        studyType=code(f"{p}_StudyType", study_type),
+        studyPhase=alias(f"{p}_Phase", phase),
+        model=code(f"{p}_Model", model),
+        characteristics=[code(f"{p}_Characteristic", SINGLE_CENTRE)],
+        therapeuticAreas=[code(f"{p}_Area")],
+        objectives=[
+            template(
+                "Objective",
+                f"{p}_Objective_{n}",
+                level=code(f"{p}_Objective_{n}_Level", objective),
+                endpoints=[
+                    template(
+                        "Endpoint",
+                        f"{p}_Endpoint_{n}",
+                        purpose="Efficacy",
+                        level=code(f"{p}_Endpoint_{n}_Level", endpoint),
+                    )
+                ],
+            )
+            for n, objective, endpoint in [
+                (1, PRIMARY_OBJECTIVE, PRIMARY_ENDPOINT),
+                (2, SECONDARY_OBJECTIVE, SECONDARY_ENDPOINT),
+            ]
+        ],
+        estimands=[
+            make(
+                "Estimand",
+                f"{p}_Estimand",
+                populationSummary="Summary",
+                analysisPopulationId=f"{p}_Analysis",
+                interventionIds=[f"{p}_Intervention"],
+                variableOfInterestId=f"{p}_Endpoint_1",
+                intercurrentEvents=[
+                    template("IntercurrentEvent", f"{p}_Event", strategy="Policy")
+                ],
+            )
+        ],
+        analysisPopulations=[
+            make("AnalysisPopulation", f"{p}_Analysis", text="All subjects")
+        ],
+        biospecimenRetentions=[
+            make(
+                "BiospecimenRetention",
+                f"{p}_Retention",
+                isRetained=True,
+                includesDNA=False,
+            )
         ],
         arms=[
             make(
                 "StudyArm",
                 f"{p}_Arm",
-                type=code(f"{p}_Arm_Type"),
+                type=code(f"{p}_Arm_Type", "C174266"),
                 dataOriginDescription="Collected",
-                dataOriginType=code(f"{p}_Arm_Origin"),
+                dataOriginType=code(f"{p}_Arm_Origin", "C188866"),
                 populationIds=[f"{p}_Population", f"{p}_Cohort"],
             )
         ],
@@ -164,13 +342,13 @@ def _design(
             make(
                 "StudyEpoch",
                 f"{p}_Epoch_1",
-                type=code(f"{p}_Epoch_1_Type"),
+                type=code(f"{p}_Epoch_1_Type", "C202487"),
                 nextId=f"{p}_Epoch_2",
             ),
             make(
                 "StudyEpoch",
                 f"{p}_Epoch_2",
-                type=code(f"{p}_Epoch_2_Type"),
+                type=code(f"{p}_Epoch_2_Type", "C101526"),
                 previousId=f"{p}_Epoch_1",
             ),
         ],
@@ -195,16 +373,16 @@ def _design(
             make(
                 "Encounter",
                 f"{p}_Encounter_1",
-                type=code(f"{p}_Encounter_1_Type"),
+                type=code(f"{p}_Encounter_1_Type", "C25716"),
                 nextId=f"{p}_Encounter_2",
                 scheduledAtId=f"{p}_Anchor",
-                contactModes=[code(f"{p}_Contact")],
-                environmentalSettings=[code(f"{p}_Setting")],
+                contactModes=[code(f"{p}_Contact", "C175574")],
+                environmentalSettings=[code(f"{p}_Setting", "C211570")],
             ),
             make(
                 "Encounter",
                 f"{p}_Encounter_2",
-                type=code(f"{p}_Encounter_2_Type"),
+                type=code(f"{p}_Encounter_2_Type", "C25716"),
                 previousId=f"{p}_Encounter_1",
             ),
         ],
@@ -247,7 +425,7 @@ def _design(
             make(
                 "EligibilityCriterion",
                 f"{p}_Criterion_{n}",
-                category=code(f"{p}_Criterion_{n}_Category"),
+                category=code(f"{p}_Criterion_{n}_Category", "C25532"),
                 identifier=str(n),
                 criterionItemId=f"Item_{n}",
             )
@@ -258,13 +436,13 @@ def _design(
             f"{p}_Population",
             includesHealthySubjects=False,
             criterionIds=[f"{p}_Criterion_1"],
-            plannedAge=make(
-                "Range",
-                f"{p}_Age",
-                minValue=quantity(f"{p}_Age_Min", 18, "C29848"),
-                maxValue=quantity(f"{p}_Age_Max", 65, "C29848"),
-                isApproximate=False,
-            ),
+            plannedAge=span(f"{p}_Age", 18, 65, YEAR),
+            plannedSex=[
+                code(f"{p}_Female", FEMALE),
+                code(f"{p}_Male", MALE),
+            ],
+            plannedEnrollmentNumber=quantity(f"{p}_Enrollment", 100),
+            plannedCompletionNumber=span(f"{p}_Completion", 80, 90),
             cohorts=[
                 make(
                     "StudyCohort",
@@ -283,9 +461,21 @@ def _intervention(id: str) -> ApiBaseModel:
     return make(
         "StudyIntervention",
         id,
-        role=code(f"{id}_Role"),
-        type=code(f"{id}_Type"),
+        role=code(f"{id}_Role", "C41161"),
+        type=code(f"{id}_Type", "C1909"),
         codes=[code(f"{id}_Code")],
+        administrations=[
+            make(
+                "Administration",
+                f"{id}_Administration",
+                duration=duration(f"{id}_Duration"),
+                dose=quantity(f"{id}_Dose", 5, MILLIGRAM),
+                route=alias(f"{id}_Route", "C38288"),
+                frequency=alias(f"{id}_Frequency", "C25473"),
+                administrableProductId="Product",
+                medicalDeviceId="Device",
+            )
+        ],
     )
 
 
@@ -297,11 +487,26 @@ def _version() -> ApiBaseModel:
         rationale="Rationale",
         documentVersionIds=["DocumentVersion"],
         studyIdentifiers=[
-            make("StudyIdentifier", "Identifier", text="ABC-1", scopeId="Organization")
+            make("StudyIdentifier", "Identifier", text="ABC-1", scopeId="Organization"),
+            make("StudyIdentifier", "Identifier_2", text="NCT01", scopeId="Registry"),
+        ],
+        referenceIdentifiers=[
+            make(
+                "ReferenceIdentifier",
+                "ReferenceIdentifier",
+                text="Plan-1",
+                scopeId="Organization",
+                type=code("ReferenceIdentifier_Type", "C142424"),
+            )
         ],
         titles=[
-            make("StudyTitle", "Title_1", text="Title", type=code("Title_1_T", "C1")),
-            make("StudyTitle", "Title_2", text="Title", type=code("Title_2_T", "C2")),
+            make(
+                "StudyTitle",
+                f"Title_{n}",
+                text="Title",
+                type=code(f"Title_{n}_Type", kind),
+            )
+            for n, kind in [(1, "C207616"), (2, "C207615")]
         ],
         businessTherapeuticAreas=[code("Area")],
         abbreviations=[
@@ -310,22 +515,31 @@ def _version() -> ApiBaseModel:
             ),
             make("Abbreviation", "Abbr_2", abbreviatedText="BP", expandedText="Blood"),
         ],
-        dateValues=[date("Date_1", "C1", scope("Date_1_Scope"))],
+        dateValues=[date("Date_1", APPROVAL_DATE, scope("Date_1_Scope"))],
         organizations=[
             make(
                 "Organization",
                 "Organization",
-                type=code("Organization_Type"),
+                type=code("Organization_Type", "C54149"),
                 identifierScheme="DUNS",
                 identifier="1",
+                legalAddress=make("Address", "Address", city="Copenhagen"),
                 managedSites=[make("StudySite", "Site", country=code("Site_Country"))],
-            )
+            ),
+            make(
+                "Organization",
+                "Registry",
+                type=code("Registry_Type", "C93453"),
+                identifierScheme="USGOV",
+                identifier="2",
+            ),
         ],
         roles=[
             make(
                 "StudyRole",
                 "Role",
-                code=code("Role_Code"),
+                code=code("Role_Code", INVESTIGATOR),
+                masking=make("Masking", "Masking", text="Masked", isMasked=True),
                 appliesToIds=["Version"],
                 assignedPersons=[
                     make(
@@ -335,7 +549,14 @@ def _version() -> ApiBaseModel:
                         personName=make("PersonName", "PersonName", text="A Person"),
                     )
                 ],
-            )
+            ),
+            make(
+                "StudyRole",
+                "SponsorRole",
+                code=code("SponsorRole_Code", SPONSOR),
+                appliesToIds=["Version"],
+                organizationIds=["Organization"],
+            ),
         ],
         amendments=[
             make(
@@ -344,8 +565,44 @@ def _version() -> ApiBaseModel:
                 number="1",
                 summary="Summary",
                 primaryReason=make(
-                    "StudyAmendmentReason", "Reason", code=code("Reason_Code")
+                    "StudyAmendmentReason",
+                    "Reason",
+                    code=code("Reason_Code", "C207600"),
                 ),
+                secondaryReasons=[
+                    make(
+                        "StudyAmendmentReason",
+                        "Reason_2",
+                        code=code("Reason_2_Code", "C207601"),
+                    )
+                ],
+                changes=[
+                    make(
+                        "StudyChange",
+                        "Change",
+                        summary="Summary",
+                        rationale="Rationale",
+                        changedSections=[
+                            make(
+                                "DocumentContentReference",
+                                f"Section_{n}",
+                                sectionNumber=str(n),
+                                sectionTitle=f"Section {n}",
+                                appliesToId="Document",
+                            )
+                            for n in (1, 2)
+                        ],
+                    )
+                ],
+                impacts=[
+                    make(
+                        "StudyAmendmentImpact",
+                        "Impact",
+                        type=code("Impact_Type", "C215665"),
+                        text="Impact",
+                        isSubstantial=True,
+                    )
+                ],
                 geographicScopes=[scope("Amendment_Scope")],
                 enrollments=[
                     make(
@@ -365,8 +622,25 @@ def _version() -> ApiBaseModel:
             make(
                 "AdministrableProduct",
                 "Product",
-                administrableDoseForm=alias("Product_Form"),
-                productDesignation=code("Product_Designation"),
+                administrableDoseForm=alias("Product_Form", "C42998"),
+                productDesignation=code("Product_Designation", "C202579"),
+                sourcing=code("Product_Sourcing", "C215659"),
+                properties=[
+                    make(
+                        "AdministrableProductProperty",
+                        "Property",
+                        text="7",
+                        type=code("Property_Type", "C45997"),
+                    )
+                ],
+                identifiers=[
+                    make(
+                        "AdministrableProductIdentifier",
+                        "ProductIdentifier",
+                        text="P-1",
+                        scopeId="Organization",
+                    )
+                ],
                 ingredients=[
                     make(
                         "Ingredient",
@@ -375,7 +649,12 @@ def _version() -> ApiBaseModel:
                         substance=make(
                             "Substance",
                             "Substance",
-                            referenceSubstance=make("Substance", "Reference"),
+                            strengths=[strength("Strength")],
+                            referenceSubstance=make(
+                                "Substance",
+                                "Reference",
+                                strengths=[strength("ReferenceStrength")],
+                            ),
                         ),
                     )
                 ],
@@ -385,16 +664,23 @@ def _version() -> ApiBaseModel:
             make(
                 "MedicalDevice",
                 "Device",
-                sourcing=code(
-                    "Device_Sourcing", "C215659", decode="Centrally Sourced Indicator"
-                ),
+                sourcing=code("Device_Sourcing", "C215659"),
+                identifiers=[
+                    make(
+                        "MedicalDeviceIdentifier",
+                        "DeviceIdentifier",
+                        text="D-1",
+                        scopeId="Organization",
+                        type=code("DeviceIdentifier_Type", "C104504"),
+                    )
+                ],
             )
         ],
         productOrganizationRoles=[
             make(
                 "ProductOrganizationRole",
                 "ProductRole",
-                code=code("ProductRole_Code"),
+                code=code("ProductRole_Code", "C25392"),
                 organizationId="Organization",
                 appliesToIds=["Product"],
             )
@@ -403,17 +689,38 @@ def _version() -> ApiBaseModel:
             make(
                 "BiomedicalConcept",
                 f"Concept_{n}",
+                label=f"Concept {n}",
+                synonyms=[f"Synonym {n}"],
                 reference="Reference",
                 code=alias(f"Concept_{n}_Code"),
+                properties=[
+                    make(
+                        "BiomedicalConceptProperty",
+                        f"Concept_{n}_Property",
+                        isRequired=True,
+                        isEnabled=True,
+                        datatype="string",
+                        code=alias(f"Concept_{n}_Property_Code"),
+                    )
+                ],
             )
             for n in (1, 2)
+        ],
+        bcSurrogates=[make("BiomedicalConceptSurrogate", "Surrogate")],
+        conditions=[
+            template(
+                "Condition",
+                "Condition",
+                contextIds=["SDI_Activity_1", "SDI_Visit_1"],
+                appliesToIds=["SDI_Procedure", "Concept_1", "Category_1", "Surrogate"],
+            )
         ],
         bcCategories=[
             make("BiomedicalConceptCategory", "Category_1", childIds=["Category_2"]),
             make("BiomedicalConceptCategory", "Category_2", memberIds=["Concept_2"]),
         ],
         eligibilityCriterionItems=[
-            make("EligibilityCriterionItem", f"Item_{n}", text="Text") for n in (1, 2)
+            template("EligibilityCriterionItem", f"Item_{n}") for n in (1, 2)
         ],
         narrativeContentItems=[
             make("NarrativeContentItem", "Text", text="<p>Text</p>")
@@ -423,7 +730,7 @@ def _version() -> ApiBaseModel:
                 "SyntaxTemplateDictionary",
                 "Dictionary",
                 parameterMaps=[
-                    make("ParameterMap", "Parameter", tag="tag", reference="5 mg")
+                    make("ParameterMap", "Parameter", tag="dose", reference="5 mg")
                 ],
             )
         ],
@@ -432,14 +739,21 @@ def _version() -> ApiBaseModel:
                 "InterventionalStudyDesign",
                 "SDI",
                 INTERVENTIONAL,
-                "Interventional Study",
+                "C82640",
+                "C15601",
+                subTypes=[code("SDI_SubType", "C49666")],
+                intentTypes=[code("SDI_Intent", "C49656")],
+                blindingSchema=alias("SDI_Blinding", SINGLE_BLIND),
             ),
             _design(
                 "ObservationalStudyDesign",
                 "SDO",
                 OBSERVATIONAL,
-                "Observational Study",
-                timePerspective=code("SDO_Perspective"),
+                "C15208",
+                NOT_APPLICABLE,
+                subTypes=[code("SDO_SubType", "C215653")],
+                timePerspective=code("SDO_Perspective", "C15273"),
+                samplingMethod=code("SDO_Sampling", "C71517"),
             ),
         ],
     )
@@ -451,15 +765,15 @@ def study() -> dict:
         "StudyDefinitionDocument",
         "Document",
         language=code("Document_Language"),
-        type=code("Document_Type"),
+        type=code("Document_Type", "C70817"),
         templateName="Template",
         versions=[
             make(
                 "StudyDefinitionDocumentVersion",
                 "DocumentVersion",
                 version="1",
-                status=code("Document_Status"),
-                dateValues=[date("Date_2", "C1", scope("Date_2_Scope"))],
+                status=code("Document_Status", "C25508"),
+                dateValues=[date("Date_2", APPROVAL_DATE, scope("Date_2_Scope"))],
                 contents=[
                     content("Content_1", "1", nextId="Content_2", contentItemId="Text"),
                     content(

@@ -3833,6 +3833,20 @@
   status: Failure
   timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
   type: DDF00101
+- attribute: changes
+  exception: null
+  klass: StudyAmendment
+  level: Error
+  message: '[] should be non-empty'
+  path: $.study.versions[0].amendments[0].changes
+  rule: DDF00126
+  rule_id: DDF00126
+  rule_text: Cardinalities must be as defined in the USDM schema based on the API
+    specification (i.e., required properties have at least one value and single-value
+    properties are not lists).
+  status: Failure
+  timestamp: YYYY-MM-DD HH:MM:SS.nnnnnn
+  type: DDF00126
 - attribute: plannedDuration
   exception: null
   klass: ScheduleTimeline

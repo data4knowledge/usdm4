@@ -6,6 +6,7 @@ import pytest
 
 from usdm4 import USDM4
 from usdm4.ct.cdisc.library import MissingCodelistError
+from usdm4.ct.cdisc.releases import RELEASES
 from usdm4.fixer.ct_fixer import CTFixer
 from usdm4.fixer.fix_result import FixResult
 from usdm4.fixer.fixer import Fixer
@@ -39,6 +40,9 @@ class StubLibrary:
 
     def effective_dates(self):
         return {"2026-03-27"}
+
+    def release_dates(self):
+        return self.effective_dates() | RELEASES
 
 
 def code(value, decode, version="2024-09-27", system="http://www.cdisc.org"):
