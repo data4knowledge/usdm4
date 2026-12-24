@@ -2450,9 +2450,7 @@ class TestSponsorSignatory:
 
     def test_name_without_sponsor_warns(self, identification_assembler, errors):
         identification_assembler.execute(
-            IdentificationInput(
-                other={"sponsor_signatory": {"name": "Dr Jane Smith"}}
-            )
+            IdentificationInput(other={"sponsor_signatory": {"name": "Dr Jane Smith"}})
         )
         role = self._signatory_role(identification_assembler)
         assert role.assignedPersons[0].organizationId is None

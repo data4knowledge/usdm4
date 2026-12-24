@@ -309,3 +309,21 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Keeping the four convert tests that pinned the whole d4k output on converted files: every rule has its own cases on a real study file. Validating v3 files with CORE (`version="3-0"`) is separate and stays.
 
 **Found, not this work.** None.
+
+## 2026-12-24 — Issue register: the issues GitHub 124 finished are closed
+
+**Repos.** usdm4 (this entry), docs only, on branch `124-improve-assembler-output-quality`. Each open issue was checked against the code. GitHub 124 itself is still open (the run on a few protocols and udp_prism are to do) and gets its own entry when it closes.
+
+**Closed**, each with the commit that did it.
+- N1 (made-up procedure code) — `aad170b`: no `Procedure` is built.
+- N2 (minimum study fails the rules) — `9278527`: a full study is checked by d4k and CORE instead, and the findings accepted on it are listed with reasons in `tests/usdm4/helpers/accepted_findings.py`. The minimum study only has to build.
+- N3 (small timeline defects) — `1d69c35`, `9a66e6a`.
+- N4 (site-scoped amendment is Global) — not changed: no sender has a site's country, so it stays Global with a warning (Dave, 2026-12-23).
+- N11 (empty population label) — `15fd619`: named `POPULATION`, or `STUDY-DESIGN` for a design, with a warning.
+- N12 (mixed timing units) — `06624b7`.
+- N24.2 (typed input) — `e53a249` to `2c87d73`. The study design assembler still takes the population and timeline assemblers, because it connects their results.
+- N24.3 (exception handling) — `5d69a6d`.
+- N24.4 and N24.5 (code tables, encoder) — `9c169d2`. `assembler/m11_phase_aliases.py` and some `Encoder` tables stay as names that other repos read.
+- N27 (epoch match table) — `e64da7a`. An epoch that matches nothing is typed Treatment, which is intended (Dave).
+
+**What changed.** `docs/issues.md`, `docs/next_steps.md`.

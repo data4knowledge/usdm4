@@ -13,26 +13,15 @@ row.
 
 | #  | Issue | Area |
 |----|-------|------|
-| N1 | Placeholder procedure code `12345` in every assembled USDM | assembler |
-| N2 | Minimum assembled study fails CORE and d4k rules | assembler |
-| N3 | Small timeline output defects | assembler |
-| N4 | Site- or cohort-scoped amendment gets a Global enrollment scope | assembler |
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N11 | Empty population label fails assembly | assembler |
-| N12 | Timings in a unit other than the anchor's are not converted | assembler |
-| N24 | Structural tidy-up (N24.2–N24.11, below) | package |
-| N24.2 | Assembler validates typed input then works on dicts | assembler |
-| N24.3 | Exception handling layered several deep | assembler |
-| N24.4 | CT code tables scattered; `m11_phase_aliases` in the wrong package | assembler / ct |
-| N24.5 | `encoder.py` is a lookup module and a parsing module in one | assembler |
+| N24 | Structural tidy-up (N24.6–N24.11, below) | package |
 | N24.6 | Rule library copy-paste; leftover generator markers | rules |
 | N24.7 | Data store loses duplicate ids; rules read its private fields | data_store / rules |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
 | N24.10 | The two validation result types are not parallel | rules / CORE |
 | N24.11 | Packaging, coverage-gate artefacts | package |
-| N27 | Epoch match table mistypes and misses: `randomisation` -> BASELINE, `end of treatment` / `end of study` -> FOLLOW-UP, `extension` -> LONG-TERM FOLLOW-UP; abbreviations SCR, FU, SFU, EOT, EOS, ED, ET unmatched | assembler / data |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
 
@@ -43,61 +32,6 @@ row.
 | M1 | A required string attribute accepts `""` (no minimum length), so an empty version identifier passes | `StudyVersion.versionIdentifier`, `StudyDefinitionDocumentVersion.version` |
 
 ---
-
-## N1 — Placeholder procedure code `12345`
-
-`src/usdm4/assembler/timeline/build.py` (~line 470) builds each activity's `Procedure` with
-`Code(code="12345", codeSystem="LOINC", codeSystemVersion="1")`. Every assembled USDM carries a
-made-up code presented as real LOINC. Either a real code comes from the input, or the
-`Procedure` is not built without one.
-
-## N2 — Minimum assembled study fails CORE and d4k rules
-
-The minimum `AssemblerInput` fixture (`tests/usdm4/integration/conftest.py`) does not assemble
-into a conformant study. Both engines' integration tests are regression detectors on today's
-failures, not conformance tests.
-
-**d4k.** `tests/usdm4/integration/test_assembler_to_d4k.py` pins ceilings — at most 12 failing
-rules, 15 findings, 0 rule exceptions — and fails if any is exceeded. The strict "all rules
-pass" test is `xfail(strict=False)`. On 2026-12-23: 10 rules, 13 findings, 0 exceptions —
-DDF00041, 00075, 00084, 00097, 00101, 00126, 00153, 00172, 00201, 00213. The ceilings can come down to
-that now; drop them and the xfail when the rules clear.
-
-**CORE.** `tests/usdm4/integration/test_assembler_to_core.py` pins the failing rule ids as
-`_KNOWN_FAILING_RULES`: CORE-000815, 000938, 000973, 001016, 001036, 001054, 001065, 001076,
-001077. The test is a regression detector — it passes while the set is unchanged. The ones
-with a known cause:
-
-- **CORE-000938** (DDF00126, schema cardinality) — `StudyAmendment.changes`,
-  `InterventionalStudyDesign.arms` and `.studyCells` emitted as `[]` where the schema needs at
-  least one.
-- **CORE-000973** — exactly one `StudyRole(code="sponsor")`. The assembler builds a role from an
-  organisation's `role`; the fixture supplies no sponsor.
-- **CORE-001016** — `ScheduleTimeline.plannedDuration` on the main timeline. The input takes
-  `participation_duration`; the fixture supplies none.
-- **CORE-001036** — at least one primary endpoint. The input takes `objectives`; the fixture
-  supplies none.
-
-So for these three, extend the fixture first.
-
-The rest are not decoded. A 2026-05-02 bisection tried three fixture additions (sponsor
-identifier, demographics with age range, activity BCs); all three cleared some rules and
-introduced more, so all were reverted. The BC variant produced 8 CORE-001013 name-uniqueness
-errors — look at that before any fixture references BCs.
-
-## N3 — Small timeline output defects
-
-- `≥ 1 weeks` — `gate_condition` and `render_delay` pluralise without checking the value.
-- Instances in a second period or a copied timeline are named by de-duplication (`D1-2`,
-  `D-1-2`, `ED-2`), not by period or timeline.
-- A node after a loop that is timed from the previous node (a gate's entry, a column with no
-  readable timing, U4-3) is measured from the loop's last column, not its pad: a gate right
-  after a cycle range is `After` the range's last day by zero (found with GitHub 95; the
-  range's pad and decision are added after the column nodes are planned).
-
-## N4 — Site- or cohort-scoped amendment gets a Global enrollment scope
-
-`AmendmentsAssembler._enrollment_geographic_scope` derives the enrollment scope from the amendment scope. A site- or cohort-scoped amendment has no C207412 code (Global / Country / Region), so it falls back to Global with a warning, and M11 shows "Globally". Seen on TCBCPT_04 (Site-014-FR); `udp_prism` accepts that value in `fixes.yaml`. Country and region scopes work end to end (TCBCPT_03 renders "Locally", `udp_prism` run 2026-12-21).
 
 ## N5 — `test_example_2` xfail
 
@@ -120,24 +54,6 @@ xfail turns XPASS and the run fails — the signal to remove the marker.
 
 Seven of the ten numbered issues in `cre_issues.md` are still in engine 1.0.0: 1, 2, 3, 4, 8, 9 and 10 (retested 2026-12-23). Each carries a *Suggested fix* for the CRE team, none is recorded as raised, and each needs a workaround here. Issues 5, 6 and 7 are resolved.
 
-## N11 — Empty population label fails assembly
-
-The population input (`src/usdm4/assembler/schema/`) defaults `label` to `""`.
-`PopulationAssembler` (`population_assembler.py` ~line 124) builds the `StudyDesignPopulation`
-`name` as `data["label"].upper()…`, and the API model requires `name` to have at least one
-character. An input with no population label therefore fails Pydantic validation instead of
-assembling with a warning. Seen on the 19 CORP* corpus protocols (2026-05-01). Decide: require
-a label in the input schema, or have the assembler supply a name and warn.
-
-## N12 — Timings in a unit other than the anchor's are not converted
-
-The timeline spec said a column timed in a different unit from the anchor is converted where
-exact (weeks to days, hours to minutes). It never was: `plan.py` (`_interval`,
-`interval_from_anchor`) warns and uses the column's printed number as its distance from the anchor, ignoring where
-the anchor sits and the crossing-zero rule. `_convert` exists and is used only for cycle
-lengths.
-Spec: `docs/spec/timeline_assembler.md` R4.6.
-
 ## N24 — Structural tidy-up
 
 From a structure and design review on 2026-09-27. The design holds; the problems are layers of
@@ -145,44 +61,6 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 (delete the row and section); N24 closes when the last one does. Order is set in
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.2 — Assembler validates typed input then works on dicts
-
-`Assembler.execute` (`assembler.py` ~lines 106-108) validates `AssemblerInput` then
-`model_dump()`s it; the sub-assemblers index raw dicts (~290 `["key"]` / `.get()` uses).
-The schema gives no type safety past the entry point, and a guard that tests for a key looks
-meaningful but is not: the schema's defaults put every key there. Needed: pass the typed sub-models into each `execute()`. While there: break up the
-largest methods (`IdentificationAssembler.execute` ~233 lines, `StudyAssembler.execute` ~178,
-`StudyDesignAssembler` ~1,000 lines — products, ingredients and administrations could be their
-own assembler); replace assemblers passing other assemblers into `execute` with a small
-results object each step returns.
-
-### N24.3 — Exception handling layered several deep
-
-54 `except Exception` blocks across 11 assembler files. `Builder.create` already catches, logs
-and returns `None`; callers wrap it again per item, then per assembler, then in
-`Assembler.execute`. Some handlers cannot fire (`StudyAssembler._create_extension`), and a
-`None` from `create` can be appended to a list. Messages are copy-pasted
-(`timeline_assembler.py` ~line 99 says "study design"). Needed: catch once per item, check
-`create()` for `None`.
-
-### N24.4 — CT code tables scattered; `m11_phase_aliases` in the wrong package
-
-Hard-coded C-codes: ~200 in `encoder.py`, ~45 in `identification_assembler.py`, more in
-`m11_phase_aliases.py`, `document_assembler.py`, `study_assembler.py` (Global `C68846` written
-out three times). `Builder.cdisc_code` ignores `decode`, so every decode in these tables is dead
-data. `ROLE_ORGS` and `ROLE_CODES` use different keys (`co_sponsor` / `co-sponsor`).
-`m11_phase_aliases.py` sits in `assembler/` but `rules/library/rule_ddf00229.py` imports it, so
-`rules` depends on `assembler`; `Encoder.PHASE_MAP` repeats its strings. Needed: one
-label → code module under `ct/`, keyed by codelist, no decodes; move `m11_phase_aliases` there.
-
-### N24.5 — `encoder.py` is a lookup module and a parsing module in one
-
-1,202 lines: lookup tables, then CT lookup plus `to_date`, `iso8601_duration`,
-`to_boolean`. `MODULE` names a path that does not exist (`usdm4.encoder.encoder.Encoder`).
-Each assembler builds its own `Encoder`. Needed: split into the CT lookup (N24.4) and a small
-parsing module. `_create_date` is duplicated in `document_assembler.py` and
-`study_assembler.py` — one shared helper.
 
 ### N24.6 — Rule library copy-paste; leftover generator markers
 
@@ -242,10 +120,6 @@ serialisation in three places. Needed: one shared interface; move `validate/d4k.
   methods with their tests.
 - Tests use paths relative to the working directory; ~20 files each define their own
   `"src/usdm4"` root helper. One `conftest` fixture based on `__file__`.
-
-## N27 — Epoch match table mistypes and misses
-
-Found 2026-10-19 with GitHub 93, which types each schedule epoch from its match in `data/house_names.yaml` `epochs`. Some `match` entries name the wrong period: `randomisation` / `randomization` -> BASELINE (a randomisation visit sits in screening or at the start of treatment), `end of treatment` and `end of study` -> FOLLOW-UP (visits, not periods), `extension` -> LONG-TERM FOLLOW-UP (an extension is treatment). Common abbreviations are not listed: SCR, FU, SFU, EOT, EOS, ED, ET. Measured over the step 1 USDM epoch labels: udp_prism 31 of 78 unmatched, protocol_corpus 1,238 of 2,591 unmatched. Changing a match changes epoch names as well as types, so it ripples into names and references across the corpus; measure on its own. Many unmatched labels are visit columns, not periods (`E/D`, `Study Comp./ ET`, `EOT/ET Visit`), which is the SoA reader's question, not this table's.
 
 ## N32 — "Signed By" extra code is a stand-in
 
