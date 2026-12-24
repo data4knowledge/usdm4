@@ -9,6 +9,9 @@ class Library:
 
     def __init__(self, root_path: str):
         self.system = "ISO 3166 1 alpha3"
+        # ISO 3166 has no code for a region: the file gives each country the
+        # UN M49 codes of its region and sub-regions (GitHub 125)
+        self.region_system = "UN M49"
         self.version = "2020-08"
         self.filepath = os.path.join(root_path, self.BASE_PATH, "iso3166.json")
         self.db = None
@@ -33,7 +36,7 @@ class Library:
         return self._get_decode(code)
 
     def region_code(self, text: str) -> tuple[str | None, str | None]:
-        """The code and name of a region, given its name or its code."""
+        """The UN M49 code and name of a region, given its name or its code."""
         return self._get_region(text)
 
     def _get_decode(self, code: str) -> tuple[str | None, str | None]:

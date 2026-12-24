@@ -433,13 +433,14 @@ class Builder:
             return None
 
     def iso3166_region_code(self, code: str) -> Code:
+        """A region's code, whose code system is UN M49 (GitHub 125)."""
         self._ensure_ct_loaded()
         code, decode = self.iso3166_library.region_code(code)
         return self.create(
             Code,
             {
                 "code": code,
-                "codeSystem": self.iso3166_library.system,
+                "codeSystem": self.iso3166_library.region_system,
                 "codeSystemVersion": self.iso3166_library.version,
                 "decode": decode,
             },

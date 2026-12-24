@@ -976,6 +976,12 @@ def test_iso3166_region_code_given_a_code(builder):
     result = builder.iso3166_region_code("150")
     assert result.code == "150"
     assert result.decode == "Europe"
+    assert result.codeSystem == "UN M49"
+
+
+def test_iso3166_country_code_system(builder):
+    """A country keeps the ISO system beside a region's UN M49 (GitHub 125)."""
+    assert builder.iso3166_code("FRA").codeSystem == "ISO 3166 1 alpha3"
 
 
 def test_iso3166_region_code_method(builder):
@@ -999,7 +1005,7 @@ def test_iso3166_region_code_method(builder):
         assert result is not None
         assert result.code == "150"
         assert result.decode == "Europe"
-        assert result.codeSystem == builder.iso3166_library.system
+        assert result.codeSystem == builder.iso3166_library.region_system
         assert result.codeSystemVersion == builder.iso3166_library.version
 
         # Test with another region code

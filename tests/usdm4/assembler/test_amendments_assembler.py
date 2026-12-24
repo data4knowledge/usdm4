@@ -936,7 +936,7 @@ class TestAmendmentsAssemblerScopeCreation:
         assert [s.code.standardCode.code for s in scopes] == ["USA", "150"]
         messages = errors.dump(Errors.WARNING)
         assert "Country 'Atlantis' is not in ISO 3166" in messages
-        assert "Region 'Mu' is not in ISO 3166" in messages
+        assert "Region 'Mu' is not in UN M49" in messages
 
     def test_no_scope_is_global_with_an_error(
         self, amendments_assembler, document, errors

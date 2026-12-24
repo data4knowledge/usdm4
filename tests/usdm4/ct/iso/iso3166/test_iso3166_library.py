@@ -48,6 +48,7 @@ def library():
 def test_init(library):
     """Test that the Library class initializes with the expected attributes."""
     assert library.system == "ISO 3166 1 alpha3"
+    assert library.region_system == "UN M49"
     assert library.version == "2020-08"
     assert library.filepath.endswith("ct/iso/iso3166/iso3166.json")
 

@@ -352,3 +352,20 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** Hiding the pandas warnings that the CORE engine causes (Dave: a warning says something is wrong). Typing an epoch that matches nothing as anything but Treatment. A second issue for the package work: Dave wanted it in this one. Live CORE on all samples in every pytest run: it added over 5 minutes.
 
 **Found, not this work.** None.
+
+## 2026-12-24 — GitHub 125: a region's code is labelled UN M49
+
+**Repos.** usdm4 (this entry), branch `125-label-region-codes-un-m49`. usdm4_fhir GitHub 86 (the FHIR system of an amendment's region) is the other half, with its own entry.
+
+**What it was.** A region ("Europe") is looked up in the ISO 3166 country file, which gives each country the UN M49 code of its region (150). The code was stored with the country code system, "ISO 3166 1 alpha3"; ISO 3166 has no code for a region.
+
+**What changed.**
+- `src/usdm4/ct/iso/iso3166/library.py` — `region_system`, "UN M49".
+- `src/usdm4/builder/builder.py` — `iso3166_region_code` uses it. Code, name and version are unchanged, and a country keeps its ISO system.
+- `src/usdm4/assembler/amendments_assembler.py` — a region that is not found is reported as not in UN M49.
+- Tests: `test_builder.py`, `test_iso3166_library.py`, `test_amendments_assembler.py`; saved study `expected_TCBCPT_02.json`, the label in two places. `README.md` — what `regions` take.
+- `docs/lessons_learned.md` — what the tests need after a refresh of the CORE cache.
+
+**Figures.** Dave's pytest passed on the Mini, after its CORE engine and cache were brought up to date. udp_prism run 2026-12-24: no figure moved.
+
+**Rejected.** None.

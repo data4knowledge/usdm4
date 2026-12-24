@@ -624,7 +624,7 @@
                     "id": "Code_30",
                     "extensionAttributes": [],
                     "code": "150",
-                    "codeSystem": "ISO 3166 1 alpha3",
+                    "codeSystem": "UN M49",
                     "codeSystemVersion": "2020-08",
                     "decode": "Europe",
                     "instanceType": "Code"
@@ -668,7 +668,7 @@
                       "id": "Code_36",
                       "extensionAttributes": [],
                       "code": "150",
-                      "codeSystem": "ISO 3166 1 alpha3",
+                      "codeSystem": "UN M49",
                       "codeSystemVersion": "2020-08",
                       "decode": "Europe",
                       "instanceType": "Code"

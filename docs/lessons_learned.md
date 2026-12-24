@@ -1745,3 +1745,7 @@ CORE-000955 and CORE-000956 were left out of every run because an early engine c
 ## A mocked rule test cannot show a wrong attribute name (2026-12-23)
 
 13 d4k rules read a class or attribute USDM 4.0 does not have, so they never fired, and 12 more checked the wrong thing, the wrong codelist or only one of the two study design classes. Their tests passed at 100% coverage, because they used mocks with the same wrong names (GitHub 122). Reading a rule beside its CORE rule did not find everything either; running both engines on one real study with one thing changed at a time did. **How to apply:** test a rule in `tests/usdm4/rules/test_rules_on_study_file.py`, on the study built from the API classes, with a case that passes and one that fails, and run the change through CORE as well before setting the expected count.
+
+## A refresh of the CORE cache leaves the tests without terminology (2026-12-24)
+
+`tools/prepare_core_cache.py --force` replaces the cache without the CT codelists, which are fetched on first use. The tests take the API key away, so they cannot fetch them: four CORE tests failed with "CT not loaded". After a refresh, or on a new machine, fetch the packages the tests need once with `CoreCacheManager().ct_package_data(name)`: `ddfct` and `sdtmct` of 2025-09-26 and of the release the package writes (2026-09-25). On an older machine also run `pip install -r requirements.txt`: an engine other than `FILES_VERSION` fails the same tests.

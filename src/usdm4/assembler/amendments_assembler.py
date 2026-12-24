@@ -567,16 +567,16 @@ class AmendmentsAssembler(BaseAssembler):
                 areas.append(area)
             else:
                 sites.append(text)
-        for kind, area_scope, texts in (
-            ("Country", self._country_scope, scope.countries),
-            ("Region", self._region_scope, scope.regions),
+        for kind, source, area_scope, texts in (
+            ("Country", "ISO 3166", self._country_scope, scope.countries),
+            ("Region", "UN M49", self._region_scope, scope.regions),
         ):
             for text in filter(None, map(str.strip, texts)):
                 area = area_scope(text)
                 areas.append(area)
                 if area is None:
                     self._errors.warning(
-                        f"{kind} '{text}' is not in ISO 3166; left out of the "
+                        f"{kind} '{text}' is not in {source}; left out of the "
                         f"amendment's scope",
                         KlassMethodLocation(self.MODULE, "_create_scopes"),
                     )
@@ -616,7 +616,8 @@ class AmendmentsAssembler(BaseAssembler):
 
         Args:
             kind: The type of scope: COUNTRY or REGION.
-            code: The ISO 3166 code of the country or region ("USA", "150").
+            code: The ISO 3166 code of the country ("USA") or the UN M49 code
+                of the region ("150").
         """
         location = KlassMethodLocation(self.MODULE, "_create_scope")
         scope_type = self._builder.cdisc_code(codes.AREA_SCOPE[kind])
