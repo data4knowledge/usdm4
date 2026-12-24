@@ -5,31 +5,16 @@ of truth, this file captures the *why* and the non-obvious.
 
 ## 1. Assembler input schema (Pydantic at the boundary)
 
-**What was done.** `Assembler.execute()` used to accept an untyped `dict`, and
-failures surfaced deep inside sub-assemblers as `KeyError` / `AttributeError`
-with no context. Added Pydantic schemas at the boundary in
-`src/usdm4/assembler/schema/` — `AssemblerInput` plus seven domain schemas
-(identification, document, population, amendments, timeline, study_design,
-study). The assembler validates input, calls `model_dump()`, and passes plain
-dicts to the sub-assemblers unchanged.
+`Assembler.execute()` used to accept an untyped `dict`, and failures surfaced deep
+inside sub-assemblers as `KeyError` / `AttributeError` with no context. The input is
+now validated once, against `AssemblerInput` (`src/usdm4/assembler/schema/`), and each
+sub-assembler takes its own typed part.
 
-**Why this shape.**
-
-- The *boundary* is where unknown input enters the package. Validating there
-  produces one error report at one place, rather than a cascade of
-  `KeyError`s.
-- Keeping the sub-assembler internals dict-based meant no rewrite of the
-  existing chain — strictly additive.
-- `ConfigDict(strict=False)` is the production default: callers who pass
-  slightly loose input still work. A `validate_strict()` helper catches
-  quality issues during development.
-
-**Lesson.** When you own both sides of an interface (external callers and
-internal chain), validate once at the door, then let the internals use
-whatever shape they already expect. Pydantic's `model_dump(by_alias=True)` is
-essential — export schema domains (`usdm4.assembler.schema.AssemblerInput`
-and siblings) so packages like `usdm4_protocol` can construct typed input
-directly.
+**Lesson.** Validate once at the door, and keep the types after it. For a time the
+validated input went on to the sub-assemblers as plain dicts, to save rewriting them.
+Each then read its keys with `.get()` and a default, so a misspelt or missing key went
+unseen (§25). GitHub 124 made the whole chain typed. Export the schema classes, so that
+packages can construct typed input directly.
 
 ## 2. Lazy CT library loading
 
@@ -1449,24 +1434,25 @@ behaviour is consistent across all CT-checking rules.
   regenerate the CT cache (or the missing-CT extension YAML) so the
   rule has data to validate against.
 
-## 25. A schema that ignores extra keys eats the fields its consumer reads
+## 25. A field nobody reads is lost without a word
 
-`Assembler.execute` validates its input with `AssemblerInput.model_validate` and then passes
-`model_dump()` to the sub-assemblers. Any key a schema model does not declare is dropped there by
-pydantic's default `extra="ignore"` — silently, before the assembler that reads it ever runs.
+Input is lost in two ways, and neither fails visibly.
 
-`TimelineInput` declared only its six feature blocks, so `table_type` never reached
-`TimelineAssembler._main_index` and `table_title` never reached `_add_timeline`. Neither failed
-visibly: `_main_index` falls back to the first table, the caller puts the main table first, and a
-dead mechanism and a working one agree on every input anyone had tried. The unit tests missed it
-because they call `timeline_assembler.execute()` with raw dicts — bypassing the validation step
-that was doing the damage.
+**Sent, but not in the schema.** Pydantic drops unknown keys by default. `TimelineInput`
+declared only its six feature blocks, so `table_type` and `table_title` never reached the
+timeline assembler, which fell back to the first table; every input tried had the main
+table first. Since GitHub 124 every input block is an `InputModel` (`extra="forbid"`), so an
+unknown field is an error.
 
-**Rules.** Every field a sub-assembler reads out of its input must be declared on the
-corresponding schema model; reading it with `.get()` and a default is not enough, because the
-default hides the loss. Prefer declaring the field to opening `extra="allow"` — the declaration is
-the contract. And when a test builds assembler input by hand, it is not exercising the path
-production uses: assert the field end to end, through `Assembler.execute`, at least once.
+**In the schema, but read by nothing.** The closing review of GitHub 124 found four:
+`study.label`, the markers on a repeat, an arm's `planned_enrollment` and an organization's
+`description`. The schema tests passed, because they check only that the value is accepted.
+
+**Rules.** A new input field has a test that finds it in the USDM, through
+`Assembler.execute`. If USDM has no place for it, warn. To find unread fields, record each
+attribute that the assembler reads on the input models during the test run
+(`InputModel.__getattribute__`) and list the fields never recorded; searching for the name
+misses them, since a name such as `label` is read on other classes.
 
 ## A caught exception that leaves half its work behind is worse than one that propagates (2026-09-18)
 

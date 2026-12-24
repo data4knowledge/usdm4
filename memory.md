@@ -327,3 +327,28 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 - N27 (epoch match table) — `e64da7a`. An epoch that matches nothing is typed Treatment, which is intended (Dave).
 
 **What changed.** `docs/issues.md`, `docs/next_steps.md`.
+
+## 2026-12-24 — GitHub 124: better assembler output, and a tidier package
+
+**Repos.** usdm4 (this entry), branch `124-improve-assembler-output-quality`. 23 items, one or more commits each. The register entry above says which issue each of the first 14 closed. usdm4_protocol and usdm4_fhir must send only fields the input schema has: Dave ran both with this version, usdm4_protocol through protocol_corpus.
+
+**What it was.** The assembler made things up (a procedure code, an amendment, an empty address) or lost input without saying so, and the tests compared parts of its output, never the whole. The package around it had copied rule checks, tests on mocks that hid wrong attribute names, a data store that lost instances with a repeated id, and two validation results with different meanings of valid.
+
+**What changed.**
+- `src/usdm4/assembler/schema/` — every block is an `InputModel`: an unknown field is an error and no study is built. New: amendment enrollment by cohort, planned enrollment as a range, several strengths, document language. `study.name.compound` is now `compound_code`.
+- `src/usdm4/assembler/` — every assembler takes typed input; products, interventions and quantities have their own modules; one failed item no longer loses the study (`BaseAssembler._catch`). Output fixes: epoch types (`house_names.yaml`), activity order (DDF00161), durations not stated, timings in mixed units, names for a population, design or study with no label, names unique across designs, biomedical concepts built once.
+- `src/usdm4/ct/codes.py` — new: every C-code the package sets, with the labels that mean it.
+- `src/usdm4/ct/cdisc/` — `former_terms` in `ct_config.yaml`: codes and names CDISC has replaced are right in a file that states the earlier release. `C51282` (Clinic) gave 50 false DDF00157 findings on one sample.
+- `src/usdm4/rules/` — checks that several rules made are methods of `RuleTemplate`; `data_store/` keeps every instance, with its own path and parent.
+- `src/usdm4/base/validation_result.py` — new: both engines' results share one interface; valid means that rules ran and found nothing worse than a warning.
+- `src/usdm4/core/engine_environment.py` — new: each CORE run has a temporary folder, one run at a time; the JSONata files ship with the package.
+- `src/usdm4/api/study_version_queries.py` — new: the queries of `StudyVersion`. The deprecated ones are gone, except `USDM4.from_json`, which other repos call.
+- `setup.py` — Python 3.12 or later, pandas 3 only; the one list of runtime dependencies.
+- `tests/usdm4/integration/` — a full study against both engines (`helpers/accepted_findings.py` has the findings accepted, with reasons), every saved study (`test_saved_studies.py`), and seven real files (`test_samples.py`).
+- Closing review — four places where input was lost, all older than this issue: a study with only a `label` was not built, "Pending Review" became Draft, a footnote marker on a repeat linked to nothing, and an arm's `planned_enrollment` and an organization's `description` were dropped without a warning.
+
+**Figures.** Dave's full pytest after the last change: no failures, coverage 100% (read from its coverage and cache files). protocol_corpus, before the closing review's fixes: 43 protocols, nothing worse, USDM the same as the previous package apart from the random study id. After them: `repeating`, 12 protocols, nothing worse, USDM and d4k findings the same again. udp_prism was run after item 21 and not after the closing review's fixes; the saved M11 studies in the tests did not change. The samples through both engines are in `test_samples.py`, with live CORE on the two small files and saved CORE counts for the rest.
+
+**Rejected.** Hiding the pandas warnings that the CORE engine causes (Dave: a warning says something is wrong). Typing an epoch that matches nothing as anything but Treatment. A second issue for the package work: Dave wanted it in this one. Live CORE on all samples in every pytest run: it added over 5 minutes.
+
+**Found, not this work.** None.
