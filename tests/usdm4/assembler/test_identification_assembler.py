@@ -1067,6 +1067,23 @@ class TestIdentificationAssemblerAdditionalCoverage:
         """No fields, blank lines, or only a country that is not known."""
         assert identification_assembler._create_address(address) is None
 
+    def test_country_that_is_not_known_is_warned(self, builder):
+        errors = Errors()
+        assembler = IdentificationAssembler(builder, errors)
+        address = assembler._create_address(
+            Address(city="Poseidonis", country="Atlantis")
+        )
+        assert address.country is None
+        assert "Country 'Atlantis' is not an ISO 3166 country" in errors.dump(
+            Errors.WARNING
+        )
+
+    def test_country_by_its_name_in_everyday_use(self, identification_assembler):
+        address = identification_assembler._create_address(
+            Address(country="United States")
+        )
+        assert address.country.code == "USA"
+
     def test_address_not_built_organization_kept(self, identification_assembler):
         builder = identification_assembler._builder
         with create_fails(builder, UsdmAddress, raises=False):

@@ -37,7 +37,7 @@ class Missing:
             full = os.path.join(file_path, filename)
             if not os.path.exists(full):
                 continue
-            with open(full) as f:
+            with open(full, encoding="utf-8") as f:
                 data = yaml.load(f, Loader=yaml.FullLoader) or []
             for entry in data:
                 self._entries.append((entry, filename))

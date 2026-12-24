@@ -233,7 +233,7 @@ def read_extra(path: pathlib.Path) -> list[dict]:
     or empty file gives none. A malformed entry raises ``ValueError``."""
     if not path.exists():
         return []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         extra = yaml.safe_load(f) or []
     if not isinstance(extra, list):
         raise ValueError(f"{path}: expected a list of entries")
@@ -355,7 +355,7 @@ def run(
 ) -> dict[str, Any]:
     release, rows = read_rows(terminology)
     codelists = collect_codelists(rows, release)
-    with open(sdtm_cache_path) as f:
+    with open(sdtm_cache_path, encoding="utf-8") as f:
         sdtm_cache = yaml.safe_load(f) or {}
     extensions = compute_extensions(codelists, sdtm_cache)
     extensions += compute_extra_extensions(

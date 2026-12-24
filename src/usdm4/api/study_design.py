@@ -5,6 +5,7 @@ from usdm4.ct import codes
 from .activity import Activity
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .alias_code import AliasCode
+from .chain import first_in_chain, in_chain_order
 from .biospecimen_retention import BiospecimenRetention
 from .code import Code
 from .encounter import Encounter
@@ -62,29 +63,22 @@ class StudyDesign(ApiBaseModelWithIdNameLabelAndDesc):
         code = self.phase()
         return code.decode if code else ""
 
-    def first_activity(self) -> Activity:
-        return next((x for x in self.activities if not x.previousId and x.nextId), None)
+    def first_activity(self) -> Activity | None:
+        return first_in_chain(self.activities)
 
     def find_activity(self, id: str) -> Activity:
         return next((x for x in self.activities if x.id == id), None)
 
-    def activity_list(self) -> list:
-        items = []
-        item = self.first_activity()
-        while item:
-            items.append(item)
-            item = self.find_activity(item.nextId)
-        return items
+    def activity_list(self) -> list[Activity]:
+        return in_chain_order(self.activities)
 
-    def activity_parent(self) -> dict:
-        items = {}
-        item: Activity = self.first_activity()
-        while item:
-            if item.childIds:
-                for child_id in item.childIds:
-                    items[child_id] = item.id
-            item = self.find_activity(item.nextId)
-        return items
+    def activity_parent(self) -> dict[str, str]:
+        """The id of each child activity's parent, by the child's id."""
+        return {
+            child_id: activity.id
+            for activity in self.activity_list()
+            for child_id in activity.childIds
+        }
 
     def find_epoch(self, id: str) -> StudyEpoch:
         return next((x for x in self.epochs if x.id == id), None)

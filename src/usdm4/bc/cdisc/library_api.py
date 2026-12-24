@@ -105,7 +105,6 @@ class LibraryAPI:
                 key = item["title"].upper()
                 if package_type == "sdtm":
                     self._package_items[package_type][key] = item
-                    # map[item['href']] = key
                 elif package_type == "generic" and key not in self._package_items:
                     self._package_items[package_type][key] = item
                     self._map[item["href"]] = key
@@ -120,8 +119,6 @@ class LibraryAPI:
         count = 0
         for name, item in self._package_items["sdtm"].items():
             count += 1
-            # if count > 5:
-            #     break
             print(f"[{count}]", end="", flush=True) if count % 10 == 0 else print(
                 ".", end="", flush=True
             )
@@ -148,8 +145,6 @@ class LibraryAPI:
         count = 0
         for name, item in self._package_items["generic"].items():
             count += 1
-            # if count > 5:
-            #     break
             print(f"[{count}]", end="", flush=True) if count % 10 == 0 else print(
                 ".", end="", flush=True
             )

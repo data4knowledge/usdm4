@@ -19,6 +19,7 @@ from usdm4.api.population_definition import StudyDesignPopulation
 from usdm4.api.study_design import InterventionalStudyDesign
 from usdm4.expander.expander import Expander
 from usdm4.expander.timepoint import Timepoint
+from usdm4.expander.timing_chain import time_from_anchor
 
 DAY = 86400
 TYPES = {"before": "C201357", "after": "C201356", "fixed": "C201358"}
@@ -316,28 +317,47 @@ class TestGuards:
         assert "No day condition encountered, being ignored." in messages
         assert any("Expansion stopped after 50 steps" in m for m in messages)
 
-    def test_hop_without_a_timing(self):
-        design = _cycle("x")
-        expander = Expander(design, design.scheduleTimelines[0], Errors())
-        assert expander._hop(design.scheduleTimelines[0], "NONE") is None
+    def test_an_instance_with_no_timing_takes_the_time_before_it(self):
+        instances = [_sai("D1", "D2"), _sai("D2", "D3"), _sai("D3", "D4"), _sai("D4")]
+        timings = [
+            _timing("D1", "fixed", "PT0M", "D1"),
+            _timing("D2", "after", "P2D", "D1"),
+            _timing("D4", "after", "P5D", "D1"),
+        ]
+        expander, errors = _expand(_design([_timeline("TL", instances, timings)]))
+        assert [node.tick for node in expander.nodes] == [0, 2 * DAY, 2 * DAY, 5 * DAY]
+        assert "The timings of instance 'D3' do not lead to an anchor" in errors.dump(
+            Errors.WARNING
+        )
 
-    def test_hop_on_a_circular_timing_chain(self):
+    def test_a_timeline_run_from_itself_is_expanded_once(self):
+        instances = [_sai("D1", timeline="TL")]
+        timings = [_timing("D1", "fixed", "PT0M", "D1")]
+        expander, errors = _expand(_design([_timeline("TL", instances, timings)]))
+        assert len(expander.nodes) == 1
+        assert "Timeline 'TL' is run from itself" in errors.dump(Errors.ERROR)
+
+    def test_a_circular_timing_chain_leads_to_no_anchor(self):
         timings = [
             _timing("A", "after", "P1D", "B"),
             _timing("B", "after", "P1D", "A"),
         ]
         design = _design([_timeline("TL", [_sai("A", "B"), _sai("B")], timings)])
-        expander = Expander(design, design.scheduleTimelines[0], Errors())
-        assert expander._hop(design.scheduleTimelines[0], "A") is None
+        assert time_from_anchor(design.scheduleTimelines[0], "A") is None
 
-    def test_hop_on_an_unreadable_duration(self):
+    def test_a_duration_that_cannot_be_read_counts_as_zero(self):
         timings = [
             _timing("A", "fixed", "PT0M", "A"),
             _timing("B", "after", "bad", "A"),
         ]
         design = _design([_timeline("TL", [_sai("A", "B"), _sai("B")], timings)])
-        expander = Expander(design, design.scheduleTimelines[0], Errors())
-        assert expander._hop(design.scheduleTimelines[0], "B") == (0, "A")
+        assert time_from_anchor(design.scheduleTimelines[0], "B") == (0, "A")
+
+    def test_star_import(self):
+        names = {}
+        exec("from usdm4.expander import *", names)
+        assert names["Expander"] is Expander
+        assert names["Timepoint"] is Timepoint
 
     @pytest.mark.parametrize("text", [None, "", "cycle exit condition", "≥ days"])
     def test_no_minimum(self, text):

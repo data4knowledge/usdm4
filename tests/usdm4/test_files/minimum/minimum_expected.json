@@ -1,6 +1,7 @@
 {
   "study": {
     "id": "FAKE-UUID",
+    "extensionAttributes": [],
     "name": "Study",
     "description": "Test Study",
     "label": "Test Study",

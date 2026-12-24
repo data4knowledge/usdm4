@@ -350,9 +350,10 @@ Study identification, titles, identifiers, organizations, and roles.
 
 - `titles` is optional (defaults to empty). Valid title types: `brief`, `official`, `public`, `scientific`, `acronym`.
 - `identifiers` is optional (defaults to empty list). Each identifier `scope` must contain either `standard` or `non_standard`, not both.
-- Valid `standard` keys: `ct.gov`, `ema`, `fda`. These resolve to predefined organizations with complete address information.
-- Valid `non_standard` type values: `registry`, `regulator`, `healthcare`, `pharma`, `lab`, `cro`, `gov`, `academic`, `medical_device`.
-- Valid `role` values: `co-sponsor`, `manufacturer`, `investigator`, `pharmacovigilance`, `project manager`, `local sponsor`, `laboratory`, `study subject`, `medical expert`, `statistician`, `idmc`, `care provider`, `principal investigator`, `outcomes assessor`, `dec`, `clinical trial physician`, `sponsor`, `adjudication committee`, `study site`, `dsmb`, `regulatory agency`, `contract research`.
+- Valid `standard` keys: `nct`, `ema`, `fda-ind`, `fda-ide`, `jrct`, `nmpa`, `who`, `other`. Each is a predefined organization; all but `other` (an unknown organization) have an address.
+- Valid `non_standard` type values: `registry`, `regulator`, `healthcare`, `pharma`, `lab`, `cro`, `gov`, `academic`, `medical_device`, `unknown`.
+- Valid `role` values: `co-sponsor`, `manufacturer`, `investigator`, `pharmacovigilance`, `project manager`, `local sponsor`, `laboratory`, `study subject`, `medical expert`, `sponsor signatory`, `statistician`, `idmc`, `care provider`, `principal investigator`, `outcomes assessor`, `dec`, `clinical trial physician`, `sponsor`, `adjudication committee`, `study site`, `dsmb`, `regulatory agency`, `contract research`.
+- `country` is an ISO 3166 code or name (`"US"`, `"DNK"`, `"Denmark"`), or a name in everyday use (`"United States"`, `"South Korea"`). One that is not known is left out of the address, with a warning.
 - `roles` is optional (defaults to empty). Each role key (`co_sponsor`, `local_sponsor`, `device_manufacturer`) can be `null` to skip. The `address` field within each role is optional.
 - `other` is optional. When present, all four sub-fields are read directly.
 - `other.sponsor_signatory` is the M11 Title Page Sponsor Signatory entry, decoded by the caller: a signatory, or the location where the signatory information can be found, never both. With a `name`, a signatory role is created holding one assigned person with that name, the `job_title` (empty when not given) and the sponsor organisation as its organisation. The role names no organisation, as a role references persons or organisations, not both (DDF00190). The role code is NCIt "Signed By", an extra code added to the extensible study role codelist through `tools/extra_ct.yaml` until a signatory role term is published. With no `name`, the `reference` lines are the Sponsor Signatory Location, an extension attribute on the study version. Read with `StudyVersion.sponsor_signatory()` and `StudyVersion.sponsor_signatory_location()`.
@@ -388,7 +389,7 @@ Protocol document metadata and hierarchical content sections.
 - All fields in `document` are optional.
 - `language` is an ISO 639-1 code or language name (`"fr"`, `"French"`), English when not given. One that is not known becomes English, with a warning.
 - Valid `status` values: `APPROVED`, `DRAFT`, `DFT`, `FINAL`, `OBSOLETE`, `PENDING`, `PENDING REVIEW` (case-insensitive).
-- `version_date` should be in ISO format (e.g. `2024-01-15`).
+- `version_date` should be in ISO format (e.g. `2024-01-15`). A date without a day, month or year (`"March 2024"`) is left out with a warning, as USDM needs a full date.
 - Section hierarchy is determined by `section_number` depth: `"1"` = level 1, `"1.1"` = level 2, `"1.1.1"` = level 3.
 - `text` content may contain HTML.
 
@@ -478,7 +479,7 @@ Study amendment information. Can be `null` or empty to skip amendment processing
 - `reasons` values are the reason as written, with no code and no label: a term from the amendment reason codelist (e.g. `"New Safety Information Available"`), matched ignoring case, or `"Other: <text>"`. Any other text becomes Other with the text kept. `secondary` may be a list when there are several. The assembler builds the codes.
 - Reason terms: Regulatory Agency Request To Amend, New Regulatory Guidance, IRB/IEC Feedback, New Safety Information Available, Manufacturing Change, IMP Addition, Change In Strategy, Change In Standard Of Care, New Data Available (Other Than Safety Data), Investigator/Site Feedback, Recruitment Difficulty, Inconsistency And/Or Error In The Protocol, Protocol Design Error, Other, Not Applicable.
 - `enrollment` is optional: one enrollment, or a list of them when it is stated by cohort. `value` is a whole number, or a percentage with `unit` `"%"`. `cohort` is the name of one of the population's `cohorts`; without it the enrollment is for the amendment's scope.
-- `scope` is optional. Items in `unknown` are resolved to country or region codes via ISO 3166 lookup. Empty strings in `unknown` are skipped.
+- `scope` is optional. `countries` and `regions` take ISO 3166 names or codes, and countries also names in everyday use; one that is not known is left out with a warning. Items in `unknown` are resolved to country or region codes via ISO 3166 lookup. Empty strings in `unknown` are skipped.
 - `prior_amendments` (M11 12.3) are the amendments before the current one, most recent first. Each becomes a StudyAmendment chained by `previousId` (the current amendment points at the first). 12.3 states no reason, impact or scope, so each takes primary reason Other ("Not in source document"), a Global scope and no impacts. `approval_date` becomes a Global Approval Date; a date that does not parse, or an enrollment value that is not a number, is left out with a warning.
 - `prior_amendments_location` (M11 12.3 "specify alternative location") is where the Overview of Changes from each prior amendment can be found, when the protocol gives a location in place of the tables. Optional; held once as an extension attribute on the study version, read with `StudyVersion.prior_amendments_location()`.
 - `changes` section references use `"NUMBER, TITLE"` format (e.g. `"1.5, Safety Considerations"`), which are matched against document sections.
@@ -675,7 +676,7 @@ Core study information and metadata.
 - `version` and `rationale` are empty in the study when not given.
 - `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
 - `original_protocol` is converted to boolean: `"true"`, `"1"`, `"yes"`, `"y"` map to `true` (case-insensitive).
-- `sponsor_approval_date` should be in ISO format (e.g. `2024-01-15`).
+- `sponsor_approval_date` should be in ISO format (e.g. `2024-01-15`). Text that is not a full date is kept as the sponsor approval location.
 - When present, `confidentiality`, `original_protocol`, `compound_codes` and `compound_names` are stored as extension attributes on the study version, as are the medical expert and sponsor signatory locations when no person is named.
 - `safety_event_reporting` is optional: the rows of the M11 9.2 reporting table. Only `event_type` is required in a row. It is text: a C217287 term, matched ignoring case and a trailing full stop, takes its code; any other text becomes Other with the text kept as the other event type. `other_event_type` is kept only when `event_type` is Other. A row with a blank `event_type` is left out with a warning. Each row is held as an extension attribute on the study version whose value is an extension class, read with `StudyVersion.safety_event_reporting()`.
 
@@ -705,7 +706,7 @@ Domain model classes are organised by area:
 | Study Structure | `Study`, `StudyVersion`, `StudyDesign`, `StudyArm`, `StudyEpoch`, `StudyElement` |
 | Interventions | `StudyIntervention`, `Activity`, `Administration`, `Procedure`, `Encounter` |
 | Population | `StudyDesignPopulation`, `AnalysisPopulation`, `EligibilityCriterion`, `SubjectEnrollment` |
-| Documents | `StudyDefinitionDocument`, `StudyDefinitionDocumentVersion`, `Amendment` |
+| Documents | `StudyDefinitionDocument`, `StudyDefinitionDocumentVersion`, `StudyAmendment` |
 | Coding | `Code`, `AliasCode`, `BiomedicalConcept`, `Objective`, `Endpoint` |
 | Timelines | `ScheduleTimeline`, `ScheduledActivityInstance`, `ScheduledDecisionInstance` |
 | Organization | `StudyIdentifier`, `Organization`, `StudySite` |
@@ -730,7 +731,7 @@ ruff check
 ### Building the Package
 
 ```bash
-rm -rf build && python3 -m build --sdist --wheel
+rm -rf build dist && python3 -m build --sdist --wheel
 ```
 
 ### Publishing

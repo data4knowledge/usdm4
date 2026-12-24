@@ -34,14 +34,12 @@ from usdm4.api.scheduled_instance import (
 )
 from usdm4.api.study_design import StudyDesign
 
-from .tick import Tick
 from .timepoint import Timepoint
+from .timing_chain import time_from_anchor
 
 
 class Expander:
     MODULE = "usdm4.expander.expander.Expander"
-    BEFORE = "C201357"
-    FIXED_REFERENCE = "C201358"
     STEP_LIMIT = 10000
     _UNITS: ClassVar[dict[str, int]] = {
         "minute": 60,
@@ -63,17 +61,31 @@ class Expander:
         self._errors = errors
         self._id = 1
         self._nodes: list[Timepoint] = []
+        # The timelines being walked, each run from the one before it.
+        self._walking: list[str] = []
 
     @property
     def nodes(self):
         return self._nodes
 
     def process(self):
-        entry: ScheduledInstance = self._timeline.find_timepoint(self._timeline.entryId)
-        self._process_si(self._timeline, entry, 0)
+        self._walk(self._timeline, 0)
         self._nodes = sorted(
             [node for node in self._nodes if node.activities], key=lambda x: x.tick
         )
+
+    def _walk(self, timeline: ScheduleTimeline, offset: int) -> None:
+        """Walk a whole timeline, unless this walk is already inside it."""
+        if timeline.id in self._walking:
+            self._errors.error(
+                f"Timeline '{timeline.id}' is run from itself, not expanded again",
+                KlassMethodLocation(self.MODULE, "_walk"),
+            )
+            return
+        self._walking.append(timeline.id)
+        entry: ScheduledInstance = timeline.find_timepoint(timeline.entryId)
+        self._process_si(timeline, entry, offset)
+        self._walking.pop()
 
     def _process_si(
         self,
@@ -100,7 +112,7 @@ class Expander:
                 )
                 return
             if isinstance(si, ScheduledActivityInstance):
-                hop = self._hop(timeline, si.id)
+                hop = time_from_anchor(timeline, si.id)
                 if hop is not None:
                     if (from_decision and si.id in first_tick) or (
                         anchor is not None and hop[1] != anchor
@@ -115,7 +127,7 @@ class Expander:
                     si,
                     self._errors,
                     self._id,
-                    shift,
+                    previous_tick if hop is None else shift,
                     reached[si.id],
                 )
                 self._id += 1
@@ -125,7 +137,7 @@ class Expander:
                 self._sub_timelines(si, tp)
                 si = self._next_after_activity(timeline, si)
             elif isinstance(si, ScheduledDecisionInstance):
-                hop = self._hop(timeline, si.id)
+                hop = time_from_anchor(timeline, si.id)
                 tick = hop[0] + shift if hop is not None else previous_tick
                 reached[si.id] += 1
                 first_tick.setdefault(si.id, tick)
@@ -148,8 +160,7 @@ class Expander:
             timelines.append(self._study_design.find_timeline(si.timelineId))
         timelines += tp.activity_timelines()
         for sub_timeline in timelines:
-            entry: ScheduledInstance = sub_timeline.find_timepoint(sub_timeline.entryId)
-            self._process_si(sub_timeline, entry, tp.tick)
+            self._walk(sub_timeline, tp.tick)
 
     def _next_after_activity(
         self, timeline: ScheduleTimeline, si: ScheduledActivityInstance
@@ -217,26 +228,6 @@ class Expander:
         match = self._MINIMUM_RE.search(text or "")
         if match:
             return int(match.group(1)) * self._UNITS[match.group(2).lower()]
-        return None
-
-    def _hop(self, timeline: ScheduleTimeline, instance_id: str) -> tuple | None:
-        """(time from the anchor, anchor id) by the timing chain; None when there is no chain."""
-        tick = 0
-        current = instance_id
-        seen = set()
-        while current not in seen:
-            seen.add(current)
-            timing = timeline.find_timing_from(current)
-            if timing is None:
-                return None
-            if timing.type.code == self.FIXED_REFERENCE:
-                return tick, current
-            try:
-                value = Tick(duration=timing.value).tick
-            except Exception:  # noqa: BLE001 - Tick raises a bare Exception; Timepoint reports it
-                value = 0
-            tick += -value if timing.type.code == self.BEFORE else value
-            current = timing.relativeToScheduledInstanceId
         return None
 
     def _days_condition(self, text) -> tuple[object, int]:

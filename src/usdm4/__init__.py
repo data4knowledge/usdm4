@@ -168,7 +168,7 @@ class USDM4:
             (``data``), every change (``changes``) and what was left for a
             person to fix (``issues``).
         """
-        with open(file_path, "r") as file:
+        with open(file_path, "r", encoding="utf-8") as file:
             data = json.load(file)
         library = self.ct_library() if ct else None
         return Fixer(library).fix(data, ids=ids, ct=ct)
@@ -202,7 +202,7 @@ class USDM4:
     def load(self, filepath: str, errors: Errors) -> Wrapper | None:
         try:
             data = None
-            with open(filepath, "r") as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 f.close()
             return Wrapper.model_validate(data)

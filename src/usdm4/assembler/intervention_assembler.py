@@ -105,7 +105,8 @@ class InterventionAssembler(BaseAssembler):
         """Build a single ``Administration`` from its input.
 
         One with no name is named after its intervention, with ``suffix`` to
-        tell several apart.
+        tell several apart. A name that an earlier administration has, such as
+        "Oral" on two interventions, gets a number.
         """
         with self._catch(
             f"administration for '{item.name}'", "_build_one_administration"
@@ -121,7 +122,7 @@ class InterventionAssembler(BaseAssembler):
                 item.name, admin, products_by_name, devices_by_name
             )
             params = {
-                "name": name,
+                "name": self._unique_name(Administration, name),
                 "label": admin.label or input_name or item.label or item.name,
                 "description": description,
                 "duration": self._quantities.duration(

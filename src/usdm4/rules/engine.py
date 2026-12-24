@@ -14,9 +14,7 @@ from usdm4.rules.results import RulesValidationResults
 class RulesValidationEngine:
     def __init__(self, root_path: str, package_name: str):
         self.root_path = root_path
-        # print(f"LIBRARY: {root_path}, {package_name}")
         self.library_path = os.path.join(self.root_path, "rules/library")
-        # print(f"PATHS: {self.root_path}, {self.library_path}, {self.ct_path}")
         self.package_name = package_name
         self.rules: List[Type[RuleTemplate]] = []
         # Rule files that could not be loaded: rule id -> (exception, traceback)

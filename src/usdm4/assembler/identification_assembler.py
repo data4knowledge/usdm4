@@ -401,6 +401,12 @@ class IdentificationAssembler(BaseAssembler):
             if address.country
             else None
         )
+        if address.country and params["country"] is None:
+            self._errors.warning(
+                f"Country '{address.country}' is not an ISO 3166 country; left out "
+                f"of the address",
+                KlassMethodLocation(self.MODULE, "_create_address"),
+            )
         if not any({**params, "lines": any(params["lines"])}.values()):
             return None
         addr: Address | None = self._builder.create(Address, params)

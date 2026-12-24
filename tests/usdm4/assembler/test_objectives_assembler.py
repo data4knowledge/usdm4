@@ -343,6 +343,35 @@ class TestFailures:
         )
 
 
+class TestRepeatedNames:
+    """Names are unique per class, so a second use gets a number."""
+
+    def test_intercurrent_event_of_two_estimands(self, assemble, errors):
+        data = _objectives_data()
+        estimand = {
+            **data["estimands"][0],
+            "intercurrent_events": [
+                {"name": "Discontinuation", "text": "Stops", "strategy": "Policy"}
+            ],
+        }
+        data["estimands"] = [estimand, estimand, estimand]
+        events = [e.intercurrentEvents for e in assemble(data).estimands]
+        assert [[e.name for e in items] for items in events] == [
+            ["DISCONTINUATION"],
+            ["DISCONTINUATION-2"],
+            ["DISCONTINUATION-3"],
+        ]
+        assert errors.error_count() == 0
+
+    def test_endpoint_an_estimand_refers_to_is_the_first(self, assemble):
+        data = _objectives_data()
+        data["objectives"][1]["endpoints"][0]["name"] = "END1"
+        result = assemble(data)
+        first, second = (o.endpoints[0] for o in result.objectives)
+        assert (first.name, second.name) == ("END1", "END1-2")
+        assert result.estimands[0].variableOfInterestId == first.id
+
+
 class TestAssemblerObjectivesWiring:
     """Objectives routed through the top-level Assembler."""
 

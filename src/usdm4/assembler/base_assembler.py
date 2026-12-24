@@ -53,6 +53,17 @@ class BaseAssembler:
     def _label_to_name(self, text: str) -> str:
         return text.upper().replace(" ", "-")
 
+    def _unique_name(self, klass: type, name: str) -> str:
+        """The name, with a number when an object of the class has it already:
+        names are unique per class (DDF00010), and the builder refuses a
+        second. For a name that nothing in the input refers to."""
+        unique = name
+        number = 1
+        while self._builder.cross_reference.get_by_name(klass, unique) is not None:
+            number += 1
+            unique = f"{name}-{number}"
+        return unique
+
     def _name_and_label(self, label: str, default: str) -> dict[str, str | None]:
         """The ``name`` and ``label`` of an object that is named from its
         label. A name is required, so with no label it is ``default``, which
@@ -72,7 +83,7 @@ class BaseAssembler:
 
     def _approval_date(self, name: str, text: str) -> GovernanceDate | None:
         """An approval date of global scope, or None when the text is not a
-        date, which is warned unless the text is empty."""
+        full date, which is warned unless the text is empty."""
         date = to_date(text, self._errors)
         if date is None:
             return None

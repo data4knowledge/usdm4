@@ -135,7 +135,7 @@ def _load_content(
     the adapter changed (empty when ``use_adapter=False``).
     """
     gt_path = corpus_root / "protocols" / pid / "ground_truth.yaml"
-    gt = yaml.safe_load(gt_path.read_text())
+    gt = yaml.safe_load(gt_path.read_text(encoding="utf-8"))
     content = gt["unvalidated"]["content"]
     adapter_info: dict = {}
     if use_adapter:
@@ -277,7 +277,9 @@ def evaluate_protocol(
             # Per-engine YAML in the shape ``compare.py`` / ``engine_diff.py``
             # consume — the same as ``validate/d4k.py`` writes.
             if per_engine_dir is not None:
-                with (per_engine_dir / f"{pid}_d4k.yaml").open("w") as fh:
+                with (per_engine_dir / f"{pid}_d4k.yaml").open(
+                    "w", encoding="utf-8"
+                ) as fh:
                     yaml.safe_dump(
                         d4k_result.report(),
                         fh,
@@ -299,7 +301,9 @@ def evaluate_protocol(
                 # Per-engine YAML in the shape ``compare.py`` consumes —
                 # the same as ``validate/core.py`` writes.
                 if per_engine_dir is not None:
-                    with (per_engine_dir / f"{pid}_core.yaml").open("w") as fh:
+                    with (per_engine_dir / f"{pid}_core.yaml").open(
+                        "w", encoding="utf-8"
+                    ) as fh:
                         yaml.safe_dump(
                             core_result.report(),
                             fh,
@@ -493,7 +497,7 @@ def main():
             use_adapter=not args.no_adapter,
         )
         results.append(res)
-        with (per_proto_dir / f"{pid}.yaml").open("w") as fh:
+        with (per_proto_dir / f"{pid}.yaml").open("w", encoding="utf-8") as fh:
             yaml.safe_dump(res.to_dict(), fh, default_flow_style=False, sort_keys=False)
         if args.progress:
             print(
@@ -506,7 +510,7 @@ def main():
     summary = aggregate(results)
     summary["corpus_root"] = str(corpus_root)
     summary["output_dir"] = str(output_dir)
-    with (output_dir / "summary.yaml").open("w") as fh:
+    with (output_dir / "summary.yaml").open("w", encoding="utf-8") as fh:
         yaml.safe_dump(summary, fh, default_flow_style=False, sort_keys=False)
 
     by_bucket = summary["totals"]["by_bucket"]

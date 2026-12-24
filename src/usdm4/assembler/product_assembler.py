@@ -151,7 +151,9 @@ class ProductAssembler(BaseAssembler):
         name = self._label_to_name(item.name)
         if self._builder.cross_reference.get_by_name(Substance, name) is None:
             return name
-        return f"{self._label_to_name(product_name)}-{name}"
+        return self._unique_name(
+            Substance, f"{self._label_to_name(product_name)}-{name}"
+        )
 
     def _build_strengths(
         self, item: SubstanceInput, substance_name: str

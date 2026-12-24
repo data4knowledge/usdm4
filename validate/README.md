@@ -47,7 +47,7 @@ All CLIs are invoked from the repo root.
 ### `core.py` — CORE engine
 
 ```bash
-python validate/core.py samples/sample_usdm_1.json [-o out.yaml] [--cache-dir /path/to/cache] [--verbose]
+python validate/core.py validate/samples/sample_usdm_1.json [-o out.yaml] [--cache-dir /path/to/cache] [--verbose]
 ```
 
 Output is a YAML file with the same layout as `d4k.py` gives (the `report()` of
@@ -61,7 +61,7 @@ run.
 ### `d4k.py` — d4k engine
 
 ```bash
-python validate/d4k.py samples/sample_usdm_1.json [-o out.yaml]
+python validate/d4k.py validate/samples/sample_usdm_1.json [-o out.yaml]
 ```
 
 Runs the usdm4 Python rule library (`USDM4.validate`). YAML emits every
@@ -86,7 +86,7 @@ rule implements, as `ddf_id`.
 ### `run.sh` — one-shot wrapper
 
 ```bash
-./validate/run.sh samples/sample_usdm_1.json [output_dir]
+./validate/run.sh validate/samples/sample_usdm_1.json [output_dir]
 ```
 
 Runs all three steps end-to-end on a single JSON file. Honours `PYTHON`

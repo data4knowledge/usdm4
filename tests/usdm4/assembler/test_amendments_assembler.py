@@ -926,6 +926,18 @@ class TestAmendmentsAssemblerScopeCreation:
         assert amendment.extensionAttributes is not None
         assert len(amendment.extensionAttributes) == 1
 
+    def test_scope_that_is_not_known_is_left_out_with_a_warning(self, builder):
+        errors = Errors()
+        assembler = AmendmentsAssembler(builder, errors)
+        scope = AmendmentScope(
+            countries=["United States", "Atlantis"], regions=["Europe", "Mu", " "]
+        )
+        scopes, _ = assembler._create_scopes(scope)
+        assert [s.code.standardCode.code for s in scopes] == ["USA", "150"]
+        messages = errors.dump(Errors.WARNING)
+        assert "Country 'Atlantis' is not in ISO 3166" in messages
+        assert "Region 'Mu' is not in ISO 3166" in messages
+
     def test_no_scope_is_global_with_an_error(
         self, amendments_assembler, document, errors
     ):

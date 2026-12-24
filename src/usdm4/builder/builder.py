@@ -114,7 +114,6 @@ class Builder:
                 self.cross_reference.add(object, name)
             return object
         except Exception as e:
-            # print(f"EXCEPTION ON CREATE: {e}")
             location = KlassMethodLocation(self.MODULE, "create")
             self.errors.exception(
                 f"Failed to create instance of klass '{klass}' with params {params}, reason: {e}",
@@ -404,7 +403,6 @@ class Builder:
     def iso639_code_or_decode(self, text: str) -> Code:
         self._ensure_ct_loaded()
         code, decode = self.iso639_library.code_or_decode(text)
-        # print(f"ISO639: {text} = [{code} {decode}]")
         if code:
             return self.create(
                 Code,

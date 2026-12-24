@@ -449,6 +449,14 @@ class TestStudyDesign:
         activities = design.activity_list()
         assert activities == []
 
+    def test_an_activity_on_its_own(self):
+        """It has no links and is the whole list."""
+        activity = Activity(id="A", name="A", childIds=["B"], instanceType="Activity")
+        design = self.study_design.model_copy(update={"activities": [activity]})
+        assert design.first_activity() == activity
+        assert design.activity_list() == [activity]
+        assert design.activity_parent() == {"B": "A"}
+
     def test_find_epoch(self):
         """Test finding epoch by ID."""
         epoch = self.study_design.find_epoch("epoch_1")

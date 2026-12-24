@@ -25,7 +25,7 @@ class FileCache:
         and swapped in when complete, so a failure leaves the old one as it was."""
         partial = f"{self._full_filepath()}.partial"
         try:
-            with open(partial, "w") as f:
+            with open(partial, "w", encoding="utf-8") as f:
                 yaml.dump(data, f, indent=2, sort_keys=True)
             os.replace(partial, self._full_filepath())
         except Exception as e:
@@ -36,7 +36,7 @@ class FileCache:
     def read(self) -> dict:
         try:
             if self._file_exists():
-                with open(self._full_filepath()) as f:
+                with open(self._full_filepath(), encoding="utf-8") as f:
                     return yaml.load(f, Loader=_LOADER)
             else:
                 raise Exception(

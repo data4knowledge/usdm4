@@ -4,6 +4,7 @@ from .code import Code
 from .governance_date import GovernanceDate, HasApprovalDate
 from .narrative_content import NarrativeContent, NarrativeContentItem
 from .comment_annotation import CommentAnnotation
+from .chain import first_in_chain, in_chain_order
 
 
 class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
@@ -14,15 +15,8 @@ class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
     notes: List[CommentAnnotation] = []
     instanceType: Literal["StudyDefinitionDocumentVersion"]
 
-    def narrative_content_in_order(self):
-        sections = []
-        narrative_content = self._first_narrative_content()
-        while narrative_content:
-            sections.append(narrative_content)
-            narrative_content = next(
-                (x for x in self.contents if x.id == narrative_content.nextId), None
-            )
-        return sections
+    def narrative_content_in_order(self) -> list[NarrativeContent]:
+        return in_chain_order(self.contents)
 
     def find_narrative_content(self, id: str) -> NarrativeContent | None:
         map = self.narrative_content_map()
@@ -42,7 +36,7 @@ class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
             (
                 x
                 for x in self.contents
-                if x.sectionTitle.upper() == section_title.upper()
+                if (x.sectionTitle or "").upper() == section_title.upper()
             ),
             None,
         )
@@ -62,5 +56,5 @@ class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
     def narrative_content_map(self) -> dict[NarrativeContent]:
         return {x.id: x for x in self.contents}
 
-    def _first_narrative_content(self) -> NarrativeContent:
-        return next((x for x in self.contents if not x.previousId and x.nextId), None)
+    def _first_narrative_content(self) -> NarrativeContent | None:
+        return first_in_chain(self.contents)

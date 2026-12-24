@@ -1,5 +1,6 @@
 import pytest
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from usdm4.ct.iso.iso3166.common_names import _COMMON_NAMES
 from usdm4.ct.iso.iso3166.library import Library
 
 
@@ -263,3 +264,49 @@ def test_load_method(library):
         Library(PACKAGE_ROOT).load()
     except Exception as e:
         pytest.fail(f"load() method raised {e} unexpectedly!")
+
+
+@pytest.fixture(scope="module")
+def iso_library():
+    """The library with the packaged ISO file."""
+    library = Library(PACKAGE_ROOT)
+    library.load()
+    return library
+
+
+@pytest.mark.parametrize(
+    "text, code",
+    [
+        ("United States", "USA"),
+        ("the united states", "USA"),
+        ("U.S.A.", "USA"),
+        ("U.S.", "USA"),
+        (" US ", "USA"),
+        ("UK", "GBR"),
+        ("South Korea", "KOR"),
+        ("The Netherlands", "NLD"),
+        ("Türkiye", "TUR"),
+        ("Cote d’Ivoire", "CIV"),
+        ("Curacao", "CUW"),
+    ],
+)
+def test_a_name_in_everyday_use(iso_library, text, code):
+    assert iso_library.code_or_decode(text) == iso_library.decode(code)
+
+
+@pytest.mark.parametrize("text", ["Korea", "Atlantis", ""])
+def test_a_name_that_says_no_one_country(iso_library, text):
+    assert iso_library.code_or_decode(text) == (None, None)
+
+
+def test_every_everyday_name_has_an_iso_code_and_is_not_the_iso_name(iso_library):
+    iso_names = {item["name"].upper(): item["alpha-3"] for item in iso_library.db}
+    for code, names in _COMMON_NAMES.items():
+        assert iso_library.decode(code)[0] == code
+        for name in names:
+            assert name.upper() not in iso_names
+            assert iso_library.code(name)[0] == code
+
+
+def test_names_are_read_as_utf8(iso_library):
+    assert iso_library.decode("CIV") == ("CIV", "Côte d'Ivoire")

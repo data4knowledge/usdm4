@@ -2,8 +2,8 @@ from usdm4.api.study_design import StudyDesign
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
 from usdm4.api.code import Code
-from usdm4.api.timing import Timing
 from .tick import Tick
+from .timing_chain import time_from_anchor
 from simple_error_log import Errors
 
 
@@ -22,7 +22,8 @@ class Timepoint:
         self._errors = errors
         self._timeline = timeline
         self._study_design = study_design
-        self._tick: int = self._calculate_hop(timeline, sai) + offset
+        hop = time_from_anchor(timeline, sai.id, errors)
+        self._tick: int = (hop[0] if hop else 0) + offset
         self._id: str = f"TP_{id}"
         self._edges: list[str] = []
         self._pass: int = pass_number
@@ -101,31 +102,3 @@ class Timepoint:
             "system": code.codeSystem,
             "version": code.codeSystemVersion,
         }
-
-    def _calculate_hop(
-        self, timeline: ScheduleTimeline, sai: ScheduledActivityInstance
-    ) -> int:
-        return self._calculate_next_hop(timeline, sai, 0)
-
-    def _calculate_next_hop(
-        self, timeline: ScheduleTimeline, sai: ScheduledActivityInstance, tick: int
-    ) -> int:
-        # print(f"NEXT HOP: {timeline.id}, {sai.id}")
-        timing: Timing = timeline.find_timing_from(sai.id)
-        # print(f"TIMING: {timing}")
-        to_sai = timeline.find_timepoint(timing.relativeToScheduledInstanceId)
-        before = timing.type.code == "C201357"
-        to_timing: Timing = timeline.find_timing_from(to_sai.id)
-        value = self._calculate_tick(timing)
-        new_tick = tick - value if before else tick + value
-        if to_timing.type.code == "C201358":  # Anchor, so stop
-            return new_tick
-        else:
-            return self._calculate_next_hop(timeline, to_sai, new_tick)
-
-    def _calculate_tick(self, timing: Timing) -> int:
-        try:
-            return Tick(duration=timing.value).tick
-        except Exception as e:
-            self._errors.error(f"Failed to decode duration '{timing.value}', {e}")
-            return 0

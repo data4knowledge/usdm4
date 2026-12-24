@@ -1,6 +1,7 @@
 {
   "study": {
     "id": null,
+    "extensionAttributes": [],
     "name": "TST",
     "description": "The top-level study container",
     "label": "TST",

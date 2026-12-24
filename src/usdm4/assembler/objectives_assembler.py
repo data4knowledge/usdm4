@@ -115,7 +115,7 @@ class ObjectivesAssembler(BaseAssembler):
             with self._catch(f"objective {index}", "_build_objectives"):
                 endpoints = self._build_endpoints(item.endpoints, index)
                 params = {
-                    "name": self._object_name(item, f"OBJECTIVE-{index}"),
+                    "name": self._object_name(Objective, item, f"OBJECTIVE-{index}"),
                     "label": item.label,
                     "description": item.description,
                     "text": item.text,
@@ -131,12 +131,16 @@ class ObjectivesAssembler(BaseAssembler):
         self, items: list[EndpointInput], objective_index: int
     ) -> list[Endpoint]:
         """Build one ``Endpoint`` per item. Each is kept by the name the input
-        gives it, which is how an estimand refers to it."""
+        gives it, which is how an estimand refers to it; the first, when two
+        have the same name."""
         result: list[Endpoint] = []
         for index, item in enumerate(items, start=1):
             with self._catch(f"endpoint {objective_index}-{index}", "_build_endpoints"):
                 params = {
-                    "name": item.name.strip() or f"ENDPOINT-{objective_index}-{index}",
+                    "name": self._unique_name(
+                        Endpoint,
+                        item.name.strip() or f"ENDPOINT-{objective_index}-{index}",
+                    ),
                     "label": item.label,
                     "description": item.description,
                     "text": item.text,
@@ -146,7 +150,7 @@ class ObjectivesAssembler(BaseAssembler):
                 obj = self._builder.create(Endpoint, params)
                 if obj is not None:
                     result.append(obj)
-                    self._endpoints_by_name[item.name] = obj
+                    self._endpoints_by_name.setdefault(item.name, obj)
         return result
 
     # ------------------------------------------------------------------
@@ -181,7 +185,7 @@ class ObjectivesAssembler(BaseAssembler):
                 if analysis_population is None:
                     continue
                 params = {
-                    "name": self._object_name(item, f"ESTIMAND-{index}"),
+                    "name": self._object_name(Estimand, item, f"ESTIMAND-{index}"),
                     "label": item.label,
                     "description": item.description,
                     "populationSummary": item.summary_measure,
@@ -236,7 +240,9 @@ class ObjectivesAssembler(BaseAssembler):
                 "_build_intercurrent_events",
             ):
                 params = {
-                    "name": self._object_name(item, f"ICE-{estimand_index}-{index}"),
+                    "name": self._object_name(
+                        IntercurrentEvent, item, f"ICE-{estimand_index}-{index}"
+                    ),
                     "label": item.label,
                     "description": item.description,
                     "text": item.text,
@@ -295,9 +301,12 @@ class ObjectivesAssembler(BaseAssembler):
 
     def _object_name(
         self,
+        klass: type,
         item: ObjectiveInput | EstimandInput | IntercurrentEventInput,
         generated: str,
     ) -> str:
-        """The name from the input's name, or its label, or ``generated``."""
+        """The name from the input's name, or its label, or ``generated``. One
+        that is used already gets a number: several estimands may state the
+        same intercurrent event."""
         text = item.name.strip() or item.label.strip()
-        return self._label_to_name(text) if text else generated
+        return self._unique_name(klass, self._label_to_name(text) or generated)

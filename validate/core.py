@@ -55,7 +55,7 @@ def main():
         str(input_path), cache_dir=args.cache_dir, verbose=args.verbose
     )
 
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         yaml.dump(result.report(), f, default_flow_style=False, sort_keys=False)
 
     print(f"Results written to {output_path}", file=sys.stderr)

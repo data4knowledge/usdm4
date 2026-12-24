@@ -22,7 +22,7 @@ def write_json_file(sub_dir: str, filename: str, result: str):
 
 
 def read_json_file(sub_dir: str, filename: str):
-    with open(file_path(sub_dir, filename), "r") as f:
+    with open(file_path(sub_dir, filename), "r", encoding="utf-8") as f:
         return json.dumps(
             json.load(f)
         )  # Odd, but doing it for consistency of processing

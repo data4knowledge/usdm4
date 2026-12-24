@@ -550,7 +550,8 @@ class AmendmentsAssembler(BaseAssembler):
         self, scope: AmendmentScope | None
     ) -> tuple[list[GeographicScope], ExtensionAttribute | None]:
         """The amendment's geographic scopes, and the extension that holds its
-        sites. No scope given is global, with an error."""
+        sites. No scope given is global, with an error. A country or region
+        that is not known is left out, with a warning."""
         if scope is None:
             self._errors.error(
                 "Empty scope found",
@@ -566,8 +567,19 @@ class AmendmentsAssembler(BaseAssembler):
                 areas.append(area)
             else:
                 sites.append(text)
-        areas += [self._country_scope(text) for text in scope.countries]
-        areas += [self._region_scope(text) for text in scope.regions]
+        for kind, area_scope, texts in (
+            ("Country", self._country_scope, scope.countries),
+            ("Region", self._region_scope, scope.regions),
+        ):
+            for text in filter(None, map(str.strip, texts)):
+                area = area_scope(text)
+                areas.append(area)
+                if area is None:
+                    self._errors.warning(
+                        f"{kind} '{text}' is not in ISO 3166; left out of the "
+                        f"amendment's scope",
+                        KlassMethodLocation(self.MODULE, "_create_scopes"),
+                    )
         return self._created(areas), self._create_site_scopes(sites + scope.sites)
 
     def _create_site_scopes(self, sites: list[str]) -> ExtensionAttribute | None:

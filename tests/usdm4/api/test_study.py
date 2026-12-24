@@ -31,6 +31,17 @@ class TestStudy:
         assert self.study.documentedBy == []
         assert self.study.instanceType == "Study"
 
+    def test_extension_attributes(self):
+        extension = {
+            "id": "ExtensionAttribute_1",
+            "url": "http://example.org/x",
+            "valueString": "value",
+            "instanceType": "ExtensionAttribute",
+        }
+        study = Study(name="S", extensionAttributes=[extension], instanceType="Study")
+        assert study.extensionAttributes[0].valueString == "value"
+        assert self.study.extensionAttributes == []
+
     def test_initialization_with_minimal_fields(self):
         """Test initialization with only required fields."""
         minimal_study = Study(name="Minimal Study", instanceType="Study")

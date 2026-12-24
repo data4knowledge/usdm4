@@ -507,6 +507,18 @@ class TestProductExceptions:
             )
         assert a.administrable_products[0].ingredients == []
 
+    def test_substance_named_three_times_in_one_product(
+        self, assembler, population_assembler, timeline_assembler
+    ):
+        a = _execute(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            products=[{"name": "P", "substances": [{"name": "S"}] * 3}],
+        )
+        (product,) = a.administrable_products
+        assert [i.substance.name for i in product.ingredients] == ["S", "P-S", "P-S-2"]
+
     def test_substance_none_skipped(
         self, assembler, population_assembler, timeline_assembler, builder
     ):

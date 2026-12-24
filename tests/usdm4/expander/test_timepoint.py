@@ -715,37 +715,6 @@ class TestTimepoint:
         # P7D = 604800 seconds = 1 week
         assert result["time"] == "1 week"
 
-    def test_calculate_tick_valid_duration(self):
-        """Test _calculate_tick with valid duration."""
-        timepoint = Timepoint(
-            study_design=self.study_design,
-            timeline=self.timeline,
-            sai=self.anchor_sai,
-            errors=self.errors,
-            id=26,
-            offset=0,
-        )
-
-        tick = timepoint._calculate_tick(self.timing_after)
-        # P7D = 7 * 24 * 60 * 60 = 604800
-        assert tick == 604800
-        assert self.errors.count() == 0
-
-    def test_calculate_tick_invalid_duration(self):
-        """Test _calculate_tick with invalid duration."""
-        timepoint = Timepoint(
-            study_design=self.study_design,
-            timeline=self.timeline,
-            sai=self.anchor_sai,
-            errors=self.errors,
-            id=27,
-            offset=0,
-        )
-
-        tick = timepoint._calculate_tick(self.timing_invalid)
-        assert tick == 0
-        assert self.errors.count() > 0
-
     def test_multiple_timepoints_with_different_ids(self):
         """Test creating multiple timepoints with different IDs."""
         tp1 = Timepoint(

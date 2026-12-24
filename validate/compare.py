@@ -61,7 +61,7 @@ def load_result(path: Path) -> dict:
     Returns the rules keyed by DDF id, or by the engine's own id where it names
     no DDF rule, and everything else in the file as the summary.
     """
-    summary = yaml.safe_load(path.read_text())
+    summary = yaml.safe_load(path.read_text(encoding="utf-8"))
     rules: dict[str, dict] = {}
     for outcome in summary.pop("outcomes"):
         rule_id = outcome["rule_id"]
@@ -310,13 +310,13 @@ def main():
     d4k_data = load_result(d4k_path)
     report = build_report(core_data, d4k_data)
 
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         yaml.dump(report, f, default_flow_style=False, sort_keys=False)
     print(f"Alignment report: {output_path}", file=sys.stderr)
 
     if args.text:
         text_path = output_path.with_suffix(".txt")
-        text_path.write_text(format_text(report))
+        text_path.write_text(format_text(report), encoding="utf-8")
         print(f"Text report: {text_path}", file=sys.stderr)
 
     # brief stdout summary

@@ -52,7 +52,7 @@ class Downloader:
 
     def save(self, name: str, data: dict) -> Path:
         path = self._out / name
-        path.write_text(json.dumps(data, indent=2))
+        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
         return path
 
     @staticmethod

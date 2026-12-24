@@ -1,10 +1,10 @@
 import setuptools
 
-with open("README.md", "r") as fh:
+with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
 package_info = {}
-with open("src/usdm4/__info__.py") as fp:
+with open("src/usdm4/__info__.py", encoding="utf-8") as fp:
     exec(fp.read(), package_info)
 
 setuptools.setup(

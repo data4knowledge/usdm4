@@ -62,10 +62,10 @@ def main() -> None:
     parser.add_argument("--source", required=True, help="path to dataStructure.yml")
     parser.add_argument("--tag", default="v4.0.0", help="DDF-RA tag of the source")
     args = parser.parse_args()
-    with open(args.source) as f:
+    with open(args.source, encoding="utf-8") as f:
         structure = yaml.safe_load(f)
     references, sub_classes = build(structure)
-    OUTPUT.write_text(render(references, sub_classes, args.tag))
+    OUTPUT.write_text(render(references, sub_classes, args.tag), encoding="utf-8")
     count = sum(len(v) for v in references.values())
     print(f"{count} reference attributes, {len(sub_classes)} superclasses -> {OUTPUT}")
 

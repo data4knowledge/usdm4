@@ -28,9 +28,14 @@ class TestToDate:
         assert to_date(text, errors) == expected
         assert errors.count() == 0
 
-    def test_year_and_month(self, errors):
-        result = to_date("2024-01", errors)
-        assert (result.year, result.month) == (2024, 1)
+    @pytest.mark.parametrize(
+        "text", ["2024-01", "March 2024", "2024", "4 June", "10:30"]
+    )
+    def test_part_of_a_date_is_not_a_date(self, errors, text):
+        """No part is made up, whatever day the test runs on."""
+        assert to_date(text, errors) is None
+        assert errors.error_count() == 0
+        assert f"'{text}' is not a full date" in errors.dump(Errors.WARNING)
 
     @pytest.mark.parametrize("text", [None, "", "   "])
     def test_no_text_is_silent(self, errors, text):
@@ -47,7 +52,7 @@ class TestToDate:
         assert f"'{'x' * 80}…'" in errors.dump(Errors.WARNING)
 
     def test_unexpected_exception_is_an_error(self, errors, monkeypatch):
-        def fail(text):
+        def fail(text, **kwargs):
             raise RuntimeError("boom")
 
         monkeypatch.setattr(parsing.parser, "parse", fail)

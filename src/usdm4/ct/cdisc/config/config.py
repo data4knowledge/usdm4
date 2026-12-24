@@ -6,8 +6,8 @@ class Config:
     def __init__(self, filepath: str, filename: str = "ct_config.yaml"):
         self.filename = filename
         self.filepath = filepath
-        f = open(os.path.join(self._full_filepath()))
-        self._cdisc_ct_config = yaml.load(f, Loader=yaml.FullLoader)
+        with open(self._full_filepath(), encoding="utf-8") as f:
+            self._cdisc_ct_config = yaml.load(f, Loader=yaml.FullLoader)
         self._by_klass_attribute = {}
         self._process()
 

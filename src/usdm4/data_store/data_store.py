@@ -115,7 +115,7 @@ class DataStore:
         self._decompose_children(instance, path)
 
     def _load_data(self) -> dict:
-        with open(self.filename, "r") as file:
+        with open(self.filename, "r", encoding="utf-8") as file:
             return json.load(file)
 
     def _check_study_id(self, data):

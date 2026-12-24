@@ -111,7 +111,7 @@ The CT and BC caches are committed `library_cache_*.yaml` files under `src/usdm4
 - Format: `ruff format`
 - Lint: `ruff check`
 - Test: `pytest` (run in VSCode, not in Cowork — see Testing note below)
-- Build: `rm -rf build && python3 -m build --sdist --wheel`
+- Build: `rm -rf build dist && python3 -m build --sdist --wheel`
 - Publish: `twine upload dist/*`
 
 ## Testing

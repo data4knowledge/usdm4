@@ -1,4 +1,3 @@
-import pytest
 from datetime import date
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
@@ -393,7 +392,28 @@ class TestStudyDefinitionDocumentVersion:
 
         self.doc_version.contents = [content]
         result = self.doc_version.narrative_content_in_order()
-        assert result == []  # No nextId, so _first_narrative_content returns None
+        assert result == [content]  # On its own it is the whole chain
+
+    def test_narrative_content_in_order_circular(self):
+        """The walk ends when a link leads back."""
+        contents = [
+            NarrativeContent(
+                id=id,
+                name=id,
+                displaySectionNumber=True,
+                displaySectionTitle=True,
+                previousId=previous,
+                nextId=next,
+                instanceType="NarrativeContent",
+            )
+            for id, previous, next in (
+                ("A", None, "B"),
+                ("B", "A", "C"),
+                ("C", "B", "B"),
+            )
+        ]
+        self.doc_version.contents = contents
+        assert self.doc_version.narrative_content_in_order() == contents
 
     def test_narrative_content_in_order_with_chain(self):
         """Test narrative_content_in_order with chained narrative content."""
@@ -777,6 +797,21 @@ class TestStudyDefinitionDocumentVersion:
         assert result2 is not None and result2.id == "content1"
         assert result3 is not None and result3.id == "content1"
 
+    def test_find_narrative_content_by_title_passes_a_section_with_no_title(self):
+        untitled, titled = (
+            NarrativeContent(
+                id=id,
+                name=id,
+                sectionTitle=title,
+                displaySectionNumber=True,
+                displaySectionTitle=True,
+                instanceType="NarrativeContent",
+            )
+            for id, title in (("A", None), ("B", "Methods"))
+        )
+        self.doc_version.contents = [untitled, titled]
+        assert self.doc_version.find_narrative_content_by_title("Methods") == titled
+
     def test_find_narrative_content_by_title_not_found(self):
         """Test find_narrative_content_by_title when content doesn't exist."""
         content1 = NarrativeContent(
@@ -799,28 +834,6 @@ class TestStudyDefinitionDocumentVersion:
         self.doc_version.contents = []
         result = self.doc_version.find_narrative_content_by_title("Any Title")
         assert result is None
-
-    def test_find_narrative_content_by_title_none_section_title(self):
-        """Test find_narrative_content_by_title when section_title is None.
-
-        Note: This test reveals a bug in the source code - it doesn't handle None values.
-        The code will raise AttributeError when trying to call .upper() on None.
-        """
-        content1 = NarrativeContent(
-            id="content1",
-            name="Introduction",
-            sectionNumber="1",
-            sectionTitle=None,
-            displaySectionNumber=True,
-            displaySectionTitle=True,
-            instanceType="NarrativeContent",
-        )
-
-        self.doc_version.contents = [content1]
-
-        # The source code has a bug - it will raise AttributeError when sectionTitle is None
-        with pytest.raises(AttributeError):
-            self.doc_version.find_narrative_content_by_title("Introduction")
 
     def test_find_narrative_content_by_title_multiple_matches(self):
         """Test find_narrative_content_by_title returns first match."""

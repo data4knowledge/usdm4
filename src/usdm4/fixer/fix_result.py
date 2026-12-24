@@ -56,9 +56,9 @@ class FixResult:
         }
 
     def save(self, file_path: str, indent: int | None = 2) -> None:
-        with open(file_path, "w") as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             json.dump(self.data, f, indent=indent, ensure_ascii=False)
 
     def save_log(self, file_path: str) -> None:
-        with open(file_path, "w") as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             json.dump(self.to_log(), f, indent=2, ensure_ascii=False)

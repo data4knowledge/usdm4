@@ -1,6 +1,8 @@
 import json
 import os
 
+from usdm4.ct.iso.iso3166.common_names import common_name_code, name_key
+
 
 class Library:
     BASE_PATH = "ct/iso/iso3166"
@@ -12,16 +14,19 @@ class Library:
         self.db = None
 
     def load(self) -> None:
-        f = open(self.filepath)
-        self.db = json.load(f)
+        with open(self.filepath, encoding="utf-8") as f:
+            self.db = json.load(f)
 
     def code_or_decode(self, text: str) -> tuple[str | None, str | None]:
+        text = text.strip()
         code, name = self._get_decode(text)
         if not code:
             code, name = self._get_code(text)
         return code, name
 
     def code(self, decode: str) -> tuple[str | None, str | None]:
+        """The code and ISO name of a country, given that name or one in
+        everyday use ("United States")."""
         return self._get_code(decode)
 
     def decode(self, code: str) -> tuple[str | None, str | None]:
@@ -37,8 +42,14 @@ class Library:
         return (None, None) if entry is None else (entry["alpha-3"], entry["name"])
 
     def _get_code(self, decode: str) -> tuple[str | None, str | None]:
+        key, code = name_key(decode), common_name_code(decode)
         entry = next(
-            (item for item in self.db if item["name"].upper() == decode.upper()), None
+            (
+                item
+                for item in self.db
+                if item["alpha-3"] == code or name_key(item["name"]) == key
+            ),
+            None,
         )
         return (None, None) if entry is None else (entry["alpha-3"], entry["name"])
 

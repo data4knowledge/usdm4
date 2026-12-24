@@ -80,7 +80,9 @@ class Naming:
         rather than failing the assembly."""
         if cls._house_names is None:
             try:
-                cls._house_names = yaml.safe_load(_HOUSE_NAMES_PATH.read_text()) or {}
+                cls._house_names = (
+                    yaml.safe_load(_HOUSE_NAMES_PATH.read_text(encoding="utf-8")) or {}
+                )
             except (OSError, yaml.YAMLError):
                 cls._house_names = {}
         return cls._house_names

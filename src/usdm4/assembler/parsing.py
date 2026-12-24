@@ -21,21 +21,32 @@ DURATION_UNITS = [
     (["S", "SECS", "SEC", "SECONDS", "SECOND"], "PT{}S"),
 ]
 
+# What the date parser fills in for a part the text does not give. They differ in
+# year, month and day, so a date that needs one differs between the two.
+_DATE_DEFAULTS = (datetime.datetime(2000, 1, 1), datetime.datetime(2001, 2, 2))
+
 TRUE_TEXTS = ("true", "1", "yes", "y")
 
 
 def to_date(text: str | None, errors: Errors) -> datetime.datetime | None:
-    """The date in the text; None, with a warning, when it holds none."""
+    """The date in the text; None, with a warning, when it holds none. "March
+    2024" is not a date: no part of one is made up."""
     input_text = text.strip() if text else ""
     if not input_text:
         return None
     location = KlassMethodLocation(MODULE, "to_date")
+    preview = input_text[:80] + ("…" if len(input_text) > 80 else "")
     try:
-        return parser.parse(input_text)
+        date, other = (parser.parse(input_text, default=d) for d in _DATE_DEFAULTS)
+        if date == other:
+            return date
+        errors.warning(
+            f"'{preview}' is not a full date; treating as absent.",
+            location,
+        )
     except (ValueError, TypeError, OverflowError):
         # A normal case: a protocol often has other text here, such as "Not
         # applicable" or "TBD".
-        preview = input_text[:80] + ("…" if len(input_text) > 80 else "")
         errors.warning(
             f"No date detected for '{preview}'; treating as absent.", location
         )

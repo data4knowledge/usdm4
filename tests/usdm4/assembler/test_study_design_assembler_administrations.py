@@ -69,6 +69,23 @@ def _execute(assembler, population_assembler, timeline_assembler, interventions)
 
 
 class TestAdministrationsList:
+    def test_same_name_on_two_interventions(
+        self, assembler, population_assembler, timeline_assembler, errors
+    ):
+        interventions = _execute(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            [
+                {"name": name, "administrations": [{"name": "Oral", "dose": "1 mg"}]}
+                for name in ("Drug A", "Drug B")
+            ],
+        )
+        administrations = [i.administrations[0] for i in interventions]
+        assert [a.name for a in administrations] == ["ORAL", "ORAL-2"]
+        assert [a.label for a in administrations] == ["Oral", "Oral"]
+        assert errors.error_count() == 0
+
     def test_multiple_administrations(
         self, assembler, population_assembler, timeline_assembler
     ):
