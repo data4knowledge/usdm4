@@ -15,10 +15,9 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.8–N24.11, below) | package |
+| N24 | Structural tidy-up (N24.8, N24.9, N24.11, below) | package |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
-| N24.10 | The two validation result types are not parallel | rules / CORE |
 | N24.11 | Packaging, coverage-gate artefacts | package |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
@@ -76,13 +75,6 @@ wrong on several (`*_identifier_text` annotated `StudyIdentifier`, return `str`;
 `official_title` etc. annotated `StudyIdentifier`, return `StudyTitle`).
 `_identifier_scoped_by_org` raises `KeyError` on a dangling organisation reference. Needed: a
 query module with named constants; thin delegates on `StudyVersion` for downstream callers.
-
-### N24.10 — The two validation result types are not parallel
-
-`results.py` says `RulesValidationResults` and `CoreValidationResult` are parallel. They are
-not: `is_valid` means "no errors, warnings allowed" in one and "rules ran, no findings" in the other;
-`to_dict()` returns a list in one and a summary dict in the other. `validate/` rebuilds
-serialisation in three places. Needed: one shared interface; move `validate/d4k.py`'s serialisation into `results.py`.
 
 ### N24.11 — Packaging, coverage-gate artefacts
 

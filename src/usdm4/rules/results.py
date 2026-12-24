@@ -1,33 +1,17 @@
 """
 Results from a usdm4 rule library validation run.
 
-Shape mirrors :class:`usdm4.core.core_validation_result.CoreValidationResult`
-so the two sibling engines (CDISC CORE JSONata, usdm4 Python library) expose
-a consistent contract to callers:
-
-    engine                 result type               flat log exit
-    ---------------------  ------------------------  -----------------
-    CDISC CORE (JSONata)   CoreValidationResult      .to_errors()
-    usdm4 library (Py)     RulesValidationResults    .to_errors()
-
 ``to_dict()`` gives one flat row per finding. Its keys are a contract with
 callers: ``rule_id``, ``status``, ``message``, ``level``, ``klass``,
 ``attribute``, ``path``, ``exception``.
 """
 
 from dataclasses import dataclass, field
-from enum import Enum
 from typing import ClassVar
 
 from simple_error_log.errors import Errors
+from usdm4.base.validation_result import RuleStatus, ValidationResult
 from usdm4.rules.rule_template import ValidationLocation
-
-
-class RuleStatus(str, Enum):
-    SUCCESS = "Success"
-    FAILURE = "Failure"
-    EXCEPTION = "Exception"
-    NOT_IMPLEMENTED = "Not Implemented"
 
 
 @dataclass
@@ -51,19 +35,38 @@ class RuleOutcome:
             self.status == RuleStatus.FAILURE and only_warnings
         )
 
+    def to_dict(self) -> dict:
+        """The outcome as plain types, with its errors or its exception."""
+        row = {
+            "rule_id": self.rule_id,
+            "status": self.status.value,
+            "error_count": self.error_count,
+        }
+        if self.status == RuleStatus.FAILURE:
+            row["errors"] = [
+                {
+                    "message": error["message"],
+                    "level": error["level"],
+                    **{
+                        key: error["location"].get(key, "")
+                        for key in ("klass", "attribute", "path", "rule_text")
+                    },
+                }
+                for error in self.errors.to_dict(level=Errors.DEBUG)
+            ]
+        if self.status == RuleStatus.EXCEPTION:
+            row["exception"] = self.exception
+        return row
+
 
 @dataclass
-class RulesValidationResults:
-    """
-    Results from running the usdm4 rule library against a USDM JSON file.
+class RulesValidationResults(ValidationResult):
+    """Results from running the usdm4 rule library against a USDM JSON file."""
 
-    Parallel in shape to
-    :class:`usdm4.core.core_validation_result.CoreValidationResult`.
-    """
-
-    NO_RULES: ClassVar[str] = "Not validated: no rules ran"
+    ENGINE: ClassVar[str] = "d4k"
 
     outcomes: dict[str, RuleOutcome] = field(default_factory=dict)
+    file_path: str = ""
 
     # ---- writer API used by engine.py ---------------------------------------
 
@@ -86,6 +89,15 @@ class RulesValidationResults:
 
     def count(self) -> int:
         return len(self.outcomes)
+
+    def status_count(self, status: RuleStatus) -> int:
+        return len(self.by_status(status))
+
+    @property
+    def rules_executed(self) -> int:
+        return self.status_count(RuleStatus.SUCCESS) + self.status_count(
+            RuleStatus.FAILURE
+        )
 
     @property
     def finding_count(self) -> int:
@@ -111,6 +123,10 @@ class RulesValidationResults:
         return [o for o in self.outcomes.values() if o.status == status]
 
     # ---- rendering ----------------------------------------------------------
+
+    def outcome_rows(self) -> list[dict]:
+        """Every rule, in id order."""
+        return [self.outcomes[rule_id].to_dict() for rule_id in sorted(self.outcomes)]
 
     def to_dict(
         self,
@@ -173,15 +189,15 @@ class RulesValidationResults:
         return merged
 
     def format_text(self) -> str:
-        """Human-readable report (mirrors ``CoreValidationResult.format_text``)."""
+        """Human-readable report."""
         lines = [
             "=" * 60,
             "USDM4 Rule Library Validation Report",
             "=" * 60,
-            f"Rules executed: {self.count()}",
+            f"Rules executed: {self.rules_executed}",
         ]
         for status in RuleStatus:
-            lines.append(f"  {status.value}: {len(self.by_status(status))}")
+            lines.append(f"  {status.value}: {self.status_count(status)}")
         lines.append(f"Finding count: {self.finding_count}")
         lines.append("")
 
@@ -213,29 +229,6 @@ class RulesValidationResults:
             lines.append(f"\n{outcome.rule_id}: EXCEPTION")
             lines.append(f"  {outcome.exception}")
         return "\n".join(lines)
-
-    # ---- back-compat --------------------------------------------------------
-
-    @property
-    def _items(self) -> dict[str, dict]:
-        """
-        Compatibility shim for ``tests/usdm4/test_package.py``, whose
-        ``dump_validation_result`` helper reaches into ``result._items``
-        directly. Canonical accessor is :attr:`outcomes`. Remove once
-        that test migrates.
-        """
-        return {
-            rule_id: {
-                "status": outcome.status.value,
-                "errors": (
-                    outcome.errors.to_dict(level=Errors.DEBUG)
-                    if outcome.status == RuleStatus.FAILURE
-                    else None
-                ),
-                "exception": outcome.exception,
-            }
-            for rule_id, outcome in self.outcomes.items()
-        }
 
     # ---- internals ----------------------------------------------------------
 

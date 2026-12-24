@@ -21,16 +21,22 @@ from contextlib import contextmanager, nullcontext, redirect_stderr, redirect_st
 from pathlib import Path
 from typing import Iterator, Optional
 
+from simple_error_log.errors import Errors
+
 from usdm4.core.core_cache_manager import CoreCacheManager
 from usdm4.core.core_validation_result import (
     CT_NOT_LOADED,
+    RULE_CRASHED,
     RULES_NOT_LOADED,
     CoreRuleFinding,
     CoreValidationResult,
 )
+from usdm4.rules.rules_validation import RulesValidation4
 from usdm4.utility.cdisc_library import cdisc_api_key
 
 logger = logging.getLogger(__name__)
+
+_PACKAGE_ROOT = str(Path(__file__).parents[1])
 
 # Sentinel for execution errors (not real data issues).
 # The CDISC Rules Engine reports these when a rule doesn't apply to a
@@ -383,6 +389,7 @@ class CoreValidator:
         if not rules:
             return result
 
+        levels = RulesValidation4(_PACKAGE_ROOT).levels()
         crashed = 0
         for rule in rules:
             rule_id = rule.get("core_id", "unknown")
@@ -399,12 +406,15 @@ class CoreValidator:
                 real_errors, exec_errors = self._classify_errors(rule_results)
 
                 if real_errors:
+                    ddf_id = self._ddf_id(rule, version)
                     result.findings.append(
                         CoreRuleFinding(
                             rule_id=rule_id,
                             description=description,
                             message=action_message,
                             errors=real_errors,
+                            ddf_id=ddf_id,
+                            level=levels.get(ddf_id, Errors.ERROR),
                         )
                     )
                 result.execution_errors.extend(exec_errors)
@@ -415,7 +425,7 @@ class CoreValidator:
                 result.execution_errors.append(
                     {
                         "rule_id": rule_id,
-                        "error": "Rule execution crashed",
+                        "error": RULE_CRASHED,
                         "detail": repr(exc),
                     }
                 )
@@ -426,6 +436,19 @@ class CoreValidator:
     # ------------------------------------------------------------------
     # Helper methods
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _ddf_id(rule: dict, version: str) -> str:
+        """The CDISC DDF rule that a CORE rule implements in this USDM version,
+        e.g. ``DDF00010``. Empty if the rule names none."""
+        ids = (
+            reference.get("Rule_Identifier", {}).get("Id", "")
+            for authority in rule.get("authorities") or []
+            for standard in authority.get("Standards") or []
+            if standard.get("Version") == version.replace("-", ".")
+            for reference in standard.get("References") or []
+        )
+        return next((id for id in ids if id.startswith("DDF")), "")
 
     def _load_error(self, error: str, detail: str) -> None:
         """Record a rule or CT load failure for this run's result."""

@@ -104,6 +104,11 @@ in offline environments):
 USDM4().prepare_core()
 ```
 
+Both results have `is_valid`, `rules_executed`, `finding_count`, `format_text()`, `to_errors()`
+and `report()`, and they mean the same in both. A file is valid if rules ran and nothing worse
+than a warning was found. `report()` gives the result as a dictionary with the same layout for
+both engines, ready for YAML or JSON. What `to_dict()` returns differs per engine.
+
 For running both engines and aligning their per-rule results from the
 command line, see `validate/README.md`.
 
@@ -131,7 +136,7 @@ result = validator.validate("study.json", version="4-0")
 
 `CoreValidationResult` properties:
 
-- `is_valid` — `True` if rules ran and no validation findings were reported. `False` when no rules ran.
+- `is_valid` — `True` if rules ran and nothing worse than a warning was found. `False` when no rules ran.
 - `finding_count` — Total number of individual validation errors across all findings.
 - `execution_error_count` — Number of rule execution errors (rules that don't apply to this file) and load errors.
 - `load_errors` — Why the rules or the CT could not be loaded, e.g. a failed download or no API key. Empty when all loaded.
@@ -151,6 +156,8 @@ result = validator.validate("study.json", version="4-0")
 - `description` — Human-readable description of what the rule checks.
 - `message` — Error message template from the rule.
 - `errors` — List of error detail dicts.
+- `ddf_id` — The CDISC DDF rule that the CORE rule implements (e.g. `"DDF00010"`), empty if it names none.
+- `level` — `Errors.ERROR` or `Errors.WARNING`, the level of that DDF rule. A rule with no DDF rule is an error.
 - `error_count` — Number of errors for this rule.
 
 `CoreCacheManager` — accessed via `validator.cache_manager`:

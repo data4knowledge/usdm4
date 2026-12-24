@@ -37,57 +37,8 @@ from pathlib import Path
 
 import yaml
 
-from simple_error_log.errors import Errors
 from usdm4 import USDM4
-from usdm4.rules.results import RuleStatus, RulesValidationResults
-
-
-def _format_outcome(rule_id: str, outcome) -> dict:
-    """Convert a single RuleOutcome into a YAML-safe dict."""
-    row = {
-        "rule_id": rule_id,
-        "status": outcome.status.value,
-        "error_count": outcome.error_count,
-    }
-    if outcome.status == RuleStatus.FAILURE:
-        formatted = []
-        for err in outcome.errors.to_dict(level=Errors.DEBUG):
-            location = err.get("location") or {}
-            formatted.append(
-                {
-                    "message": err.get("message", ""),
-                    "level": err.get("level", ""),
-                    "klass": location.get("klass", ""),
-                    "attribute": location.get("attribute", ""),
-                    "path": location.get("path", ""),
-                    "rule_text": location.get("rule_text", ""),
-                }
-            )
-        row["errors"] = formatted
-    if outcome.status == RuleStatus.EXCEPTION:
-        row["exception"] = outcome.exception
-    return row
-
-
-def results_to_dict(result: RulesValidationResults, file_path: str) -> dict:
-    """Serialise a RulesValidationResults into a stable, comparison-friendly dict."""
-    outcomes = [
-        _format_outcome(rule_id, result.outcomes[rule_id])
-        for rule_id in sorted(result.outcomes)
-    ]
-    counts = {status.value.lower().replace(" ", "_"): 0 for status in RuleStatus}
-    for outcome in result.outcomes.values():
-        counts[outcome.status.value.lower().replace(" ", "_")] += 1
-
-    return {
-        "file": file_path,
-        "engine": "d4k",
-        "is_valid": result.is_valid,
-        "rules_executed": result.count(),
-        "finding_count": result.finding_count,
-        "counts": counts,
-        "outcomes": outcomes,
-    }
+from usdm4.rules.results import RuleStatus
 
 
 def main():
@@ -119,9 +70,8 @@ def main():
     print(f"Validating {input_path} ...", file=sys.stderr)
     result = usdm.validate(str(input_path))
 
-    output = results_to_dict(result, str(input_path))
     with open(output_path, "w") as f:
-        yaml.dump(output, f, default_flow_style=False, sort_keys=False)
+        yaml.dump(result.report(), f, default_flow_style=False, sort_keys=False)
 
     print(f"Results written to {output_path}", file=sys.stderr)
     if result.count() == 0:
@@ -129,28 +79,17 @@ def main():
     elif result.passed():
         print(f"Validation PASSED, {result.finding_count} warning(s)", file=sys.stderr)
     elif result.passed_or_not_implemented():
-        not_impl = len(
-            [
-                o
-                for o in result.outcomes.values()
-                if o.status == RuleStatus.NOT_IMPLEMENTED
-            ]
-        )
+        not_impl = result.status_count(RuleStatus.NOT_IMPLEMENTED)
         print(
             f"Validation PASSED (all implemented rules). "
             f"{not_impl} rule(s) not implemented.",
             file=sys.stderr,
         )
     else:
-        failures = [
-            o for o in result.outcomes.values() if o.status == RuleStatus.FAILURE
-        ]
-        exceptions = [
-            o for o in result.outcomes.values() if o.status == RuleStatus.EXCEPTION
-        ]
         print(
             f"Validation FAILED: {result.finding_count} finding(s) across "
-            f"{len(failures)} rule(s); {len(exceptions)} rule exception(s).",
+            f"{result.status_count(RuleStatus.FAILURE)} rule(s); "
+            f"{result.status_count(RuleStatus.EXCEPTION)} rule exception(s).",
             file=sys.stderr,
         )
 

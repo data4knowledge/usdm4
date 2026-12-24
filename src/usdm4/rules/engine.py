@@ -33,7 +33,13 @@ class RulesValidationEngine:
         else:
             results = RulesValidationResults()
             results.add_exception("Decomposition", e)
+        results.file_path = filename
         return results
+
+    def levels(self) -> dict[str, int]:
+        """The level of each rule in the library, by rule id."""
+        rules = [rule_class() for rule_class in self.rules]
+        return {rule._rule: rule._level for rule in rules}
 
     def _data_store(self, filename: str) -> DataStore:
         try:

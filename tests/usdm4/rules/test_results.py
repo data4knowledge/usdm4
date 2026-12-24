@@ -2,7 +2,7 @@
 
 Uses only stdlib + simple_error_log Errors — no real rules loaded, no
 CT library touched. Every branch of to_dict, to_errors, format_text,
-_items, and _row is exercised directly.
+report and _row is exercised directly.
 """
 
 import pytest
@@ -307,31 +307,50 @@ def test_format_text_failure_without_location(results):
 
 
 # ---------------------------------------------------------------------------
-# _items back-compat
+# report
 # ---------------------------------------------------------------------------
 
 
-def test_items_back_compat_shape(results):
-    results.add_success("RS")
+def test_report_gives_every_rule_in_id_order():
+    results = RulesValidationResults(file_path="study.json")
     results.add_failure("RF", _failure_errors_with_location())
     results.add_exception("RE", RuntimeError("x"))
     results.add_not_implemented("RN")
+    results.add_success("RS")
 
-    items = results._items
-
-    assert items["RS"]["status"] == "Success"
-    assert items["RS"]["errors"] is None
-
-    assert items["RF"]["status"] == "Failure"
-    assert isinstance(items["RF"]["errors"], list)
-    assert items["RF"]["errors"][0]["message"] == "oops"
-
-    assert items["RE"]["status"] == "Exception"
-    assert items["RE"]["errors"] is None
-    assert items["RE"]["exception"] == "x"
-
-    assert items["RN"]["status"] == "Not Implemented"
-    assert items["RN"]["errors"] is None
+    assert results.report() == {
+        "file": "study.json",
+        "engine": "d4k",
+        "is_valid": False,
+        "rules_executed": 2,
+        "finding_count": 1,
+        "counts": {"success": 1, "failure": 1, "exception": 1, "not_implemented": 1},
+        "outcomes": [
+            {
+                "rule_id": "RE",
+                "status": "Exception",
+                "error_count": 0,
+                "exception": "x",
+            },
+            {
+                "rule_id": "RF",
+                "status": "Failure",
+                "error_count": 1,
+                "errors": [
+                    {
+                        "message": "oops",
+                        "level": "Error",
+                        "klass": "Study",
+                        "attribute": "name",
+                        "path": "$.study.name",
+                        "rule_text": "rule text",
+                    }
+                ],
+            },
+            {"rule_id": "RN", "status": "Not Implemented", "error_count": 0},
+            {"rule_id": "RS", "status": "Success", "error_count": 0},
+        ],
+    }
 
 
 # ---------------------------------------------------------------------------

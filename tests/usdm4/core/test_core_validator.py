@@ -9,6 +9,7 @@ from threading import Lock
 from unittest.mock import MagicMock, patch
 
 import pytest
+from simple_error_log.errors import Errors
 
 from usdm4.core.core_validation_result import CoreValidationResult
 
@@ -430,6 +431,42 @@ class TestRunValidationInner:
         assert result.rules_executed == 2
         assert len(result.findings) == 1
         assert result.findings[0].rule_id == "CORE-001"
+
+    @pytest.mark.parametrize(
+        "version, ddf_id, level",
+        [
+            ("4-0", "DDF00014", Errors.WARNING),
+            ("4-0", "DDF00010", Errors.ERROR),
+            ("4-0", "DDF99999", Errors.ERROR),
+            ("3-0", "", Errors.ERROR),
+        ],
+        ids=["warning", "error", "not a d4k rule", "not in this USDM version"],
+    )
+    def test_finding_has_the_level_of_its_ddf_rule(
+        self, validator, engine_mocks, usdm_file, version, ddf_id, level
+    ):
+        references = [
+            {"Origin": "USDM Conformance Rules", "Rule_Identifier": {"Id": ddf_id}}
+        ]
+        standard = {"Name": "USDM", "Version": "4.0", "References": references}
+        rule = {"core_id": "CORE-001", "authorities": [{"Standards": [standard]}]}
+        engine_mocks["_rules_engine"].validate_single_rule.return_value = {
+            "ds": {"errors": [{"value": "bad_data"}]}
+        }
+
+        with (
+            patch.object(validator, "_load_ct_packages", return_value=[]),
+            patch.object(validator, "_load_ct_data", return_value=({}, [])),
+            patch.object(validator, "_load_rules", return_value=[rule]),
+            patch(
+                "cdisc_rules_engine.services.data_services.USDMDataService",
+                MagicMock(),
+            ),
+        ):
+            result = validator._run_validation_inner(usdm_file, version, engine_mocks)
+
+        assert [(f.ddf_id, f.level) for f in result.findings] == [(ddf_id, level)]
+        assert result.is_valid is (level == Errors.WARNING)
 
     @pytest.mark.parametrize(
         "outcomes, executed, valid",

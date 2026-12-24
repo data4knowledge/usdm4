@@ -1,4 +1,8 @@
-"""Validate a USDM4 JSON file using CDISC CORE rules and write results to YAML."""
+"""Validate a USDM4 JSON file using CDISC CORE rules and write results to YAML.
+
+The YAML is the result's ``report()``, with the same layout as the one from
+``d4k.py``. ``outcomes`` lists only the rules that found something.
+"""
 
 import argparse
 import sys
@@ -51,9 +55,8 @@ def main():
         str(input_path), cache_dir=args.cache_dir, verbose=args.verbose
     )
 
-    output = result.to_dict()
     with open(output_path, "w") as f:
-        yaml.dump(output, f, default_flow_style=False, sort_keys=False)
+        yaml.dump(result.report(), f, default_flow_style=False, sort_keys=False)
 
     print(f"Results written to {output_path}", file=sys.stderr)
     for message in result.load_errors:
@@ -65,7 +68,7 @@ def main():
             file=sys.stderr,
         )
     elif result.is_valid:
-        print("Validation PASSED", file=sys.stderr)
+        print(f"Validation PASSED, {result.finding_count} warning(s)", file=sys.stderr)
     else:
         print(
             f"Validation found {result.finding_count} issue(s) "

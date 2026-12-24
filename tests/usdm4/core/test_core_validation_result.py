@@ -4,10 +4,14 @@ These are pure data classes — no IO, no engine calls — so the tests
 exercise every branch with constructed dicts.
 """
 
+from simple_error_log.errors import Errors
+
 from usdm4.core.core_validation_result import (
+    RULE_CRASHED,
     CoreRuleFinding,
     CoreValidationResult,
 )
+from usdm4.rules.results import RulesValidationResults
 
 
 # ---------------------------------------------------------------------------
@@ -161,6 +165,71 @@ def test_is_valid_false_when_findings_present():
     r = CoreValidationResult(findings=[_make_finding(n=2)])
     assert r.is_valid is False
     assert r.finding_count == 2
+
+
+def _warning():
+    finding = _make_finding("CORE-1", n=2)
+    finding.ddf_id = "DDF00088"
+    finding.level = Errors.WARNING
+    return finding
+
+
+def test_warnings_alone_do_not_fail_a_file():
+    r = CoreValidationResult(findings=[_warning()], rules_executed=3)
+    assert r.is_valid is True
+    text = r.format_text()
+    assert "Validation PASSED - 2 warning(s):" in text
+    assert "DDF rule: DDF00088" in text
+    assert "Level: Warning" in text
+    assert [e["level"] for e in r.to_errors().to_dict(level=Errors.DEBUG)] == [
+        "Warning",
+        "Warning",
+    ]
+
+    r.findings.append(_make_finding())
+    assert r.is_valid is False
+
+
+def test_report_has_the_layout_of_the_d4k_one():
+    r = CoreValidationResult(
+        findings=[_warning()],
+        execution_errors=[
+            {"rule_id": "CORE-2", "error": RULE_CRASHED, "detail": "x"},
+            {"rule_id": "CORE-3", "error": "Outside scope"},
+        ],
+        rules_executed=3,
+        file_path="study.json",
+    )
+    report = r.report()
+    assert list(report)[:7] == list(RulesValidationResults().report())
+    assert report == {
+        "file": "study.json",
+        "engine": "CORE",
+        "is_valid": True,
+        "rules_executed": 3,
+        "finding_count": 2,
+        "counts": {"success": 2, "failure": 1, "exception": 1, "not_implemented": 0},
+        "outcomes": [
+            {
+                "rule_id": "CORE-1",
+                "ddf_id": "DDF00088",
+                "status": "Failure",
+                "level": "Warning",
+                "description": "desc",
+                "message": "msg",
+                "error_count": 2,
+                "errors": [
+                    {"instance_id": "i0", "entity": "X"},
+                    {"instance_id": "i1", "entity": "X"},
+                ],
+            }
+        ],
+        "version": "4-0",
+        "execution_error_count": 2,
+        "load_errors": [],
+        "ct_packages_available": 0,
+        "ct_packages_loaded": [],
+    }
 
 
 def test_execution_error_count():

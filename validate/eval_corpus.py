@@ -25,7 +25,7 @@ Outcome buckets
                          the d4k / CORE outcomes for further analysis.
 
 Note that ``ok`` does NOT mean d4k or CORE passed — it just means the pipeline
-completed. Look at ``d4k.passed`` / ``core.is_valid`` in the per-protocol
+completed. Look at ``d4k.is_valid`` / ``core.is_valid`` in the per-protocol
 record for that.
 
 Usage
@@ -67,14 +67,13 @@ from simple_error_log.errors import Errors  # noqa: E402
 import usdm4 as _usdm4_pkg  # noqa: E402
 from usdm4 import USDM4  # noqa: E402
 from usdm4.assembler.assembler import Assembler  # noqa: E402
-from usdm4.rules.results import RuleStatus  # noqa: E402
+from usdm4.base.validation_result import RuleStatus, ValidationResult  # noqa: E402
 
 # Local: corpus -> AssemblerInput shape adapter.
 # Sibling import — works whether the script is run as ``python validate/eval_corpus.py``
 # (no package context) or as ``python -m validate.eval_corpus``.
 sys.path.insert(0, os.path.dirname(__file__))
 from corpus_adapter import adapt as adapt_corpus  # noqa: E402
-from d4k import results_to_dict as d4k_results_to_dict  # noqa: E402
 
 
 def _root_path() -> str:
@@ -177,38 +176,24 @@ def _assemble(content: dict, asm: Assembler, errors: Errors) -> dict | None:
     return wrapper.model_dump(by_alias=True)
 
 
-def _summarise_d4k(result) -> dict:
-    counts = Counter()
-    failing = []
-    exceptions = []
-    for rid, outcome in result.outcomes.items():
-        counts[outcome.status.value] += 1
-        if outcome.status == RuleStatus.FAILURE:
-            failing.append({"rule_id": rid, "errors": outcome.error_count})
-        elif outcome.status == RuleStatus.EXCEPTION:
-            exceptions.append({"rule_id": rid, "exception": outcome.exception})
-    return {
-        "passed": result.passed(),
-        "passed_or_ni": result.passed_or_not_implemented(),
-        "finding_count": result.finding_count,
-        "counts": dict(counts),
-        "failures": sorted(failing, key=lambda r: r["rule_id"]),
-        "exceptions": sorted(exceptions, key=lambda r: r["rule_id"]),
+def _summarise(result: ValidationResult) -> dict:
+    report = result.report()
+    rows = {
+        status: [o for o in report["outcomes"] if o["status"] == status.value]
+        for status in (RuleStatus.FAILURE, RuleStatus.EXCEPTION)
     }
-
-
-def _summarise_core(result) -> dict:
-    by_rule = Counter()
-    for f in result.findings:
-        by_rule[f.rule_id] += len(f.errors)
     return {
-        "is_valid": result.is_valid,
-        "finding_count": result.finding_count,
-        "execution_error_count": getattr(result, "execution_error_count", 0),
-        "failing_rules": sorted(
-            ({"rule_id": rid, "errors": n} for rid, n in by_rule.items()),
-            key=lambda r: r["rule_id"],
-        ),
+        "is_valid": report["is_valid"],
+        "finding_count": report["finding_count"],
+        "counts": report["counts"],
+        "failures": [
+            {"rule_id": o["rule_id"], "errors": o["error_count"]}
+            for o in rows[RuleStatus.FAILURE]
+        ],
+        "exceptions": [
+            {"rule_id": o["rule_id"], "exception": o["exception"]}
+            for o in rows[RuleStatus.EXCEPTION]
+        ],
     }
 
 
@@ -288,13 +273,13 @@ def evaluate_protocol(
         # --- d4k ----------------------------------------------------------
         try:
             d4k_result = usdm.validate(json_path)
-            res.d4k = _summarise_d4k(d4k_result)
+            res.d4k = _summarise(d4k_result)
             # Per-engine YAML in the shape ``compare.py`` / ``engine_diff.py``
-            # consume — same schema as ``validate/d4k.py``'s output.
+            # consume — the same as ``validate/d4k.py`` writes.
             if per_engine_dir is not None:
                 with (per_engine_dir / f"{pid}_d4k.yaml").open("w") as fh:
                     yaml.safe_dump(
-                        d4k_results_to_dict(d4k_result, json_path),
+                        d4k_result.report(),
                         fh,
                         default_flow_style=False,
                         sort_keys=False,
@@ -310,13 +295,13 @@ def evaluate_protocol(
         if run_core:
             try:
                 core_result = usdm.validate_core(json_path, cache_dir=cache_dir)
-                res.core = _summarise_core(core_result)
+                res.core = _summarise(core_result)
                 # Per-engine YAML in the shape ``compare.py`` consumes —
-                # same schema as ``validate/core.py``'s output.
+                # the same as ``validate/core.py`` writes.
                 if per_engine_dir is not None:
                     with (per_engine_dir / f"{pid}_core.yaml").open("w") as fh:
                         yaml.safe_dump(
-                            core_result.to_dict(),
+                            core_result.report(),
                             fh,
                             default_flow_style=False,
                             sort_keys=False,
@@ -342,50 +327,30 @@ def evaluate_protocol(
 # ----------------------------------------------------------------------------
 
 
+def _aggregate_engine(summaries: list[dict]) -> dict:
+    """Totals over the runs of one engine. A protocol it did not run on has an
+    empty summary."""
+    runs = [summary for summary in summaries if summary]
+
+    def top(kind: str) -> list[tuple[str, int]]:
+        return Counter(row["rule_id"] for s in runs for row in s[kind]).most_common(30)
+
+    return {
+        "runs": len(runs),
+        "valid": sum(s["is_valid"] for s in runs),
+        "top_failing_rules": top("failures"),
+        "top_exception_rules": top("exceptions"),
+    }
+
+
 def aggregate(results: list[ProtocolResult]) -> dict:
-    by_bucket = Counter(r.bucket for r in results)
-    d4k_rule_failures = Counter()
-    d4k_rule_exceptions = Counter()
-    core_rule_failures = Counter()
-
-    d4k_passed = 0
-    d4k_passed_or_ni = 0
-    core_valid = 0
-    core_runs = 0
-    d4k_runs = 0
-
-    for r in results:
-        if r.d4k:
-            d4k_runs += 1
-            d4k_passed += int(r.d4k.get("passed", False))
-            d4k_passed_or_ni += int(r.d4k.get("passed_or_ni", False))
-            for f in r.d4k.get("failures", []):
-                d4k_rule_failures[f["rule_id"]] += 1
-            for e in r.d4k.get("exceptions", []):
-                d4k_rule_exceptions[e["rule_id"]] += 1
-        if r.core:
-            core_runs += 1
-            core_valid += int(r.core.get("is_valid", False))
-            for f in r.core.get("failing_rules", []):
-                core_rule_failures[f["rule_id"]] += 1
-
     return {
         "totals": {
             "protocols": len(results),
-            "by_bucket": dict(by_bucket),
+            "by_bucket": dict(Counter(r.bucket for r in results)),
         },
-        "d4k": {
-            "runs": d4k_runs,
-            "passed": d4k_passed,
-            "passed_or_not_implemented": d4k_passed_or_ni,
-            "top_failing_rules": d4k_rule_failures.most_common(30),
-            "top_exception_rules": d4k_rule_exceptions.most_common(30),
-        },
-        "core": {
-            "runs": core_runs,
-            "valid": core_valid,
-            "top_failing_rules": core_rule_failures.most_common(30),
-        },
+        "d4k": _aggregate_engine([r.d4k for r in results]),
+        "core": _aggregate_engine([r.core for r in results]),
     }
 
 

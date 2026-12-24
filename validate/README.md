@@ -49,10 +49,13 @@ All CLIs are invoked from the repo root.
 python validate/core.py samples/sample_usdm_1.json [-o out.yaml] [--cache-dir /path/to/cache] [--verbose]
 ```
 
-Output is a structured YAML file with findings grouped by rule, each error
-showing entity, instance_id, path, and relevant details. Execution errors
-(rules that don't apply to a given entity type) are counted but excluded
-from findings. `--verbose` shows the engine's own output, for diagnosing a run.
+Output is a YAML file with the same layout as `d4k.py` gives (the `report()` of
+the result). It lists only the rules that found something, each with its level,
+its DDF rule id, and its errors (entity, instance_id, path and relevant
+details). Execution errors (rules that don't apply to a given entity type) are
+counted but excluded from findings. The exit code is 0 if nothing worse than a
+warning was found. `--verbose` shows the engine's own output, for diagnosing a
+run.
 
 ### `d4k.py` — d4k engine
 
@@ -67,8 +70,7 @@ can be diffed against the CORE YAML.
 ### `compare.py` — alignment
 
 ```bash
-python validate/compare.py <core.yaml> <d4k.yaml> [-o alignment.yaml] [--text] \
-    [--core-rules-json /path/to/rules/usdm/4-0.json]
+python validate/compare.py <core.yaml> <d4k.yaml> [-o alignment.yaml] [--text]
 ```
 
 Produces a rule-by-rule alignment report. Per-rule classifications:
@@ -77,9 +79,8 @@ Produces a rule-by-rule alignment report. Per-rule classifications:
 failing rules, so "CORE passed" and "CORE did not run this rule" collapse
 to `Pass-or-NA` at the rule-id level.
 
-`--core-rules-json` overrides the default path to the CDISC CORE rules JSON
-cache (default: `~/Library/Caches/usdm4/core/rules/usdm/4-0.json`); used to
-reconcile CORE-NNNNNN ids to DDF000NN ids.
+Rows are matched on the DDF rule id. The CORE YAML gives the one that each CORE
+rule implements, as `ddf_id`.
 
 ### `run.sh` — one-shot wrapper
 

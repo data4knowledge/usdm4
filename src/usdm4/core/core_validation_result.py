@@ -3,23 +3,51 @@ Data classes for CDISC CORE validation results.
 """
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
+from simple_error_log.error import Error
 from simple_error_log.errors import Errors
+
+from usdm4.base.validation_result import RuleStatus, ValidationResult
 
 
 @dataclass
 class CoreRuleFinding:
-    """A single validation finding from a CORE rule."""
+    """
+    One CORE rule that reported errors.
+
+    ``ddf_id`` is the CDISC DDF rule that the CORE rule implements, empty if it
+    names none. ``level`` is the level of that DDF rule: CORE gives none itself.
+    """
 
     rule_id: str
     description: str
     message: str
     errors: list[dict[str, Any]]
+    ddf_id: str = ""
+    level: int = Errors.ERROR
 
     @property
     def error_count(self) -> int:
         return len(self.errors)
+
+    @property
+    def level_text(self) -> str:
+        return Error.LABEL[self.level].capitalize()
+
+    @property
+    def formatted_errors(self) -> list[dict[str, Any]]:
+        return [self._format_error(error) for error in self.errors]
+
+    def to_dict(self) -> dict:
+        """The finding as plain types."""
+        return {
+            "rule_id": self.rule_id,
+            "description": self.description,
+            "message": self.message,
+            "error_count": self.error_count,
+            "errors": self.formatted_errors,
+        }
 
     @staticmethod
     def _sanitise_value(obj: Any) -> Any:
@@ -94,13 +122,14 @@ class CoreRuleFinding:
         return formatted if formatted else {"raw": error}
 
 
-# ``error`` values of the execution errors that record a load failure
+# ``error`` values of the execution errors that this package records itself
 RULES_NOT_LOADED = "Rules not loaded"
 CT_NOT_LOADED = "CT not loaded"
+RULE_CRASHED = "Rule execution crashed"
 
 
 @dataclass
-class CoreValidationResult:
+class CoreValidationResult(ValidationResult):
     """
     Complete results from a CDISC CORE validation run.
 
@@ -117,6 +146,8 @@ class CoreValidationResult:
         version: USDM version used for validation.
     """
 
+    ENGINE: ClassVar[str] = "CORE"
+
     findings: list[CoreRuleFinding] = field(default_factory=list)
     execution_errors: list[dict[str, Any]] = field(default_factory=list)
     rules_executed: int = 0
@@ -127,13 +158,30 @@ class CoreValidationResult:
 
     @property
     def is_valid(self) -> bool:
-        """True if rules ran and no validation findings were reported."""
-        return self.rules_executed > 0 and len(self.findings) == 0
+        """True if rules ran and nothing worse than a warning was found."""
+        return self.rules_executed > 0 and all(
+            finding.level < Errors.ERROR for finding in self.findings
+        )
 
     @property
     def finding_count(self) -> int:
         """Total number of individual validation errors across all findings."""
         return sum(f.error_count for f in self.findings)
+
+    def status_count(self, status: RuleStatus) -> int:
+        """A rule with an execution error that did not crash it counts as a
+        success, if it found nothing: CORE logs one when a rule does not apply."""
+        match status:
+            case RuleStatus.SUCCESS:
+                return self.rules_executed - len(self.findings)
+            case RuleStatus.FAILURE:
+                return len(self.findings)
+            case RuleStatus.EXCEPTION:
+                return sum(
+                    e.get("error") == RULE_CRASHED for e in self.execution_errors
+                )
+            case RuleStatus.NOT_IMPLEMENTED:
+                return 0
 
     @property
     def execution_error_count(self) -> int:
@@ -172,11 +220,11 @@ class CoreValidationResult:
                 lines.append(f"({rule_errors} rule execution errors)")
             return "\n".join(lines)
 
-        if self.is_valid and rule_errors == 0:
+        if not self.findings and rule_errors == 0:
             lines.append("Validation PASSED - No issues found.")
             return "\n".join(lines)
 
-        if self.is_valid:
+        if not self.findings:
             lines.append("Validation PASSED - No data issues found.")
             lines.append(
                 f"(Note: {rule_errors} rule execution errors - "
@@ -184,13 +232,19 @@ class CoreValidationResult:
             )
             return "\n".join(lines)
 
-        lines.append(f"Found {self.finding_count} validation issue(s):")
+        if self.is_valid:
+            lines.append(f"Validation PASSED - {self.finding_count} warning(s):")
+        else:
+            lines.append(f"Found {self.finding_count} validation issue(s):")
         if rule_errors > 0:
             lines.append(f"(Plus {rule_errors} rule execution errors)")
         lines.append("-" * 60)
 
         for finding in self.findings:
             lines.append(f"\nRule: {finding.rule_id}")
+            if finding.ddf_id:
+                lines.append(f"DDF rule: {finding.ddf_id}")
+            lines.append(f"Level: {finding.level_text}")
             if finding.description:
                 lines.append(f"Description: {finding.description}")
             if finding.message:
@@ -230,16 +284,31 @@ class CoreValidationResult:
             "load_errors": self.load_errors,
             "ct_packages_available": self.ct_packages_available,
             "ct_packages_loaded": self.ct_packages_loaded,
-            "findings": [
-                {
-                    "rule_id": f.rule_id,
-                    "description": f.description,
-                    "message": f.message,
-                    "error_count": f.error_count,
-                    "errors": [CoreRuleFinding._format_error(e) for e in f.errors],
-                }
-                for f in self.findings
-            ],
+            "findings": [finding.to_dict() for finding in self.findings],
+        }
+
+    def outcome_rows(self) -> list[dict]:
+        """Only the rules that found something: CORE does not say which of the
+        others applied to the file."""
+        return [
+            {
+                **finding.to_dict(),
+                "ddf_id": finding.ddf_id,
+                "status": RuleStatus.FAILURE.value,
+                "level": finding.level_text,
+            }
+            for finding in self.findings
+        ]
+
+    def report(self) -> dict:
+        """As the base report, with what only CORE has at the end."""
+        return {
+            **super().report(),
+            "version": self.version,
+            "execution_error_count": self.execution_error_count,
+            "load_errors": self.load_errors,
+            "ct_packages_available": self.ct_packages_available,
+            "ct_packages_loaded": self.ct_packages_loaded,
         }
 
     def to_errors(self) -> Errors:
@@ -247,12 +316,11 @@ class CoreValidationResult:
         :class:`~simple_error_log.errors.Errors` instance."""
         errors = Errors()
         if self.rules_executed == 0:
-            errors.error("Not validated: no rules ran")
+            errors.error(self.NO_RULES)
         for message in self.load_errors:
             errors.error(message)
         for finding in self.findings:
-            for error in finding.errors:
-                formatted = CoreRuleFinding._format_error(error)
+            for formatted in finding.formatted_errors:
                 # Build a concise, human-readable message
                 parts = []
                 entity = formatted.get("entity", "")
@@ -274,5 +342,5 @@ class CoreValidationResult:
                     message = f"{description} [{location}]"
                 else:
                     message = description
-                errors.add(message, error_type=finding.rule_id)
+                errors.add(message, error_type=finding.rule_id, level=finding.level)
         return errors

@@ -11,9 +11,7 @@ SAVE = False
 
 
 def dump_validation_result(result):
-    print(
-        f"RESULT: {[v for k, v in result._items.items() if v['status'] not in ['Not Implemented', 'Success']]}"
-    )
+    print(f"RESULT: {result.to_dict()}")
 
 
 def test_validate(tmp_path):
