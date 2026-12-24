@@ -1,23 +1,40 @@
-"""The main timeline walked in its default order — shared by the encounter
-and epoch order rules, DDF00087 and DDF00088 (issue 89).
+"""The two orders that the encounter and epoch order rules compare, DDF00087 and
+DDF00088 (issue 89): the chain of next ids and the main timeline walked in its
+default order.
 
-A walk starts at the timeline's entry and follows ``defaultConditionId``
-through activity AND decision instances. A decision whose default leads
-back to an instance already walked is a loop (a repeating visit): the walk
-leaves it by its first condition assignment not yet walked, so the visits
-after the loop are reached. Revisiting an instance any other way is a cycle.
+The timeline walk starts at the timeline's entry and follows
+``defaultConditionId`` through activity AND decision instances. A decision whose
+default leads back to an instance already walked is a loop (a repeating visit):
+the walk leaves it by its first condition assignment not yet walked, so the
+visits after the loop are reached. Revisiting an instance any other way is a
+cycle.
 """
+
+from usdm4.rules.primitives import children
+
+
+def walk_chain(items: list[dict], first_id: str) -> tuple[list[str], bool]:
+    """The ids met from the first item along ``nextId``, in order, and whether a
+    cycle was found."""
+    next_ids = {item["id"]: item.get("nextId") for item in items}
+    order: list[str] = []
+    current = first_id
+    while current:
+        if current in order:
+            return order, True
+        order.append(current)
+        current = next_ids.get(current)
+    return order, False
 
 
 def walk_main_timeline(timeline: dict) -> tuple[list[dict], bool]:
     """The ScheduledActivityInstances met on the walk, in order, and whether
     a cycle was found."""
-    instances = [i for i in timeline.get("instances") or [] if isinstance(i, dict)]
-    by_id = {i.get("id"): i for i in instances if i.get("id")}
+    by_id = {instance["id"]: instance for instance in children(timeline, "instances")}
     visited: set = set()
     walked: list[dict] = []
     current = timeline.get("entryId")
-    while current and current in by_id:
+    while current in by_id:
         if current in visited:
             return walked, True
         visited.add(current)
@@ -26,25 +43,12 @@ def walk_main_timeline(timeline: dict) -> tuple[list[dict], bool]:
         if node.get("instanceType") == "ScheduledDecisionInstance":
             if following is None or following in visited:
                 forward = [
-                    c.get("conditionTargetId")
-                    for c in node.get("conditionAssignments") or []
-                    if isinstance(c, dict)
-                    and c.get("conditionTargetId")
-                    and c.get("conditionTargetId") not in visited
+                    assignment["conditionTargetId"]
+                    for assignment in children(node, "conditionAssignments")
+                    if assignment["conditionTargetId"] not in visited
                 ]
                 following = forward[0] if forward else None
-        elif node.get("instanceType") == "ScheduledActivityInstance":
+        else:
             walked.append(node)
         current = following
     return walked, False
-
-
-def first_occurrences(ids: list) -> list:
-    """Each id once, in the order first met."""
-    seen: set = set()
-    out = []
-    for item in ids:
-        if item not in seen:
-            seen.add(item)
-            out.append(item)
-    return out

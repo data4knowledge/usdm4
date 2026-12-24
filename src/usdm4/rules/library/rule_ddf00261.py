@@ -1,4 +1,7 @@
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
+
+GLOBAL_CODE = "C68846"
 
 
 class RuleDDF00261(RuleTemplate):
@@ -19,18 +22,12 @@ class RuleDDF00261(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("GeographicScope"):
-            a = (
-                isinstance(item.get("type"), dict)
-                and item["type"].get("code") == "C68846"
-            )
-            b = not bool(item.get("code"))
-            if a != b:
-                if a and not b:
-                    msg = "type is set but code is missing"
-                else:
-                    msg = "code is set but type is missing"
+            is_global = code_of(item.get("type")) == GLOBAL_CODE
+            if is_global == bool(item.get("code")):
                 self._add_failure(
-                    msg,
+                    "The type is Global but there is a code"
+                    if is_global
+                    else "The type is not Global but there is no code",
                     "GeographicScope",
                     "type, code",
                     data.path_by_id(item["id"]),

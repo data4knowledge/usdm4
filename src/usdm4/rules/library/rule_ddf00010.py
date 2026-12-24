@@ -27,14 +27,9 @@ class RuleDDF00010(RuleTemplate):
         data = config["data"]
         # Group (instanceType, name) across every indexed instance with a name.
         groups: dict = defaultdict(list)
-        for iid, instance in data._ids.items():
-            if not isinstance(instance, dict):
-                continue
-            name = instance.get("name")
-            itype = instance.get("instanceType")
-            if not (isinstance(name, str) and name and itype):
-                continue
-            groups[(itype, name)].append(instance)
+        for instance in data._ids.values():
+            if instance.get("name"):
+                groups[(instance["instanceType"], instance["name"])].append(instance)
         for (itype, name), instances in groups.items():
             if len(instances) <= 1:
                 continue

@@ -8,7 +8,7 @@ KLASSES = ["StudyDesignPopulation", "StudyCohort"]
 def _quantities(age: dict) -> list[dict]:
     """The quantities of a planned age, which is a Quantity or a Range."""
     ends = [age.get("minValue"), age.get("maxValue")]
-    return [quantity for quantity in [age, *ends] if isinstance(quantity, dict)]
+    return [quantity for quantity in [age, *ends] if quantity]
 
 
 class RuleDDF00237(RuleTemplate):

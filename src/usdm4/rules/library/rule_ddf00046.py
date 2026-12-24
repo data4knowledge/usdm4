@@ -23,20 +23,14 @@ class RuleDDF00046(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for timing in data.instances_by_klass("Timing"):
-            timing_tl = data.parent_by_klass(timing.get("id"), "ScheduleTimeline")
-            if timing_tl is None:
-                continue
+            timing_tl = data.parent_by_klass(timing["id"], "ScheduleTimeline")
             for attr in (
                 "relativeFromScheduledInstanceId",
                 "relativeToScheduledInstanceId",
             ):
                 target_id = timing.get(attr)
-                if not target_id:
-                    continue
                 target_tl = data.parent_by_klass(target_id, "ScheduleTimeline")
-                if target_tl is None:
-                    continue
-                if target_tl.get("id") != timing_tl.get("id"):
+                if target_tl and target_tl is not timing_tl:
                     self._add_failure(
                         f"Timing.{attr} {target_id!r} is defined under a different ScheduleTimeline",
                         "Timing",

@@ -22,9 +22,7 @@ class RuleDDF00238(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for strength in data.instances_by_klass("Strength"):
-            numerator = strength.get("numerator")
-            if not isinstance(numerator, dict):
-                continue
+            numerator = strength.get("numerator") or {}
             # Quantity case: a `value` is present (not None). The Range case
             # has `minValue`/`maxValue` instead and is out of scope here.
             if numerator.get("value") is None:

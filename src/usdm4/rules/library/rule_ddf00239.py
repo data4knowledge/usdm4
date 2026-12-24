@@ -22,22 +22,12 @@ class RuleDDF00239(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for strength in data.instances_by_klass("Strength"):
-            numerator = strength.get("numerator")
-            if not isinstance(numerator, dict):
-                continue
-            min_value = numerator.get("minValue")
-            max_value = numerator.get("maxValue")
-            if not (isinstance(min_value, dict) or isinstance(max_value, dict)):
-                continue  # not a Range
-            for endpoint_name, endpoint in (
-                ("minValue", min_value),
-                ("maxValue", max_value),
-            ):
-                if not isinstance(endpoint, dict):
-                    continue
-                if endpoint.get("value") is not None and not endpoint.get("unit"):
+            numerator = strength.get("numerator") or {}
+            for name in ("minValue", "maxValue"):
+                quantity = numerator.get(name)  # None unless it is a Range
+                if quantity and not quantity.get("unit"):
                     self._add_failure(
-                        f"Strength.numerator.{endpoint_name} has a value but no unit",
+                        f"Strength.numerator.{name} has a value but no unit",
                         "Strength",
                         "numerator",
                         data.path_by_id(strength["id"]),

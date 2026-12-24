@@ -20,7 +20,7 @@ class RuleDDF00242(RuleTemplate):
         data = config["data"]
         for item in data.instances_by_klass("Range"):
             ends = [item.get("minValue"), item.get("maxValue")]
-            units = [isinstance(end, dict) and bool(end.get("unit")) for end in ends]
+            units = [bool((end or {}).get("unit")) for end in ends]
             if units[0] != units[1]:
                 self._add_failure(
                     "A unit is specified for only one of minValue and maxValue",

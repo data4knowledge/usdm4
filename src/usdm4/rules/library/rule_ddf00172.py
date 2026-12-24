@@ -10,6 +10,7 @@
 #   StudyIdentifier.scopeId         (single id, 1)
 #
 # "Sponsor" role is identified by CDISC code C70793.
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -39,8 +40,7 @@ class RuleDDF00172(RuleTemplate):
             # Organisations fulfilling the sponsor role within this StudyVersion
             sponsor_org_ids: set[str] = set()
             for role in sv.get("roles") or []:
-                code = role.get("code") or {}
-                if isinstance(code, dict) and code.get("code") == SPONSOR_ROLE_CODE:
+                if code_of(role.get("code")) == SPONSOR_ROLE_CODE:
                     for oid in role.get("organizationIds") or []:
                         sponsor_org_ids.add(oid)
 

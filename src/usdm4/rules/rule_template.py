@@ -12,9 +12,12 @@ from usdm4.rules.primitives import (
     duplicate_values,
     ids_of,
     is_specified,
+    study_designs,
 )
 from usdm4.rules.schema.schema_validation import schema_errors
+from usdm4.rules.timeline_walk import walk_chain, walk_main_timeline
 from usdm4.rules.usdm_ref import unresolved_references
+from usdm4.rules.xhtml_validation import get_validator
 
 
 # An ISO 8601 duration. Only its last part may have a decimal.
@@ -328,10 +331,7 @@ class RuleTemplate:
         for population in data.instances_by_klass("StudyDesignPopulation"):
             cohorts = children(population, "cohorts")
             total = len(cohorts)
-            count = sum(
-                isinstance(cohort, dict) and is_specified(cohort.get(attribute))
-                for cohort in cohorts
-            )
+            count = sum(is_specified(cohort.get(attribute)) for cohort in cohorts)
             if is_specified(population.get(attribute)):
                 problem = count > 0 and (
                     f"{attribute} is specified on the study population and on "
@@ -364,16 +364,14 @@ class RuleTemplate:
         data = config["data"]
         for klass in ("StudyDesignPopulation", "StudyCohort"):
             for instance in data.instances_by_klass(klass):
-                number = instance.get(attribute)
-                if not isinstance(number, dict):
-                    continue
+                number = instance.get(attribute) or {}
                 quantities = {
                     attribute: number,
                     f"{attribute}.minValue": number.get("minValue"),
                     f"{attribute}.maxValue": number.get("maxValue"),
                 }
                 for name, quantity in quantities.items():
-                    if isinstance(quantity, dict) and quantity.get("unit"):
+                    if quantity and quantity.get("unit"):
                         self._add_failure(
                             f"{klass}.{name} has a unit; none expected for a {what}",
                             klass,
@@ -401,6 +399,87 @@ class RuleTemplate:
                 f"{display}, {attribute}",
                 data.path_by_id(item["id"]),
             )
+        return self._result()
+
+    def _xhtml_check(self, config: dict, klasses: list[str]) -> bool:
+        """The text must be valid USDM-XHTML. One finding for each instance, with
+        the first three errors."""
+        data = config["data"]
+        validator = get_validator()
+        for klass in klasses:
+            for instance in data.instances_by_klass(klass):
+                errors = validator.validate(instance.get("text"))
+                if not errors:
+                    continue
+                summary = "; ".join(
+                    f"line {error.line}: {error.message[:160]}" for error in errors[:3]
+                )
+                if len(errors) > 3:
+                    summary += f"; ... and {len(errors) - 3} more"
+                self._add_failure(
+                    f"{klass}.text is not valid USDM-XHTML — {summary}",
+                    klass,
+                    "text",
+                    data.path_by_id(instance["id"]),
+                )
+        return self._result()
+
+    def _timeline_order_check(
+        self, config: dict, attribute: str, klass: str, reference: str
+    ) -> bool:
+        """The chain of next ids of the epochs or encounters of a study design
+        must be in the order that the main timeline meets them. ``reference`` is
+        the attribute of a scheduled activity instance that names one.
+
+        Only those that the walk meets are compared, because one used only by
+        another timeline cannot be on it. Several chain heads and a cycle in
+        either walk are also findings."""
+        data = config["data"]
+        for design in study_designs(data):
+            items = children(design, attribute)
+            heads = [item["id"] for item in items if not item.get("previousId")]
+            if not heads:
+                continue
+            path = data.path_by_id(design["id"])
+            if len(heads) > 1:
+                self._add_failure(
+                    f"StudyDesign has {len(heads)} {klass} chain heads (no previousId), expected 1",
+                    klass,
+                    "previousId",
+                    path,
+                )
+            chain, has_cycle = walk_chain(items, heads[0])
+            if has_cycle:
+                self._add_failure(
+                    f"Cycle detected while walking the {klass} nextId chain",
+                    klass,
+                    "nextId",
+                    path,
+                )
+            ids = {item["id"] for item in items}
+            for timeline in children(design, "scheduleTimelines"):
+                if not timeline.get("mainTimeline"):
+                    continue
+                path = data.path_by_id(timeline["id"])
+                walked, has_cycle = walk_main_timeline(timeline)
+                if has_cycle:
+                    self._add_failure(
+                        "Cycle detected while walking ScheduledActivityInstance defaultConditionId chain",
+                        "ScheduledActivityInstance",
+                        "defaultConditionId",
+                        path,
+                    )
+                # Each one once, in the order first met
+                met = list(dict.fromkeys(i.get(reference) for i in walked))
+                met = [id for id in met if id in ids]
+                expected = [id for id in chain if id in met]
+                if expected != met:
+                    self._add_failure(
+                        f"{klass} prev/next order {expected} does not match order derived from SAI flow {met}",
+                        klass,
+                        "previousId, nextId",
+                        path,
+                    )
         return self._result()
 
     def _ct_check(self, config: dict, klass: str, attribute: str) -> bool:

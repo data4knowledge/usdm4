@@ -5,20 +5,13 @@
 #   fail if $EqUnit AND (maxValue.value <= minValue.value)
 # When units differ, the comparison is skipped — this rule doesn't
 # handle unit conversion.
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
-def _unit_code(endpoint):
-    """Return the Code.code string identifying the unit, or None if the unit is absent."""
-    if not isinstance(endpoint, dict):
-        return None
-    unit = endpoint.get("unit")
-    if not isinstance(unit, dict):
-        return None
-    standard = unit.get("standardCode")
-    if isinstance(standard, dict):
-        return standard.get("code")
-    return unit.get("code")
+def _unit_code(quantity: dict) -> str | None:
+    """The code of the unit of a Quantity, or None when it has no unit."""
+    return code_of((quantity.get("unit") or {}).get("standardCode"))
 
 
 class RuleDDF00241(RuleTemplate):
@@ -38,27 +31,13 @@ class RuleDDF00241(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for range_inst in data.instances_by_klass("Range"):
-            min_endpoint = range_inst.get("minValue")
-            max_endpoint = range_inst.get("maxValue")
-            if not (isinstance(min_endpoint, dict) and isinstance(max_endpoint, dict)):
-                continue
-            min_val = min_endpoint.get("value")
-            max_val = max_endpoint.get("value")
-            if not isinstance(min_val, (int, float)) or not isinstance(
-                max_val, (int, float)
-            ):
-                continue
-            min_unit_code = _unit_code(min_endpoint)
-            max_unit_code = _unit_code(max_endpoint)
-            same_unit = min_unit_code == max_unit_code
-            if not same_unit:
-                continue
-            if max_val <= min_val:
+        for item in data.instances_by_klass("Range"):
+            low, high = item["minValue"], item["maxValue"]
+            if _unit_code(low) == _unit_code(high) and high["value"] <= low["value"]:
                 self._add_failure(
-                    f"Range.maxValue ({max_val}) <= minValue ({min_val}) with matching/absent units",
+                    f"Range.maxValue ({high['value']}) <= minValue ({low['value']}) with matching/absent units",
                     "Range",
                     "minValue, maxValue",
-                    data.path_by_id(range_inst["id"]),
+                    data.path_by_id(item["id"]),
                 )
         return self._result()

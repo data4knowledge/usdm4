@@ -2,6 +2,7 @@
 # duplicates — i.e., the allowed code-sets are {Male}, {Female}, or
 # {Male, Female}. CORE encodes this as "count(ids) != count(distinct(codes))
 # OR any code not in [C16576, C20197]".
+from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -30,14 +31,8 @@ class RuleDDF00188(RuleTemplate):
         data = config["data"]
         for klass in SCOPE_CLASSES:
             for instance in data.instances_by_klass(klass):
-                planned_sex = instance.get("plannedSex") or []
-                if not planned_sex:
-                    continue  # absence handled by separate required/CT rules
-                codes = [
-                    entry.get("code")
-                    for entry in planned_sex
-                    if isinstance(entry, dict)
-                ]
+                # An absent plannedSex is left to the required and CT rules
+                codes = [code_of(sex) for sex in children(instance, "plannedSex")]
                 # Duplicate entries (same code more than once)
                 if len(codes) != len(set(codes)):
                     self._add_failure(

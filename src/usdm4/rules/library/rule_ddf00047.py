@@ -28,16 +28,10 @@ class RuleDDF00047(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for cell in data.instances_by_klass("StudyCell"):
-            cell_design = data.parent_by_klass(cell.get("id"), STUDY_DESIGN_KLASSES)
-            if cell_design is None:
-                continue
+            cell_design = data.parent_by_klass(cell["id"], STUDY_DESIGN_KLASSES)
             for element_id in cell.get("elementIds") or []:
-                if not element_id:
-                    continue
                 element_design = data.parent_by_klass(element_id, STUDY_DESIGN_KLASSES)
-                if element_design is None:
-                    continue
-                if element_design.get("id") != cell_design.get("id"):
+                if element_design and element_design is not cell_design:
                     self._add_failure(
                         f"StudyCell.elementIds entry {element_id!r} is defined under a different StudyDesign",
                         "StudyCell",

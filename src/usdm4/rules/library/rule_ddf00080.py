@@ -22,8 +22,8 @@ class RuleDDF00080(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sai in data.instances_by_klass("ScheduledActivityInstance"):
-            timeline = data.parent_by_klass(sai.get("id"), "ScheduleTimeline")
-            if not isinstance(timeline, dict) or not timeline.get("mainTimeline"):
+            timeline = data.parent_by_klass(sai["id"], "ScheduleTimeline")
+            if not timeline.get("mainTimeline"):
                 continue
             if not sai.get("epochId"):
                 self._add_failure(

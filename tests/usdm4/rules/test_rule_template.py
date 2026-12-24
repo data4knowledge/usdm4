@@ -77,6 +77,14 @@ def test_ct_check_raises_when_the_attribute_has_no_codelist():
         rule._ct_check({"data": MagicMock(), "ct": ct}, "Study", "status")
 
 
+def test_ct_check_raises_when_the_codelist_has_no_terms():
+    rule = RuleTemplate("R100", RuleTemplate.ERROR, "no terms")
+    ct = MagicMock()
+    ct.klass_and_attribute.return_value = {"terms": []}
+    with pytest.raises(RuleTemplate.CTException, match="has no terms"):
+        rule._ct_check({"data": MagicMock(), "ct": ct}, "Study", "status")
+
+
 def test_ct_check_passes_on_that_the_codelist_is_not_loaded():
     rule = RuleTemplate("R101", RuleTemplate.ERROR, "not loaded")
     ct = MagicMock()

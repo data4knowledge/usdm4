@@ -1,4 +1,7 @@
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
+
+OTHER_CODE = "C17649"
 
 
 class RuleDDF00020(RuleTemplate):
@@ -19,18 +22,12 @@ class RuleDDF00020(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("StudyAmendmentReason"):
-            a = (
-                isinstance(item.get("code"), dict)
-                and item["code"].get("code") == "C17649"
-            )
-            b = bool(item.get("otherReason"))
-            if a != b:
-                if a and not b:
-                    msg = "code is set but otherReason is missing"
-                else:
-                    msg = "otherReason is set but code is missing"
+            is_other = code_of(item.get("code")) == OTHER_CODE
+            if is_other != bool(item.get("otherReason")):
                 self._add_failure(
-                    msg,
+                    "The code is 'Other' but otherReason is missing"
+                    if is_other
+                    else "otherReason is set but the code is not 'Other'",
                     "StudyAmendmentReason",
                     "code, otherReason",
                     data.path_by_id(item["id"]),

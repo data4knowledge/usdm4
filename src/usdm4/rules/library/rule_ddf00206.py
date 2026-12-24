@@ -2,7 +2,7 @@
 # it is referenced as `embeddedProductId` by at least one MedicalDevice
 # AND is NOT referenced as `administrableProductId` by any
 # Administration. "Only embedded" APs must have `sourcing` empty/absent.
-from usdm4.rules.primitives import is_specified
+from usdm4.rules.primitives import children, is_specified
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -23,29 +23,25 @@ class RuleDDF00206(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for sv in data.instances_by_klass("StudyVersion"):
-            embedded_ids: set = set()
-            for device in sv.get("medicalDevices") or []:
-                if isinstance(device, dict) and device.get("embeddedProductId"):
-                    embedded_ids.add(device["embeddedProductId"])
-            administered_ids: set = set()
-            for intervention in sv.get("studyInterventions") or []:
-                if not isinstance(intervention, dict):
-                    continue
-                for admin in intervention.get("administrations") or []:
-                    if isinstance(admin, dict) and admin.get("administrableProductId"):
-                        administered_ids.add(admin["administrableProductId"])
-            for ap in sv.get("administrableProducts") or []:
-                if not isinstance(ap, dict):
-                    continue
-                ap_id = ap.get("id")
-                if ap_id not in embedded_ids or ap_id in administered_ids:
-                    continue
-                if is_specified(ap.get("sourcing")):
+        for version in data.instances_by_klass("StudyVersion"):
+            embedded_ids = {
+                device.get("embeddedProductId")
+                for device in children(version, "medicalDevices")
+            }
+            administered_ids = {
+                administration.get("administrableProductId")
+                for intervention in children(version, "studyInterventions")
+                for administration in children(intervention, "administrations")
+            }
+            only_embedded_ids = embedded_ids - administered_ids
+            for product in children(version, "administrableProducts"):
+                if product["id"] in only_embedded_ids and is_specified(
+                    product.get("sourcing")
+                ):
                     self._add_failure(
                         "AdministrableProduct is only referenced as an embedded product but has sourcing defined",
                         "AdministrableProduct",
                         "sourcing",
-                        data.path_by_id(ap_id),
+                        data.path_by_id(product["id"]),
                     )
         return self._result()

@@ -28,22 +28,16 @@ class RuleDDF00249(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        # Collect every criterionItemId referenced by any EligibilityCriterion
-        # in the model. A criterion item is "used" if its id appears in this
-        # set.
-        used_ids: set[str] = set()
-        for criterion in data.instances_by_klass("EligibilityCriterion"):
-            ref = criterion.get("criterionItemId")
-            if isinstance(ref, str) and ref:
-                used_ids.add(ref)
+        used_ids = {
+            criterion.get("criterionItemId")
+            for criterion in data.instances_by_klass("EligibilityCriterion")
+        }
         for item in data.instances_by_klass("EligibilityCriterionItem"):
-            iid = item.get("id")
-            if not iid or iid in used_ids:
-                continue
-            self._add_failure(
-                "EligibilityCriterionItem is not used by any EligibilityCriterion",
-                "EligibilityCriterionItem",
-                "id",
-                data.path_by_id(iid),
-            )
+            if item["id"] not in used_ids:
+                self._add_failure(
+                    "EligibilityCriterionItem is not used by any EligibilityCriterion",
+                    "EligibilityCriterionItem",
+                    "id",
+                    data.path_by_id(item["id"]),
+                )
         return self._result()

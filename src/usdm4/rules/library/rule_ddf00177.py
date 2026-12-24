@@ -19,15 +19,12 @@ class RuleDDF00177(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for item in data.instances_by_klass("Administration"):
-            a = bool(item.get("dose"))
-            b = bool(item.get("route"))
-            if a != b:
-                if a and not b:
-                    msg = "dose is set but route is missing"
-                else:
-                    msg = "route is set but dose is missing"
+            has_dose = bool(item.get("dose"))
+            if has_dose != bool(item.get("route")):
                 self._add_failure(
-                    msg,
+                    "dose is set but route is missing"
+                    if has_dose
+                    else "route is set but dose is missing",
                     "Administration",
                     "dose, route",
                     data.path_by_id(item["id"]),

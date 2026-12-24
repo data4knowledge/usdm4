@@ -41,10 +41,7 @@ class RuleDDF00027(RuleTemplate):
         groups: dict = defaultdict(lambda: {"prev": [], "next": []})
         for klass in SCOPE_CLASSES:
             for instance in data.instances_by_klass(klass):
-                parent = data._parent.get(instance.get("id"))
-                if not isinstance(parent, dict):
-                    continue
-                key = (parent.get("id"), klass)
+                key = (data._parent[instance["id"]]["id"], klass)
                 prev_id = instance.get("previousId")
                 next_id = instance.get("nextId")
                 if prev_id:

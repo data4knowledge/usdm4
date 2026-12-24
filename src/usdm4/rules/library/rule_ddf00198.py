@@ -1,6 +1,7 @@
 # Build the set of StudyDefinitionDocumentVersion ids referenced from
 # any StudyVersion.documentVersionIds or {Interventional,Observational}
 # StudyDesign.documentVersionIds. Every SDDV not in that set fails.
+from usdm4.rules.primitives import ids_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -28,14 +29,14 @@ class RuleDDF00198(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        referenced_ids: set = set()
-        for klass in REFERRING_CLASSES:
-            for instance in data.instances_by_klass(klass):
-                for dv_id in instance.get("documentVersionIds") or []:
-                    if dv_id:
-                        referenced_ids.add(dv_id)
+        referenced_ids = {
+            version_id
+            for klass in REFERRING_CLASSES
+            for instance in data.instances_by_klass(klass)
+            for version_id in ids_of(instance, "documentVersionIds")
+        }
         for sddv in data.instances_by_klass("StudyDefinitionDocumentVersion"):
-            if sddv.get("id") not in referenced_ids:
+            if sddv["id"] not in referenced_ids:
                 self._add_failure(
                     "StudyDefinitionDocumentVersion is not referenced by any StudyVersion or StudyDesign",
                     "StudyDefinitionDocumentVersion",

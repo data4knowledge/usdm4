@@ -26,14 +26,8 @@ class RuleDDF00189(RuleTemplate):
         data = config["data"]
         for sv in data.instances_by_klass("StudyVersion"):
             sv_id = sv.get("id")
-            design_ids = {
-                d.get("id")
-                for d in (sv.get("studyDesigns") or [])
-                if isinstance(d, dict) and d.get("id")
-            }
+            design_ids = {d["id"] for d in sv.get("studyDesigns") or []}
             for role in sv.get("roles") or []:
-                if not isinstance(role, dict):
-                    continue
                 ids = role.get("appliesToIds") or []
                 valid_version = len(ids) == 1 and ids[0] == sv_id
                 valid_design = bool(ids) and all(i in design_ids for i in ids)

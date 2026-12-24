@@ -3,20 +3,11 @@
 # StudyDesign, walk the StudyVersion's roles; any role whose
 # appliesToIds includes the SV id OR the StudyDesign id AND that has
 # masking.isMasked == True is a failure.
+from usdm4.rules.primitives import blinding_code, children, masked_roles
 from usdm4.rules.rule_template import RuleTemplate
 
 
 OPEN_LABEL_CODE = "C49659"
-
-
-def _blinding_code(design):
-    schema = design.get("blindingSchema")
-    if not isinstance(schema, dict):
-        return None
-    standard = schema.get("standardCode")
-    if isinstance(standard, dict):
-        return standard.get("code")
-    return None
 
 
 class RuleDDF00191(RuleTemplate):
@@ -36,28 +27,17 @@ class RuleDDF00191(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        for sv in data.instances_by_klass("StudyVersion"):
-            sv_id = sv.get("id")
-            open_label_designs = [
-                d
-                for d in (sv.get("studyDesigns") or [])
-                if isinstance(d, dict) and _blinding_code(d) == OPEN_LABEL_CODE
+        for version in data.instances_by_klass("StudyVersion"):
+            open_label = [
+                design
+                for design in children(version, "studyDesigns")
+                if blinding_code(design) == OPEN_LABEL_CODE
             ]
-            if not open_label_designs:
-                continue
-            applicable_ids = {sv_id} | {d.get("id") for d in open_label_designs}
-            for role in sv.get("roles") or []:
-                if not isinstance(role, dict):
-                    continue
-                applies = role.get("appliesToIds") or []
-                if not any(a in applicable_ids for a in applies):
-                    continue
-                masking = role.get("masking")
-                if isinstance(masking, dict) and masking.get("isMasked"):
-                    self._add_failure(
-                        "StudyRole has masking but applies to an open-label StudyDesign",
-                        "StudyRole",
-                        "masking",
-                        data.path_by_id(role["id"]),
-                    )
+            for role in masked_roles(version, open_label) if open_label else []:
+                self._add_failure(
+                    "StudyRole has masking but applies to an open-label StudyDesign",
+                    "StudyRole",
+                    "masking",
+                    data.path_by_id(role["id"]),
+                )
         return self._result()

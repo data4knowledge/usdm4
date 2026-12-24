@@ -2,6 +2,7 @@
 # every Endpoint already has a parent Objective. The check: a "primary"
 # Endpoint (level.code == C94496) must have a parent Objective whose
 # level.code == C85826 (Trial Primary Objective).
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -27,26 +28,10 @@ class RuleDDF00096(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for endpoint in data.instances_by_klass("Endpoint"):
-            level = endpoint.get("level")
-            if (
-                not isinstance(level, dict)
-                or level.get("code") != PRIMARY_ENDPOINT_CODE
-            ):
+            if code_of(endpoint.get("level")) != PRIMARY_ENDPOINT_CODE:
                 continue
-            objective = data.parent_by_klass(endpoint.get("id"), "Objective")
-            if not isinstance(objective, dict):
-                self._add_failure(
-                    "Primary Endpoint has no parent Objective",
-                    "Endpoint",
-                    "level",
-                    data.path_by_id(endpoint["id"]),
-                )
-                continue
-            obj_level = objective.get("level")
-            if (
-                not isinstance(obj_level, dict)
-                or obj_level.get("code") != PRIMARY_OBJECTIVE_CODE
-            ):
+            objective = data.parent_by_klass(endpoint["id"], "Objective")
+            if code_of(objective.get("level")) != PRIMARY_OBJECTIVE_CODE:
                 self._add_failure(
                     "Primary Endpoint is under an Objective that is not a primary objective",
                     "Endpoint",

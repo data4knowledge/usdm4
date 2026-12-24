@@ -21,8 +21,6 @@ class RuleDDF00170(RuleTemplate):
         seen: dict = {}
         for item in data.instances_by_klass("Abbreviation"):
             scope = data.parent_by_klass(item["id"], ["StudyVersion"])
-            if scope is None:
-                continue
             key = (scope["id"], item.get("abbreviatedText"))
             if key in seen:
                 self._add_failure(

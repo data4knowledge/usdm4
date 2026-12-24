@@ -21,13 +21,9 @@ class RuleDDF00236(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for bc in data.instances_by_klass("BiomedicalConcept"):
-            label = bc.get("label")
-            synonyms = bc.get("synonyms") or []
-            if not isinstance(label, str) or not label:
-                continue
-            label_lower = label.lower()
-            for synonym in synonyms:
-                if isinstance(synonym, str) and synonym.lower() == label_lower:
+            label = (bc.get("label") or "").lower()
+            for synonym in bc.get("synonyms") or []:
+                if label and synonym.lower() == label:
                     self._add_failure(
                         f"BiomedicalConcept synonym {synonym!r} equals the label (case-insensitive)",
                         "BiomedicalConcept",

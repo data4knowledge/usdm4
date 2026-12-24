@@ -26,16 +26,8 @@ class RuleDDF00195(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         # Build id lookup sets once
-        site_ids = {
-            s.get("id")
-            for s in data.instances_by_klass("StudySite")
-            if isinstance(s, dict)
-        }
-        cohort_ids = {
-            c.get("id")
-            for c in data.instances_by_klass("StudyCohort")
-            if isinstance(c, dict)
-        }
+        site_ids = {s["id"] for s in data.instances_by_klass("StudySite")}
+        cohort_ids = {c["id"] for c in data.instances_by_klass("StudyCohort")}
         for enrollment in data.instances_by_klass("SubjectEnrollment"):
             gs = enrollment.get("forGeographicScope")
             site_id = enrollment.get("forStudySiteId")

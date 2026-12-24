@@ -3,6 +3,7 @@
 # to relativeFromScheduledInstanceId. Any other value is a failure —
 # it would mean the fixed-reference timing points at two different
 # instances.
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -27,10 +28,7 @@ class RuleDDF00007(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for timing in data.instances_by_klass("Timing"):
-            type_obj = timing.get("type")
-            if not isinstance(type_obj, dict):
-                continue
-            if type_obj.get("code") != FIXED_REFERENCE_CODE:
+            if code_of(timing.get("type")) != FIXED_REFERENCE_CODE:
                 continue
             to_id = timing.get("relativeToScheduledInstanceId")
             from_id = timing.get("relativeFromScheduledInstanceId")

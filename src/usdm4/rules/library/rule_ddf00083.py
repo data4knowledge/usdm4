@@ -26,12 +26,8 @@ class RuleDDF00083(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        root = getattr(data, "data", None)
-        if root is None:
-            return self._result()
-
         occurrences: dict = defaultdict(list)
-        _collect(root, "$", occurrences)
+        _collect(data.data, "$", occurrences)
 
         for iid, hits in occurrences.items():
             if len(hits) <= 1:

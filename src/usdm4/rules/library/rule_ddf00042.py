@@ -28,16 +28,12 @@ class RuleDDF00042(RuleTemplate):
         data = config["data"]
         for klass in SCOPE_CLASSES:
             for instance in data.instances_by_klass(klass):
-                age = instance.get("plannedAge")
-                if not isinstance(age, dict):
-                    continue
+                age = instance.get("plannedAge") or {}
                 if age.get("isApproximate") is True:
                     self._add_failure(
                         f"{klass}.plannedAge is marked as approximate",
                         "Range",
                         "isApproximate",
-                        data.path_by_id(age["id"])
-                        if age.get("id")
-                        else data.path_by_id(instance["id"]),
+                        data.path_by_id(age["id"]),
                     )
         return self._result()

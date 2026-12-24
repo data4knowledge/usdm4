@@ -1,5 +1,6 @@
 # For each StudyVersion, any role with code.code == C70793 ("Sponsor")
 # must have the StudyVersion's id in its appliesToIds.
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -26,12 +27,7 @@ class RuleDDF00203(RuleTemplate):
         for sv in data.instances_by_klass("StudyVersion"):
             sv_id = sv.get("id")
             for role in sv.get("roles") or []:
-                if not isinstance(role, dict):
-                    continue
-                code = role.get("code")
-                if not (
-                    isinstance(code, dict) and code.get("code") == SPONSOR_ROLE_CODE
-                ):
+                if code_of(role.get("code")) != SPONSOR_ROLE_CODE:
                     continue
                 applies = role.get("appliesToIds") or []
                 if sv_id not in applies:

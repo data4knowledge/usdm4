@@ -25,17 +25,11 @@ class RuleDDF00260(RuleTemplate):
         # Iterate every indexed instance. DataStore doesn't expose a public
         # iterator, so access _ids directly.
         for iid, item in data._ids.items():
-            if not isinstance(iid, str) or " " not in iid:
-                continue
-            instance_type = (
-                item.get("instanceType", "Unknown")
-                if isinstance(item, dict)
-                else "Unknown"
-            )
-            self._add_failure(
-                f"id value {iid!r} contains a space",
-                instance_type,
-                "id",
-                data.path_by_id(iid),
-            )
+            if " " in (iid or ""):
+                self._add_failure(
+                    f"id value {iid!r} contains a space",
+                    item["instanceType"],
+                    "id",
+                    data.path_by_id(iid),
+                )
         return self._result()

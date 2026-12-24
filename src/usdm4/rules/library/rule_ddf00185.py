@@ -29,14 +29,9 @@ class RuleDDF00185(RuleTemplate):
             device_embedded = {
                 d.get("id"): d.get("embeddedProductId")
                 for d in sv.get("medicalDevices") or []
-                if isinstance(d, dict)
             }
             for intervention in sv.get("studyInterventions") or []:
-                if not isinstance(intervention, dict):
-                    continue
                 for admin in intervention.get("administrations") or []:
-                    if not isinstance(admin, dict):
-                        continue
                     has_dose = bool(admin.get("dose"))
                     ap_id = admin.get("administrableProductId")
                     md_id = admin.get("medicalDeviceId")

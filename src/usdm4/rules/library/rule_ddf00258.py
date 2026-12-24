@@ -1,6 +1,7 @@
 # Set-intersection check: count entries in characteristics whose code is
 # one of {C46079 Randomized, C25689 Stratification, C147145 Stratified
 # Randomisation}. If >1, fail. CORE filters by `code in [...]` and counts.
+from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -27,13 +28,8 @@ class RuleDDF00258(RuleTemplate):
         data = config["data"]
         for klass in SCOPE_CLASSES:
             for design in data.instances_by_klass(klass):
-                entries = design.get("characteristics") or []
-                hits = [
-                    entry.get("code")
-                    for entry in entries
-                    if isinstance(entry, dict)
-                    and entry.get("code") in RANDOMIZATION_CODES
-                ]
+                codes = [code_of(c) for c in children(design, "characteristics")]
+                hits = [code for code in codes if code in RANDOMIZATION_CODES]
                 if len(hits) > 1:
                     self._add_failure(
                         f"{klass} has {len(hits)} characteristics from the randomisation set: {', '.join(hits)}",

@@ -1,3 +1,4 @@
+from usdm4.rules.primitives import STUDY_DESIGN_KLASSES
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -20,11 +21,7 @@ class RuleDDF00069(RuleTemplate):
         data = config["data"]
         seen: dict = {}
         for item in data.instances_by_klass("StudyCell"):
-            scope = data.parent_by_klass(
-                item["id"], ["InterventionalStudyDesign", "ObservationalStudyDesign"]
-            )
-            if scope is None:
-                continue
+            scope = data.parent_by_klass(item["id"], STUDY_DESIGN_KLASSES)
             key = (scope["id"], (item.get("armId"), item.get("epochId")))
             if key in seen:
                 self._add_failure(

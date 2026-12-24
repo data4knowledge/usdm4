@@ -24,13 +24,8 @@ class RuleDDF00044(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for assignment in data.instances_by_klass("ConditionAssignment"):
-            target_id = assignment.get("conditionTargetId")
-            if not target_id:
-                continue
-            parent = data._parent.get(assignment.get("id"))
-            if parent is None:
-                continue
-            if target_id == parent.get("id"):
+            parent = data._parent[assignment["id"]]
+            if assignment.get("conditionTargetId") == parent["id"]:
                 self._add_failure(
                     "ConditionAssignment.conditionTargetId equals the id of its parent instance",
                     "ConditionAssignment",

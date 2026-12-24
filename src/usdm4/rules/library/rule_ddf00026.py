@@ -22,13 +22,8 @@ class RuleDDF00026(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sai in data.instances_by_klass("ScheduledActivityInstance"):
-            sub_timeline_id = sai.get("timelineId")
-            if not sub_timeline_id:
-                continue
-            parent_timeline = data.parent_by_klass(sai.get("id"), "ScheduleTimeline")
-            if not isinstance(parent_timeline, dict):
-                continue
-            if sub_timeline_id == parent_timeline.get("id"):
+            timeline = data.parent_by_klass(sai["id"], "ScheduleTimeline")
+            if sai.get("timelineId") == timeline["id"]:
                 self._add_failure(
                     "ScheduledActivityInstance's sub-timeline points to its own containing timeline",
                     "ScheduledActivityInstance",

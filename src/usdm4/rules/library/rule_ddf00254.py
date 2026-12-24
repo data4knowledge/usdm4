@@ -17,32 +17,4 @@ class RuleDDF00254(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        for item in data.instances_by_klass("Activity"):
-            scope = data.parent_by_klass(
-                item["id"], ["InterventionalStudyDesign", "ObservationalStudyDesign"]
-            )
-            if scope is None:
-                continue
-            # Collect ids of same-class siblings within this scope
-            sibling_ids = {
-                sib["id"]
-                for sib in data.instances_by_klass("Activity")
-                if (
-                    sp := data.parent_by_klass(
-                        sib["id"],
-                        ["InterventionalStudyDesign", "ObservationalStudyDesign"],
-                    )
-                )
-                is not None
-                and sp["id"] == scope["id"]
-            }
-            for ref_id in item.get("childIds") or []:
-                if ref_id not in sibling_ids:
-                    self._add_failure(
-                        f"childIds references {ref_id!r} outside the same scope",
-                        "Activity",
-                        "childIds",
-                        data.path_by_id(item["id"]),
-                    )
-        return self._result()
+        return self._same_scope_check(config, "Activity", ["childIds"], ["Activity"])

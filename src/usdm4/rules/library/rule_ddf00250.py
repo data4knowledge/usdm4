@@ -2,6 +2,7 @@
 # StudyDesignPopulation.criterionIds AND ANY StudyCohort.criterionIds,
 # that's a failure. The rule scope lists population/cohort classes but
 # the failure is reported against the offending criterion.
+from usdm4.rules.primitives import ids_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -22,19 +23,17 @@ class RuleDDF00250(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        pop_refs: set = set()
-        for pop in data.instances_by_klass("StudyDesignPopulation"):
-            for cid in pop.get("criterionIds") or []:
-                if cid:
-                    pop_refs.add(cid)
-        cohort_refs: set = set()
-        for cohort in data.instances_by_klass("StudyCohort"):
-            for cid in cohort.get("criterionIds") or []:
-                if cid:
-                    cohort_refs.add(cid)
-        dual_refs = pop_refs & cohort_refs
+        population_ids, cohort_ids = (
+            {
+                criterion_id
+                for instance in data.instances_by_klass(klass)
+                for criterion_id in ids_of(instance, "criterionIds")
+            }
+            for klass in ("StudyDesignPopulation", "StudyCohort")
+        )
+        dual_ids = population_ids & cohort_ids
         for criterion in data.instances_by_klass("EligibilityCriterion"):
-            if criterion.get("id") in dual_refs:
+            if criterion["id"] in dual_ids:
                 self._add_failure(
                     "EligibilityCriterion is referenced by both a StudyDesignPopulation and a StudyCohort",
                     "EligibilityCriterion",

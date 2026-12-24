@@ -1,7 +1,6 @@
 # Twin of DDF00238 but for Strength.denominator. CORE condition:
 #   $exists(denominator.id) and (!$exists(denominator.unit) or unit=null)
-# i.e. denominator is "specified" when it has an id; once specified, its
-# unit attribute must be non-empty.
+# i.e. a denominator, when there is one, must have a unit.
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -24,12 +23,7 @@ class RuleDDF00186(RuleTemplate):
         data = config["data"]
         for strength in data.instances_by_klass("Strength"):
             denominator = strength.get("denominator")
-            if not isinstance(denominator, dict):
-                continue
-            # "specified" per CORE = has an id
-            if not denominator.get("id"):
-                continue
-            if not denominator.get("unit"):
+            if denominator and not denominator.get("unit"):
                 self._add_failure(
                     "Strength.denominator is specified but has no unit",
                     "Strength",

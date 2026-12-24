@@ -2,6 +2,7 @@
 # == C48660 ("Not Applicable"). Iterates StudyAmendment to reach the
 # primaryReason directly rather than filtering all StudyAmendmentReason
 # instances (secondary reasons may legitimately be "not applicable").
+from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -26,13 +27,8 @@ class RuleDDF00255(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for amendment in data.instances_by_klass("StudyAmendment"):
-            primary = amendment.get("primaryReason")
-            if not isinstance(primary, dict):
-                continue
-            code_obj = primary.get("code")
-            if not isinstance(code_obj, dict):
-                continue
-            if code_obj.get("code") == NOT_APPLICABLE_CODE:
+            primary = amendment.get("primaryReason") or {}
+            if code_of(primary.get("code")) == NOT_APPLICABLE_CODE:
                 self._add_failure(
                     "Primary StudyAmendmentReason has code 'Not Applicable' (C48660)",
                     "StudyAmendmentReason",

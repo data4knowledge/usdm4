@@ -1,5 +1,7 @@
 """Tests for the shared USDM-XHTML validator."""
 
+import pytest
+
 from usdm4.rules.xhtml_validation import (
     XhtmlValidator,
     get_validator,
@@ -72,3 +74,8 @@ def test_usdm_tag_element_is_allowed():
     v = XhtmlValidator()
     text = '<p><usdm:tag name="NAME"/></p>'
     assert v.validate(text) == []
+
+
+def test_a_missing_schema_raises(tmp_path):
+    with pytest.raises(FileNotFoundError, match="XHTML schema not found"):
+        XhtmlValidator(schema_path=tmp_path / "missing.xsd")

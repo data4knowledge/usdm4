@@ -63,6 +63,23 @@ def children(instance: dict, attr: str) -> list:
     return instance.get(attr) or []
 
 
+def blinding_code(design: dict) -> Optional[str]:
+    """The code of the blinding schema of a study design, or None without one."""
+    return code_of((design.get("blindingSchema") or {}).get("standardCode"))
+
+
+def masked_roles(version: dict, designs: list[dict]) -> list[dict]:
+    """The roles with masking that apply to the study version or to one of the
+    study designs."""
+    scope_ids = {version["id"], *(design["id"] for design in designs)}
+    return [
+        role
+        for role in children(version, "roles")
+        if scope_ids.intersection(ids_of(role, "appliesToIds"))
+        and (role.get("masking") or {}).get("isMasked")
+    ]
+
+
 def duplicates_by(items: Iterable[dict], key_fn: Callable[[dict], Any]) -> list[dict]:
     """
     Return items whose `key_fn(item)` value occurs more than once.

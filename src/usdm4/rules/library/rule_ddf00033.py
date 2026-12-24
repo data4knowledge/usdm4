@@ -21,11 +21,8 @@ class RuleDDF00033(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for duration in data.instances_by_klass("Duration"):
-            text = duration.get("text")
-            quantity = duration.get("quantity")
-            has_text = isinstance(text, str) and text.strip() != ""
-            has_quantity = quantity is not None and quantity != {}
-            if not (has_text or has_quantity):
+            text = (duration.get("text") or "").strip()
+            if not (text or duration.get("quantity")):
                 self._add_failure(
                     "Duration has neither text nor quantity specified",
                     "Duration",

@@ -1,6 +1,7 @@
 # Cardinality rule: exactly one StudyRole per StudyVersion must have the
 # sponsor code C70793. Close sibling of DDF00172 (exactly one sponsor
 # study identifier) and DDF00202 (sponsor role points to exactly one org).
+from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -25,11 +26,10 @@ class RuleDDF00201(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sv in data.instances_by_klass("StudyVersion"):
-            count = 0
-            for role in sv.get("roles") or []:
-                code = role.get("code") or {}
-                if isinstance(code, dict) and code.get("code") == SPONSOR_ROLE_CODE:
-                    count += 1
+            count = sum(
+                code_of(role.get("code")) == SPONSOR_ROLE_CODE
+                for role in children(sv, "roles")
+            )
             if count != 1:
                 self._add_failure(
                     f"Expected exactly one sponsor study role, found {count}",

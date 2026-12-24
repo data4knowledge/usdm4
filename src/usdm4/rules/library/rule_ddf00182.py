@@ -3,6 +3,7 @@
 # `study.documentedBy.versions.dateValues`.
 from collections import defaultdict
 
+from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -27,20 +28,16 @@ class RuleDDF00182(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sddv in data.instances_by_klass("StudyDefinitionDocumentVersion"):
-            date_values = sddv.get("dateValues") or []
             by_type: dict = defaultdict(list)
             types_with_global: set = set()
-            for date in date_values:
-                if not isinstance(date, dict):
-                    continue
-                type_code = (date.get("type") or {}).get("code")
+            for date in children(sddv, "dateValues"):
+                type_code = code_of(date.get("type"))
                 if not type_code:
                     continue
                 by_type[type_code].append(date)
                 if any(
-                    (scope.get("type") or {}).get("code") == GLOBAL_CODE
-                    for scope in (date.get("geographicScopes") or [])
-                    if isinstance(scope, dict)
+                    code_of(scope.get("type")) == GLOBAL_CODE
+                    for scope in children(date, "geographicScopes")
                 ):
                     types_with_global.add(type_code)
             for type_code in types_with_global:

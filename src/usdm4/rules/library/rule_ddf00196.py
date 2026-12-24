@@ -6,6 +6,7 @@
 # direction is a failure, reported against the offending reference.
 from collections import defaultdict
 
+from usdm4.rules.primitives import children
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -27,13 +28,11 @@ class RuleDDF00196(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for amendment in data.instances_by_klass("StudyAmendment"):
-            refs = []
-            for change in amendment.get("changes") or []:
-                if not isinstance(change, dict):
-                    continue
-                for ref in change.get("changedSections") or []:
-                    if isinstance(ref, dict):
-                        refs.append(ref)
+            refs = [
+                ref
+                for change in children(amendment, "changes")
+                for ref in children(change, "changedSections")
+            ]
             # (appliesToId, sectionNumber) → set of sectionTitles
             num_to_titles: dict = defaultdict(set)
             # (appliesToId, sectionTitle) → set of sectionNumbers

@@ -41,10 +41,7 @@ class RuleDDF00246(RuleTemplate):
         data = config["data"]
         for klass in SCOPE_CLASSES:
             for instance in data.instances_by_klass(klass):
-                text = instance.get("text")
-                if not isinstance(text, str) or "<usdm:tag" not in text:
-                    continue
-                tag_names = TAG_NAME_RE.findall(text)
+                tag_names = TAG_NAME_RE.findall(instance.get("text") or "")
                 if not tag_names:
                     continue
                 dictionary_id = instance.get("dictionaryId")
@@ -57,7 +54,7 @@ class RuleDDF00246(RuleTemplate):
                     )
                     continue
                 dictionary = data.instance_by_id(dictionary_id)
-                if not isinstance(dictionary, dict):
+                if not dictionary:
                     self._add_failure(
                         f"{klass}.dictionaryId {dictionary_id!r} does not resolve to a Dictionary",
                         klass,
@@ -66,9 +63,7 @@ class RuleDDF00246(RuleTemplate):
                     )
                     continue
                 valid_tags = {
-                    pm.get("tag")
-                    for pm in dictionary.get("parameterMaps") or []
-                    if isinstance(pm, dict) and pm.get("tag")
+                    pm.get("tag") for pm in dictionary.get("parameterMaps") or []
                 }
                 for name in tag_names:
                     if name not in valid_tags:

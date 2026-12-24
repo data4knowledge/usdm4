@@ -46,6 +46,8 @@ OFFICIAL_TITLE = "C207616"
 OPEN_LABEL = "C49659"
 DOUBLE_BLIND = "C15228"
 MULTIPLE_COUNTRIES = "C217007"
+OTHER = "C17649"
+IDENTIFIERS = ("Identifier", "Identifier_2")
 
 
 def put(id: str, /, **fields):
@@ -77,6 +79,16 @@ def drop(id: str, attribute: str):
     return change
 
 
+def both(*changes):
+    """A change made of several changes."""
+
+    def change(file: dict) -> None:
+        for each in changes:
+            each(file)
+
+    return change
+
+
 def substance(id: str, reference=None):
     return make("Substance", id, referenceSubstance=reference)
 
@@ -97,6 +109,7 @@ EMBEDDED_PRODUCT = make(
     productDesignation=code("Designation", "C202579"),
     sourcing=code("Sourcing", "C215659"),
 )
+COHORT = make("StudyCohort", "New", includesHealthySubjects=False)
 
 # A code for each rule that compares an attribute with its codelist
 CODES = [
@@ -363,9 +376,23 @@ CASES = [
     ("DDF00035", put("SDI_Encounter_1_Type", code="C2"), 4),
     ("DDF00063", add("SDI_Phase", "standardCodeAliases", code("A", "C15601")), 1),
     ("DDF00063", add("SDI_Phase", "standardCodeAliases", code("A", "C1")), 0),
+    *(
+        (
+            "DDF00063",
+            add("SDI_Phase", "standardCodeAliases", code("A", "C15601", **other)),
+            0,
+        )
+        for other in ({"codeSystem": "Other"}, {"codeSystemVersion": "2026-03-27"})
+    ),
+    (
+        "DDF00063",
+        add("SDI_Phase", "standardCodeAliases", code("A", decode="PHASE II TRIAL")),
+        1,
+    ),
     ("DDF00073", put("SDI_Encounter_1_Type", codeSystemVersion="2026-03-27"), 2),
     ("DDF00073", put("Document_Type", codeSystemVersion="2026-03-27"), 2),
     ("DDF00073", put("Document_Type", codeSystem="Other", codeSystemVersion="1"), 0),
+    ("DDF00073", put("Document_Type", codeSystemVersion=""), 0),
     ("DDF00155", put("SDI_Encounter_1_Type", codeSystemVersion="2026-01-01"), 1),
     ("DDF00155", put("SDI_Encounter_1_Type", codeSystemVersion=None), 1),
     ("DDF00155", put("SDI_Encounter_1_Type", codeSystemVersion="2019-12-20"), 0),
@@ -432,6 +459,7 @@ CASES = [
     ("DDF00007", put("SDI_Anchor", relativeToScheduledInstanceId="SDI_Visit_1"), 0),
     ("DDF00025", put("SDI_Anchor", windowUpper="P1D"), 1),
     ("DDF00046", put("SDI_Timing", relativeToScheduledInstanceId="SDO_Visit_1"), 1),
+    ("DDF00046", put("SDI_Timing", relativeToScheduledInstanceId="Unknown"), 0),
     *(
         (rule, put("SDI_Timing", **{attribute: value}), findings)
         for rule, attribute in [
@@ -461,6 +489,8 @@ CASES = [
         0,
     ),
     ("DDF00039", put("SDI_Duration", quantity=None), 1),
+    ("DDF00039", put("SDI_Duration", durationWillVary=True), 1),
+    ("DDF00039", put("SDI_Duration", durationWillVary=True, quantity=None), 0),
     ("DDF00153", put("SDI_Timeline", plannedDuration=None), 1),
     ("DDF00153", put("SDI_Timeline", plannedDuration=None, mainTimeline=False), 0),
     # The timeline
@@ -471,9 +501,59 @@ CASES = [
     ("DDF00026", put("SDI_Visit_1", timelineId="SDI_Timeline"), 1),
     ("DDF00044", put("SDI_Assignment", conditionTargetId="SDI_Decision"), 1),
     ("DDF00080", put("SDI_Visit_1", epochId=None), 1),
+    (
+        "DDF00080",
+        both(put("SDI_Visit_1", epochId=None), put("SDI_Timeline", mainTimeline=False)),
+        0,
+    ),
     ("DDF00099", put("SDI_Visit_1", epochId=None), 1),
     ("DDF00087", put("SDI_Encounter_1", nextId=None), 1),
     ("DDF00088", put("SDI_Epoch_1", nextId=None), 1),
+    *(
+        (rule, change, findings)
+        for rule, item, reference_id in [
+            ("DDF00087", "SDI_Encounter", "encounterId"),
+            ("DDF00088", "SDI_Epoch", "epochId"),
+        ]
+        for change, findings in [
+            # The chain runs against the timeline
+            (
+                both(
+                    put(f"{item}_1", previousId=f"{item}_2", nextId=None),
+                    put(f"{item}_2", previousId=None, nextId=f"{item}_1"),
+                ),
+                1,
+            ),
+            # Two heads, no head, a cycle, and an end that is not in the file
+            (put(f"{item}_2", previousId=None), 1),
+            (put(f"{item}_1", previousId=f"{item}_2"), 0),
+            (put(f"{item}_2", nextId=f"{item}_1"), 1),
+            (put(f"{item}_2", nextId="Unknown"), 0),
+            # One that the main timeline does not meet, or meets twice
+            (put("SDI_Visit_2", **{reference_id: None}), 0),
+            (put("SDI_Visit_2", **{reference_id: f"{item}_1"}), 0),
+            # A cycle in the timeline
+            (put("SDI_Visit_2", defaultConditionId="SDI_Visit_1"), 1),
+            # A loop that the decision leaves by its condition, or cannot leave
+            (put("SDI_Decision", defaultConditionId="SDI_Visit_1"), 0),
+            (
+                both(
+                    put("SDI_Decision", defaultConditionId="SDI_Visit_1"),
+                    put("SDI_Assignment", conditionTargetId="SDI_Visit_1"),
+                    put("SDI_Visit_2", **{reference_id: "Unknown"}),
+                ),
+                0,
+            ),
+            # Only the main timeline counts
+            (
+                both(
+                    put(f"{item}_1", nextId=None),
+                    put("SDI_Timeline", mainTimeline=False),
+                ),
+                0,
+            ),
+        ]
+    ),
     # Previous, next and child instances
     ("DDF00018", put("Content_1", childIds=["Content_1"]), 1),
     ("DDF00021", put("SDI_Epoch_2", previousId="SDI_Epoch_2"), 1),
@@ -482,12 +562,58 @@ CASES = [
     ("DDF00023", put("SDI_Criterion_1", nextId="SDI_Criterion_2"), 1),
     ("DDF00027", put("SDI_Epoch_2", nextId="SDI_Epoch_2"), 2),
     ("DDF00160", put("SDI_Activity_1", childIds=["Unknown"]), 1),
+    (
+        "DDF00160",
+        put(
+            "SDI_Activity_1",
+            childIds=["SDI_Activity_2"],
+            timelineId=None,
+            definedProcedures=[],
+        ),
+        0,
+    ),
     ("DDF00161", put("SDI_Activity_1", childIds=["Unknown"]), 2),
     ("DDF00161", put("SDI_Activity_1", childIds=["SDI_Activity_2"]), 0),
+    # A child that does not follow its parent, and one that is its own descendant
+    (
+        "DDF00161",
+        both(
+            put("SDI_Activity_1", childIds=["SDI_Activity_2"]),
+            put("SDI_Activity_2", previousId=None),
+        ),
+        1,
+    ),
+    (
+        "DDF00161",
+        both(
+            put("SDI_Activity_1", childIds=["SDI_Activity_2"]),
+            put("SDI_Activity_2", childIds=["SDI_Activity_1"]),
+        ),
+        2,
+    ),
+    # A child of two parents may follow a descendant of either
+    (
+        "DDF00161",
+        both(
+            put("SDI_Activity_1", childIds=["SDI_Activity_2"]),
+            add(
+                "SDI",
+                "activities",
+                make(
+                    "Activity",
+                    "SDI_Activity_3",
+                    childIds=["SDI_Activity_2"],
+                    nextId="SDI_Activity_2",
+                ),
+            ),
+        ),
+        0,
+    ),
     ("DDF00254", put("SDI_Activity_1", childIds=["SDO_Activity_2"]), 1),
     # Arms, epochs, elements and cells
     ("DDF00040", add("SDI", "elements", make("StudyElement", "New")), 1),
     ("DDF00047", put("SDI_Cell_1", elementIds=["SDO_Element"]), 1),
+    ("DDF00047", put("SDI_Cell_1", elementIds=["Unknown"]), 0),
     ("DDF00069", put("SDI_Cell_2", epochId="SDI_Epoch_1"), 1),
     ("DDF00243", put("SDI_Cell_2", epochId="SDI_Epoch_1"), 1),
     ("DDF00243", put("SDI", studyCells=[]), 1),
@@ -506,25 +632,66 @@ CASES = [
     ("DDF00236", put("Concept_1", synonyms=["CONCEPT 1"]), 1),
     ("DDF00236", put("Concept_1", label=None), 0),
     ("DDF00246", put("Parameter", tag="other"), 13),
+    ("DDF00246", put("SDI_Endpoint_1", dictionaryId=None), 1),
+    ("DDF00246", put("SDI_Endpoint_1", dictionaryId="Unknown"), 1),
+    ("DDF00246", put("SDI_Endpoint_1", text="Text", dictionaryId=None), 0),
     ("DDF00247", put("SDI_Endpoint_1", text="A & B"), 1),
+    ("DDF00247", put("SDI_Endpoint_1", text=" "), 0),
     # Objectives, population and eligibility criteria
     ("DDF00041", put("SDI_Objective_1", endpoints=[]), 1),
     ("DDF00084", put("SDI_Objective_1_Level", code=SECONDARY_OBJECTIVE), 1),
     ("DDF00096", put("SDI_Objective_1_Level", code=SECONDARY_OBJECTIVE), 1),
     ("DDF00042", put("SDI_Age", isApproximate=True), 1),
-    ("DDF00097", put("SDI_Population", plannedAge=None), 1),
-    ("DDF00098", put("SDI_Population", plannedSex=[]), 1),
-    ("DDF00132", put("SDI_Cohort", plannedCompletionNumber=quantity("Q")), 1),
-    ("DDF00133", put("SDI_Cohort", plannedEnrollmentNumber=quantity("Q")), 1),
+    # On the population, on all cohorts, or on neither, which is a finding only
+    # for an attribute that is required. A second cohort is without it.
+    *(
+        (rule, change, findings)
+        for rule, attribute, value, on_neither in [
+            ("DDF00097", "plannedAge", span("Q", 18, 65, YEAR), 1),
+            ("DDF00098", "plannedSex", [code("Q", FEMALE)], 1),
+            ("DDF00132", "plannedCompletionNumber", quantity("Q"), 0),
+            ("DDF00133", "plannedEnrollmentNumber", quantity("Q"), 0),
+        ]
+        for change, findings in [
+            (put("SDI_Population", **{attribute: None}), on_neither),
+            (put("SDI_Cohort", **{attribute: value}), 1),
+            (
+                both(
+                    put("SDI_Population", **{attribute: None}),
+                    put("SDI_Cohort", **{attribute: value}),
+                ),
+                0,
+            ),
+            (
+                both(
+                    put("SDI_Population", **{attribute: None}),
+                    put("SDI_Cohort", **{attribute: value}),
+                    add("SDI_Population", "cohorts", COHORT),
+                ),
+                1,
+            ),
+        ]
+    ),
     ("DDF00188", put("SDI_Population", plannedSex=[code("A", FEMALE)] * 2), 1),
+    ("DDF00188", put("SDI_Population", plannedSex=[code("A", FEMALE)]), 0),
+    ("DDF00188", put("SDI_Population", plannedSex=[code("A", YEAR)]), 1),
     ("DDF00234", put("SDI_Enrollment", unit=alias("U", YEAR)), 1),
     ("DDF00235", put("SDI_Completion_Min", unit=alias("U", YEAR)), 1),
+    ("DDF00235", put("SDI_Population", plannedCompletionNumber=None), 0),
     ("DDF00241", put("SDI_Age_Max", value=1), 1),
+    ("DDF00241", put("SDI_Age_Max", value=1, unit=alias("U", DAY)), 0),
+    ("DDF00241", put("SDI_Age_Max", value=1, unit=None), 0),
+    ("DDF00241", put("SDI_Completion_Max", value=80), 1),
     *(
         (rule, add("SDI_Population", "criterionIds", "SDI_Criterion_2"), 1)
         for rule in ("DDF00159", "DDF00250")
     ),
     ("DDF00248", put("SDI_Criterion_2", criterionItemId="Item_1"), 1),
+    (
+        "DDF00248",
+        both(*(put(f"SDI_Criterion_{n}", criterionItemId=None) for n in (1, 2))),
+        0,
+    ),
     (
         "DDF00249",
         add(
@@ -562,10 +729,34 @@ CASES = [
     ("DDF00202", put("SponsorRole", organizationIds=[]), 1),
     ("DDF00203", put("SponsorRole", appliesToIds=["SDI"]), 1),
     ("DDF00189", put("Role", appliesToIds=[]), 1),
+    ("DDF00189", put("Role", appliesToIds=["SDI", "SDO"]), 0),
+    ("DDF00189", put("Role", appliesToIds=["Version", "SDI"]), 1),
     ("DDF00190", put("Role", organizationIds=["Organization"]), 1),
     ("DDF00191", put("SDI_Blinding_Code", code=OPEN_LABEL), 1),
+    (
+        "DDF00191",
+        both(
+            put("SDI_Blinding_Code", code=OPEN_LABEL),
+            put("Role", appliesToIds=["SDO"]),
+        ),
+        0,
+    ),
     ("DDF00192", put("SDI_Blinding_Code", code=DOUBLE_BLIND), 1),
+    (
+        "DDF00192",
+        both(
+            put("SDI_Blinding_Code", code=DOUBLE_BLIND),
+            put(
+                "SponsorRole",
+                masking=make("Masking", "M", text="Masked", isMasked=True),
+                appliesToIds=["SDI"],
+            ),
+        ),
+        0,
+    ),
     ("DDF00193", put("Masking", isMasked=False), 1),
+    ("DDF00193", put("Role", appliesToIds=["SDO"]), 1),
+    ("DDF00193", put("Role", appliesToIds=["SDI"]), 0),
     # Identifiers, organizations and titles
     ("DDF00115", put("Title_1", type=code("T", "C207615")), 1),
     ("DDF00115", put("Title_1_Type", code="C1"), 0),
@@ -576,17 +767,41 @@ CASES = [
         for rule in ("DDF00173", "DDF00174")
     ),
     ("DDF00173", put("Identifier_2", text="ABC-1"), 0),
+    *(
+        (
+            rule,
+            both(*(put(id, text="A", scopeId=None) for id in IDENTIFIERS)),
+            0,
+        )
+        for rule in ("DDF00173", "DDF00174")
+    ),
     ("DDF00194", put("Address", city=None), 1),
+    ("DDF00194", put("Address", city="", lines=[]), 1),
+    ("DDF00194", put("Address", city=None, lines=["Main Street"]), 0),
+    ("DDF00194", put("Address", city=None, country=code("A")), 0),
     # Dates and geographic scopes
     ("DDF00094", add("Version", "dateValues", date("D", APPROVAL_DATE)), 1),
     ("DDF00094", add("Date_1", "geographicScopes", scope("S", COUNTRY, "FRA")), 1),
     ("DDF00151", add("Date_1", "geographicScopes", scope("S", COUNTRY, "FRA")), 1),
     ("DDF00182", add("DocumentVersion", "dateValues", date("D", APPROVAL_DATE)), 2),
+    (
+        "DDF00182",
+        both(
+            add("DocumentVersion", "dateValues", date("D", APPROVAL_DATE)),
+            put("D", type=None),
+        ),
+        0,
+    ),
     ("DDF00261", put("Date_1_Scope", code=alias("A", "FRA")), 1),
+    ("DDF00261", put("Date_1_Scope_Type", code=COUNTRY), 1),
     # The document and its amendments
     ("DDF00163", put("Content_1", contentItemId=None), 1),
     ("DDF00164", put("Content_1", sectionNumber=None), 1),
+    ("DDF00164", put("Content_1", displaySectionNumber=False), 1),
+    ("DDF00164", put("Content_1", displaySectionNumber=False, sectionNumber=None), 0),
     ("DDF00165", put("Content_1", sectionTitle=None), 1),
+    ("DDF00165", put("Content_1", displaySectionTitle=False), 1),
+    ("DDF00165", put("Content_1", displaySectionTitle=False, sectionTitle=None), 0),
     ("DDF00187", text("<p>Text"), 1),
     ("DDF00187", text("<ul><p>A</p></ul>" * 4), 1),  # Four errors, one finding
     (
@@ -605,20 +820,54 @@ CASES = [
     ),
     ("DDF00196", put("Section_2", sectionNumber="1"), 2),
     ("DDF00196", put("Section_2", sectionNumber=""), 0),
+    ("DDF00196", put("Section_2", sectionTitle="Section 1"), 2),
+    ("DDF00196", put("Section_2", sectionTitle=""), 0),
     ("DDF00017", put("Enrollment_Quantity", unit=alias("U", YEAR)), 1),
     ("DDF00020", put("Reason", otherReason="Other"), 1),
+    ("DDF00020", put("Reason_Code", code=OTHER), 1),
     ("DDF00255", put("Reason_Code", code=NOT_APPLICABLE), 1),
     ("DDF00256", put("Reason_2_Code", code="C207600"), 1),
+    ("DDF00255", put("Amendment", primaryReason=None), 0),
+    ("DDF00256", put("Amendment", primaryReason=None), 0),
     # Products and administrations
     ("DDF00177", put("SDI_Intervention_Administration", dose=None), 1),
+    ("DDF00177", put("SDI_Intervention_Administration", route=None), 1),
     ("DDF00178", put("SDI_Intervention_Administration", frequency=None), 1),
     ("DDF00185", put("SDI_Intervention_Administration", dose=None), 1),
     ("DDF00186", put("Strength_Denominator", unit=None), 1),
+    ("DDF00186", put("Strength", denominator=None), 0),
     ("DDF00238", put("Strength_Numerator", unit=None), 1),
+    ("DDF00238", put("Strength", numerator=span("N", 1, 2)), 0),
+    ("DDF00238", put("Strength", numerator=None), 0),
+    ("DDF00239", put("Strength", numerator=None), 0),
     ("DDF00239", put("Strength", numerator=span("N", 1, 2)), 2),
     ("DDF00239", put("Strength", numerator=span("N", 1, 2, MILLIGRAM)), 0),
     ("DDF00205", put("Device", embeddedProductId="Product"), 2),
+    (
+        "DDF00205",
+        put("SDI_Intervention_Administration", administrableProductId=None),
+        0,
+    ),
+    ("DDF00205", put("SDI_Intervention_Administration", medicalDeviceId="Unknown"), 0),
+    # An embedded product is enough for a dose
+    (
+        "DDF00185",
+        both(
+            put("Device", embeddedProductId="Product"),
+            put("SDI_Intervention_Administration", administrableProductId=None),
+        ),
+        0,
+    ),
     ("DDF00206", put("Device", embeddedProductId="Product"), 0),
+    (
+        "DDF00206",
+        both(
+            add("Version", "administrableProducts", EMBEDDED_PRODUCT),
+            put("Device", embeddedProductId="Embedded"),
+            put("Embedded", sourcing=None),
+        ),
+        0,
+    ),
     (
         "DDF00206",
         lambda file: [
@@ -723,3 +972,11 @@ def test_level_of_a_code_finding(rule_id, id, fields, level, tmp_path, ct):
     put(id, **fields)(file)
     found = findings(rule_id, file, tmp_path, ct)
     assert [finding["level"] for finding in found] == [level]
+
+
+def test_only_the_first_three_xhtml_errors_are_in_the_finding(tmp_path, ct):
+    file = study()
+    text("<ul><p>A</p></ul>" * 5)(file)
+    (finding,) = findings("DDF00187", file, tmp_path, ct)
+    assert finding["message"].count("line 1: ") == 3
+    assert finding["message"].endswith("; ... and 2 more")

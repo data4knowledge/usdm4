@@ -15,8 +15,7 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.6–N24.11, below) | package |
-| N24.6 | Rule tests on mock data | rules |
+| N24 | Structural tidy-up (N24.7–N24.11, below) | package |
 | N24.7 | Data store loses duplicate ids; rules read its private fields | data_store / rules |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
@@ -61,11 +60,6 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 (delete the row and section); N24 closes when the last one does. Order is set in
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.6 — Rule tests on mock data
-
-55 rules still have a test file on mock data, because the study cases do not reach their guards
-for entries that are not instances. Needed: drop the guards and the mock tests with them.
 
 ### N24.7 — Data store loses duplicate ids; rules read its private fields
 

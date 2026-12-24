@@ -3,6 +3,7 @@
 # definedProcedures} may be populated. CORE groups these into one
 # $ActivityDetails boolean and fails when both childIds and details
 # are set.
+from usdm4.rules.primitives import is_specified
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -13,16 +14,6 @@ LEAF_REF_ATTRS = [
     "timelineId",
     "definedProcedures",
 ]
-
-
-def _is_populated(value):
-    if value is None:
-        return False
-    if isinstance(value, str):
-        return value.strip() != ""
-    if isinstance(value, (list, dict)):
-        return bool(value)
-    return True
 
 
 class RuleDDF00160(RuleTemplate):
@@ -47,7 +38,7 @@ class RuleDDF00160(RuleTemplate):
             if not children:
                 continue
             populated_refs = [
-                a for a in LEAF_REF_ATTRS if _is_populated(activity.get(a))
+                a for a in LEAF_REF_ATTRS if is_specified(activity.get(a))
             ]
             if populated_refs:
                 self._add_failure(

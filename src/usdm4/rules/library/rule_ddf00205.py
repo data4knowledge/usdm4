@@ -27,12 +27,8 @@ class RuleDDF00205(RuleTemplate):
         for admin in data.instances_by_klass("Administration"):
             ap_id = admin.get("administrableProductId")
             md_id = admin.get("medicalDeviceId")
-            if not (ap_id and md_id):
-                continue
-            device = data.instance_by_id(md_id)
-            if not isinstance(device, dict):
-                continue
-            if device.get("embeddedProductId") == ap_id:
+            device = data.instance_by_id(md_id) or {}
+            if ap_id and device.get("embeddedProductId") == ap_id:
                 self._add_failure(
                     f"Administration references AdministrableProduct {ap_id!r} directly AND as the embedded product of MedicalDevice {md_id!r}",
                     "Administration",
