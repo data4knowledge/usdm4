@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # prev/next on Activity defines the display walk (preorder) of the
 # activity tree — a parent row is followed by its whole subtree, then
 # the next parent, etc. Three sub-checks mirror CORE's three Issue

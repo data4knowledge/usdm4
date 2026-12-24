@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Note: rule text says "same timeline", not same study design. Timing
 # lives under ScheduleTimeline.timings; the referenced SAI lives
 # under ScheduleTimeline.instances. Both must share the same

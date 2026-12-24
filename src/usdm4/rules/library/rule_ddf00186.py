@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Twin of DDF00238 but for Strength.denominator. CORE condition:
 #   $exists(denominator.id) and (!$exists(denominator.unit) or unit=null)
 # i.e. denominator is "specified" when it has an id; once specified, its

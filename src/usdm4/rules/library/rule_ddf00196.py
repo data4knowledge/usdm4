@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Within each StudyAmendment, collect all DocumentContentReference
 # instances (StudyAmendment.changes[].changedSections[]) grouped by
 # appliesToId. For each (appliesToId, sectionNumber) the set of

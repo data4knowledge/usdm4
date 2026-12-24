@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Auto-classified as LOW_CUSTOM by stage-1 — the text-classifier regex for
 # the at-least-one-of idiom matches "at least one" but not "at least a".
 # Hand-authored. The xlsx attributes column says "members, children" but

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # SAI's `timelineId` (its sub-timeline pointer) must not equal the id
 # of the ScheduleTimeline that contains it. Walk up to the parent
 # timeline and compare.

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # NarrativeContent must have at least one of `childIds` (non-empty list)
 # or `contentItemId` (non-empty string). Both absent = failure.
 from usdm4.rules.rule_template import RuleTemplate

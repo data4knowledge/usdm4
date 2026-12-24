@@ -1,13 +1,5 @@
-# MANUAL: do not regenerate
-#
-# Timing type is matched on the CDISC code via
-# usdm4.rules.timing.is_fixed_reference, not on a decode string. The
-# generated body compared `type["decode"] == "Fixed Reference"`, which never
-# matches real data: C201358's preferredTerm is "Fixed Reference Timing Type"
-# and the builder writes `decode` from the preferred term.
-#
-# Effect of the defect: the guard used `==`, so this rule never fired and
-# passed silently on every file.
+# Timing type is matched on the CDISC code, not on a decode string: C201358's
+# preferredTerm is "Fixed Reference Timing Type", not "Fixed Reference".
 from usdm4.rules.rule_template import RuleTemplate
 from usdm4.rules.timing import is_fixed_reference
 

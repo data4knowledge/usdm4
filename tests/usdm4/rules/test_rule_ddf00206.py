@@ -2,7 +2,6 @@
 
 Covers:
 - metadata
-- _is_specified for each branch (None, empty str/list/dict, truthy primitives)
 - Happy path: embedded-only AP with no sourcing → pass
 - AP embedded AND administered → sourcing permitted → pass
 - AP embedded-only AND has sourcing → failure
@@ -11,7 +10,7 @@ Covers:
 
 from unittest.mock import MagicMock
 
-from usdm4.rules.library.rule_ddf00206 import RuleDDF00206, _is_specified
+from usdm4.rules.library.rule_ddf00206 import RuleDDF00206
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -25,33 +24,6 @@ def test_metadata():
     assert rule._rule == "DDF00206"
     assert rule._level == RuleTemplate.ERROR
     assert "Sourcing" in rule._rule_text
-
-
-# ---------------------------------------------------------------------------
-# _is_specified helper — each branch
-# ---------------------------------------------------------------------------
-
-
-def test_is_specified_none_is_false():
-    assert _is_specified(None) is False
-
-
-def test_is_specified_empty_containers_are_false():
-    assert _is_specified([]) is False
-    assert _is_specified({}) is False
-    assert _is_specified("") is False
-
-
-def test_is_specified_non_empty_containers_are_true():
-    assert _is_specified([1]) is True
-    assert _is_specified({"a": 1}) is True
-    assert _is_specified("x") is True
-
-
-def test_is_specified_other_types_truthy():
-    """Non-collection/non-str primitives are considered specified."""
-    assert _is_specified(0) is True
-    assert _is_specified(False) is True  # not None, not a listed type
 
 
 # ---------------------------------------------------------------------------

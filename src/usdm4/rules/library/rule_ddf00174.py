@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Group StudyIdentifier by scopeId (the identified organization). More
 # than one StudyIdentifier pointing at the same organization is a
 # warning. Reports against each offending StudyIdentifier.

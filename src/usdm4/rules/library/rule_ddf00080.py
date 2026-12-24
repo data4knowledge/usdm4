@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # SAIs in the main timeline must name an epoch. The CORE condition
 # filters by `mainTimeline = true` on the containing ScheduleTimeline;
 # we walk up to the parent ScheduleTimeline via parent_by_klass.

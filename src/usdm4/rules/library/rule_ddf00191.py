@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each StudyVersion, find StudyDesigns with open-label blinding
 # schema (AliasCode.standardCode.code == C49659). For each such
 # StudyDesign, walk the StudyVersion's roles; any role whose

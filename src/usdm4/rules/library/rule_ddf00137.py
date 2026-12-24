@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # The reference is either a fixed value, with no <usdm:ref> tag in it, or one
 # well-formed tag and nothing else (CORE-000833).
 from usdm4.rules.usdm_ref import is_mixed, malformed_references

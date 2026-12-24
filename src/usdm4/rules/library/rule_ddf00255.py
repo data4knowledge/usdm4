@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each StudyAmendment, its primaryReason must not have code.code
 # == C48660 ("Not Applicable"). Iterates StudyAmendment to reach the
 # primaryReason directly rather than filtering all StudyAmendmentReason

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Strength.numerator is an embedded Quantity or Range. This rule covers the
 # Quantity case: if the numerator has a `value`, it must also carry a
 # non-empty `unit`. The Range case is handled by DDF00239.

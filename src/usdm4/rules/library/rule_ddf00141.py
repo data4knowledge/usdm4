@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Applied to both StudyDesignPopulation and StudyCohort. Previous
 # implementation returned `pop_result or cohort_result` — if the population
 # side passed (returned True) but the cohort side raised failures, the rule

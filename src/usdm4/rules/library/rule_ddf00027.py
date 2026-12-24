@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Within a set of siblings of the same class under the same parent
 # instance, no two siblings can share a non-null previousId, and no
 # two can share a non-null nextId. CORE's `is_not_unique_set` keys

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Global id uniqueness within the study version. CORE-001015 walks
 # `**.*[id and instanceType]`, groups by id and reports groups with count
 # > 1. DataStore._ids dedupes by overwriting (so iterating it misses

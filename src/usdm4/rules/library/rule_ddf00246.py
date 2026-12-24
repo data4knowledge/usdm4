@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Extract every <usdm:tag name="xxx"/> out of each instance's `text`
 # field. For each name, check it is present as a `tag` value in
 # some ParameterMap under the Dictionary referenced by the instance's

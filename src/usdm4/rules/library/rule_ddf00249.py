@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Rule text: "An eligibility criterion item is expected to be used in at
 # least one study design." — i.e. iterate EligibilityCriterionItem
 # instances and check each is referenced by ``criterionItemId`` on at

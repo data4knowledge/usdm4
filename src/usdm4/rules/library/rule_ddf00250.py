@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each EligibilityCriterion: if its id is referenced by ANY
 # StudyDesignPopulation.criterionIds AND ANY StudyCohort.criterionIds,
 # that's a failure. The rule scope lists population/cohort classes but

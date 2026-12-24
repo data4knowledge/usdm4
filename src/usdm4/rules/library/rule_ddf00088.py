@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Compare two epoch orderings per main ScheduleTimeline:
 #   A. The StudyDesign's epoch linked list, from the head (previousId=null)
 #      along nextId.

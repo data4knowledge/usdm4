@@ -1,11 +1,7 @@
 """Tests for the rule body primitives (src/usdm4/rules/primitives.py).
 
-All functions are pure data helpers; the data_store dependency in
-``same_scope`` and ``scope_of`` is satisfied
-with MagicMock.
+All functions are pure data helpers.
 """
-
-from unittest.mock import MagicMock
 
 from usdm4.rules.primitives import (
     children,
@@ -13,9 +9,7 @@ from usdm4.rules.primitives import (
     duplicate_values,
     duplicates_by,
     ids_of,
-    not_in_set,
-    same_scope,
-    scope_of,
+    is_specified,
 )
 
 
@@ -87,23 +81,6 @@ def test_duplicate_values_empty_and_none():
 
 
 # ---------------------------------------------------------------------------
-# not_in_set
-# ---------------------------------------------------------------------------
-
-
-def test_not_in_set_true_when_absent():
-    assert not_in_set("x", ["a", "b", "c"]) is True
-
-
-def test_not_in_set_false_when_present():
-    assert not_in_set("b", ["a", "b", "c"]) is False
-
-
-def test_not_in_set_handles_none_allowed():
-    assert not_in_set("x", None) is True
-
-
-# ---------------------------------------------------------------------------
 # ids_of and code_of
 # ---------------------------------------------------------------------------
 
@@ -124,42 +101,15 @@ def test_code_of():
 
 
 # ---------------------------------------------------------------------------
-# same_scope
+# is_specified
 # ---------------------------------------------------------------------------
 
 
-def test_same_scope_true_when_parents_match():
-    ds = MagicMock()
-    ds.parent_by_klass.side_effect = [{"id": "SP"}, {"id": "SP"}]
-    assert same_scope(ds, "a", "b", ["StudyProtocol"]) is True
+def test_is_specified_no_value():
+    for value in (None, "", [], {}):
+        assert is_specified(value) is False
 
 
-def test_same_scope_false_when_parents_differ():
-    ds = MagicMock()
-    ds.parent_by_klass.side_effect = [{"id": "SP1"}, {"id": "SP2"}]
-    assert same_scope(ds, "a", "b", ["StudyProtocol"]) is False
-
-
-def test_same_scope_none_when_first_parent_missing():
-    ds = MagicMock()
-    ds.parent_by_klass.side_effect = [None, {"id": "SP"}]
-    assert same_scope(ds, "a", "b", ["StudyProtocol"]) is None
-
-
-def test_same_scope_none_when_second_parent_missing():
-    ds = MagicMock()
-    ds.parent_by_klass.side_effect = [{"id": "SP"}, None]
-    assert same_scope(ds, "a", "b", ["StudyProtocol"]) is None
-
-
-# ---------------------------------------------------------------------------
-# scope_of
-# ---------------------------------------------------------------------------
-
-
-def test_scope_of_delegates_to_data_store():
-    ds = MagicMock()
-    ds.parent_by_klass.return_value = {"id": "SP"}
-    result = scope_of(ds, "a", ["StudyProtocol"])
-    assert result == {"id": "SP"}
-    ds.parent_by_klass.assert_called_once_with("a", ["StudyProtocol"])
+def test_is_specified_value():
+    for value in ("x", [1], {"a": 1}, 5, 0, False):
+        assert is_specified(value) is True

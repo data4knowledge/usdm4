@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Range case of Strength.numerator. When minValue / maxValue are present
 # (each an embedded Quantity with its own `value`), each must carry a
 # non-empty `unit`.

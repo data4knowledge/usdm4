@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each double-blind StudyDesign (blindingSchema.standardCode.code
 # == C15228), count applicable StudyRoles whose masking.isMasked is
 # True. Applicable = appliesToIds contains either the StudyVersion id

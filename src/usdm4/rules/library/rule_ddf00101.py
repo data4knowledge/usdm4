@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # CORE-001065: a procedure counts only when its intervention is defined in the
 # study version and referenced by the study design the procedure is in.
 from usdm4.rules.primitives import children, code_of, ids_of

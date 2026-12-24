@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Cardinality rule: exactly one ScheduleTimeline per StudyDesign must have
 # mainTimeline=True. CORE JSONata iterates studyDesigns and filters on
 # scheduleTimelines[mainTimeline=true]. Implemented here via DataStore —

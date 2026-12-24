@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Self-reference check: an instance must not name itself as its previous
 # instance. Rule text lists 6 classes that carry a `previous` ordering
 # relationship; in USDM JSON this is stored as `previousId`.

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Cardinality rule: exactly one Primary Objective per StudyDesign. No CORE
 # JSONata was provided (the rule isn't in the CORE JSON for v4) — rule text
 # is unambiguous. "Primary Objective" is the objective-level code C85826

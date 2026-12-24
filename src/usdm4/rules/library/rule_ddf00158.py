@@ -1,4 +1,3 @@
-# MANUAL: do not regenerate
 from usdm4.rules.primitives import STUDY_DESIGN_KLASSES, children, ids_of
 from usdm4.rules.rule_template import RuleTemplate
 

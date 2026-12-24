@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # NarrativeContentItem.text must be valid USDM-XHTML. Previous
 # implementation used `xml.etree.ElementTree` which only checks
 # well-formedness; CORE-001069 additionally validates against the

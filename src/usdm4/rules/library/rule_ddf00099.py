@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Reverse of DDF00080: every defined StudyEpoch must be reachable from
 # at least one SAI's epochId. Flag epochs with no referring SAI.
 from usdm4.rules.rule_template import RuleTemplate

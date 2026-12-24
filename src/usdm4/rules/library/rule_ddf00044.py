@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # ConditionAssignment sits inside its parent instance (typically a
 # ScheduledDecisionInstance in USDM samples — but we don't need to hard-code
 # the parent class). Its `conditionTargetId` must not equal the id of the

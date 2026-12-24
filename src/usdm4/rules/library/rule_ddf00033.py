@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # At-least-one check on Duration: at least one of `text` (string) or
 # `quantity` (embedded Quantity object) must be specified.
 from usdm4.rules.rule_template import RuleTemplate

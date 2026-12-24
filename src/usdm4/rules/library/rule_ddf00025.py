@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Window-on-anchor-timing check. Two problems with the previous version
 # surfaced by the protocol_corpus run (n=234):
 #

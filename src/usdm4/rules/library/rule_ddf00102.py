@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # An id that is not in the file is reported too; CORE-000819 only reports an exit
 # of another timeline.
 from usdm4.rules.rule_template import RuleTemplate

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # An EligibilityCriterion must not be referenced by both a study design
 # population AND any cohort of the same study design population. CORE JSONata:
 #   $s.eligibilityCriteria[id in $s.population.criterionIds and

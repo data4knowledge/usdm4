@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For Timing instances where type.code == C201358 ("Fixed Reference"),
 # relativeToScheduledInstanceId must be either absent/empty OR equal
 # to relativeFromScheduledInstanceId. Any other value is a failure —

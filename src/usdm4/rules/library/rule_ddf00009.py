@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # An anchor is a ScheduledActivityInstance of the timeline that a Fixed Reference
 # timing of the same timeline is relative *from* (CORE-000868). DDF00011 requires
 # that id; DDF00007 allows the relative-to id to be left out.

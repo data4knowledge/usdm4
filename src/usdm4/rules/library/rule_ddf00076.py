@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # A category refers to the concepts of its child categories too, at any depth.
 from usdm4.rules.primitives import ids_of
 from usdm4.rules.rule_template import RuleTemplate

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Only section numbers that are displayed are compared, as in CORE-001041. The
 # rule text does not mention that condition.
 from usdm4.rules.primitives import children, duplicates_by

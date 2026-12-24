@@ -1,4 +1,3 @@
-# MANUAL: do not regenerate
 from usdm4.rules.usdm_ref import malformed_references
 from usdm4.rules.rule_template import RuleTemplate
 

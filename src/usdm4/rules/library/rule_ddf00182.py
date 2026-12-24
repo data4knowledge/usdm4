@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Twin of DDF00094 but scoped to StudyDefinitionDocumentVersion rather
 # than StudyVersion. CORE's JSONata walks
 # `study.documentedBy.versions.dateValues`.

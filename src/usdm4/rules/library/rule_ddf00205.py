@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each Administration: if it names both an `administrableProductId`
 # AND a `medicalDeviceId`, the referenced MedicalDevice's
 # `embeddedProductId` must NOT equal the Administration's

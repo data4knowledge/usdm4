@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Both the timing type and "Start to Start" are matched on the CDISC code, not on
 # a decode string, which follows the preferred term (see usdm4.rules.timing).
 from usdm4.rules.primitives import code_of

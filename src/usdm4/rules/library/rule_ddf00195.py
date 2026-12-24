@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Exactly one of the three "for..." slots must be populated on a
 # SubjectEnrollment, AND any referenced id must resolve:
 #   forStudySiteId  → must point to an existing Organization-owned

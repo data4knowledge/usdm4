@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each BiomedicalConcept, no entry in `synonyms` (case-insensitive)
 # may equal its `label`. synonyms is a list of strings on BC in USDM.
 from usdm4.rules.rule_template import RuleTemplate

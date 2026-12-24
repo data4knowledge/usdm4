@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each StudyVersion, any role with code.code == C70793 ("Sponsor")
 # must have the StudyVersion's id in its appliesToIds.
 from usdm4.rules.rule_template import RuleTemplate

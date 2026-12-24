@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Id values must not contain spaces. Applies to every indexed instance —
 # DataStore's private `_ids` dict is the only way to reach all of them
 # without enumerating every class. Acceptable here because it's a

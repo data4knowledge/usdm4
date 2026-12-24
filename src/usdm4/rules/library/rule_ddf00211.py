@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # At least one of the ids must be a device or product. One that is not is left to
 # DDF00212.
 from usdm4.rules.primitives import ids_of

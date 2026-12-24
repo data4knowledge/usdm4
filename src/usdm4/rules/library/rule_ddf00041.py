@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Cardinality rule: within each StudyDesign, at least one Endpoint across
 # all objectives must have level.code = C94496 (Primary Endpoint — same
 # C-code family used by rule_ddf00084 for Primary Objective, and matching

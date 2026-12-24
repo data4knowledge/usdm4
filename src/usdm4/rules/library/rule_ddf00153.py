@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Every ScheduleTimeline with mainTimeline=true must have a non-empty
 # plannedDuration (embedded Duration).
 from usdm4.rules.rule_template import RuleTemplate

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each StudyVersion, each of its roles' `appliesToIds` list must
 # either (a) contain exactly one id that is the StudyVersion's own id, or
 # (b) be non-empty with every entry being an id of a studyDesign under

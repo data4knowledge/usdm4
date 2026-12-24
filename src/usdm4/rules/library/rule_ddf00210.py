@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # YAML's class=StudyIntervention is a stage-1 extraction bug — the
 # rule is actually about AdministrableProduct.productDesignation
 # (see lessons_learned.md §7). ct_config.yaml already binds

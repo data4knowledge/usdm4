@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Auto-classified as LOW_CUSTOM by stage-1 — CORE's JSONata uses an
 # in-expression variable (`$spIds :=`) plus a count-comparison filter that
 # doesn't fit any translator pattern. Hand-authored.

@@ -1,18 +1,9 @@
-# MANUAL: do not regenerate
-#
 # For each StudyVersion: an AdministrableProduct is "only embedded" if
 # it is referenced as `embeddedProductId` by at least one MedicalDevice
 # AND is NOT referenced as `administrableProductId` by any
 # Administration. "Only embedded" APs must have `sourcing` empty/absent.
+from usdm4.rules.primitives import is_specified
 from usdm4.rules.rule_template import RuleTemplate
-
-
-def _is_specified(value):
-    if value is None:
-        return False
-    if isinstance(value, (list, dict, str)):
-        return bool(value)
-    return True
 
 
 class RuleDDF00206(RuleTemplate):
@@ -50,7 +41,7 @@ class RuleDDF00206(RuleTemplate):
                 ap_id = ap.get("id")
                 if ap_id not in embedded_ids or ap_id in administered_ids:
                     continue
-                if _is_specified(ap.get("sourcing")):
+                if is_specified(ap.get("sourcing")):
                     self._add_failure(
                         "AdministrableProduct is only referenced as an embedded product but has sourcing defined",
                         "AdministrableProduct",

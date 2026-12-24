@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # The content is in a document and the items are in a study version. As in
 # CORE-000944, an item of any version of the study is accepted.
 from usdm4.rules.rule_template import RuleTemplate

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Endpoints live embedded under Objective.endpoints in USDM JSON, so
 # every Endpoint already has a parent Objective. The check: a "primary"
 # Endpoint (level.code == C94496) must have a parent Objective whose

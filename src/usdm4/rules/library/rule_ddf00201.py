@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Cardinality rule: exactly one StudyRole per StudyVersion must have the
 # sponsor code C70793. Close sibling of DDF00172 (exactly one sponsor
 # study identifier) and DDF00202 (sponsor role points to exactly one org).

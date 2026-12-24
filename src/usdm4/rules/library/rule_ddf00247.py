@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Syntax template text across six classes must be valid USDM-XHTML.
 # Delegates to the shared `xhtml_validation` module that wraps lxml +
 # the bundled XML Schema (see rule_ddf00187.py for the same rationale).

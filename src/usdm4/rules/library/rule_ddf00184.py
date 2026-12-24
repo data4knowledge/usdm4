@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # The reference substance is held inside the substance, so the pair is read from the
 # ingredient down. A data store lookup by id returns only one of two instances
 # with the same id. There is no CORE rule.

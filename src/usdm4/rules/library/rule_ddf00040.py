@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Each StudyElement must be referenced by at least one StudyCell via
 # StudyCell.elementIds. The previous implementation iterated
 # StudyElement instances and looked for a non-existent `elements`

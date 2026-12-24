@@ -1,18 +1,10 @@
 """
-Primitives used by generated rule bodies.
+Helpers shared by the rules.
 
-These helpers sit on top of usdm4.data_store.DataStore and encapsulate the
-small number of operations that recur across rule implementations. Keeping
-them here (rather than inlining into every generated rule) makes the
-generated code short, readable, and easy to audit.
-
-Design principle: DataStore provides the index primitives
-(instances_by_klass, instance_by_id, parent_by_klass, path_by_id). This
-module adds *composite* helpers that sit one level up — things like
-"find duplicates by key", "read an id list", etc.
-
-Intentionally small. If a helper is only used by one rule it lives in
-that rule's body, not here.
+They sit on top of usdm4.data_store.DataStore, which has the index lookups
+(instances_by_klass, instance_by_id, parent_by_klass, path_by_id). A helper
+that only one rule uses lives in that rule. A whole check that several rules
+share is a method of RuleTemplate.
 """
 
 from __future__ import annotations
@@ -38,6 +30,12 @@ def ids_of(instance: dict, attribute: str) -> list[str]:
 def code_of(code: Optional[dict]) -> Optional[str]:
     """The code value of a Code, or None when there is no Code."""
     return (code or {}).get("code")
+
+
+def is_specified(value: Any) -> bool:
+    """True when an attribute has a value. Empty text, an empty list and an empty
+    object are no value; zero and False are."""
+    return value is not None and value not in ("", [], {})
 
 
 def is_global(scope: dict) -> bool:
@@ -92,37 +90,3 @@ def duplicate_values(values: Iterable) -> list:
     for v in values or []:
         counts[v] += 1
     return [v for v, n in counts.items() if n > 1]
-
-
-def not_in_set(target: Any, allowed: Iterable) -> bool:
-    """
-    True when target is not present in allowed.
-
-    JSONata equivalent: `$not($target in $allowed)`.
-    """
-    return target not in (allowed or [])
-
-
-def same_scope(
-    data_store,
-    a_id: str,
-    b_id: str,
-    scope_classes: list[str],
-) -> Optional[bool]:
-    """
-    True when instances a_id and b_id have a common ancestor of any of the
-    listed scope_classes. None when either id doesn't resolve or has no
-    matching ancestor — caller decides how to report.
-
-    JSONata equivalent: "X and Y must be within the same <Z>".
-    """
-    a_parent = data_store.parent_by_klass(a_id, scope_classes)
-    b_parent = data_store.parent_by_klass(b_id, scope_classes)
-    if a_parent is None or b_parent is None:
-        return None
-    return a_parent["id"] == b_parent["id"]
-
-
-def scope_of(data_store, instance_id: str, scope_classes: list[str]) -> Optional[dict]:
-    """Thin alias for DataStore.parent_by_klass, for readability in generated code."""
-    return data_store.parent_by_klass(instance_id, scope_classes)

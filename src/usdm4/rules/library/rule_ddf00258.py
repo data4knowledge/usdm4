@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Set-intersection check: count entries in characteristics whose code is
 # one of {C46079 Randomized, C25689 Stratification, C147145 Stratified
 # Randomisation}. If >1, fail. CORE filters by `code in [...]` and counts.

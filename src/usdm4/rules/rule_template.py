@@ -11,6 +11,7 @@ from usdm4.rules.primitives import (
     code_of,
     duplicate_values,
     ids_of,
+    is_specified,
 )
 from usdm4.rules.schema.schema_validation import schema_errors
 from usdm4.rules.usdm_ref import unresolved_references
@@ -315,6 +316,91 @@ class RuleTemplate:
                     attribute,
                     data.path_by_id(instance["id"]),
                 )
+        return self._result()
+
+    def _population_or_cohorts_check(
+        self, config: dict, attribute: str, required: bool
+    ) -> bool:
+        """The attribute must be on the study population or on all of its cohorts,
+        and not on both. When it is on neither, that is a finding only if it is
+        required."""
+        data = config["data"]
+        for population in data.instances_by_klass("StudyDesignPopulation"):
+            cohorts = children(population, "cohorts")
+            total = len(cohorts)
+            count = sum(
+                isinstance(cohort, dict) and is_specified(cohort.get(attribute))
+                for cohort in cohorts
+            )
+            if is_specified(population.get(attribute)):
+                problem = count > 0 and (
+                    f"{attribute} is specified on the study population and on "
+                    f"{count} of {total} cohort(s); specify it in one place only"
+                )
+            elif count == 0:
+                problem = required and (
+                    f"{attribute} is not specified on the study population and "
+                    f"not specified on any of the {total} cohort(s); specify it "
+                    f"on the study population or on all cohorts"
+                )
+            else:
+                problem = count < total and (
+                    f"{attribute} is specified on only {count} of {total} "
+                    f"cohort(s); specify it on all cohorts or on the study "
+                    f"population"
+                )
+            if problem:
+                self._add_failure(
+                    problem,
+                    "StudyDesignPopulation",
+                    attribute,
+                    data.path_by_id(population["id"]),
+                )
+        return self._result()
+
+    def _no_unit_check(self, config: dict, attribute: str, what: str) -> bool:
+        """The planned number of a population or a cohort, a Quantity or a Range,
+        must have no unit."""
+        data = config["data"]
+        for klass in ("StudyDesignPopulation", "StudyCohort"):
+            for instance in data.instances_by_klass(klass):
+                number = instance.get(attribute)
+                if not isinstance(number, dict):
+                    continue
+                quantities = {
+                    attribute: number,
+                    f"{attribute}.minValue": number.get("minValue"),
+                    f"{attribute}.maxValue": number.get("maxValue"),
+                }
+                for name, quantity in quantities.items():
+                    if isinstance(quantity, dict) and quantity.get("unit"):
+                        self._add_failure(
+                            f"{klass}.{name} has a unit; none expected for a {what}",
+                            klass,
+                            attribute,
+                            data.path_by_id(instance["id"]),
+                        )
+        return self._result()
+
+    def _section_display_check(
+        self, config: dict, display: str, attribute: str
+    ) -> bool:
+        """A narrative content section displays the attribute if, and only if, it
+        has a value."""
+        data = config["data"]
+        for item in data.instances_by_klass("NarrativeContent"):
+            displayed = item.get(display) is True
+            if displayed == bool(item.get(attribute)):
+                continue
+            present, missing = (
+                (display, attribute) if displayed else (attribute, display)
+            )
+            self._add_failure(
+                f"{present} is set but {missing} is missing",
+                "NarrativeContent",
+                f"{display}, {attribute}",
+                data.path_by_id(item["id"]),
+            )
         return self._result()
 
     def _ct_check(self, config: dict, klass: str, attribute: str) -> bool:

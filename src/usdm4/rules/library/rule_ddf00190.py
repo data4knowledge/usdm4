@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Mutex: a StudyRole must reference either assignedPersons OR
 # organizationIds, not both. CORE JSONata filters
 # `$sv.roles[assignedPersons and organizationIds]`.

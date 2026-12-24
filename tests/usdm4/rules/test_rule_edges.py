@@ -1,5 +1,5 @@
-"""Rule branches the per-rule tests do not reach: non-string values counted
-as set, non-dict entries skipped, a summary of more than three XHTML errors,
+"""Rule branches the per-rule tests do not reach: non-dict
+entries skipped, a summary of more than three XHTML errors,
 a loaded codelist with no terms, and a missing XHTML schema."""
 
 from types import SimpleNamespace as NS
@@ -8,13 +8,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 from simple_error_log.errors import Errors
 
-from usdm4.rules.library import (
-    rule_ddf00097,
-    rule_ddf00098,
-    rule_ddf00132,
-    rule_ddf00133,
-    rule_ddf00194,
-)
 from usdm4.rules.library.rule_ddf00185 import RuleDDF00185
 from usdm4.rules.library.rule_ddf00247 import RuleDDF00247
 from usdm4.rules.library.rule_ddf00256 import RuleDDF00256
@@ -27,23 +20,6 @@ def _data(instances):
     data.instances_by_klass.side_effect = lambda klass: instances.get(klass, [])
     data.path_by_id.return_value = "$.path"
     return data
-
-
-@pytest.mark.parametrize(
-    "helper",
-    [
-        rule_ddf00097._is_specified,
-        rule_ddf00098._is_specified,
-        rule_ddf00132._is_specified,
-        rule_ddf00133._is_specified,
-    ],
-)
-def test_non_string_value_is_set(helper):
-    assert helper(5) is True
-
-
-def test_address_non_string_attribute_is_specified():
-    assert rule_ddf00194._any_attribute_specified({"lines": 0}) is True
 
 
 def test_ddf00185_non_dict_intervention_and_administration_skipped():

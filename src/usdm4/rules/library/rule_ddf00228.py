@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # C16084 is Observational and C129000 is Patient Registry.
 from usdm4.rules.rule_template import RuleTemplate
 

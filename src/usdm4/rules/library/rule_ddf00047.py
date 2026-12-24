@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # StudyCell.elementIds must resolve to StudyElement instances that live
 # under the same StudyDesign as the StudyCell.
 from usdm4.rules.rule_template import RuleTemplate

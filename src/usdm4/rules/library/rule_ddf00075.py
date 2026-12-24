@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # At-least-one-of check: Activity must reference ≥1 of definedProcedures,
 # biomedicalConceptIds, bcCategoryIds, or bcSurrogateIds. Activities
 # with `childIds` are wrappers (their children do the referencing) and

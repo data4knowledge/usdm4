@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # CORE does not report this: CORE-000835 looks for a parent named StudyDesign, a class v4
 # does not write to a file. The rule text is followed.
 from usdm4.rules.rule_template import RuleTemplate

@@ -17,19 +17,6 @@ class RuleDDF00165(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        for item in data.instances_by_klass("NarrativeContent"):
-            a = item.get("displaySectionTitle") is True
-            b = bool(item.get("sectionTitle"))
-            if a != b:
-                if a and not b:
-                    msg = "displaySectionTitle is set but sectionTitle is missing"
-                else:
-                    msg = "sectionTitle is set but displaySectionTitle is missing"
-                self._add_failure(
-                    msg,
-                    "NarrativeContent",
-                    "displaySectionTitle, sectionTitle",
-                    data.path_by_id(item["id"]),
-                )
-        return self._result()
+        return self._section_display_check(
+            config, "displaySectionTitle", "sectionTitle"
+        )

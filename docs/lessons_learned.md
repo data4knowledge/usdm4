@@ -414,9 +414,8 @@ means a rule is one file and its test another — no registry.
    config)` on the `DataStore` primitives (`instances_by_klass`,
    `parent_by_klass`, `instance_by_id`, `path_by_id`). Copy the severity
    from the xlsx row — the default is ERROR (§6). A neighbouring rule of
-   the same predicate shape is the shortest path. The
-   `# MANUAL: do not regenerate` line on many files is informational only:
-   it marks a rule written deliberately by hand.
+   the same predicate shape is the shortest path. A check that several rules
+   make is a method of `RuleTemplate`.
 5. **Add cases to `tests/usdm4/rules/test_rules_on_study_file.py`.** One that
    passes and one that fails, each a change to the study in `study_file.py`.
    No mocks: see *A mocked rule test cannot show a wrong attribute name*.

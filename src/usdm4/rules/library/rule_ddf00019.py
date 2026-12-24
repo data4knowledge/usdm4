@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Self-reference: SAI / ScheduledDecisionInstance must not name
 # itself as its own defaultConditionId.
 from usdm4.rules.rule_template import RuleTemplate

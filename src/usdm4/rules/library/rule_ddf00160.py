@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Activity mutex: if childIds is non-empty, none of
 # {biomedicalConceptIds, bcCategoryIds, bcSurrogateIds, timelineId,
 # definedProcedures} may be populated. CORE groups these into one

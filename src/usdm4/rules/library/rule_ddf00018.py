@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Self-reference check on the children relationship. In USDM JSON the
 # attribute is `childIds` (list of FK strings). Iterates the 5 classes
 # that carry a children relationship per the YAML entity list and flags

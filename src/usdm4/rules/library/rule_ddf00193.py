@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each StudyDesign whose blindingSchema is neither Open Label
 # (C49659) nor Double Blind (C15228), at least one applicable
 # StudyRole (i.e. a role with the SV id or the SD id in its

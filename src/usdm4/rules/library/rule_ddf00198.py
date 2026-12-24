@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Build the set of StudyDefinitionDocumentVersion ids referenced from
 # any StudyVersion.documentVersionIds or {Interventional,Observational}
 # StudyDesign.documentVersionIds. Every SDDV not in that set fails.

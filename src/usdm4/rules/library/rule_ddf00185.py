@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Biconditional at the Administration level:
 #   has_dose          ↔   has_admin_product (direct or embedded)
 # where has_admin_product =

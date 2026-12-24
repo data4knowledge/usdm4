@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # CORE's JSONata groups every instance with {id, instanceType, name} by
 # instanceType then by name, and flags groups with count > 1. That is
 # "names unique per class, model-wide" — stricter than the rule text's

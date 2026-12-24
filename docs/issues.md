@@ -16,7 +16,7 @@ row.
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
 | N24 | Structural tidy-up (N24.6–N24.11, below) | package |
-| N24.6 | Rule library copy-paste; leftover generator markers | rules |
+| N24.6 | Rule tests on mock data | rules |
 | N24.7 | Data store loses duplicate ids; rules read its private fields | data_store / rules |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
@@ -62,14 +62,10 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
 
-### N24.6 — Rule library copy-paste; leftover generator markers
+### N24.6 — Rule tests on mock data
 
-Three pairs of rules still have identical `validate` bodies (00097/98, 00132/133, 00234/235) and
-00164/165 are near copies. `_is_specified` is copied into 5 files and the copies disagree on
-whitespace. 133 files still say `MANUAL: do not regenerate`; there is no generator. 55 rules still
-have a test file on mock data, because the study cases do not reach their guards for entries that
-are not instances. Needed: shared checks for the copies; unused primitives removed; strip the
-markers; drop the guards and the mock tests with them.
+55 rules still have a test file on mock data, because the study cases do not reach their guards
+for entries that are not instances. Needed: drop the guards and the mock tests with them.
 
 ### N24.7 — Data store loses duplicate ids; rules read its private fields
 

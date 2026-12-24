@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Per CORE conditions: for each AliasCode, if any alias in
 # standardCodeAliases shares codeSystem + codeSystemVersion
 # (case-insensitive) with the standardCode AND shares either code or

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Range.minValue and Range.maxValue are each an embedded Quantity
 # { value, unit }. Per CORE:
 #   $EqUnit = (minValue.unit.standardCode.code == maxValue.unit.standardCode.code)

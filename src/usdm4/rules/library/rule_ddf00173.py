@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Identifier text must be unique within (scopeId, instanceType). Four
 # identifier classes carry a scopeId + text pair. CORE groups by
 # text|scopeId|instanceType and flags groups with count > 1. We report

@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Two dates clash when they have the same type and share a geographic scope: the
 # same scope type and, for a country or region, the same code.
 from usdm4.rules.rule_template import RuleTemplate

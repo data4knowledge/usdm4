@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Compare two encounter orderings per main ScheduleTimeline:
 #   A. The StudyDesign's encounter linked list, from the head (previousId=null)
 #      along nextId.

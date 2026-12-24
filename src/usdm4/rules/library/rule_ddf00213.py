@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # CORE flags Interventional StudyDesigns whose model.code is one of
 # {C82637 Parallel, C82639 Factorial, C82638 Crossover} — i.e.
 # multi-group designs — AND whose distinct studyInterventionIds count

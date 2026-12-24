@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Per-amendment check: for each StudyAmendment, no secondaryReasons entry
 # may share its Code.code with the primaryReason's Code.code. The rule's
 # scope class is StudyAmendmentReason but the comparison needs the

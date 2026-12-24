@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Twin of DDF00021: an instance must not name itself as its next instance.
 # Rule text lists 5 classes (no StudyAmendment — StudyAmendment only has a
 # `previous` relationship per the YAML entity list).

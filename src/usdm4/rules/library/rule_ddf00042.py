@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Anchor on StudyDesignPopulation / StudyCohort and pull their
 # `plannedAge` — which is a Range. Flag the Range when it has
 # `isApproximate = True`. The YAML's `class: Range` is too broad;

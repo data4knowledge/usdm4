@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Compared without regard to case, as in CORE-001067.
 from usdm4.rules.primitives import children, duplicates_by
 from usdm4.rules.rule_template import RuleTemplate

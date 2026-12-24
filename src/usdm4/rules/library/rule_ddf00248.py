@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Uniqueness within scope: an EligibilityCriterionItem (referenced by
 # EligibilityCriterion.criterionItemId) must not be used more than once
 # within the same study design. CORE JSONata groups by

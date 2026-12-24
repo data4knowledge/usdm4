@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # For each sponsor StudyRole, organizationIds must have exactly 1 entry AND
 # that entry must resolve to an organisation within the same StudyVersion.
 # CORE's JSONata checks `$count(organizationIds) = 1` and `$count(organizations

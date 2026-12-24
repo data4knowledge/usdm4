@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # Implication: if BiospecimenRetention.isRetained is True then
 # includesDNA must be an explicit bool (True or False), not None.
 from usdm4.rules.rule_template import RuleTemplate

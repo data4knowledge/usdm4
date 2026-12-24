@@ -1,5 +1,3 @@
-# MANUAL: do not regenerate
-#
 # plannedSex must be a subset of {Male C20197, Female C16576} with no
 # duplicates — i.e., the allowed code-sets are {Male}, {Female}, or
 # {Male, Female}. CORE encodes this as "count(ids) != count(distinct(codes))
