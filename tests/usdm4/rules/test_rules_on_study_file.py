@@ -102,6 +102,7 @@ def text(value: str):
 
 
 OLD_OBJECTIVE = {"decode": "Study Primary Objective"}
+OLD_SETTING = {"code": "C51282"}
 EMBEDDED_PRODUCT = make(
     "AdministrableProduct",
     "Embedded",
@@ -349,7 +350,8 @@ CASES = [
         ]
     ),
     # A name may be the preferred term or the submission value, in any case, and
-    # must be a name of the code. A replaced name is right in an earlier release.
+    # must be a name of the code. A replaced code or name is right in an earlier
+    # release.
     *(
         (rule, put(id, **fields), findings)
         for rule, id, fields, findings in [
@@ -361,6 +363,13 @@ CASES = [
                 "DDF00147",
                 "SDI_Objective_1_Level",
                 OLD_OBJECTIVE | {"codeSystemVersion": "2026-03-27"},
+                0,
+            ),
+            ("DDF00157", "SDI_Setting", OLD_SETTING, 1),
+            (
+                "DDF00157",
+                "SDI_Setting",
+                OLD_SETTING | {"codeSystemVersion": "2024-09-27"},
                 0,
             ),
         ]

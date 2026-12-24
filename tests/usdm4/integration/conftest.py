@@ -17,6 +17,7 @@ can build, and the one that is validated.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 from collections.abc import Callable
 
@@ -191,3 +192,16 @@ def full_study_json_path(
 def usdm4_facade() -> USDM4:
     """A USDM4 facade with default cache settings."""
     return USDM4()
+
+
+@pytest.fixture
+def core_facade(usdm4_facade: USDM4) -> USDM4:
+    """A USDM4 facade that can run CORE. The test is skipped if it can't."""
+    if os.environ.get("USDM4_SKIP_CORE"):
+        pytest.skip("USDM4_SKIP_CORE set in environment")
+    if not usdm4_facade.core_cache_status(version="4-0").ready:
+        pytest.skip(
+            "CDISC CORE cache is not populated for version 4-0. "
+            "Run USDM4().prepare_core() once to populate it."
+        )
+    return usdm4_facade

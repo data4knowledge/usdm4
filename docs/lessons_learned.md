@@ -667,18 +667,13 @@ Hand-authored rules increasingly fire against the long-standing
 - **DDF00236** — `example_2.json` has a BC with a synonym equal
   (case-insensitive) to its label. WARNING-severity.
 
-These are legitimate findings against stale fixtures. They don't
-change the pass/fail outcome of the tests that were already failing
-on pre-existing issues (DDF00166 "Protocol" decode, DDF00217 "Decode"
-placeholder), but they'll need to be reconciled when the fixtures get
-cleaned up — either update the fixtures to be rule-compliant or add
-the rule firings to the expected baseline.
-
-**Work order for fixture cleanup:** resolve DDF00166 / DDF00217 first
-(they're the hard-failure blockers). Once `test_validate` and
-`test_example_2` are green, the package tests become a live regression
-detector for every new rule addition; today any new firing hides
-behind the existing failure.
+These are legitimate findings, so the file is not cleaned. A test that expects
+such a file to pass, marked `xfail`, hides every later change to the rules: 50
+false DDF00157 findings sat behind the one on `example_2.json` (GitHub 124). The
+file is now `validate/samples/sample_usdm_8.json`, and
+`tests/usdm4/integration/test_samples.py` compares its findings with the saved
+ones and with CORE. **How to apply:** pin what a faulty file gives; do not mark it
+`xfail`.
 
 ## 15. Patterns from the amendment / masking / reference batch
 
@@ -1755,7 +1750,7 @@ Five CORE tests cleared `CDISC_LIBRARY_API_KEY` only. They passed on a machine w
 
 ## After a cache refresh, compare the content; passing tests do not show a loss (2026-12-23)
 
-The first BC refresh of GitHub 121 completed and the tests passed, but comparing the old and new files property by property showed that fixed values had gone, because CDISC had moved them from `valueList` to `assignedTerm`. The CT comparison showed two renamed terms and an older package winning over a newer one. **How to apply:** after a CT or BC refresh, compare old and new by list, term and value, explain everything that went, and run the samples in both engines. Add a renamed term to `former_names` in `ct_config.yaml` if its code list is in `klass_attribute_mapping`.
+The first BC refresh of GitHub 121 completed and the tests passed, but comparing the old and new files property by property showed that fixed values had gone, because CDISC had moved them from `valueList` to `assignedTerm`. The CT comparison showed two renamed terms and an older package winning over a newer one. **How to apply:** after a CT or BC refresh, compare old and new by list, term and value, explain everything that went, and run the samples in both engines. Add a renamed or recoded term to `former_terms` in `ct_config.yaml` if its code list is in `klass_attribute_mapping`.
 
 ## Retest a workaround when the engine moves (2026-12-23)
 

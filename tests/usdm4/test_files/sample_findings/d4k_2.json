@@ -1,0 +1,55 @@
+{
+  "DDF00073": [
+    "Warning: $.Study.StudyVersion[0].GovernanceDate[0].Code codeSystem, codeSystemVersion",
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[0].BiomedicalConceptProperty[0].AliasCode.Code codeSystem, codeSystemVersion"
+  ],
+  "DDF00075": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[10] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[12] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds"
+  ],
+  "DDF00101": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] studyInterventionId"
+  ],
+  "DDF00126": [
+    "Error: $.study.versions[0].amendments[0].changes changes"
+  ],
+  "DDF00132": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].StudyDesignPopulation plannedCompletionNumber"
+  ],
+  "DDF00153": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0] plannedDuration"
+  ],
+  "DDF00164": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionNumber, sectionNumber"
+  ],
+  "DDF00165": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionTitle, sectionTitle"
+  ],
+  "DDF00172": [
+    "Error: $.Study.StudyVersion[0] studyIdentifiers"
+  ],
+  "DDF00185": [
+    "Error: $.Study.StudyVersion[0].StudyIntervention[0].Administration[0] dose, administrableProductId, medicalDeviceId",
+    "Error: $.Study.StudyVersion[0].StudyIntervention[1].Administration[0] dose, administrableProductId, medicalDeviceId"
+  ],
+  "DDF00187": [
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[6] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[103] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[104] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[105] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[106] text"
+  ],
+  "DDF00188": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].StudyDesignPopulation plannedSex"
+  ],
+  "DDF00201": [
+    "Error: $.Study.StudyVersion[0] roles"
+  ],
+  "DDF00247": [
+    "Warning: $.Study.StudyVersion[0].EligibilityCriterionItem[0] text",
+    "Warning: $.Study.StudyVersion[0].EligibilityCriterionItem[2] text",
+    "Warning: $.Study.StudyVersion[0].Condition[1] text",
+    "Warning: $.Study.StudyVersion[0].Condition[2] text",
+    "Warning: $.Study.StudyVersion[0].Condition[12] text"
+  ]
+}

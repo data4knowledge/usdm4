@@ -1,0 +1,11 @@
+{
+  "D4K00001": [
+    "Error: $ usdmVersion"
+  ],
+  "DDF00101": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] studyInterventionId"
+  ],
+  "DDF00153": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0] plannedDuration"
+  ]
+}

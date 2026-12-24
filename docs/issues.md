@@ -13,7 +13,6 @@ row.
 
 | #  | Issue | Area |
 |----|-------|------|
-| N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
@@ -25,23 +24,6 @@ row.
 | M1 | A required string attribute accepts `""` (no minimum length), so an empty version identifier passes | `StudyVersion.versionIdentifier`, `StudyDefinitionDocumentVersion.version` |
 
 ---
-
-## N5 — `test_example_2` xfail
-
-`tests/usdm4/test_package.py::test_example_2` is `xfail(strict=True)`: the V4 rule library
-fires 243 findings on `example_2.json` across 23 rules (2026-12-23). When the file produces none, the
-xfail turns XPASS and the run fails — the signal to remove the marker.
-
-- **Fixture drift** — DDF00157 (50), DDF00199 (2) (invalid CT codes/decodes), DDF00075 (33,
-  activities with no leaf references). Fix the fixture, or for DDF00075 reconsider the rule's
-  strictness.
-- **Rule interpretation** — DDF00010 (108) checks `(instanceType, name)` model-wide, matching CORE's
-  JSONata; the rule text says "same parent class", and `SubjectEnrollment` names repeat across
-  amendments. The mirror-CORE policy (`cre_issues.md`) says keep it; the question is whether
-  this is a case for a spec change.
-- **The rest** — 50 findings: DDF00006, 00035, 00039, 00101, 00126, 00153, 00164, 00165, 00172, 00181,
-  00182, 00185, 00187, 00188, 00189, 00201, 00236, 00247, 00259. Triage per finding before
-  working it.
 
 ## N7 — Upstream CRE bugs not yet raised
 

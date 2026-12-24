@@ -64,11 +64,63 @@ code_lists:
 - C215485
 - C215486
 - C66781  # Age Unit — used by DDF00237 for plannedAge.unit. Requires cache refresh to populate.
-# Names CDISC has replaced, by code list and code. A file that states an earlier
-# release than `until` was right to use the old name, so it is accepted there.
-# Only for code lists in `klass_attribute_mapping`; check for new ones after each
-# CT refresh.
-former_names:
+# Codes and names CDISC has replaced, by code list and the code of today's term. A
+# file that states an earlier release than `until` was right to use the old `code`
+# or `name`, so it is accepted there. Only for code lists in
+# `klass_attribute_mapping`; check for new ones after each CT refresh.
+former_terms:
+  C66726:
+    C148551:
+    - name: Coated Granule Dosage Form
+      until: "2023-09-29"
+    C42903:
+    - name: Delayed Release Granule Dosage Form
+      until: "2023-09-29"
+    C42909:
+    - name: Effervescent Granule Dosage Form
+      until: "2023-09-29"
+  C66729:
+    C38235:
+    - name: Intracorporus Cavernosum Route of Administration
+      until: "2024-03-29"
+  C66736:
+    C71485:
+    - code: C48262
+      name: Trial Screening
+      until: "2017-12-22"
+  C66737:
+    C54721:
+    - name: Phase 0 Trial
+      until: "2025-09-26"
+  C71113:
+    C64595:
+    - name: Every Morning
+      until: "2025-09-26"
+  C71620:
+    C70480:
+    - name: log EID 50/dose
+      until: "2023-09-29"
+    C48491:
+    - code: C69442
+      name: Medical Drop
+      until: "2015-06-26"
+  C99079:
+    C202487:
+    - code: C48262
+      name: Trial Screening
+      until: "2023-12-15"
+    C202577:
+    - code: C16032
+      name: Long-term Follow-up
+      until: "2023-12-15"
+    C202578:
+    - code: C99158
+      name: Clinical Study Follow-up
+      until: "2023-12-15"
+  C127262:
+    C211570:
+    - code: C51282
+      until: "2025-03-28"
   C188725:
     C85826:
     - name: Study Primary Objective
@@ -76,6 +128,10 @@ former_names:
     C85827:
     - name: Study Secondary Objective
       until: "2026-09-25"
+  C207418:
+    C156473:
+    - name: NIMP (AxMP)
+      until: "2025-09-26"
 klass_attribute_mapping:
   Study: {}
   StudyProtocolVersion:

@@ -44,7 +44,7 @@ exceptions, not precedents.
   previous/next list with the list met on the main timeline, where an entry can repeat. d4k
   compares only the entries met on the main timeline, each at its first occurrence, and walks
   through a loop (`rules/timeline_walk.py`). So CORE fails a study whose timeline returns to an
-  earlier epoch (sample 2) or has encounters the default path never meets (samples 3 and 6), and
+  earlier epoch (sample 2) or has encounters the default path never meets (sample 3), and
   d4k passes it.
 
 
@@ -838,7 +838,9 @@ divergences on these rules.
 - **CT-membership rules — a code that states an old release.** The other way round: CORE looks the
   codelist up in the release the code states, and reports the code when that release does not have the
   codelist. d4k holds one release and checks against that. In sample 1 the codes state 2023-12-15, which
-  has no C207412, C207413, C207415, C207419 or C215477, so CORE reports DDF00142, 143, 144, 146 and 166.
+  has no C207412, C207413, C207415, C207419 or C215477, so CORE reports DDF00142, 143, 144, 146 and 166. A
+  code or name that CDISC has replaced since is accepted in a file that states an earlier release; they
+  are listed in `ct/cdisc/config/ct_config.yaml`.
 
 - **DDF00098 — one finding for a population.** When neither the population nor any cohort has a planned
   sex, CORE-000875 gives a finding for each cohort. d4k gives one for the population.

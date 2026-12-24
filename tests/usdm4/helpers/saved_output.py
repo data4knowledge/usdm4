@@ -23,7 +23,7 @@ def assert_matches_saved(sub_dir: str, filename: str, actual: str) -> None:
     if os.environ.get(SAVE_VARIABLE):
         write_json_file(sub_dir, filename, actual)
     expected = json.loads(read_json_file(sub_dir, filename))
-    found = list(_differences(expected, json.loads(actual), "$"))
+    found = list(differences(expected, json.loads(actual)))
     shown = "\n".join(found[:MAX_SHOWN])
     assert not found, f"{filename}: {len(found)} differences\n{shown}"
 
@@ -36,7 +36,8 @@ def assert_study_matches_saved(assembler: Assembler, name: str) -> None:
     assert_matches_saved(STUDY_DIR, f"expected_{name}.json", json.dumps(wrapper))
 
 
-def _differences(expected, actual, path: str) -> Iterator[str]:
+def differences(expected, actual, path: str = "$") -> Iterator[str]:
+    """Each place where two JSON values differ."""
     if isinstance(expected, dict) and isinstance(actual, dict):
         for key in sorted(expected.keys() | actual.keys()):
             if key not in actual:
@@ -44,11 +45,11 @@ def _differences(expected, actual, path: str) -> Iterator[str]:
             elif key not in expected:
                 yield f"{path}.{key}: not expected"
             else:
-                yield from _differences(expected[key], actual[key], f"{path}.{key}")
+                yield from differences(expected[key], actual[key], f"{path}.{key}")
     elif isinstance(expected, list) and isinstance(actual, list):
         if len(expected) != len(actual):
             yield f"{path}: {len(expected)} items expected, {len(actual)} found"
         for index, pair in enumerate(zip(expected, actual)):
-            yield from _differences(*pair, f"{path}[{index}]")
+            yield from differences(*pair, f"{path}[{index}]")
     elif type(expected) is not type(actual) or expected != actual:
         yield f"{path}: {expected!r} expected, {actual!r} found"

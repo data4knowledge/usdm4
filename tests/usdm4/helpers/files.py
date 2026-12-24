@@ -4,6 +4,13 @@ from pathlib import Path
 REPOSITORY = Path(__file__).parents[3]
 PACKAGE_ROOT = str(REPOSITORY / "src" / "usdm4")
 
+# Real files, exported by several versions of two systems, each with its faults: the
+# number in the file name -> where the file is.
+SAMPLES = {
+    path.stem.removeprefix("sample_usdm_"): str(path)
+    for path in sorted((REPOSITORY / "validate" / "samples").glob("*.json"))
+}
+
 
 def file_path(sub_dir: str, filename: str) -> str:
     return str(REPOSITORY / "tests" / "usdm4" / "test_files" / sub_dir / filename)

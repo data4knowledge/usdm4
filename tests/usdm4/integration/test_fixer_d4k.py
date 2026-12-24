@@ -26,14 +26,12 @@ import pathlib
 
 import pytest
 
+from tests.usdm4.helpers.files import SAMPLES
 from usdm4 import USDM4
 from usdm4.fixer.walk import instances
 from usdm4.rules.results import RuleStatus
 
-SAMPLE_PATH = (
-    pathlib.Path(__file__).resolve().parent.parent
-    / "test_files/integration/sample_usdm_7.json"
-)
+SAMPLE_PATH = pathlib.Path(SAMPLES["7"])
 CLASH = "StudyEpoch_1"
 ENCOUNTER = "Encounter_1"
 
@@ -75,8 +73,6 @@ def break_sample(data: dict) -> dict:
 
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    if not SAMPLE_PATH.exists():
-        pytest.skip(f"Sample file not found: {SAMPLE_PATH}")
     folder = tmp_path_factory.mktemp("fixer")
     broken_path = folder / "broken.json"
     fixed_path = folder / "fixed.json"

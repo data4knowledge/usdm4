@@ -113,10 +113,23 @@ def test_no_valid_version_uses_cache_date():
 )
 def test_former_name_kept_only_in_the_release_that_had_it(monkeypatch, version, decode):
     former = [{"name": "Old Registry", "until": "2026-03-27"}]
-    monkeypatch.setitem(CODELIST["terms"][0], "formerNames", former)
+    monkeypatch.setitem(CODELIST["terms"][0], "formerTerms", former)
     data = org(code("C93453", "Old Registry", version=version))
     run(data)
     assert data["type"]["decode"] == decode
+
+
+@pytest.mark.parametrize("version, issues", [("2025-09-26", 0), ("2026-03-27", 1)])
+def test_former_code_known_only_in_the_release_that_had_it(
+    monkeypatch, version, issues
+):
+    former = [{"code": "C111", "until": "2026-03-27"}]
+    monkeypatch.setitem(CODELIST["terms"][0], "formerTerms", former)
+    data = org(code("C111", "Study Registry", version=version))
+    result = run(data)
+    assert data["type"]["code"] == "C111"
+    assert result.changes == []
+    assert len(result.issues) == issues
 
 
 def test_submission_value_decode_kept():

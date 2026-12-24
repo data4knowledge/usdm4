@@ -1,0 +1,144 @@
+{
+  "DDF00006": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[2] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[7] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[9] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[10] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[11] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[14] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[16] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[18] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[19] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[21] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[24] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[26] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[27] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].Timing[29] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[0] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[1] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[2] windowLabel, windowLower, windowUpper",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[3] windowLabel, windowLower, windowUpper"
+  ],
+  "DDF00008": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[4] defaultConditionId, timelineExitId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[5] defaultConditionId, timelineExitId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].ScheduledActivityInstance[2] defaultConditionId, timelineExitId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].ScheduledActivityInstance[8] defaultConditionId, timelineExitId"
+  ],
+  "DDF00009": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3] timings.type, instances"
+  ],
+  "DDF00010": [
+    "Error: $.Study.StudyVersion[0].StudyAmendment[0].SubjectEnrollment[0] name",
+    "Error: $.Study.StudyVersion[0].StudyAmendment[1].SubjectEnrollment[0] name",
+    "Error: $.Study.StudyVersion[0].StudyAmendment[2].SubjectEnrollment[0] name",
+    "Error: $.Study.StudyVersion[0].StudyAmendment[3].SubjectEnrollment[0] name",
+    "Error: $.Study.StudyVersion[0].StudyAmendment[4].SubjectEnrollment[0] name",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledDecisionInstance[6] name",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1].ScheduledDecisionInstance[30] name",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[1] name",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[2] name"
+  ],
+  "DDF00033": [
+    "Error: $.Study.StudyVersion[0].StudyIntervention[1].Administration[0].Duration text, quantity",
+    "Error: $.Study.StudyVersion[0].StudyIntervention[2].Administration[0].Duration text, quantity"
+  ],
+  "DDF00046": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].Timing[6] relativeFromScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].Timing[7] relativeToScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].Timing[8] relativeToScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].Timing[9] relativeToScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[0] relativeToScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[1] relativeToScheduledInstanceId",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[3].Timing[3] relativeToScheduledInstanceId"
+  ],
+  "DDF00073": [
+    "Warning: $.Study.StudyVersion[0].StudyAmendment[0].StudyAmendmentReason.Code codeSystem, codeSystemVersion",
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[0].BiomedicalConceptProperty[0].AliasCode.Code codeSystem, codeSystemVersion"
+  ],
+  "DDF00075": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[24] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[25] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[26] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[27] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[28] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds"
+  ],
+  "DDF00080": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0].ScheduledActivityInstance[12] epochId"
+  ],
+  "DDF00084": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0] objectives"
+  ],
+  "DDF00098": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].StudyDesignPopulation plannedSex"
+  ],
+  "DDF00101": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] studyInterventionId"
+  ],
+  "DDF00124": [
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[0] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[1] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[2] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[3] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[4] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[5] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[6] reference",
+    "Error: $.Study.StudyVersion[0].SyntaxTemplateDictionary[1].ParameterMap[7] reference"
+  ],
+  "DDF00126": [
+    "Error: $.study.versions[0].amendments[0].changes changes",
+    "Error: $.study.versions[0].amendments[1].changes changes",
+    "Error: $.study.versions[0].amendments[2].changes changes",
+    "Error: $.study.versions[0].amendments[3].changes changes",
+    "Error: $.study.versions[0].amendments[4].changes changes",
+    "Error: $.study.versions[0].studyDesigns[0].scheduleTimelines[0].instances[6].conditionAssignments conditionAssignments",
+    "Error: $.study.versions[0].studyDesigns[0].scheduleTimelines[1].instances[30].conditionAssignments conditionAssignments"
+  ],
+  "DDF00153": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0] plannedDuration"
+  ],
+  "DDF00161": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[31] nextId, childIds",
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[32] previousId"
+  ],
+  "DDF00164": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionNumber, sectionNumber"
+  ],
+  "DDF00165": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionTitle, sectionTitle"
+  ],
+  "DDF00172": [
+    "Error: $.Study.StudyVersion[0] studyIdentifiers"
+  ],
+  "DDF00185": [
+    "Error: $.Study.StudyVersion[0].StudyIntervention[0].Administration[0] dose, administrableProductId, medicalDeviceId",
+    "Error: $.Study.StudyVersion[0].StudyIntervention[1].Administration[0] dose, administrableProductId, medicalDeviceId",
+    "Error: $.Study.StudyVersion[0].StudyIntervention[2].Administration[0] dose, administrableProductId, medicalDeviceId"
+  ],
+  "DDF00187": [
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[112] text"
+  ],
+  "DDF00201": [
+    "Error: $.Study.StudyVersion[0] roles"
+  ],
+  "DDF00246": [
+    "Error: $.Study.StudyVersion[0].EligibilityCriterionItem[2] text",
+    "Error: $.Study.StudyVersion[0].EligibilityCriterionItem[5] text",
+    "Error: $.Study.StudyVersion[0].EligibilityCriterionItem[6] text",
+    "Error: $.Study.StudyVersion[0].EligibilityCriterionItem[18] text",
+    "Error: $.Study.StudyVersion[0].Condition[2] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[4] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[5] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[7] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[8] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[10] text, dictionaryId",
+    "Error: $.Study.StudyVersion[0].Condition[41] text, dictionaryId"
+  ],
+  "DDF00247": [
+    "Warning: $.Study.StudyVersion[0].Condition[3] text",
+    "Warning: $.Study.StudyVersion[0].Condition[18] text",
+    "Warning: $.Study.StudyVersion[0].Condition[20] text",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Objective[7].Endpoint[0] text",
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Objective[7].Endpoint[1] text"
+  ]
+}

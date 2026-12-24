@@ -1,6 +1,5 @@
 import json
 
-import pytest
 
 from tests.usdm4.helpers.files import file_path
 from usdm4 import USDM4
@@ -25,26 +24,6 @@ def test_validate_error():
     result = USDM4().validate(file_path("", "test_validate_error.json"))
     dump_validation_result(result)
     assert not result.passed_or_not_implemented()
-
-
-def test_example_1():
-    test_file = file_path("package", "example_1.json")
-    result = USDM4().validate(test_file)
-    assert not result.passed_or_not_implemented()
-
-
-@pytest.mark.xfail(
-    reason=(
-        "The V4 rule library fires 243 findings against example_2.json across "
-        "23 rules. See docs/issues.md N5."
-    ),
-    strict=True,
-)
-def test_example_2():
-    test_file = file_path("package", "example_2.json")
-    result = USDM4().validate(test_file)
-    dump_validation_result(result)
-    assert result.passed_or_not_implemented()
 
 
 def test_minimum():

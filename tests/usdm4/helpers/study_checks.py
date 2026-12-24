@@ -110,17 +110,25 @@ def lost_fields(source: dict, study: dict) -> dict[str, list[str]]:
     return dict(lost)
 
 
+def model_classes() -> dict[str, type[ApiBaseModel]]:
+    """Each class of the model that has instances in a file, or subclasses that do."""
+    return {
+        name: klass
+        for module in iter_modules(usdm4.api.__path__, "usdm4.api.")
+        for name, klass in vars(import_module(module.name)).items()
+        if isinstance(klass, type)
+        and issubclass(klass, ApiBaseModel)
+        and "instanceType" in klass.model_fields
+    }
+
+
 def _required_text() -> set[tuple[str, str]]:
-    result = set()
-    for module in iter_modules(usdm4.api.__path__, "usdm4.api."):
-        for name, klass in vars(import_module(module.name)).items():
-            if isinstance(klass, type) and issubclass(klass, ApiBaseModel):
-                result |= {
-                    (name, attribute)
-                    for attribute, info in klass.model_fields.items()
-                    if info.is_required() and info.annotation is str
-                }
-    return result
+    return {
+        (name, attribute)
+        for name, klass in model_classes().items()
+        for attribute, info in klass.model_fields.items()
+        if info.is_required() and info.annotation is str
+    }
 
 
 def _values(source, field: str = "") -> Iterator[tuple[str, object]]:

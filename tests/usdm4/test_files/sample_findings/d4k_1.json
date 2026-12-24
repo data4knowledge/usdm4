@@ -1,0 +1,80 @@
+{
+  "DDF00012": [
+    "Error: $.Study.StudyVersion[0].StudyDesign[0] scheduleTimelines"
+  ],
+  "DDF00017": [
+    "Error: $.Study.StudyVersion[0].StudyAmendment[0].SubjectEnrollment[0] quantity"
+  ],
+  "DDF00041": [
+    "Error: $.Study.StudyVersion[0].StudyDesign[0] objectives.endpoints.level"
+  ],
+  "DDF00081": [
+    "Error: $.study.versions[0].studyDesigns[0].instanceType instanceType",
+    "Error: $.study.versions[0].studyDesigns[0].instanceType instanceType"
+  ],
+  "DDF00083": [
+    "Error: $.Study.StudyVersion[0].GovernanceDate[0].GeographicScope[0] id",
+    "Error: $.Study.StudyVersion[0].GovernanceDate[0].GeographicScope[0].Code id",
+    "Error: $.Study.StudyVersion[0].GovernanceDate[1].GeographicScope[0] id",
+    "Error: $.Study.StudyVersion[0].GovernanceDate[1].GeographicScope[0].Code id"
+  ],
+  "DDF00084": [
+    "Error: $.Study.StudyVersion[0].StudyDesign[0] objectives"
+  ],
+  "DDF00097": [
+    "Error: $.Study.StudyVersion[0].StudyDesign[0].StudyDesignPopulation plannedAge"
+  ],
+  "DDF00098": [
+    "Error: $.Study.StudyVersion[0].StudyDesign[0].StudyDesignPopulation plannedSex"
+  ],
+  "DDF00125": [
+    "Error: $.study.versions[0].amendments[0].enrollments[0] name",
+    "Error: $.study.versions[0].amendments[0].enrollments[0] appliesTo, code, type",
+    "Error: $.study.versions[0].amendments[0] name",
+    "Error: $.study.versions[0].amendments[0] changes",
+    "Error: $.study.versions[0].amendments[0] geographicScopes",
+    "Error: $.study.versions[0].amendments[0] substantialImpact",
+    "Error: $.study.versions[0].studyDesigns[0] eligibilityCriteria",
+    "Error: $.study.versions[0].studyDesigns[0] model",
+    "Error: $.study.versions[0].studyDesigns[0] bcCategories, bcSurrogates, biomedicalConcepts, conditions, dictionaries, documentVersionId, interventionModel, studyInterventions, trialIntentTypes, trialTypes",
+    "Error: $.study.versions[0].studyDesigns[0] eligibilityCriteria",
+    "Error: $.study.versions[0].studyDesigns[0] model",
+    "Error: $.study.versions[0].studyDesigns[0] timePerspective",
+    "Error: $.study.versions[0].studyDesigns[0] bcCategories, bcSurrogates, biomedicalConcepts, blindingSchema, conditions, dictionaries, documentVersionId, interventionModel, studyInterventions, trialIntentTypes, trialTypes",
+    "Error: $.study.versions[0].organizations[0].legalAddress line",
+    "Error: $.study.versions[0] criteria, studyPhase, studyType",
+    "Error: $.study.documentedBy[0].versions[0] childIds"
+  ],
+  "DDF00126": [
+    "Error: $.study.versions[0].studyDesigns[0].arms arms",
+    "Error: $.study.versions[0].studyDesigns[0].studyCells studyCells",
+    "Error: $.study.versions[0].studyDesigns[0].epochs epochs",
+    "Error: $.study.versions[0].studyDesigns[0].arms arms",
+    "Error: $.study.versions[0].studyDesigns[0].studyCells studyCells",
+    "Error: $.study.versions[0].studyDesigns[0].epochs epochs"
+  ],
+  "DDF00172": [
+    "Error: $.Study.StudyVersion[0] studyIdentifiers"
+  ],
+  "DDF00187": [
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[4] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[8] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[10] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[22] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[35] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[44] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[98] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[195] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[203] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[204] text"
+  ],
+  "DDF00195": [
+    "Error: $.Study.StudyVersion[0].StudyAmendment[0].SubjectEnrollment[0] forGeographicScope, forStudySiteId, forStudyCohortId"
+  ],
+  "DDF00201": [
+    "Error: $.Study.StudyVersion[0] roles"
+  ],
+  "DDF00256": [
+    "Warning: $.Study.StudyVersion[0].StudyAmendment[0].StudyAmendmentReason[0] code"
+  ]
+}

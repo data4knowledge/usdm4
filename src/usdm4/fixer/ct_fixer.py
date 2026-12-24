@@ -20,8 +20,8 @@ class CTFixer:
     ``ct_config.yaml`` is looked at (an AliasCode through its standardCode).
     If the code is in that codelist, decode is set to the preferred term
     unless it already equals the preferred term or the submission value, or
-    equalled one of them in the release the Code states. If
-    the code is not in the codelist, or codeSystem is not CDISC, it is
+    equalled one of them in the release the Code states. If the code was not in
+    the codelist in that release either, or codeSystem is not CDISC, it is
     reported and left alone.
     """
 
@@ -106,10 +106,8 @@ class CTFixer:
         if code.get("instanceType") != "Code":
             return
         cl_id = codelist.get("conceptId")
-        term = next(
-            (t for t in codelist["terms"] if t.get("conceptId") == code.get("code")),
-            None,
-        )
+        version = code.get("codeSystemVersion")
+        term = Library.find_code(codelist["terms"], code.get("code"), version)
         if term is None:
             self._result.issue(
                 STEP,
@@ -133,9 +131,7 @@ class CTFixer:
             )
         preferred = term.get("preferredTerm")
         allowed = {preferred, term.get("submissionValue")}
-        if Library.is_former_name(
-            term, code.get("decode"), code.get("codeSystemVersion")
-        ):
+        if Library.is_former_name(term, code.get("decode"), version):
             return
         if preferred and code.get("decode") not in allowed:
             self._result.change(

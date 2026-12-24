@@ -120,6 +120,7 @@ def library(monkeypatch, tmp_path):
             "packages": ["sdtmct"],
             "code_lists": ["C1"],
             "klass_attribute_mapping": {},
+            "former_terms": {},
         },
         CT_FILE: {"C1": code_list("OLD")},
         ALL_CT_FILE: {"C1": code_list("OLD"), "C9": code_list("OLD", "C9")},

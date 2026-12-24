@@ -34,6 +34,51 @@ FULL_STUDY = (
     ),
 )
 
+_POLICY = "docs/cre_issues.md, Policy"
+_STRICTER = "docs/cre_issues.md, Defensibly d4k-stricter"
+_OLD_CT = (
+    f"CORE does not have the code list in the release the file states ({_STRICTER})."
+)
+
+# Rules for which d4k and CORE do not report the same number of findings on the
+# files of ``test_samples.py`` -> why, and on which files: the number of the sample,
+# or the made-up study.
+ENGINE_DIFFERENCES: dict[str, tuple[str, set[str]]] = {
+    "D4K00001": ("The check of the wrapper's version is not a CDISC rule.", {"7"}),
+    "DDF00075": (
+        "CDISC's v4.0 rules have DDF00075. CORE has DDF00263 in its place, which "
+        "a child activity or a timeline satisfies too.",
+        {"2", "3", "4", "5", "8"},
+    ),
+    "DDF00084": (
+        "CORE finds nothing in a design with no objectives (docs/cre_issues.md, 7).",
+        {"1"},
+    ),
+    "DDF00087": (f"The order of the encounters ({_POLICY}).", {"2", "3"}),
+    "DDF00088": (f"The order of the epochs ({_POLICY}).", {"2", "3"}),
+    "DDF00098": (f"One finding for a population ({_STRICTER}).", {"3"}),
+    "DDF00125": (f"CORE leaves out two attributes ({_STRICTER}).", {"1"}),
+    "DDF00142": (_OLD_CT, {"1"}),
+    "DDF00143": (_OLD_CT, {"1"}),
+    "DDF00144": (_OLD_CT, {"1"}),
+    "DDF00146": (_OLD_CT, {"1"}),
+    "DDF00161": (
+        "CORE reports activities that have two parents (docs/cre_issues.md, 10).",
+        {"3"},
+    ),
+    "DDF00164": (f"'0' as a section number ({_POLICY}).", {"2", "4", "5", "8"}),
+    "DDF00165": (f"'0' as a section number ({_POLICY}).", {"2", "4", "5", "8"}),
+    "DDF00166": (_OLD_CT, {"1", "8"}),
+    "DDF00187": (f"Text with a namespace of its own ({_POLICY}).", {"2"}),
+    "DDF00194": (
+        "CORE reports an absent address as an empty one (docs/cre_issues.md, 9).",
+        {"3", "7", "whole_model"},
+    ),
+    "DDF00199": (_OLD_CT, {"8"}),
+    "DDF00218": (f"CORE wants the case of the code list ({_STRICTER}).", {"8"}),
+    "DDF00263": ("CDISC's v4.0 rules do not have it; see DDF00075.", {"8"}),
+}
+
 _IG = "IG_Example_Source_CPT"
 _TCBCPT = "TCBCPT_02"
 

@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import os
 import pathlib
+from itertools import chain
 
 import pytest
 
@@ -801,3 +802,25 @@ def test_former_objective_level_names_are_known_on_the_real_ct():
     assert primary["submissionValue"] == "Primary Objective"
     assert lib.is_former_name(primary, "Study Primary Objective", "2026-03-27")
     assert not lib.is_former_name(primary, "Study Primary Objective", "2026-09-25")
+
+
+def test_every_former_term_has_a_term_that_replaced_it():
+    lib = Library(ROOT)
+    lib.load()
+    for codelist_id, codes in lib._config.former_terms().items():
+        terms = lib.codelist(codelist_id)["terms"]
+        today = {t["conceptId"] for t in terms}
+        assert codes.keys() <= today
+        for former in chain.from_iterable(codes.values()):
+            assert former["until"] in lib.release_dates()
+            assert former.get("code") not in today
+
+
+def test_a_replaced_code_is_found_only_in_a_release_that_had_it():
+    lib = Library(ROOT)
+    lib.load()
+    settings = lib.codelist("C127262")["terms"]
+    assert lib.find_code(settings, "C51282", "2024-09-27")["conceptId"] == "C211570"
+    assert lib.find_code(settings, "C211570", "2024-09-27")["conceptId"] == "C211570"
+    assert lib.find_code(settings, "C51282", "2025-03-28") is None
+    assert lib.find_code(settings, None, None) is None

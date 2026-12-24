@@ -26,6 +26,7 @@ deterministic.
 | `test_assembler_protocol_inputs.py` | — | yes — the assembler on input saved from two usdm4_protocol M11 imports (`test_files/integration/assembler_input_*.json`); checks the values in the USDM (GitHub 119) |
 | `test_assembler_saved_output.py` | — | yes — the whole USDM for each saved input, compared with the saved output in `test_files/assembler_output` (GitHub 124); to re-save, see `tests/usdm4/helpers/saved_output.py` |
 | `test_saved_studies.py` | d4k (Python rules) | yes — the quality of each saved output: references, chains, d4k findings, placeholders, and nothing in the input lost (GitHub 124); what is accepted is in `tests/usdm4/helpers/accepted_findings.py` |
+| `test_samples.py` | d4k and CDISC CORE | yes — the real files in `validate/samples` and a made-up study with the model classes that they lack (GitHub 124). The findings of d4k and CORE equal those in `test_files/sample_findings`, and the two differ only where `accepted_findings.py` has a reason; loading and writing back loses nothing; the fixer makes nothing worse. CORE runs on the two small files only: after an engine upgrade, run the file once with `USDM4_SAVE_EXPECTED=1` to do them all, and look at what changed |
 | `test_fixer_d4k.py` | d4k (Python rules) | yes — `USDM4().fix()` on sample 7 with injected duplicate ids and CT faults; the fixed file must fail only what the sample fails (GitHub 106) |
 
 ## The full study and the minimum study
@@ -55,7 +56,7 @@ pytest -m "not slow" tests/usdm4/integration
 
 ## CDISC CORE prerequisites
 
-`test_assembler_to_core.py` skips itself if the cache for USDM v4-0 isn't
+The CORE tests are skipped if the cache for USDM v4-0 isn't
 populated. To populate it once:
 
 ```python
@@ -64,8 +65,8 @@ from usdm4 import USDM4
 USDM4().prepare_core(version="4-0")
 ```
 
-CI should do this in a setup step. Setting `USDM4_SKIP_CORE=1` skips the
-test unconditionally (use this on a developer laptop where you don't want
+CI should do this in a setup step. Setting `USDM4_SKIP_CORE=1` skips them
+unconditionally (use this on a developer laptop where you don't want
 to wait for CORE).
 
 ## Where the corpus harness lives

@@ -1,0 +1,49 @@
+{
+  "DDF00035": [
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[12].BiomedicalConceptProperty[2].AliasCode.Code code, decode",
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[13].BiomedicalConceptProperty[2].AliasCode.Code code, decode",
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[13].BiomedicalConceptProperty[3].AliasCode.Code code, decode"
+  ],
+  "DDF00073": [
+    "Warning: $.Study.StudyVersion[0].GovernanceDate[0].Code codeSystem, codeSystemVersion",
+    "Warning: $.Study.StudyVersion[0].BiomedicalConcept[0].BiomedicalConceptProperty[0].ResponseCode[0].Code codeSystem, codeSystemVersion"
+  ],
+  "DDF00075": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].Activity[31] definedProcedures, biomedicalConceptIds, bcCategoryIds, bcSurrogateIds"
+  ],
+  "DDF00084": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0] objectives"
+  ],
+  "DDF00101": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] studyInterventionId"
+  ],
+  "DDF00153": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0].ScheduleTimeline[0] plannedDuration"
+  ],
+  "DDF00164": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionNumber, sectionNumber",
+    "Error: $.Study.StudyDefinitionDocument[1].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionNumber, sectionNumber"
+  ],
+  "DDF00165": [
+    "Error: $.Study.StudyDefinitionDocument[0].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionTitle, sectionTitle",
+    "Error: $.Study.StudyDefinitionDocument[1].StudyDefinitionDocumentVersion[0].NarrativeContent[0] displaySectionTitle, sectionTitle"
+  ],
+  "DDF00185": [
+    "Error: $.Study.StudyVersion[0].StudyIntervention[0].Administration[0] dose, administrableProductId, medicalDeviceId",
+    "Error: $.Study.StudyVersion[0].StudyIntervention[0].Administration[1] dose, administrableProductId, medicalDeviceId"
+  ],
+  "DDF00187": [
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[34] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[35] text",
+    "Warning: $.Study.StudyVersion[0].NarrativeContentItem[37] text"
+  ],
+  "DDF00188": [
+    "Error: $.Study.StudyVersion[0].InterventionalStudyDesign[0].StudyDesignPopulation plannedSex"
+  ],
+  "DDF00192": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] masking"
+  ],
+  "DDF00213": [
+    "Warning: $.Study.StudyVersion[0].InterventionalStudyDesign[0] model, studyInterventionIds"
+  ]
+}

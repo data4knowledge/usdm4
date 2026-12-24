@@ -16,16 +16,17 @@ validate/
 ├── run.sh               one-shot wrapper: run both engines + compare
 ├── eval_corpus.py       assembler eval harness (different workflow — see below)
 ├── corpus_adapter.py    ground_truth → AssemblerInput shape adapter
-├── samples/             standard test set (six USDM JSON files)
+├── samples/             standard test set (seven USDM JSON files)
 └── corpus_cre_0_16/     frozen corpus baseline (CRE 0.16.0, 234 protocols)
 ```
 
 ## Standard test set
 
-`samples/sample_usdm_1.json` through `samples/sample_usdm_6.json` are the
-canonical test inputs. They cover a mix of structural shapes the two
-engines should agree on. Use these for day-to-day regression checks
-after rule library changes.
+The files in `samples/` are real files, exported by several versions of two
+systems. `tests/usdm4/integration/test_samples.py` checks that the d4k findings
+on them are the saved ones, and that CORE and d4k differ only where
+`tests/usdm4/helpers/accepted_findings.py` gives a reason. Number 6 is not used:
+it was a copy of 3.
 
 The full regression sweep is `run.sh` over every sample:
 

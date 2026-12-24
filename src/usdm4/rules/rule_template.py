@@ -590,7 +590,7 @@ class RuleTemplate:
                 self._level,
             )
         terms = codelist["terms"]
-        code_term, _ = CTLibrary.find_in_terms(terms, value, by="concept_id")
+        code_term = CTLibrary.find_code(terms, value, version)
         decode_term, _ = CTLibrary.find_in_terms(terms, decode)
         if code_term and CTLibrary.is_former_name(code_term, decode, version):
             decode_term = code_term

@@ -107,7 +107,7 @@ class Library:
         if dates := self.effective_dates():
             self.version = max(dates)
         self._add_missing_ct()  # Add any additional required terminology
-        self._add_former_names()
+        self._add_former_terms()
 
     def klass_and_attribute(self, klass, attribute) -> dict:
         """Resolve ``(klass, attribute)`` to its codelist dict.
@@ -304,18 +304,39 @@ class Library:
                 return (term, term.get("source") or "cdisc")
         return (None, None)
 
-    @staticmethod
-    def is_former_name(term: dict, name: str | None, version: str | None) -> bool:
-        """True if ``name`` was the term's name in the CT release ``version``.
+    @classmethod
+    def find_code(
+        cls, terms: list[dict], code: str | None, version: str | None
+    ) -> dict | None:
+        """The term that has ``code`` now, or had it in the CT release ``version``."""
+        term, _ = cls.find_in_terms(terms, code, by="concept_id")
+        if term:
+            return term
+        return next(
+            (t for t in terms if cls._is_former(t, "code", code, version)), None
+        )
 
-        CDISC sometimes replaces a term's submission value or preferred term.
-        The cache holds one release, so the replaced names are listed in
+    @classmethod
+    def is_former_name(cls, term: dict, name: str | None, version: str | None) -> bool:
+        """True if ``name`` was the term's name in the CT release ``version``."""
+        return cls._is_former(term, "name", name, version)
+
+    @staticmethod
+    def _is_former(
+        term: dict, key: str, value: str | None, version: str | None
+    ) -> bool:
+        """True if ``value`` was the term's ``code`` or ``name`` in ``version``.
+
+        CDISC sometimes replaces a term's code, submission value or preferred
+        term. The cache holds one release, so what was replaced is listed in
         ``ct_config.yaml``, each with the release that replaced it.
         """
+        if not value:
+            return False
         return any(
-            former["name"].casefold() == (name or "").casefold()
+            former.get(key, "").casefold() == value.casefold()
             and (version or former["until"]) < former["until"]
-            for former in term.get("formerNames", [])
+            for former in term.get("formerTerms", [])
         )
 
     def submission(self, value, cl=None):
@@ -445,12 +466,13 @@ class Library:
     def _effective_date(code_list: dict) -> str:
         return code_list["source"]["effective_date"]
 
-    def _add_former_names(self) -> None:
-        """Put the names CDISC has replaced on the terms, for :meth:`is_former_name`."""
-        for codelist_id, codes in self._config.former_names().items():
+    def _add_former_terms(self) -> None:
+        """Put the codes and names CDISC has replaced on the terms that have
+        replaced them, for :meth:`find_code` and :meth:`is_former_name`."""
+        for codelist_id, codes in self._config.former_terms().items():
             for term in self._by_code_list.get(codelist_id, {"terms": []})["terms"]:
                 if term["conceptId"] in codes:
-                    term["formerNames"] = codes[term["conceptId"]]
+                    term["formerTerms"] = codes[term["conceptId"]]
 
     def _load_ct(self) -> None:
         self._by_code_list = self._cache.read()

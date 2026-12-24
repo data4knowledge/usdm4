@@ -2,10 +2,10 @@
 public access routes: USDM4.tag_resolver() and Builder.data_store."""
 
 from simple_error_log.errors import Errors
-from tests.usdm4.helpers.files import file_path
+from tests.usdm4.helpers.files import SAMPLES
 from usdm4 import USDM4, TagResolver
 
-FILE = file_path("integration", "sample_usdm_7.json")
+FILE = SAMPLES["7"]
 
 
 def test_facade_tag_resolver_recursive_tag_and_ref():

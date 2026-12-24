@@ -17,8 +17,8 @@ class Config:
     def required_packages(self) -> list:
         return self._cdisc_ct_config["packages"]
 
-    def former_names(self) -> dict:
-        return self._cdisc_ct_config.get("former_names", {})
+    def former_terms(self) -> dict:
+        return self._cdisc_ct_config["former_terms"]
 
     def klass_and_attribute(self, klass, attribute) -> str:
         try:
