@@ -1,37 +1,18 @@
 from typing import List, Literal
-from datetime import date
 from .api_base_model import ApiBaseModelWithId
 from .code import Code
-from .governance_date import GovernanceDate
+from .governance_date import GovernanceDate, HasApprovalDate
 from .narrative_content import NarrativeContent, NarrativeContentItem
 from .comment_annotation import CommentAnnotation
 
 
-class StudyDefinitionDocumentVersion(ApiBaseModelWithId):
+class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
     version: str
     status: Code
     dateValues: List[GovernanceDate] = []
     contents: List[NarrativeContent] = []
     notes: List[CommentAnnotation] = []
     instanceType: Literal["StudyDefinitionDocumentVersion"]
-
-    def approval_date(self) -> GovernanceDate | None:
-        for x in self.dateValues:
-            if x.type.code == "C71476":
-                return x
-        return None
-
-    def approval_date_value(self) -> date | None:
-        for x in self.dateValues:
-            if x.type.code == "C71476":
-                return x.dateValue
-        return None
-
-    def approval_date_text(self) -> str | None:
-        for x in self.dateValues:
-            if x.type.code == "C71476":
-                return x.dateValue.strftime("%Y-%m-%d")
-        return None
 
     def narrative_content_in_order(self):
         sections = []

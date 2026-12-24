@@ -1,4 +1,7 @@
 from typing import Union, List, Literal
+
+from usdm4.ct import codes
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .study_amendment_reason import StudyAmendmentReason
 from .study_change import StudyChange
@@ -60,6 +63,6 @@ class StudyAmendment(ApiBaseModelWithIdNameLabelAndDesc):
 
     def is_global(self) -> bool:
         for scope in self.geographicScopes:
-            if scope.type.code == "C68846":
+            if scope.type.code == codes.GLOBAL:
                 return True
         return False

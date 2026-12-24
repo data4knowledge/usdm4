@@ -4017,11 +4017,6 @@ class TestStudyVersion:
         result = self.study_version.medical_expert()
         assert result is None
 
-    def test_find_assigned_persons_no_matching_role(self):
-        """Test _find_assigned_persons returns empty list for non-existent role."""
-        result = self.study_version._find_assigned_persons("NONEXISTENT")
-        assert result == []
-
     # =====================================================
     # Tests for StudyIdentifier.of_type (identifier.py line 30)
     # =====================================================

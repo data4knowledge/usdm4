@@ -15,9 +15,8 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.8, N24.9, N24.11, below) | package |
+| N24 | Structural tidy-up (N24.8, N24.11, below) | package |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
-| N24.9 | `StudyVersion` carries a query layer | api |
 | N24.11 | Packaging, coverage-gate artefacts | package |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
@@ -67,14 +66,6 @@ present, so `--force` never reaches them; fails on a read-only install). It down
 CT itself, duplicating `core_cache_manager.py`. Cache resources come from GitHub `main`,
 unpinned. Needed: the validator reads only from the cache manager; side effects in one context
 manager, or the engine in a subprocess.
-
-### N24.9 — `StudyVersion` carries a query layer
-
-`api/study_version.py`: ~77 methods on a data class, ~20 hard-coded NCI codes, return types
-wrong on several (`*_identifier_text` annotated `StudyIdentifier`, return `str`;
-`official_title` etc. annotated `StudyIdentifier`, return `StudyTitle`).
-`_identifier_scoped_by_org` raises `KeyError` on a dangling organisation reference. Needed: a
-query module with named constants; thin delegates on `StudyVersion` for downstream callers.
 
 ### N24.11 — Packaging, coverage-gate artefacts
 

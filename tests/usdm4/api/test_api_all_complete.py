@@ -32,6 +32,7 @@ NON_CONCRETE = {
     "Identifier",
     "PopulationDefinition",
     "QuantityRange",
+    "StudyVersionQueries",
 }
 
 

@@ -1,10 +1,7 @@
 from typing import List, Literal, Union
 from pydantic import Field
 from .api_base_model import ApiBaseModel
-from .study_definition_document import (
-    StudyDefinitionDocument,
-    StudyDefinitionDocumentVersion,
-)
+from .study_definition_document import DocumentMap, StudyDefinitionDocument
 from .study_version import StudyVersion
 from uuid import UUID
 
@@ -27,9 +24,7 @@ class Study(ApiBaseModel):
     def document_templates(self) -> list[str]:
         return [x.templateName for x in self.documentedBy]
 
-    def document_map(
-        self,
-    ) -> dict[str, dict[StudyDefinitionDocument, StudyDefinitionDocumentVersion]]:
+    def document_map(self) -> DocumentMap:
         result = {}
         for doc in self.documentedBy:
             for version in doc.versions:

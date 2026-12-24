@@ -1,5 +1,8 @@
 from typing import Literal
 from typing_extensions import deprecated
+
+from usdm4.ct import codes
+
 from .api_base_model import ApiBaseModelWithId
 from .organization import Organization
 from .code import Code
@@ -24,7 +27,7 @@ class StudyIdentifier(Identifier):
     @deprecated("Use roles not identifiers to find a sponsor organization")
     def is_sponsor(self, organization_map: dict) -> bool:
         org = organization_map[self.scopeId]
-        return True if org.type.code == "C54149" else False
+        return org.type.code == codes.PHARMACEUTICAL_COMPANY
 
     def scoped_by(self, organization_map: dict) -> Organization:
         return organization_map[self.scopeId]

@@ -13,3 +13,9 @@ class StudyDefinitionDocument(ApiBaseModelWithIdNameLabelAndDesc):
     childIds: List[str] = []
     notes: List[CommentAnnotation] = []
     instanceType: Literal["StudyDefinitionDocument"]
+
+
+# A document and one of its versions, under the keys "document" and "version"
+DocumentInfo = dict[str, StudyDefinitionDocument | StudyDefinitionDocumentVersion]
+# By the id of the document version
+DocumentMap = dict[str, DocumentInfo]

@@ -17,24 +17,22 @@ from usdm4.builder.builder import Builder
 from usdm4.ct import codes
 from usdm4.api.study import Study
 from usdm4.api.study_role import StudyRole
-from usdm4.api.study_version import (
-    StudyVersion,
-    CS_EXT_URL,
-    OV_EXT_URL,
-    CC_EXT_URL,
-    CN_EXT_URL,
-    MECDL_EXT_URL,
-    SSL_EXT_URL,
-    SAL_EXT_URL,
-    PADL_EXT_URL,
-)
+from usdm4.api.study_version import StudyVersion
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.extensions_d4k import (
+    CC_EXT_URL,
+    CN_EXT_URL,
+    CS_EXT_URL,
+    MECDL_EXT_URL,
+    OV_EXT_URL,
+    PADL_EXT_URL,
+    SAL_EXT_URL,
     SER_EXT_URL,
+    SER_TEXT_URLS,
     SERC_EXT_URL,
     SERT_EXT_URL,
-    SER_TEXT_URLS,
+    SSL_EXT_URL,
 )
 
 

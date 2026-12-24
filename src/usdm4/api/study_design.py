@@ -1,4 +1,7 @@
 from typing import List, Literal, Union
+
+from usdm4.ct import codes
+
 from .activity import Activity
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .alias_code import AliasCode
@@ -101,12 +104,12 @@ class StudyDesign(ApiBaseModelWithIdNameLabelAndDesc):
     def inclusion_criteria(
         self, criteria: dict[str, EligibilityCriterionItem]
     ) -> list[dict]:
-        return self._criteria(criteria, "C25532")
+        return self._criteria(criteria, codes.INCLUSION)
 
     def exclusion_criteria(
         self, criteria: dict[str, EligibilityCriterionItem]
     ) -> list[dict]:
-        return self._criteria(criteria, "C25370")
+        return self._criteria(criteria, codes.EXCLUSION)
 
     def _criteria(
         self, criteria: dict[str, EligibilityCriterionItem], category_code: str
