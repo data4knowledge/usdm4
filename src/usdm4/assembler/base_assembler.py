@@ -21,9 +21,6 @@ class BaseAssembler:
         self._builder = builder
         self._encoder = Encoder(builder, errors)
 
-    def execute(self, data: dict) -> None:
-        pass
-
     @contextmanager
     def _catch(self, what: str, method: str) -> Iterator[None]:
         """Log an exception raised inside, and carry on after it.

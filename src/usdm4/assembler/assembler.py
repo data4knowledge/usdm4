@@ -72,15 +72,9 @@ class Assembler:
         Executes the assembly process to build a complete Study object from structured data.
 
         Accepts either an ``AssemblerInput`` Pydantic model or a raw ``dict``.
-        In both cases the input is validated against ``AssemblerInput``. The
-        assemblers take their typed part of it, except the timeline assembler,
-        which still takes the **fully-defaulted** dict (schema-injected
-        defaults included), so it can rely on every optional key being present
-        (GitHub 124).
-
-        ``by_alias=True`` is kept on the dump so any aliased fields (e.g.
-        ``from`` aliased from ``from_`` in a timeline) are emitted under their
-        alias names: the timeline assembler indexes by alias.
+        A dict is validated against ``AssemblerInput`` first; one that is not
+        valid is logged and nothing is built. Each assembler takes its typed
+        part of the input.
 
         Args:
             data: A dict (or ``AssemblerInput``) with the top-level keys
