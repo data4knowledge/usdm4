@@ -68,7 +68,7 @@ def _valid_study_payload():
 
 
 # ---------------------------------------------------------------------------
-# Happy path — decompose builds all four indexes
+# Happy path — decompose builds the indexes
 # ---------------------------------------------------------------------------
 
 
@@ -87,9 +87,14 @@ def test_decompose_builds_indexes(tmp_path):
     assert len(versions) == 2
     assert ds.instances_by_klass("not-a-klass") == []
 
-    # path_by_id
-    assert ds.path_by_id("V1") is not None
-    assert ds.path_by_id("unknown") is None
+    # Where each one is
+    assert ds.path_of(ds.data) == "$"
+    assert ds.path_of(ds.instance_by_id("V2")) == "$.Study.StudyVersion[1]"
+    assert ds.parent_of(ds.instance_by_id("V2")) is ds.data["study"]
+    assert ds.parent_of(ds.data["study"]) is ds.data
+
+    # Every instance, a parent before its children
+    assert [i["id"] for i in ds.all_instances()] == ["S1", "V1", "V2", "SP1"]
 
 
 def test_decompose_null_study_id_rewritten(tmp_path):
@@ -102,38 +107,24 @@ def test_decompose_null_study_id_rewritten(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# parent_by_klass — walks the parent chain
+# nearest — the instance itself or the nearest one around it
 # ---------------------------------------------------------------------------
 
 
-def test_parent_by_klass_finds_ancestor(tmp_path):
-    path = _write(tmp_path, _valid_study_payload())
-    ds = DataStore(path)
+@pytest.mark.parametrize(
+    "klasses, expected",
+    [
+        ("Study", "S1"),
+        (["Study"], "S1"),
+        (["Study", "StudyVersion"], "V1"),
+        ("NoSuchKlass", None),
+    ],
+)
+def test_nearest(tmp_path, klasses, expected):
+    ds = DataStore(_write(tmp_path, _valid_study_payload()))
     ds.decompose()
-
-    # V1's parent chain contains Study
-    parent = ds.parent_by_klass("V1", "Study")
-    assert parent is not None
-    assert parent["instanceType"] == "Study"
-
-    # List form also works
-    parent2 = ds.parent_by_klass("V1", ["Study"])
-    assert parent2 is parent
-
-
-def test_parent_by_klass_returns_none_for_unknown_id(tmp_path):
-    path = _write(tmp_path, _valid_study_payload())
-    ds = DataStore(path)
-    ds.decompose()
-    assert ds.parent_by_klass("missing", "Study") is None
-
-
-def test_parent_by_klass_returns_none_when_no_match(tmp_path):
-    """Walks to the top-level Wrapper (no instanceType) -> returns None."""
-    path = _write(tmp_path, _valid_study_payload())
-    ds = DataStore(path)
-    ds.decompose()
-    assert ds.parent_by_klass("V1", "NoSuchKlass") is None
+    found = ds.nearest(ds.instance_by_id("V1"), klasses)
+    assert (found or {}).get("id") == expected
 
 
 # ---------------------------------------------------------------------------
@@ -191,19 +182,22 @@ def test_decompose_child_missing_instance_type_raises(tmp_path):
     assert "missing instanceType attribute" in str(ex.value)
 
 
-def test_decompose_records_duplicate_id(tmp_path):
-    payload = {
-        "study": {
-            "id": "S1",
-            "instanceType": "Study",
-            "versions": [
-                {"id": "V1", "instanceType": "StudyVersion"},
-                {"id": "V1", "instanceType": "StudyVersion"},  # duplicate
-            ],
+def test_every_instance_with_the_same_id_is_kept(tmp_path):
+    payload = _valid_study_payload()
+    payload["study"]["versions"] = [
+        {
+            "id": "V1",
+            "instanceType": "StudyVersion",
+            "titles": [{"id": f"T{n}", "instanceType": "StudyTitle"}],
         }
-    }
-    path = _write(tmp_path, payload)
-    ds = DataStore(path)
+        for n in (1, 2)
+    ]
+    ds = DataStore(_write(tmp_path, payload))
     ds.decompose()
-    # Should report duplicate id; store still constructed
-    assert [e["message"] for e in ds.errors.to_dict()] == ["Duplicate id 'V1' detected"]
+    first, second = ds.instances_by_klass("StudyVersion")
+    assert ds.instances_by_id("V1") == [first, second]
+    assert ds.instance_by_id("V1") is second
+    assert ds.path_of(first) == "$.Study.StudyVersion[0]"
+    assert ds.path_of(second) == "$.Study.StudyVersion[1]"
+    assert ds.nearest(ds.instance_by_id("T1"), "StudyVersion") is first
+    assert ds.nearest(ds.instance_by_id("T2"), "StudyVersion") is second

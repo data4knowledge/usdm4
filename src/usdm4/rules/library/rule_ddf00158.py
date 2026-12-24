@@ -33,6 +33,6 @@ class RuleDDF00158(RuleTemplate):
                             "Eligibility criterion is not used by the study population or a cohort",
                             "EligibilityCriterion",
                             "id",
-                            data.path_by_id(criterion["id"]),
+                            data.path_of(criterion),
                         )
         return self._result()

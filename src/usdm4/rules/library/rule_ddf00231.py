@@ -28,6 +28,6 @@ class RuleDDF00231(RuleTemplate):
                     "BiospecimenRetention.isRetained is True but includesDNA is not set to True or False",
                     "BiospecimenRetention",
                     "isRetained, includesDNA",
-                    data.path_by_id(retention["id"]),
+                    data.path_of(retention),
                 )
         return self._result()

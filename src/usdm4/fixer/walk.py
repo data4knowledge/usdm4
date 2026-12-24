@@ -15,7 +15,7 @@ class Instance:
 
 
 def instances(data) -> list[Instance]:
-    """Every instance in document order. Paths use the DDF00083 style,
+    """Every instance in document order. Paths are JSON paths, such as
     ``$.study.versions[0].organizations[0].type``."""
     found = []
     _collect(data, "$", found)

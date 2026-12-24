@@ -35,6 +35,6 @@ class RuleDDF00201(RuleTemplate):
                     f"Expected exactly one sponsor study role, found {count}",
                     "StudyVersion",
                     "roles",
-                    data.path_by_id(sv["id"]),
+                    data.path_of(sv),
                 )
         return self._result()

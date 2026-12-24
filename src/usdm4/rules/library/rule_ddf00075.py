@@ -39,6 +39,6 @@ class RuleDDF00075(RuleTemplate):
                     "Activity does not reference any procedure, BC, BC category, or BC surrogate",
                     "Activity",
                     ", ".join(LEAF_REF_ATTRS),
-                    data.path_by_id(activity["id"]),
+                    data.path_of(activity),
                 )
         return self._result()

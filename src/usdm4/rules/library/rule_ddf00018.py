@@ -40,6 +40,6 @@ class RuleDDF00018(RuleTemplate):
                         f"{klass} references itself as one of its own children",
                         klass,
                         "childIds",
-                        data.path_by_id(own_id),
+                        data.path_of(instance),
                     )
         return self._result()

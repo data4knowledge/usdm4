@@ -51,7 +51,7 @@ class RuleDDF00025(RuleTemplate):
         for item in data.instances_by_klass("Timing"):
             if not is_fixed_reference(item):
                 continue
-            path = data.path_by_id(item["id"])
+            path = data.path_of(item)
             for attr, message in _WINDOW_ATTRIBUTES:
                 if bool(item.get(attr)):
                     self._add_failure(message, "Timing", attr, path)

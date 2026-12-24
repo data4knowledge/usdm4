@@ -17,18 +17,6 @@ class RuleDDF00170(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        seen: dict = {}
-        for item in data.instances_by_klass("Abbreviation"):
-            scope = data.parent_by_klass(item["id"], ["StudyVersion"])
-            key = (scope["id"], item.get("abbreviatedText"))
-            if key in seen:
-                self._add_failure(
-                    f"Duplicate {item.get('abbreviatedText')!r} within scope",
-                    "Abbreviation",
-                    "abbreviatedText",
-                    data.path_by_id(item["id"]),
-                )
-            else:
-                seen[key] = item["id"]
-        return self._result()
+        return self._unique_in_scope_check(
+            config, "Abbreviation", ["abbreviatedText"], ["StudyVersion"]
+        )

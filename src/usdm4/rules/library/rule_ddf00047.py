@@ -26,16 +26,6 @@ class RuleDDF00047(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        for cell in data.instances_by_klass("StudyCell"):
-            cell_design = data.parent_by_klass(cell["id"], STUDY_DESIGN_KLASSES)
-            for element_id in cell.get("elementIds") or []:
-                element_design = data.parent_by_klass(element_id, STUDY_DESIGN_KLASSES)
-                if element_design and element_design is not cell_design:
-                    self._add_failure(
-                        f"StudyCell.elementIds entry {element_id!r} is defined under a different StudyDesign",
-                        "StudyCell",
-                        "elementIds",
-                        data.path_by_id(cell["id"]),
-                    )
-        return self._result()
+        return self._not_in_other_scope_check(
+            config, "StudyCell", ["elementIds"], STUDY_DESIGN_KLASSES
+        )

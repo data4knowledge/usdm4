@@ -33,6 +33,6 @@ class RuleDDF00255(RuleTemplate):
                     "Primary StudyAmendmentReason has code 'Not Applicable' (C48660)",
                     "StudyAmendmentReason",
                     "code",
-                    data.path_by_id(primary["id"]),
+                    data.path_of(primary),
                 )
         return self._result()

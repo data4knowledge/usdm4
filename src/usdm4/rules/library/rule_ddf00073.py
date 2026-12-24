@@ -34,6 +34,6 @@ class RuleDDF00073(RuleTemplate):
                     f"{len(codes)} codes use version {version!r} of {system!r}, others use {sorted(versions.keys() - {version})}",
                     "Code",
                     "codeSystem, codeSystemVersion",
-                    data.path_by_id(codes[0]["id"]),
+                    data.path_of(codes[0]),
                 )
         return self._result()

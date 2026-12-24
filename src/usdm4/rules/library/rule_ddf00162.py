@@ -25,6 +25,6 @@ class RuleDDF00162(RuleTemplate):
                     f"Malformed <usdm:ref>: {reason} — {tag[:80]}",
                     "NarrativeContentItem",
                     "text",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

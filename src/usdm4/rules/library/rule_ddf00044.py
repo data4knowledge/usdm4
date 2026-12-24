@@ -1,8 +1,7 @@
 # ConditionAssignment sits inside its parent instance (typically a
 # ScheduledDecisionInstance in USDM samples — but we don't need to hard-code
 # the parent class). Its `conditionTargetId` must not equal the id of the
-# instance that owns it. DataStore's private `_parent` dict gives us the
-# immediate container; there is no public API for that.
+# instance that owns it.
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -24,12 +23,12 @@ class RuleDDF00044(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for assignment in data.instances_by_klass("ConditionAssignment"):
-            parent = data._parent[assignment["id"]]
+            parent = data.parent_of(assignment)
             if assignment.get("conditionTargetId") == parent["id"]:
                 self._add_failure(
                     "ConditionAssignment.conditionTargetId equals the id of its parent instance",
                     "ConditionAssignment",
                     "conditionTargetId",
-                    data.path_by_id(assignment["id"]),
+                    data.path_of(assignment),
                 )
         return self._result()

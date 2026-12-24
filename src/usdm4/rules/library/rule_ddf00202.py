@@ -40,6 +40,6 @@ class RuleDDF00202(RuleTemplate):
                         f"(found {len(org_ids)} id(s), {len(matching)} matching in this StudyVersion)",
                         "StudyRole",
                         "organizationIds",
-                        data.path_by_id(role["id"]),
+                        data.path_of(role),
                     )
         return self._result()

@@ -36,6 +36,6 @@ class RuleDDF00035(RuleTemplate):
                     f"Code {code.get('code')!r} and decode {code.get('decode')!r} are not one-to-one within {system[0]} version {system[1]}",
                     "Code",
                     "code, decode",
-                    data.path_by_id(code["id"]),
+                    data.path_of(code),
                 )
         return self._result()

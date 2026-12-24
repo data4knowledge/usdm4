@@ -2,7 +2,7 @@
 Helpers shared by the rules.
 
 They sit on top of usdm4.data_store.DataStore, which has the index lookups
-(instances_by_klass, instance_by_id, parent_by_klass, path_by_id). A helper
+(instances_by_klass, instance_by_id, nearest, path_of). A helper
 that only one rule uses lives in that rule. A whole check that several rules
 share is a method of RuleTemplate.
 """

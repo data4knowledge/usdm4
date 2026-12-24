@@ -26,6 +26,6 @@ class RuleDDF00008(RuleTemplate):
                     f"{'Both' if condition else 'Neither'} of the default condition and the timeline exit are specified, exactly one is needed",
                     "ScheduledActivityInstance",
                     "defaultConditionId, timelineExitId",
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()

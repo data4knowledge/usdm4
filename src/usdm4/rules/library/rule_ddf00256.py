@@ -33,6 +33,6 @@ class RuleDDF00256(RuleTemplate):
                         "StudyAmendmentReason given as a secondary reason has the same code as the primary reason",
                         "StudyAmendmentReason",
                         "code",
-                        data.path_by_id(secondary["id"]),
+                        data.path_of(secondary),
                     )
         return self._result()

@@ -40,6 +40,6 @@ class RuleDDF00007(RuleTemplate):
                 f"Fixed-Reference Timing has relativeToScheduledInstanceId {to_id!r} that differs from relativeFromScheduledInstanceId {from_id!r}",
                 "Timing",
                 "relativeToScheduledInstanceId",
-                data.path_by_id(timing["id"]),
+                data.path_of(timing),
             )
         return self._result()

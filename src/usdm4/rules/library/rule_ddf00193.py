@@ -38,6 +38,6 @@ class RuleDDF00193(RuleTemplate):
                         f"StudyDesign with blinding schema {code} has no applicable StudyRole with masking",
                         "StudyRole",
                         "masking",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()

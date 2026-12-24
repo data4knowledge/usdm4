@@ -35,6 +35,6 @@ class RuleDDF00258(RuleTemplate):
                         f"{klass} has {len(hits)} characteristics from the randomisation set: {', '.join(hits)}",
                         klass,
                         "characteristics",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()

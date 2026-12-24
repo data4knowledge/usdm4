@@ -31,6 +31,6 @@ class RuleDDF00014(RuleTemplate):
                     "BiomedicalConceptCategory has neither members nor children",
                     "BiomedicalConceptCategory",
                     "memberIds, childIds",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

@@ -45,6 +45,6 @@ class RuleDDF00160(RuleTemplate):
                     f"Activity has children but also references: {', '.join(populated_refs)}",
                     "Activity",
                     "childIds, " + ", ".join(LEAF_REF_ATTRS),
-                    data.path_by_id(activity["id"]),
+                    data.path_of(activity),
                 )
         return self._result()

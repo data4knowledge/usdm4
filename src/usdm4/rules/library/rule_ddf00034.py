@@ -25,6 +25,6 @@ class RuleDDF00034(RuleTemplate):
                     f"durationWillVary is {varies}, which does not fit the reason given",
                     "Duration",
                     "durationWillVary, reasonDurationWillVary",
-                    data.path_by_id(duration["id"]),
+                    data.path_of(duration),
                 )
         return self._result()

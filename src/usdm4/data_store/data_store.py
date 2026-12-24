@@ -1,5 +1,6 @@
 import json
-from simple_error_log.errors import Errors
+from collections import defaultdict
+
 from simple_error_log import ErrorLocation
 
 
@@ -26,113 +27,96 @@ class DecompositionError(Exception):
 
 
 class DataStore:
+    """The instances of a USDM JSON file, by class and by id, each with its path
+    and its parent.
+
+    An id can be used more than once in a faulty file. Every instance is kept, so
+    the path and the parent belong to the instance and not to its id."""
+
     def __init__(self, filename: str):
-        self._klasses = {}
-        self._ids = {}
-        self._parent = {}
-        self._path = {}
         self.filename = filename
         self.data = None
-        self.errors = Errors()
+        self._instances: list[dict] = []
+        self._by_klass: dict[str, list[dict]] = defaultdict(list)
+        self._by_id: dict[str, list[dict]] = defaultdict(list)
+        # Keyed on the identity of the instance, which is safe because the store
+        # holds on to every one of them.
+        self._path: dict[int, str] = {}
+        self._parent: dict[int, dict] = {}
 
     def decompose(self):
         self.data = self._load_data()
         self._check_study_id(self.data)
-        self._decompose(self.data, None, "")
+        self._path[id(self.data)] = "$"
+        self._decompose_children(self.data, "$")
 
-    def instance_by_id(self, id: str) -> dict:
-        if id not in self._ids:
-            return None
-        return self._ids[id]
+    def all_instances(self) -> list[dict]:
+        """Every instance in the file, parents before their children."""
+        return list(self._instances)
 
-    def path_by_id(self, id: str) -> str:
-        if id not in self._path:
-            return None
-        return self._path[id]
+    def instances_by_klass(self, klass: str) -> list[dict]:
+        return list(self._by_klass.get(klass, []))
 
-    def instances_by_klass(self, klass: str) -> list:
-        if klass not in self._klasses:
-            return []
-        return list(self._klasses[klass].values())
+    def instances_by_id(self, id: str) -> list[dict]:
+        """Every instance with the id, which is more than one only in a file that
+        uses the id twice."""
+        return list(self._by_id.get(id, []))
 
-    def parent_by_klass(self, id: str, klasses: str | list) -> dict:
+    def instance_by_id(self, id: str) -> dict | None:
+        """The instance with the id, or the last one when there are several."""
+        instances = self._by_id.get(id)
+        return instances[-1] if instances else None
+
+    def path_of(self, instance: dict) -> str:
+        """Where the instance is in the file, such as
+        ``$.Study.StudyVersion[0]``."""
+        return self._path[id(instance)]
+
+    def parent_of(self, instance: dict) -> dict:
+        """The instance that directly holds this one. The parent of the Study is
+        the wrapper."""
+        return self._parent[id(instance)]
+
+    def nearest(self, instance: dict, klasses: str | list[str]) -> dict | None:
+        """The instance itself or the nearest one around it, going by class. None
+        when there is none of these classes."""
         klasses = [klasses] if isinstance(klasses, str) else klasses
-        found = False
-        if id not in self._ids:
-            return None
-        instance = self._ids[id]
-        while not found:
-            if "instanceType" not in instance:
-                return None
-            elif instance["instanceType"] in klasses:
-                found = True
-            else:
-                instance = self._parent[instance["id"]]
-        return instance
+        current = instance
+        while current is not self.data:
+            if current["instanceType"] in klasses:
+                return current
+            current = self.parent_of(current)
+        return None
 
-    def _decompose(self, data, parent, path, instance_index=None) -> None:
-        if isinstance(data, dict):
-            path = self._add_klass_instance(data, parent, path, instance_index)
-            for key, value in data.items():
-                if isinstance(value, dict):
-                    self._decompose(value, data, path)
-                elif isinstance(value, list):
-                    for index, item in enumerate(value):
-                        self._decompose(item, data, path, index)
+    def _decompose_children(self, parent: dict, parent_path: str) -> None:
+        for value in parent.values():
+            if isinstance(value, dict):
+                self._add_instance(value, parent, parent_path)
+            elif isinstance(value, list):
+                for index, item in enumerate(value):
+                    if isinstance(item, dict):
+                        self._add_instance(item, parent, parent_path, f"[{index}]")
 
-    def _add_klass_instance(self, data, parent, path, instance_index) -> None:
-        id, klass = self._check_id_klass(parent, data, path)
-        path = self._update_path(path, data, instance_index)
-        if klass not in self._klasses:
-            self._klasses[klass] = {}
-        if id in self._ids:
-            location = DataStoreErrorLocation(path, klass, "id")
-            self.errors.add(f"Duplicate id '{id}' detected", location, "DUP_ID")
-        self._klasses[klass][id] = data
-        self._ids[id] = data
-        self._path[id] = path
-        self._parent[id] = parent
-        return path
+    def _add_instance(
+        self, instance: dict, parent: dict, parent_path: str, index: str = ""
+    ) -> None:
+        for attribute in ("id", "instanceType"):
+            if attribute not in instance:
+                location = DataStoreErrorLocation(
+                    parent_path, instance.get("instanceType", ""), attribute
+                )
+                raise DecompositionError(location, f"missing {attribute} attribute")
+        path = f"{parent_path}.{instance['instanceType']}{index}"
+        self._instances.append(instance)
+        self._by_klass[instance["instanceType"]].append(instance)
+        self._by_id[instance["id"]].append(instance)
+        self._path[id(instance)] = path
+        self._parent[id(instance)] = parent
+        self._decompose_children(instance, path)
 
     def _load_data(self) -> dict:
         with open(self.filename, "r") as file:
             return json.load(file)
-
-    def _update_path(self, path: str, data: dict, instance_index: int) -> str:
-        path = path + "." + data["instanceType"] if "instanceType" in data else "$"
-        path = path + f"[{instance_index}]" if instance_index is not None else path
-        return path
-
-    def _check_id_klass(self, parent: dict, data: dict, path: str) -> None:
-        id, error = self._check_id(parent, data, path)
-        if error:
-            raise DecompositionError(error, "missing id attribute")
-        klass, error = self._check_instance_type(parent, data, path)
-        if error:
-            raise DecompositionError(error, "missing instanceType attribute")
-        return id, klass
-
-    def _check_id(self, parent: dict, data: dict, path: str) -> None:
-        if parent:
-            if "id" in data:
-                return data["id"], None
-            else:
-                klass = data["instanceType"] if "instanceType" in data else ""
-                return None, DataStoreErrorLocation(path, klass, "id")
-        else:
-            return "$root", None
-
-    def _check_instance_type(self, parent: dict, data: dict, path: str) -> None:
-        if parent:
-            if "instanceType" in data:
-                return data["instanceType"], None
-            else:
-                id = data["id"] if "id" in data else ""
-                return None, DataStoreErrorLocation(
-                    path, f"missing instanceType for id '{id}'", "instanceType"
-                )
-        else:
-            return "Wrapper", None
 
     def _check_study_id(self, data):
         # Do not want a null study id though it is permitted

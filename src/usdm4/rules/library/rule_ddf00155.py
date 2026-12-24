@@ -27,6 +27,6 @@ class RuleDDF00155(RuleTemplate):
                     f"{version!r} is not the date of a CDISC terminology release",
                     "Code",
                     "codeSystemVersion",
-                    data.path_by_id(code["id"]),
+                    data.path_of(code),
                 )
         return self._result()

@@ -29,6 +29,6 @@ class RuleDDF00171(RuleTemplate):
                     f"Expanded text {item['expandedText']!r} is used more than once",
                     "Abbreviation",
                     "expandedText",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

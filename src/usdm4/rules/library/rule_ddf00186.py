@@ -28,6 +28,6 @@ class RuleDDF00186(RuleTemplate):
                     "Strength.denominator is specified but has no unit",
                     "Strength",
                     "denominator",
-                    data.path_by_id(strength["id"]),
+                    data.path_of(strength),
                 )
         return self._result()

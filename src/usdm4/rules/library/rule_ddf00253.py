@@ -25,6 +25,6 @@ class RuleDDF00253(RuleTemplate):
                     "Reference substance itself has a reference substance",
                     "Substance",
                     "referenceSubstance",
-                    data.path_by_id(reference["id"]),
+                    data.path_of(reference),
                 )
         return self._result()

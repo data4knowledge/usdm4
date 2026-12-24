@@ -2,7 +2,6 @@
 # instanceType then by name, and flags groups with count > 1. That is
 # "names unique per class, model-wide" — stricter than the rule text's
 # "same parent class" phrasing but matching the authoritative check.
-# Iterates via DataStore._ids to avoid having to enumerate every class.
 from collections import defaultdict
 
 from usdm4.rules.rule_template import RuleTemplate
@@ -27,7 +26,7 @@ class RuleDDF00010(RuleTemplate):
         data = config["data"]
         # Group (instanceType, name) across every indexed instance with a name.
         groups: dict = defaultdict(list)
-        for instance in data._ids.values():
+        for instance in data.all_instances():
             if instance.get("name"):
                 groups[(instance["instanceType"], instance["name"])].append(instance)
         for (itype, name), instances in groups.items():
@@ -38,6 +37,6 @@ class RuleDDF00010(RuleTemplate):
                     f"{itype} name {name!r} is not unique ({len(instances)} occurrences)",
                     itype,
                     "name",
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()

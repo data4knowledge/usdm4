@@ -31,6 +31,6 @@ class RuleDDF00099(RuleTemplate):
                     "StudyEpoch is not referenced from any ScheduledActivityInstance",
                     "StudyEpoch",
                     "epochId",
-                    data.path_by_id(epoch["id"]),
+                    data.path_of(epoch),
                 )
         return self._result()

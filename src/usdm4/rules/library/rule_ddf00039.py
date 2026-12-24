@@ -28,6 +28,6 @@ class RuleDDF00039(RuleTemplate):
                     else "The duration will not vary but no quantity is given",
                     "Duration",
                     "durationWillVary, quantity",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

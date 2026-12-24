@@ -41,6 +41,6 @@ class RuleDDF00198(RuleTemplate):
                     "StudyDefinitionDocumentVersion is not referenced by any StudyVersion or StudyDesign",
                     "StudyDefinitionDocumentVersion",
                     "documentVersionIds",
-                    data.path_by_id(sddv["id"]),
+                    data.path_of(sddv),
                 )
         return self._result()

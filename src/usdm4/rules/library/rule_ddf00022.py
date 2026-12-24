@@ -38,6 +38,6 @@ class RuleDDF00022(RuleTemplate):
                         f"{klass} refers to itself as its next instance",
                         klass,
                         "nextId",
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
         return self._result()

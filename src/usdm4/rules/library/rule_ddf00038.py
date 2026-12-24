@@ -24,6 +24,6 @@ class RuleDDF00038(RuleTemplate):
                     "No default condition is specified",
                     "ScheduledDecisionInstance",
                     "defaultConditionId",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

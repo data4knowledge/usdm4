@@ -28,7 +28,7 @@ class RuleDDF00236(RuleTemplate):
                         f"BiomedicalConcept synonym {synonym!r} equals the label (case-insensitive)",
                         "BiomedicalConcept",
                         "synonyms",
-                        data.path_by_id(bc["id"]),
+                        data.path_of(bc),
                     )
                     break
         return self._result()

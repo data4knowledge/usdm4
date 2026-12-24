@@ -1,6 +1,6 @@
 # SAIs in the main timeline must name an epoch. The CORE condition
 # filters by `mainTimeline = true` on the containing ScheduleTimeline;
-# we walk up to the parent ScheduleTimeline via parent_by_klass.
+# we walk up to the parent ScheduleTimeline around the instance.
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -22,7 +22,7 @@ class RuleDDF00080(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sai in data.instances_by_klass("ScheduledActivityInstance"):
-            timeline = data.parent_by_klass(sai["id"], "ScheduleTimeline")
+            timeline = data.nearest(sai, "ScheduleTimeline")
             if not timeline.get("mainTimeline"):
                 continue
             if not sai.get("epochId"):
@@ -30,6 +30,6 @@ class RuleDDF00080(RuleTemplate):
                     "ScheduledActivityInstance in the main timeline does not refer to an epoch",
                     "ScheduledActivityInstance",
                     "epochId",
-                    data.path_by_id(sai["id"]),
+                    data.path_of(sai),
                 )
         return self._result()

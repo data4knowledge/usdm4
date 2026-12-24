@@ -32,12 +32,11 @@ class RuleDDF00040(RuleTemplate):
             for element_id in ids_of(cell, "elementIds")
         }
         for element in data.instances_by_klass("StudyElement"):
-            eid = element["id"]
-            if eid not in referenced:
+            if element["id"] not in referenced:
                 self._add_failure(
-                    f"StudyElement {eid!r} is not referenced by any StudyCell.elementIds",
+                    f"StudyElement {element['id']!r} is not referenced by any StudyCell.elementIds",
                     "StudyElement",
                     "id",
-                    data.path_by_id(eid),
+                    data.path_of(element),
                 )
         return self._result()

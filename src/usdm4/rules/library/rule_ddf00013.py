@@ -24,6 +24,6 @@ class RuleDDF00013(RuleTemplate):
                     "isRequired is set but required isEnabled is missing",
                     "BiomedicalConceptProperty",
                     "isRequired, isEnabled",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

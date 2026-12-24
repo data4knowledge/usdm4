@@ -38,6 +38,6 @@ class RuleDDF00249(RuleTemplate):
                     "EligibilityCriterionItem is not used by any EligibilityCriterion",
                     "EligibilityCriterionItem",
                     "id",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

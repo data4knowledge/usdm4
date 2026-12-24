@@ -48,6 +48,6 @@ class RuleDDF00213(RuleTemplate):
                         f"Multi-group InterventionalStudyDesign (model {model_code}) references {len(referenced)} intervention(s); expected more than 1",
                         "InterventionalStudyDesign",
                         "model, studyInterventionIds",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()

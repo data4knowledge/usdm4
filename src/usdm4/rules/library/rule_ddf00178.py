@@ -24,6 +24,6 @@ class RuleDDF00178(RuleTemplate):
                     "dose is set but required frequency is missing",
                     "Administration",
                     "dose, frequency",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

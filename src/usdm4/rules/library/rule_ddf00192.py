@@ -34,6 +34,6 @@ class RuleDDF00192(RuleTemplate):
                         f"Double-blind StudyDesign has {masked_count} masked applicable StudyRoles (expected at least 2)",
                         "StudyRole",
                         "masking",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()

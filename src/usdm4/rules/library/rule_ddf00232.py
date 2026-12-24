@@ -33,6 +33,6 @@ class RuleDDF00232(RuleTemplate):
                     f"The study phase of an observational study is {phase}, not {NOT_APPLICABLE}",
                     design["instanceType"],
                     "studyPhase",
-                    data.path_by_id(design["id"]),
+                    data.path_of(design),
                 )
         return self._result()

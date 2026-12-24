@@ -32,6 +32,6 @@ class RuleDDF00211(RuleTemplate):
                     "Role applies to no medical device or administrable product",
                     "ProductOrganizationRole",
                     "appliesToIds",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

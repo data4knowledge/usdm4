@@ -21,20 +21,9 @@ class RuleDDF00046(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        for timing in data.instances_by_klass("Timing"):
-            timing_tl = data.parent_by_klass(timing["id"], "ScheduleTimeline")
-            for attr in (
-                "relativeFromScheduledInstanceId",
-                "relativeToScheduledInstanceId",
-            ):
-                target_id = timing.get(attr)
-                target_tl = data.parent_by_klass(target_id, "ScheduleTimeline")
-                if target_tl and target_tl is not timing_tl:
-                    self._add_failure(
-                        f"Timing.{attr} {target_id!r} is defined under a different ScheduleTimeline",
-                        "Timing",
-                        attr,
-                        data.path_by_id(timing["id"]),
-                    )
-        return self._result()
+        return self._not_in_other_scope_check(
+            config,
+            "Timing",
+            ["relativeFromScheduledInstanceId", "relativeToScheduledInstanceId"],
+            ["ScheduleTimeline"],
+        )

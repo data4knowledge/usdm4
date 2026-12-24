@@ -30,6 +30,6 @@ class RuleDDF00137(RuleTemplate):
                 problems = ["Reference holds other text beside the <usdm:ref> tag"]
             for problem in problems:
                 self._add_failure(
-                    problem, "ParameterMap", "reference", data.path_by_id(item["id"])
+                    problem, "ParameterMap", "reference", data.path_of(item)
                 )
         return self._result()

@@ -34,6 +34,6 @@ class RuleDDF00036(RuleTemplate):
                     "Invalid relativeToFrom",
                     "Timing",
                     "relativeToFrom",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

@@ -50,7 +50,7 @@ class RuleDDF00246(RuleTemplate):
                         f"{klass}.text contains <usdm:tag name=...> but no dictionaryId is set",
                         klass,
                         "text, dictionaryId",
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
                     continue
                 dictionary = data.instance_by_id(dictionary_id)
@@ -59,7 +59,7 @@ class RuleDDF00246(RuleTemplate):
                         f"{klass}.dictionaryId {dictionary_id!r} does not resolve to a Dictionary",
                         klass,
                         "dictionaryId",
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
                     continue
                 valid_tags = {
@@ -71,6 +71,6 @@ class RuleDDF00246(RuleTemplate):
                             f"{klass}.text references parameter name {name!r} not found in Dictionary {dictionary_id!r}",
                             klass,
                             "text",
-                            data.path_by_id(instance["id"]),
+                            data.path_of(instance),
                         )
         return self._result()

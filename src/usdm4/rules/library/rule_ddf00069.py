@@ -18,18 +18,6 @@ class RuleDDF00069(RuleTemplate):
         )
 
     def validate(self, config: dict) -> bool:
-        data = config["data"]
-        seen: dict = {}
-        for item in data.instances_by_klass("StudyCell"):
-            scope = data.parent_by_klass(item["id"], STUDY_DESIGN_KLASSES)
-            key = (scope["id"], (item.get("armId"), item.get("epochId")))
-            if key in seen:
-                self._add_failure(
-                    f"Duplicate ({item.get('armId')!r}, {item.get('epochId')!r}) within scope",
-                    "StudyCell",
-                    "armId, epochId",
-                    data.path_by_id(item["id"]),
-                )
-            else:
-                seen[key] = item["id"]
-        return self._result()
+        return self._unique_in_scope_check(
+            config, "StudyCell", ["armId", "epochId"], STUDY_DESIGN_KLASSES
+        )

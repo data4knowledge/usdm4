@@ -32,6 +32,6 @@ class RuleDDF00115(RuleTemplate):
                     "The study version has no official study title",
                     "StudyVersion",
                     "titles",
-                    data.path_by_id(version["id"]),
+                    data.path_of(version),
                 )
         return self._result()

@@ -128,7 +128,7 @@ boilerplate.
 ### Design decisions that held up
 
 - **DataStore primitives are the authoritative API for rule bodies.** Generated
-  code should prefer `data.instances_by_klass(X)`, `data.parent_by_klass(id,
+  code should prefer `data.instances_by_klass(X)`, `data.nearest(x,
   [...])`, `data.instance_by_id(id)` over raw JSON walking. Hand-written rules
   already did this; generated rules must match that style for reviewability.
 - **Existing implementations are the ground truth, not the CORE inference.**
@@ -242,10 +242,10 @@ validation needs it. New rules are written by hand — §9.
   xlsx, but the `validate()` body must use the real JSON field names. Always
   verify via `dataStructure.yml` before coding.
 
-- **Fix duplicate ids before trusting d4k counts.** `DataStore` keeps one object per id, so
-  on a file with duplicate ids most rules see only one of each duplicate. On NCT05676931,
-  making ids unique moved DDF00035 from 25 to 667 (N24.7). A rise in findings after an id fix
-  is findings that were already there, not a regression; compare rule by rule, not totals.
+- **An id is not an identity.** `DataStore` kept one object per id until GitHub 124, so on a
+  file with duplicate ids most rules saw only one of each duplicate. On NCT05676931, making ids
+  unique moved DDF00035 from 25 to 667. The store now keeps every instance, and gives the path
+  and the parent of an instance, not of an id. Group instances by `id(scope)`, not `scope["id"]`.
 
 ## 7. Authoritative sources for CT codelist bindings
 
@@ -412,7 +412,7 @@ means a rule is one file and its test another — no registry.
 4. **Write `src/usdm4/rules/library/rule_<id>.py`** — one `RuleTemplate`
    subclass; rule id, severity and rule text in `__init__`; `validate(self,
    config)` on the `DataStore` primitives (`instances_by_klass`,
-   `parent_by_klass`, `instance_by_id`, `path_by_id`). Copy the severity
+   `nearest`, `instance_by_id`, `path_of`). Copy the severity
    from the xlsx row — the default is ERROR (§6). A neighbouring rule of
    the same predicate shape is the shortest path. A check that several rules
    make is a method of `RuleTemplate`.
@@ -552,30 +552,26 @@ type. The workhorse. Returns a list of dicts from `_decompose`; they
 are live references into the input JSON tree.
 
 **`instance_by_id(id)`** — FK resolution. Use when a rule needs the
-target of an `xxxId` attribute. Returns `None` for unknown ids — always
-guard with `isinstance(..., dict)` before reading fields.
+target of an `xxxId` attribute. Returns `None` for unknown ids.
 
-**`parent_by_klass(id, "Class")`** — typed ancestor walk. Returns the
-nearest ancestor with `instanceType == "Class"` or `None` if none
-exists. Essential when a rule scope is "X within Y" and you need Y's
-fields. Examples: DDF00080 (SAI's parent `ScheduleTimeline` — we need
-its `mainTimeline` flag), DDF00096 (Endpoint's parent `Objective` —
-we need its `level.code`).
+**`instances_by_id(id)`** — every instance with the id. A faulty file can
+use an id twice, so a rule that asks *where* a target is must look at all
+of them.
 
-**`data._parent.get(id)`** — immediate parent of any class. Private
-attribute; no public API for this. Use when the parent's *type* isn't
-known up front, only that you need whatever's directly above. Examples:
-DDF00044 (ConditionAssignment's immediate container, which varies —
-ScheduledDecisionInstance in practice but nothing in the rule hinges
-on that), DDF00260 (any instance with a space in its id). Access is
-safe but not future-proofed: if DataStore grows a public `parent(id)`
-accessor, switch to it.
+**`nearest(instance, "Class")`** — typed ancestor walk. Returns the
+instance itself or the nearest one around it with that `instanceType`, or
+`None`. Takes a class or a list of classes. Essential when a rule scope is
+"X within Y" and you need Y's fields. Examples: DDF00080 (SAI's
+`ScheduleTimeline` — we need its `mainTimeline` flag), DDF00096
+(Endpoint's `Objective` — we need its `level.code`).
 
-**`data._ids`** — full id → instance dict. Use for model-wide passes
-that aren't scoped to any class (DDF00260 is the only current example).
-Same private-access caveat as `_parent`.
+**`parent_of(instance)`** — whatever is directly above, of any class.
+Example: DDF00044 (ConditionAssignment's container).
 
-**`path_by_id(id)`** — the `$.Study....` string used in error
+**`all_instances()`** — for model-wide passes that aren't scoped to any
+class. Examples: DDF00010, DDF00083, DDF00260.
+
+**`path_of(instance)`** — the `$.Study....` string used in error
 locations. Always use this rather than constructing paths manually.
 
 ### Scope a rule by semantic parent, not by the raw class
@@ -924,16 +920,11 @@ Idiom for "X must reference Y where Y lives in the same StudyDesign
 as X":
 
 ```python
-STUDY_DESIGN_KLASSES = ["InterventionalStudyDesign", "ObservationalStudyDesign"]
-
-x_design = data.parent_by_klass(x_id, STUDY_DESIGN_KLASSES)
-y_design = data.parent_by_klass(y_id, STUDY_DESIGN_KLASSES)
-if x_design and y_design and x_design["id"] != y_design["id"]:
-    fail(...)
+return self._same_scope_check(config, "X", ["yId"], ["Y"])
 ```
 
 Shared by DDF00107 (SAI → sub-timeline) and DDF00127 (Encounter →
-scheduledAt Timing). `parent_by_klass` takes a list so the same call
+scheduledAt Timing). The scope is a list of classes, so the same call
 handles Interventional and Observational without branching.
 
 ### "Only-X" via set difference
@@ -1087,7 +1078,7 @@ by ancestor rather than walking down from Y:
 
 ```python
 for code_inst in data.instances_by_klass("Code"):
-    code_sv = data.parent_by_klass(code_inst["id"], "StudyVersion")
+    code_sv = data.nearest(code_inst, "StudyVersion")
     if code_sv is None or code_sv["id"] != sv_id:
         continue
     # ...collect this Code for the current SV...
@@ -1288,7 +1279,7 @@ Looking back at the seven batches that took coverage from 64 % to
 | Stage | Rules | Dominant pattern | Time per rule |
 |-------|-------|------------------|---------------|
 | Early batches | 29 | Direct CORE translation (self-ref, mutex, at-least-one) | 3-5 min |
-| Cross-design / CT / at-least-one | 16 | `parent_by_klass` + FK resolution | 5 min |
+| Cross-design / CT / at-least-one | 16 | `nearest` + FK resolution | 5 min |
 | Stage 1 | 15 | Same-design twins + dateValues dedup + grid | 4-5 min |
 | Stage 2 | 6 | Doubly-linked-list + CT cache work | 8-10 min |
 | Stage 3 | 4 | Domain discussion first, Python second | 5-15 min |
@@ -1296,7 +1287,7 @@ Looking back at the seven batches that took coverage from 64 % to
 **Observations.**
 
 - Pattern libraries compound. Stage 1 was faster per rule than the
-  earlier batches because `parent_by_klass` / `Counter` / defaultdict
+  earlier batches because `nearest` / `Counter` / defaultdict
   idioms were already locked in.
 - The last 10 % of rules took ~40 % of the time. The "easy 90 / hard
   10" intuition holds.

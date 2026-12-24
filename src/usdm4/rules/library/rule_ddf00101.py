@@ -39,6 +39,6 @@ class RuleDDF00101(RuleTemplate):
                         "No procedure references an intervention of this study design",
                         "Procedure",
                         "studyInterventionId",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()

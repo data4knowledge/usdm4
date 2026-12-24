@@ -38,6 +38,6 @@ class RuleDDF00241(RuleTemplate):
                     f"Range.maxValue ({high['value']}) <= minValue ({low['value']}) with matching/absent units",
                     "Range",
                     "minValue, maxValue",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

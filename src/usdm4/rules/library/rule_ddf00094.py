@@ -33,6 +33,6 @@ class RuleDDF00094(RuleTemplate):
                         "A date with a global scope must be the only date of its type and have no other scope",
                         "GovernanceDate",
                         "type, geographicScopes",
-                        data.path_by_id(date["id"]),
+                        data.path_of(date),
                     )
         return self._result()

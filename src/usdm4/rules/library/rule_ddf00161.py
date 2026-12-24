@@ -62,7 +62,7 @@ class RuleDDF00161(RuleTemplate):
 
         for activity in activities:
             aid = activity["id"]
-            path = data.path_by_id(aid)
+            path = data.path_of(activity)
             child_ids = children_map[aid]
             prev_id = activity.get("previousId")
             next_id = activity.get("nextId")

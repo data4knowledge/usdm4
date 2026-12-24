@@ -47,6 +47,6 @@ class RuleDDF00194(RuleTemplate):
                     + " must be specified",
                     "Address",
                     ", ".join(ADDRESS_ATTRS),
-                    data.path_by_id(address["id"]),
+                    data.path_of(address),
                 )
         return self._result()

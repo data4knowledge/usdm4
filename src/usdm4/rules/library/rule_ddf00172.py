@@ -56,6 +56,6 @@ class RuleDDF00172(RuleTemplate):
                     f"Expected exactly one sponsor study identifier, found {sponsor_identifier_count}",
                     "StudyVersion",
                     "studyIdentifiers",
-                    data.path_by_id(sv["id"]),
+                    data.path_of(sv),
                 )
         return self._result()

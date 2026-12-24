@@ -30,6 +30,6 @@ class RuleDDF00011(RuleTemplate):
                     "Missing relativeFromScheduledInstance",
                     "Timing",
                     "relativeFromScheduledInstanceId",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

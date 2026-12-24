@@ -28,6 +28,6 @@ class RuleDDF00037(RuleTemplate):
                     "No scheduled activity instance in this timeline points to a timeline exit",
                     "ScheduleTimeline",
                     "timelineExitId",
-                    data.path_by_id(timeline["id"]),
+                    data.path_of(timeline),
                 )
         return self._result()

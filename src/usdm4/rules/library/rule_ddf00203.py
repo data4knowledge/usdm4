@@ -35,6 +35,6 @@ class RuleDDF00203(RuleTemplate):
                         "Sponsor StudyRole is not applicable to the StudyVersion",
                         "StudyRole",
                         "appliesToIds",
-                        data.path_by_id(role["id"]),
+                        data.path_of(role),
                     )
         return self._result()

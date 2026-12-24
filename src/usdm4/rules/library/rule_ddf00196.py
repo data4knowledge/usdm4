@@ -63,6 +63,6 @@ class RuleDDF00196(RuleTemplate):
                         "DocumentContentReference has an inconsistent sectionNumber↔sectionTitle mapping within the amendment",
                         "DocumentContentReference",
                         "sectionNumber, sectionTitle",
-                        data.path_by_id(ref["id"]),
+                        data.path_of(ref),
                     )
         return self._result()

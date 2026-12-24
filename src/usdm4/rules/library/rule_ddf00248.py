@@ -32,7 +32,7 @@ class RuleDDF00248(RuleTemplate):
                         f"EligibilityCriterionItem {item_id!r} is referenced by more than one EligibilityCriterion in this study design",
                         "EligibilityCriterion",
                         "criterionItemId",
-                        data.path_by_id(criterion["id"]),
+                        data.path_of(criterion),
                     )
                 seen.add(item_id)
         return self._result()

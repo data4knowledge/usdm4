@@ -33,6 +33,6 @@ class RuleDDF00205(RuleTemplate):
                     f"Administration references AdministrableProduct {ap_id!r} directly AND as the embedded product of MedicalDevice {md_id!r}",
                     "Administration",
                     "administrableProductId, medicalDeviceId",
-                    data.path_by_id(admin["id"]),
+                    data.path_of(admin),
                 )
         return self._result()

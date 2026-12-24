@@ -42,6 +42,6 @@ class RuleDDF00012(RuleTemplate):
                         f"Expected exactly one main ScheduleTimeline in study design, found {count}",
                         sd_cls,
                         "scheduleTimelines",
-                        data.path_by_id(sd["id"]),
+                        data.path_of(sd),
                     )
         return self._result()

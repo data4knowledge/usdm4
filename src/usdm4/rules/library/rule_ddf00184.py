@@ -29,7 +29,7 @@ class RuleDDF00184(RuleTemplate):
                         "Substance refers to itself as its reference substance",
                         "Substance",
                         "referenceSubstance",
-                        data.path_by_id(substance["id"]),
+                        data.path_of(substance),
                     )
                 substance = reference
         return self._result()

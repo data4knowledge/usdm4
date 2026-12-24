@@ -28,6 +28,6 @@ class RuleDDF00163(RuleTemplate):
                     "NarrativeContent has neither childIds nor contentItemId",
                     "NarrativeContent",
                     "childIds, contentItemId",
-                    data.path_by_id(nc["id"]),
+                    data.path_of(nc),
                 )
         return self._result()

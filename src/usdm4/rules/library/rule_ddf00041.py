@@ -39,6 +39,6 @@ class RuleDDF00041(RuleTemplate):
                     "Expected at least one Primary Endpoint in study design, found 0",
                     design["instanceType"],
                     "objectives.endpoints.level",
-                    data.path_by_id(design["id"]),
+                    data.path_of(design),
                 )
         return self._result()

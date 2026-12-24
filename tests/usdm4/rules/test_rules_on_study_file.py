@@ -435,6 +435,24 @@ CASES = [
     ("DDF00010", put("SDO_Arm", name="SDI_Arm"), 2),
     ("DDF00010", put("SDI_Epoch_2", name="SDI_Arm"), 0),
     ("DDF00083", put("Abbr_2", id="Abbr_1"), 2),
+    # An id used in both designs belongs to each of them
+    ("DDF00047", put("SDO_Element", id="SDI_Element"), 0),
+    (
+        "DDF00254",
+        both(
+            put("SDI_Activity_1", childIds=["SDI_Activity_2"]),
+            put("SDO_Activity_2", id="SDI_Activity_2"),
+        ),
+        0,
+    ),
+    (
+        "DDF00069",
+        both(
+            put("SDO_Cell_1", armId="SDI_Arm", epochId="SDI_Epoch_1"),
+            put("SDO", id="SDI"),
+        ),
+        0,
+    ),
     ("DDF00260", put("Abbr_1", id="Abbr 1"), 1),
     ("DDF00081", put("SDI_Arm", instanceType="StudyEpoch"), 1),
     ("DDF00082", put("SDI", rationale=1), 1),

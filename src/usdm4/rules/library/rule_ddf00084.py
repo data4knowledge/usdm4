@@ -39,6 +39,6 @@ class RuleDDF00084(RuleTemplate):
                     f"Expected exactly one Primary Objective in study design, found {count}",
                     design["instanceType"],
                     "objectives",
-                    data.path_by_id(design["id"]),
+                    data.path_of(design),
                 )
         return self._result()

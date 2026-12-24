@@ -22,12 +22,12 @@ class RuleDDF00026(RuleTemplate):
     def validate(self, config: dict) -> bool:
         data = config["data"]
         for sai in data.instances_by_klass("ScheduledActivityInstance"):
-            timeline = data.parent_by_klass(sai["id"], "ScheduleTimeline")
+            timeline = data.nearest(sai, "ScheduleTimeline")
             if sai.get("timelineId") == timeline["id"]:
                 self._add_failure(
                     "ScheduledActivityInstance's sub-timeline points to its own containing timeline",
                     "ScheduledActivityInstance",
                     "timelineId",
-                    data.path_by_id(sai["id"]),
+                    data.path_of(sai),
                 )
         return self._result()

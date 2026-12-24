@@ -49,6 +49,6 @@ class RuleDDF00173(RuleTemplate):
                     f"{klass} text {text!r} is not unique within scope {scope_id!r} ({len(identifiers)} occurrences)",
                     klass,
                     "text, scopeId",
-                    data.path_by_id(identifier["id"]),
+                    data.path_of(identifier),
                 )
         return self._result()

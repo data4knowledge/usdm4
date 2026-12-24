@@ -42,6 +42,6 @@ class RuleDDF00206(RuleTemplate):
                         "AdministrableProduct is only referenced as an embedded product but has sourcing defined",
                         "AdministrableProduct",
                         "sourcing",
-                        data.path_by_id(product["id"]),
+                        data.path_of(product),
                     )
         return self._result()

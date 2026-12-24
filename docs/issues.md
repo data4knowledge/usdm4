@@ -15,8 +15,7 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.7–N24.11, below) | package |
-| N24.7 | Data store loses duplicate ids; rules read its private fields | data_store / rules |
+| N24 | Structural tidy-up (N24.8–N24.11, below) | package |
 | N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
 | N24.9 | `StudyVersion` carries a query layer | api |
 | N24.10 | The two validation result types are not parallel | rules / CORE |
@@ -60,19 +59,6 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 (delete the row and section); N24 closes when the last one does. Order is set in
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.7 — Data store loses duplicate ids; rules read its private fields
-
-`DataStore` (`data_store.py` ~lines 88-94) overwrites an earlier instance with the same id; the
-`DUP_ID` error it records is never read. DDF00083 re-walks the raw JSON to find duplicates;
-four rules read `_ids` / `_parent` directly (00010, 00260, 00027, 00044). Needed: keep every
-instance; expose `duplicate_ids()`, `parent_of()`, `all_instances()`; the engine reports the
-store's errors.
-
-Because one object is kept per id, rules that walk `instances_by_klass` see one of each
-duplicated object, so d4k counts on a file with duplicate ids are a floor (was N30, found with
-GitHub 106). On NCT05676931, fixing the ids moved DDF00035 from 25 to 667 (CORE-000427: 667)
-and DDF00260 from 11 to 35. DDF00083 walks the raw JSON and is not affected.
 
 ### N24.8 — CORE wrapper mutates global and installed state, duplicates the cache manager
 

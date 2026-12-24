@@ -35,6 +35,6 @@ class RuleDDF00243(RuleTemplate):
                         f"The arm has no study cell for {missing}",
                         "StudyArm",
                         "id",
-                        data.path_by_id(arm["id"]),
+                        data.path_of(arm),
                     )
         return self._result()

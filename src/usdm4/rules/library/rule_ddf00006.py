@@ -28,6 +28,6 @@ class RuleDDF00006(RuleTemplate):
                     f"The timing window is partly defined, {missing} missing",
                     "Timing",
                     ", ".join(WINDOW),
-                    data.path_by_id(timing["id"]),
+                    data.path_of(timing),
                 )
         return self._result()

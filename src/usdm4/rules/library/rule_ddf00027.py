@@ -2,10 +2,9 @@
 # instance, no two siblings can share a non-null previousId, and no
 # two can share a non-null nextId. CORE's `is_not_unique_set` keys
 # the sibling set by (parent_entity, parent_id, parent_rel) — we
-# use (parent_id, instance class) as the proxy since DataStore's
-# `_parent` gives us the parent directly, and the instance's class
-# stands in for parent_rel (in practice each class lives in one
-# named list per parent).
+# use (parent, instance class), because each class lives in one named
+# list per parent. The parent is told by its identity, since its id may
+# be used twice.
 from collections import defaultdict
 
 from usdm4.rules.rule_template import RuleTemplate
@@ -37,18 +36,18 @@ class RuleDDF00027(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        # Group (parent_id, klass) -> {"prev": [(instance, target_id)...], "next": [...]}
+        # Group (identity of the parent, klass) -> {"prev": [(instance, target_id)...], "next": [...]}
         groups: dict = defaultdict(lambda: {"prev": [], "next": []})
         for klass in SCOPE_CLASSES:
             for instance in data.instances_by_klass(klass):
-                key = (data._parent[instance["id"]]["id"], klass)
+                key = (id(data.parent_of(instance)), klass)
                 prev_id = instance.get("previousId")
                 next_id = instance.get("nextId")
                 if prev_id:
                     groups[key]["prev"].append((instance, prev_id))
                 if next_id:
                     groups[key]["next"].append((instance, next_id))
-        for (parent_id, klass), links in groups.items():
+        for (_, klass), links in groups.items():
             for attr in ("prev", "next"):
                 counts: dict = defaultdict(list)
                 for instance, target_id in links[attr]:
@@ -62,6 +61,6 @@ class RuleDDF00027(RuleTemplate):
                             f"{klass}.{attr_name} {target_id!r} is referenced by {len(instances)} siblings under the same parent",
                             klass,
                             attr_name,
-                            data.path_by_id(instance["id"]),
+                            data.path_of(instance),
                         )
         return self._result()

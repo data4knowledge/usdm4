@@ -37,6 +37,6 @@ class RuleDDF00023(RuleTemplate):
                             f"{attribute} is {other['id']!r}, but the {opposite} of that instance is {other.get(opposite)!r}",
                             klass,
                             "previousId, nextId",
-                            data.path_by_id(instance["id"]),
+                            data.path_of(instance),
                         )
         return self._result()

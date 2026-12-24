@@ -47,6 +47,6 @@ class RuleDDF00185(RuleTemplate):
                             f"Administration: {direction}",
                             "Administration",
                             "dose, administrableProductId, medicalDeviceId",
-                            data.path_by_id(admin["id"]),
+                            data.path_of(admin),
                         )
         return self._result()

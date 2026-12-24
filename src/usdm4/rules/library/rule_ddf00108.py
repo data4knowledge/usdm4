@@ -24,6 +24,6 @@ class RuleDDF00108(RuleTemplate):
                     "No exits defined for timeline",
                     "ScheduleTimeline",
                     "exits",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

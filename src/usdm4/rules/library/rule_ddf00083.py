@@ -1,11 +1,5 @@
-# Global id uniqueness within the study version. CORE-001015 walks
-# `**.*[id and instanceType]`, groups by id and reports groups with count
-# > 1. DataStore._ids dedupes by overwriting (so iterating it misses
-# duplicates) — so we walk the raw JSON tree directly, tracking a
-# JSONPath for each occurrence so multiple paths can be reported for a
-# repeated id.
-from collections import defaultdict
-
+# Global id uniqueness within the file, as CORE-001015, which groups every
+# instance by its id. A null id is left to the schema rules.
 from usdm4.rules.rule_template import RuleTemplate
 
 
@@ -26,35 +20,13 @@ class RuleDDF00083(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        occurrences: dict = defaultdict(list)
-        _collect(data.data, "$", occurrences)
-
-        for iid, hits in occurrences.items():
-            if len(hits) <= 1:
-                continue
-            for itype, path in hits:
+        for instance in data.all_instances():
+            count = len(data.instances_by_id(instance["id"]))
+            if instance["id"] and count > 1:
                 self._add_failure(
-                    f"id {iid!r} is not unique ({len(hits)} occurrences)",
-                    itype or "Unknown",
+                    f"id {instance['id']!r} is not unique ({count} occurrences)",
+                    instance["instanceType"],
                     "id",
-                    path,
+                    data.path_of(instance),
                 )
         return self._result()
-
-
-def _collect(node, path: str, occurrences: dict) -> None:
-    """Recursive walk collecting (id -> [(instanceType, path), ...]).
-
-    An 'instance' is a dict that carries both `id` and `instanceType`,
-    mirroring CORE-001015's `**.*[id and instanceType]` filter.
-    """
-    if isinstance(node, dict):
-        iid = node.get("id")
-        itype = node.get("instanceType")
-        if isinstance(iid, str) and isinstance(itype, str):
-            occurrences[iid].append((itype, path))
-        for key, child in node.items():
-            _collect(child, f"{path}.{key}", occurrences)
-    elif isinstance(node, list):
-        for index, child in enumerate(node):
-            _collect(child, f"{path}[{index}]", occurrences)

@@ -135,20 +135,69 @@ class RuleTemplate:
         instance that refers to it. An id that is not in the file fails."""
         data = config["data"]
         for instance in data.instances_by_klass(klass):
-            scope = data.parent_by_klass(instance["id"], scope_klasses)
+            scope = data.nearest(instance, scope_klasses)
             for attribute in attributes:
                 for target_id in ids_of(instance, attribute):
-                    target = data.instance_by_id(target_id) or {}
-                    if (
-                        target.get("instanceType") not in target_klasses
-                        or data.parent_by_klass(target_id, scope_klasses) is not scope
+                    if not any(
+                        target["instanceType"] in target_klasses
+                        and data.nearest(target, scope_klasses) is scope
+                        for target in data.instances_by_id(target_id)
                     ):
                         self._add_failure(
                             f"{attribute} {target_id!r} is not a {' or '.join(target_klasses)} within the same {' or '.join(scope_klasses)}",
                             klass,
                             attribute,
-                            data.path_by_id(instance["id"]),
+                            data.path_of(instance),
                         )
+        return self._result()
+
+    def _not_in_other_scope_check(
+        self,
+        config: dict,
+        klass: str,
+        attributes: list[str],
+        scope_klasses: list[str],
+    ) -> bool:
+        """No id in the attributes may be an instance that is only inside another
+        scope than the instance that refers to it. An id that is not in the file
+        passes."""
+        data = config["data"]
+        for instance in data.instances_by_klass(klass):
+            scope = data.nearest(instance, scope_klasses)
+            for attribute in attributes:
+                for target_id in ids_of(instance, attribute):
+                    scopes = [
+                        data.nearest(target, scope_klasses)
+                        for target in data.instances_by_id(target_id)
+                    ]
+                    if scopes and all(other is not scope for other in scopes):
+                        self._add_failure(
+                            f"{attribute} {target_id!r} is defined under a different {' or '.join(scope_klasses)}",
+                            klass,
+                            attribute,
+                            data.path_of(instance),
+                        )
+        return self._result()
+
+    def _unique_in_scope_check(
+        self, config: dict, klass: str, attributes: list[str], scope_klasses: list[str]
+    ) -> bool:
+        """No two instances inside the same scope may have the same values in the
+        attributes. Each one after the first is a finding."""
+        data = config["data"]
+        seen: set = set()
+        for instance in data.instances_by_klass(klass):
+            values = tuple(instance.get(attribute) for attribute in attributes)
+            # By identity, since a faulty file may use the id of the scope twice
+            key = (id(data.nearest(instance, scope_klasses)), values)
+            if key in seen:
+                self._add_failure(
+                    f"Duplicate {', '.join(repr(value) for value in values)} within scope",
+                    klass,
+                    ", ".join(attributes),
+                    data.path_of(instance),
+                )
+            seen.add(key)
         return self._result()
 
     def _target_klass_check(
@@ -165,7 +214,7 @@ class RuleTemplate:
                         f"{attribute} {target_id!r} is not a {' or '.join(target_klasses)}",
                         klass,
                         attribute,
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
         return self._result()
 
@@ -176,7 +225,7 @@ class RuleTemplate:
         design around the instance refers to."""
         data = config["data"]
         for instance in data.instances_by_klass(klass):
-            design = data.parent_by_klass(instance["id"], STUDY_DESIGN_KLASSES)
+            design = data.nearest(instance, STUDY_DESIGN_KLASSES)
             allowed = ids_of(design, "studyInterventionIds")
             for intervention_id in ids_of(instance, attribute):
                 if intervention_id not in allowed:
@@ -184,7 +233,7 @@ class RuleTemplate:
                         f"Study intervention {intervention_id!r} is not referenced by the study design",
                         klass,
                         attribute,
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
         return self._result()
 
@@ -199,7 +248,7 @@ class RuleTemplate:
                     f"Duplicate {attribute} entries: {duplicates!r}",
                     klass,
                     attribute,
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()
 
@@ -232,19 +281,19 @@ class RuleTemplate:
         """No two ``dateValues`` may have the same type and share a scope."""
         data = config["data"]
         for instance in data.instances_by_klass(klass):
-            keys = {
-                date["id"]: _date_keys(date)
+            dates = [
+                (date, _date_keys(date))
                 for date in children(instance, "dateValues")
                 if code_of(date.get("type"))
-            }
-            repeated = set(duplicate_values(k for ks in keys.values() for k in ks))
-            for date_id, date_keys in keys.items():
-                if date_keys & repeated:
+            ]
+            repeated = set(duplicate_values(key for _, keys in dates for key in keys))
+            for date, keys in dates:
+                if keys & repeated:
                     self._add_failure(
                         f"{klass} has another date with the same type and geographic scope",
                         "GovernanceDate",
                         "type, geographicScopes",
-                        data.path_by_id(date_id),
+                        data.path_of(date),
                     )
         return self._result()
 
@@ -261,7 +310,7 @@ class RuleTemplate:
                         f"Incompatible codes {first} and {second} both present in characteristics",
                         klass,
                         "characteristics",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()
 
@@ -279,7 +328,7 @@ class RuleTemplate:
                         f"Study type {study_type} must use {expected}, not {klass}",
                         klass,
                         "studyType",
-                        data.path_by_id(design["id"]),
+                        data.path_of(design),
                     )
         return self._result()
 
@@ -292,7 +341,7 @@ class RuleTemplate:
                     f"{klass} reference problem: {problem}",
                     klass,
                     attribute,
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()
 
@@ -317,7 +366,7 @@ class RuleTemplate:
                     f"{value!r} is not a non-negative ISO 8601 duration",
                     klass,
                     attribute,
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()
 
@@ -354,7 +403,7 @@ class RuleTemplate:
                     problem,
                     "StudyDesignPopulation",
                     attribute,
-                    data.path_by_id(population["id"]),
+                    data.path_of(population),
                 )
         return self._result()
 
@@ -376,7 +425,7 @@ class RuleTemplate:
                             f"{klass}.{name} has a unit; none expected for a {what}",
                             klass,
                             attribute,
-                            data.path_by_id(instance["id"]),
+                            data.path_of(instance),
                         )
         return self._result()
 
@@ -397,7 +446,7 @@ class RuleTemplate:
                 f"{present} is set but {missing} is missing",
                 "NarrativeContent",
                 f"{display}, {attribute}",
-                data.path_by_id(item["id"]),
+                data.path_of(item),
             )
         return self._result()
 
@@ -420,7 +469,7 @@ class RuleTemplate:
                     f"{klass}.text is not valid USDM-XHTML — {summary}",
                     klass,
                     "text",
-                    data.path_by_id(instance["id"]),
+                    data.path_of(instance),
                 )
         return self._result()
 
@@ -440,7 +489,7 @@ class RuleTemplate:
             heads = [item["id"] for item in items if not item.get("previousId")]
             if not heads:
                 continue
-            path = data.path_by_id(design["id"])
+            path = data.path_of(design)
             if len(heads) > 1:
                 self._add_failure(
                     f"StudyDesign has {len(heads)} {klass} chain heads (no previousId), expected 1",
@@ -460,7 +509,7 @@ class RuleTemplate:
             for timeline in children(design, "scheduleTimelines"):
                 if not timeline.get("mainTimeline"):
                     continue
-                path = data.path_by_id(timeline["id"])
+                path = data.path_of(timeline)
                 walked, has_cycle = walk_main_timeline(timeline)
                 if has_cycle:
                     self._add_failure(
@@ -521,7 +570,7 @@ class RuleTemplate:
                     message,
                     instance["instanceType"],
                     attribute,
-                    config["data"].path_by_id(instance["id"]),
+                    config["data"].path_of(instance),
                     level,
                 )
 

@@ -21,12 +21,11 @@ class RuleD4K00001(RuleTemplate):
 
     def validate(self, config: dict) -> bool:
         data = config["data"]
-        wrappers = data.instances_by_klass("Wrapper")
-        if [wrapper.get("usdmVersion") for wrapper in wrappers] != [model_version]:
+        if data.data.get("usdmVersion") != model_version:
             self._add_failure(
                 f"Invalid version detected, not set to {model_version}",
                 "Wrapper",
                 "usdmVersion",
-                data.path_by_id("$root"),
+                data.path_of(data.data),
             )
         return self._result()

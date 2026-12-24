@@ -102,8 +102,7 @@ class Builder:
         self._data_store.decompose()
         for klass in v4_classes:
             for instance in self._data_store.instances_by_klass(klass):
-                if "id" in instance:
-                    self._id_manager.add_id(klass, instance["id"])
+                self._id_manager.add_id(klass, instance["id"])
 
     def create(
         self, klass: str, params: dict, cross_reference: bool = True

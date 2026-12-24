@@ -49,6 +49,6 @@ class RuleDDF00182(RuleTemplate):
                         f"Date of type.code {type_code!r} has a global geographic scope but {len(dates)} dates of that type exist in this document version",
                         "GovernanceDate",
                         "type, geographicScopes",
-                        data.path_by_id(date["id"]),
+                        data.path_of(date),
                     )
         return self._result()

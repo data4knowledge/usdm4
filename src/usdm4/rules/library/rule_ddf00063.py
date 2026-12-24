@@ -49,6 +49,6 @@ class RuleDDF00063(RuleTemplate):
                     "AliasCode has a standardCodeAlias equal to the standardCode (same code or decode within the same coding system/version)",
                     "AliasCode",
                     "standardCodeAliases",
-                    data.path_by_id(alias_code["id"]),
+                    data.path_of(alias_code),
                 )
         return self._result()

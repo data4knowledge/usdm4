@@ -37,6 +37,6 @@ class RuleDDF00159(RuleTemplate):
                         "EligibilityCriterion is referenced by both the study design population and a cohort",
                         "EligibilityCriterion",
                         "id",
-                        data.path_by_id(criterion["id"]),
+                        data.path_of(criterion),
                     )
         return self._result()

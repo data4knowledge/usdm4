@@ -36,6 +36,6 @@ class RuleDDF00174(RuleTemplate):
                     f"Organization {scope_id!r} has {len(identifiers)} StudyIdentifiers",
                     "StudyIdentifier",
                     "scopeId",
-                    data.path_by_id(identifier["id"]),
+                    data.path_of(identifier),
                 )
         return self._result()

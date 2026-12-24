@@ -28,6 +28,6 @@ class RuleDDF00100(RuleTemplate):
                     f"More than one title of type {repeated!r}",
                     "StudyVersion",
                     "titles",
-                    data.path_by_id(version["id"]),
+                    data.path_of(version),
                 )
         return self._result()

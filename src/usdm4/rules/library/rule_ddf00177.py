@@ -27,6 +27,6 @@ class RuleDDF00177(RuleTemplate):
                     else "route is set but dose is missing",
                     "Administration",
                     "dose, route",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

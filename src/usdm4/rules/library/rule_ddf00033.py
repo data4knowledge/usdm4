@@ -27,6 +27,6 @@ class RuleDDF00033(RuleTemplate):
                     "Duration has neither text nor quantity specified",
                     "Duration",
                     "text, quantity",
-                    data.path_by_id(duration["id"]),
+                    data.path_of(duration),
                 )
         return self._result()

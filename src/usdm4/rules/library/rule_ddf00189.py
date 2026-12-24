@@ -36,6 +36,6 @@ class RuleDDF00189(RuleTemplate):
                         "StudyRole does not apply only to the StudyVersion or only to one-or-more of its StudyDesigns",
                         "StudyRole",
                         "appliesToIds",
-                        data.path_by_id(role["id"]),
+                        data.path_of(role),
                     )
         return self._result()

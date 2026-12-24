@@ -40,6 +40,6 @@ class RuleDDF00009(RuleTemplate):
                     "in it is referenced by a Fixed Reference timing",
                     "ScheduleTimeline",
                     "timings.type, instances",
-                    data.path_by_id(timeline["id"]),
+                    data.path_of(timeline),
                 )
         return self._result()

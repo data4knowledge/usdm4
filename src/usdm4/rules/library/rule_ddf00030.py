@@ -24,6 +24,6 @@ class RuleDDF00030(RuleTemplate):
                     "Neither text nor familyName is specified",
                     "PersonName",
                     "text, familyName",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

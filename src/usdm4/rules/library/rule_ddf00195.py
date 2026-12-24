@@ -38,7 +38,7 @@ class RuleDDF00195(RuleTemplate):
                     f"SubjectEnrollment must reference exactly one of forGeographicScope / forStudySiteId / forStudyCohortId (found {sum(slots)})",
                     "SubjectEnrollment",
                     "forGeographicScope, forStudySiteId, forStudyCohortId",
-                    data.path_by_id(enrollment["id"]),
+                    data.path_of(enrollment),
                 )
                 continue
             if site_id and site_id not in site_ids:
@@ -46,13 +46,13 @@ class RuleDDF00195(RuleTemplate):
                     f"SubjectEnrollment.forStudySiteId {site_id!r} does not resolve to an existing StudySite",
                     "SubjectEnrollment",
                     "forStudySiteId",
-                    data.path_by_id(enrollment["id"]),
+                    data.path_of(enrollment),
                 )
             if cohort_id and cohort_id not in cohort_ids:
                 self._add_failure(
                     f"SubjectEnrollment.forStudyCohortId {cohort_id!r} does not resolve to an existing StudyCohort",
                     "SubjectEnrollment",
                     "forStudyCohortId",
-                    data.path_by_id(enrollment["id"]),
+                    data.path_of(enrollment),
                 )
         return self._result()

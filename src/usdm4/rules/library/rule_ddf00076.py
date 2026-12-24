@@ -45,6 +45,6 @@ class RuleDDF00076(RuleTemplate):
                         f"Biomedical concept {concept_id!r} is also referenced through a category",
                         "Activity",
                         "biomedicalConceptIds, bcCategoryIds",
-                        data.path_by_id(activity["id"]),
+                        data.path_of(activity),
                     )
         return self._result()

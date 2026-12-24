@@ -26,6 +26,6 @@ class RuleDDF00242(RuleTemplate):
                     "A unit is specified for only one of minValue and maxValue",
                     "Range",
                     "minValue, maxValue",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

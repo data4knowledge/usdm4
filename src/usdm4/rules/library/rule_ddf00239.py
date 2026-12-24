@@ -30,6 +30,6 @@ class RuleDDF00239(RuleTemplate):
                         f"Strength.numerator.{name} has a value but no unit",
                         "Strength",
                         "numerator",
-                        data.path_by_id(strength["id"]),
+                        data.path_of(strength),
                     )
         return self._result()

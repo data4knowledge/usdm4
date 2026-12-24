@@ -35,6 +35,6 @@ class RuleDDF00017(RuleTemplate):
                     "The unit of the enrolled quantity is neither empty nor %",
                     "SubjectEnrollment",
                     "quantity",
-                    data.path_by_id(enrollment["id"]),
+                    data.path_of(enrollment),
                 )
         return self._result()

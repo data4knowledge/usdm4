@@ -30,6 +30,6 @@ class RuleDDF00261(RuleTemplate):
                     else "The type is not Global but there is no code",
                     "GeographicScope",
                     "type, code",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

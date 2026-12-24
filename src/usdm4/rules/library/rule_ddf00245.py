@@ -34,6 +34,6 @@ class RuleDDF00245(RuleTemplate):
                     f"Section number {item['sectionNumber']!r} is not unique within the document version",
                     "NarrativeContent",
                     "sectionNumber",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

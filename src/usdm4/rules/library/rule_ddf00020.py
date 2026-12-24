@@ -30,6 +30,6 @@ class RuleDDF00020(RuleTemplate):
                     else "otherReason is set but the code is not 'Other'",
                     "StudyAmendmentReason",
                     "code, otherReason",
-                    data.path_by_id(item["id"]),
+                    data.path_of(item),
                 )
         return self._result()

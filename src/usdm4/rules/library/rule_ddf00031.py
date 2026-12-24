@@ -35,7 +35,5 @@ class RuleDDF00031(RuleTemplate):
                 problem = f"{' and '.join(ENDS)} are equal"
             else:
                 continue
-            self._add_failure(
-                problem, "Timing", ", ".join(ENDS), data.path_by_id(item["id"])
-            )
+            self._add_failure(problem, "Timing", ", ".join(ENDS), data.path_of(item))
         return self._result()

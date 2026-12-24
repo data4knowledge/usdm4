@@ -30,12 +30,12 @@ class RuleDDF00096(RuleTemplate):
         for endpoint in data.instances_by_klass("Endpoint"):
             if code_of(endpoint.get("level")) != PRIMARY_ENDPOINT_CODE:
                 continue
-            objective = data.parent_by_klass(endpoint["id"], "Objective")
+            objective = data.nearest(endpoint, "Objective")
             if code_of(objective.get("level")) != PRIMARY_OBJECTIVE_CODE:
                 self._add_failure(
                     "Primary Endpoint is under an Objective that is not a primary objective",
                     "Endpoint",
                     "level",
-                    data.path_by_id(endpoint["id"]),
+                    data.path_of(endpoint),
                 )
         return self._result()

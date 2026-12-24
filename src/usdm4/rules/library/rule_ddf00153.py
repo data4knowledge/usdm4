@@ -28,6 +28,6 @@ class RuleDDF00153(RuleTemplate):
                     "Main ScheduleTimeline has no plannedDuration",
                     "ScheduleTimeline",
                     "plannedDuration",
-                    data.path_by_id(timeline["id"]),
+                    data.path_of(timeline),
                 )
         return self._result()

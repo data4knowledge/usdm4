@@ -39,7 +39,7 @@ class RuleDDF00188(RuleTemplate):
                         f"{klass}.plannedSex has duplicate entries",
                         klass,
                         "plannedSex",
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
                     continue
                 # Any unexpected code (not male/female)
@@ -48,6 +48,6 @@ class RuleDDF00188(RuleTemplate):
                         f"{klass}.plannedSex contains a code other than Male (C20197) or Female (C16576)",
                         klass,
                         "plannedSex",
-                        data.path_by_id(instance["id"]),
+                        data.path_of(instance),
                     )
         return self._result()

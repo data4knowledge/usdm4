@@ -29,6 +29,6 @@ class RuleDDF00190(RuleTemplate):
                     f"StudyRole has both assignedPersons ({len(persons)}) and organizationIds ({len(org_ids)})",
                     "StudyRole",
                     "assignedPersons, organizationIds",
-                    data.path_by_id(role["id"]),
+                    data.path_of(role),
                 )
         return self._result()

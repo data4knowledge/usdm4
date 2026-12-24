@@ -26,6 +26,6 @@ class RuleDDF00151(RuleTemplate):
                     f"A global geographic scope is one of {len(scopes)} scopes, it must be the only one",
                     "GovernanceDate",
                     "geographicScopes",
-                    data.path_by_id(date["id"]),
+                    data.path_of(date),
                 )
         return self._result()

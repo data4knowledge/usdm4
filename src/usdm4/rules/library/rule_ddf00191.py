@@ -38,6 +38,6 @@ class RuleDDF00191(RuleTemplate):
                     "StudyRole has masking but applies to an open-label StudyDesign",
                     "StudyRole",
                     "masking",
-                    data.path_by_id(role["id"]),
+                    data.path_of(role),
                 )
         return self._result()

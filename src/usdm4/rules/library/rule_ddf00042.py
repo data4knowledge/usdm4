@@ -34,6 +34,6 @@ class RuleDDF00042(RuleTemplate):
                         f"{klass}.plannedAge is marked as approximate",
                         "Range",
                         "isApproximate",
-                        data.path_by_id(age["id"]),
+                        data.path_of(age),
                     )
         return self._result()
