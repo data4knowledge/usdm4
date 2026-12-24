@@ -51,8 +51,11 @@ setuptools.setup(
             # (CORE-000938 / DDF00126) and by the matching d4k rules. See issue #54.
             "core/data/usdm-3-0-schema.json",
             "core/data/usdm-4-0-schema.json",
-            # USDM-XHTML 1.0 schema (bundled from the CORE cache) —
-            # required by rules/xhtml_validation.py for DDF00187 / DDF00247.
+            # JSONata functions of the CORE rules, also from v1.0.0
+            "core/data/jsonata/*.jsonata",
+            # USDM-XHTML 1.0 schema (bundled from
+            # cdisc-rules-engine v1.0.0) — required by rules/xhtml_validation.py
+            # for DDF00187 / DDF00247 and by the CORE engine.
             "rules/library/schema/xml/cdisc-usdm-xhtml-1.0/*.xsd",
             "rules/library/schema/xml/xhtml-1.1/*.xsd",
         ]

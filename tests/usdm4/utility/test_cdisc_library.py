@@ -1,11 +1,12 @@
 """The CDISC Library API key, read in one place (GitHub 120)."""
 
 import warnings
+from unittest.mock import patch
 
 import pytest
 
 from usdm4.bc.cdisc.library_api import LibraryAPI as BcLibraryAPI
-from usdm4.core.core_validator import CoreValidator
+from usdm4.core.core_cache_manager import CoreCacheManager
 from usdm4.ct.cdisc.library_api import LibraryAPI as CtLibraryAPI
 from usdm4.utility.cdisc_library import (
     KEY_NAME,
@@ -65,4 +66,9 @@ def test_one_key_serves_the_ct_bc_and_core_code(monkeypatch, tmp_path, no_warnin
     monkeypatch.setenv(KEY_NAME, "one-key")
     assert CtLibraryAPI([])._headers["api-key"] == "one-key"
     assert BcLibraryAPI(None)._headers["api-key"] == "one-key"
-    assert CoreValidator(cache_dir=str(tmp_path))._api_key == "one-key"
+    with patch(
+        "cdisc_rules_engine.services.cdisc_library_service.CDISCLibraryService"
+    ) as service:
+        service.return_value.get_all_ct_packages.return_value = [{"href": "ddfct-1"}]
+        assert CoreCacheManager(str(tmp_path)).ct_packages() == ["ddfct-1"]
+    assert service.call_args.args[0] == "one-key"

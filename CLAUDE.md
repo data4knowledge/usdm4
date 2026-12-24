@@ -45,7 +45,7 @@ USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Stu
 
 ## CORE validation cache
 
-The `core/` subpackage uses a persistent disk cache for downloaded CDISC resources (rules, CT packages, JSONata files, XSD schemas). The default cache location is platform-appropriate via `platformdirs`:
+The `core/` subpackage uses a persistent disk cache for downloaded CDISC resources (rules, CT packages). The default cache location is platform-appropriate via `platformdirs`:
 
 - macOS: `~/Library/Caches/usdm4/core/`
 - Windows: `%LOCALAPPDATA%/usdm4/Cache/core/`
@@ -53,11 +53,13 @@ The `core/` subpackage uses a persistent disk cache for downloaded CDISC resourc
 
 For web-server deployments, pass an explicit `cache_dir` to `USDM4(cache_dir=...)` or `CoreCacheManager(cache_dir=...)`.
 
+The engine runs in a temporary folder (`core/engine_environment.py`) with the files that its pip package lacks: JSONata functions (`core/data/jsonata/`) and XSD schemas (`rules/library/schema/xml/`), taken from its GitHub tag. After an engine upgrade take the files of the new version and set `FILES_VERSION`; a test fails until then.
+
 ## Cache management utilities (`tools/`)
 
 Three standalone scripts manage the CDISC caches the package consumes. All require a CDISC Library API key (set via `CDISC_LIBRARY_API_KEY`, read in one place, `src/usdm4/utility/cdisc_library.py`; typically via `.development_env` in the repo root which the scripts read with `python-dotenv`). Run from the repo root.
 
-- `tools/prepare_core_cache.py` — populate the CDISC CORE validation cache (rules, CT packages, JSONata files, XSD schemas). Wraps `USDM4.prepare_core(...)`. Run at server startup or before going offline. By default only fills in what's missing; pass `--force` to download everything again (e.g. after a `cdisc-rules-engine` upgrade, or to adopt newly published rules/CT); the cache is replaced only when everything is received, otherwise it is left as it was and the script exits with an error. Reads the API key from `--api-key`, `$CDISC_LIBRARY_API_KEY`, or `.development_env`.
+- `tools/prepare_core_cache.py` — populate the CDISC CORE validation cache (rules, CT packages). Wraps `USDM4.prepare_core(...)`. Run at server startup or before going offline. By default only fills in what's missing; pass `--force` to download everything again (e.g. after a `cdisc-rules-engine` upgrade, or to adopt newly published rules/CT); the cache is replaced only when everything is received, otherwise it is left as it was and the script exits with an error. Reads the API key from `--api-key`, `$CDISC_LIBRARY_API_KEY`, or `.development_env`.
 
   ```bash
   python tools/prepare_core_cache.py [--version 4-0] [--cache-dir PATH] [--force]

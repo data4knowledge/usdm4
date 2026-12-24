@@ -240,7 +240,7 @@ The engine mutates two pieces of global process state during validation:
 
 - **`os.getcwd()`** — The engine resolves resource paths (JSONata files, XSD
   schemas) relative to the current working directory. Callers must `chdir` to
-  the engine's package directory before calling `validate_single_rule`. This
+  a folder that has them before calling `validate_single_rule`. This
   means two threads cannot validate simultaneously without corrupting each
   other's working directory.
 
@@ -248,9 +248,10 @@ The engine mutates two pieces of global process state during validation:
   directly to stdout. Callers who want clean output must redirect these streams,
   which is inherently thread-unsafe.
 
-**Workaround:** We redirect stdout/stderr to `io.StringIO()` and save/restore
-the working directory in a `try/finally` block. This works for single-threaded
-sequential use but is not safe for concurrent execution.
+**Workaround:** `engine_environment()` runs the engine in a temporary folder with
+the files it needs, hides its output, and restores both afterwards. A lock makes
+a second run wait for the first. Other threads of the process still see the
+changed working directory and output during a run.
 
 **Suggested fix:** Use `pathlib` absolute paths for resource resolution instead
 of relying on `os.getcwd()`. Replace `print()` calls with `logging` at an
@@ -312,9 +313,9 @@ Three sets of resource files required at runtime are not included in the
 
 Without these files, certain rules fail with file-not-found errors.
 
-**Workaround:** We download these from the cdisc-rules-engine GitHub repository
-on first use and cache them locally in a persistent disk cache. See
-`CoreCacheManager.ensure_resources()`.
+**Workaround:** usdm4 ships these files, taken from the v1.0.0 tag of the
+cdisc-rules-engine GitHub repository, and `engine_environment()` puts them where
+the engine looks. A test fails if the installed engine is another version.
 
 **Suggested fix:** Include these resource files in the pip package (via
 `package_data` or `data_files` in setup configuration), or provide a documented
@@ -716,18 +717,18 @@ independently and unioned afterwards.
 
 ## Summary of workarounds in usdm4
 
-All workarounds are implemented in `src/usdm4/core/core_validator.py` and
-`src/usdm4/core/core_validation_result.py`. The key interventions:
+All workarounds are implemented in `core_validator.py`, `engine_environment.py`
+and `core_validation_result.py` in `src/usdm4/core/`. The key interventions:
 
 | Issue | Location | Workaround |
 |-------|----------|------------|
-| Singleton dataset_cache not clearing | `_run_validation_inner()` | Clear `dataset_cache` before each run |
-| Singleton main cache not clearing | `_run_validation_inner()` | `cache.clear_all()` before each run (§1c) |
-| USDMDataService singleton | `_run_validation_inner()` | Set `USDMDataService._instance = None` |
-| Working directory mutation | `_execute_validation()` | Save/restore `os.getcwd()` in try/finally |
-| Stdout pollution | `_engine_silenced()` | Redirect stdout/stderr to StringIO and disable logging, unless `verbose` |
+| Singleton dataset_cache not clearing | `_cleared_engine_cache()` | Clear `dataset_cache` before each run |
+| Singleton main cache not clearing | `_cleared_engine_cache()` | `cache.clear_all()` before each run (§1c) |
+| USDMDataService singleton | `_cleared_engine_cache()` | Set `USDMDataService._instance = None` |
+| Working directory mutation | `engine_environment()` | Temporary folder for each run, one run at a time |
+| Stdout pollution | `engine_environment()` | Redirect stdout/stderr to StringIO and disable logging, unless `verbose` |
 | JList in results | `CoreRuleFinding._sanitise_value()` | Recursive type normalisation |
-| Missing resource files | `CoreCacheManager.ensure_resources()` | Download from GitHub, disk-cache |
+| Missing resource files | `engine_environment()` | Shipped in usdm4, put in the folder of the run |
 | Execution error noise | `_classify_errors()` | Follow `executionStatus` (#54); the 6 known error strings are the fallback for results without one |
 | `codelist_extensible` pandas crash | `_classify_errors()` | CRE 0.16.0 stopped crashing but reports the same condition via `"Domain not found"` / `"Empty dataset"` sentinels (see issue 7); original `"Error occurred during operation execution"` sentinel retained as defence-in-depth |
 | Cross-reference traversal (DDF00181, DDF00093, DDF00010, DDF00094, DDF00151) | n/a (CRE-side bug) | d4k rules `rule_ddf00181.py`, `rule_ddf00093.py`, `rule_ddf00010.py`, `rule_ddf00094.py`, `rule_ddf00151.py` work from id-keyed structures — see issue 8 |

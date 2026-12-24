@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 
 from usdm4 import USDM4
-from usdm4.core.core_cache_manager import CacheStatus
+from usdm4.core.core_cache_manager import CacheStatus, CoreCacheManager
 
 
 class TestUSDM4CacheDir:
@@ -55,10 +55,8 @@ class TestPrepareCoreMethod:
         custom = str(tmp_path / "prep_cache")
         u = USDM4(cache_dir=custom)
 
-        # Patch _prepare_api_resources to avoid real network calls
-        with patch(
-            "usdm4.core.core_cache_manager.CoreCacheManager._prepare_api_resources"
-        ):
+        # No network calls
+        with patch.object(CoreCacheManager, "_fetch", return_value=["received"]):
             status = u.prepare_core(version="4-0")
 
         assert isinstance(status, CacheStatus)
@@ -68,9 +66,7 @@ class TestPrepareCoreMethod:
         custom = str(tmp_path / "prop_cache")
         u = USDM4(cache_dir=custom)
 
-        with patch(
-            "usdm4.core.core_cache_manager.CoreCacheManager._prepare_api_resources"
-        ):
+        with patch.object(CoreCacheManager, "_fetch", return_value=["received"]):
             status = u.prepare_core()
 
         assert status.cache_dir == custom
@@ -97,7 +93,7 @@ class TestGetCoreValidator:
 
 
 class TestValidateCore:
-    """Test the validate_core facade method covers lines 67-68."""
+    """Test the validate_core facade method."""
 
     def test_validate_core_delegates_to_validator(self, tmp_path):
         """validate_core should obtain a CoreValidator and delegate .validate()."""

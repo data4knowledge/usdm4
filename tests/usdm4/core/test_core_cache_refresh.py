@@ -1,5 +1,5 @@
 """A forced refresh of the CORE cache replaces it only when everything was
-received (GitHub 120). GitHub and the CDISC Library are answered here."""
+received (GitHub 120). The CDISC Library is answered here."""
 
 import sys
 from contextlib import contextmanager
@@ -9,37 +9,24 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from tools import prepare_core_cache
-from usdm4.core import core_cache_manager as module
 from usdm4.core.core_cache_manager import CoreCacheManager
 from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME, CDISCLibraryError
 
 RULES = [{"core_id": "NEW"}]
 PACKAGES = [{"href": "/mdr/ct/packages/sdtmct-2026-03-27"}]
-JSONATA = module._JSONATA_FILES[1]
-USDM_SCHEMA = module._USDM_XHTML_SCHEMA_FILES[1]
-XHTML_SCHEMA = module._XHTML_SCHEMA_FILES[-1]
-ALL_FILES = module._JSONATA_FILES + module._XSD_FILES
 
 
 @contextmanager
-def answers(rules=RULES, packages=PACKAGES, not_found=()):
-    """GitHub and the CDISC Library; an exception given is raised."""
-
-    def download(url, path):
-        Path(path).write_text("new")
-        if any(url.endswith(name) for name in not_found):
-            raise OSError("404")
-
+def answers(rules=RULES, packages=PACKAGES):
+    """The CDISC Library; an exception given is raised."""
     library = MagicMock()
-    library.get_rules_by_catalog.side_effect = [rules]
+    library.get_rules_by_catalog.side_effect = [
+        {"rules": rules} if isinstance(rules, list) else rules
+    ]
     library.get_all_ct_packages.side_effect = [packages]
-    with (
-        patch.object(module.urllib.request, "urlretrieve", side_effect=download),
-        patch("cdisc_rules_engine.services.cache.CacheServiceFactory"),
-        patch(
-            "cdisc_rules_engine.services.cdisc_library_service.CDISCLibraryService",
-            return_value=library,
-        ),
+    with patch(
+        "cdisc_rules_engine.services.cdisc_library_service.CDISCLibraryService",
+        return_value=library,
     ):
         yield library
 
@@ -63,10 +50,6 @@ def key(monkeypatch, tmp_path):
 def manager(tmp_path):
     """A complete cache holding old content."""
     manager = CoreCacheManager(str(tmp_path / "area" / "core"))
-    for name in ALL_FILES:
-        path = manager.cache_dir / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("old")
     manager.cache_rules("usdm", "4-0", [{"core_id": "OLD"}])
     manager.cache_ct_packages(["sdtmct-2025-09-26"])
     manager.cache_ct_package_data("sdtmct-2025-09-26", {"old": 1})
@@ -89,8 +72,6 @@ def test_complete_download_replaces_the_cache(manager):
     assert manager.load_cached_rules("usdm", "4-0") == RULES
     assert manager.load_cached_ct_packages() == ["sdtmct-2026-03-27"]
     assert manager.load_cached_ct_package_data("sdtmct-2025-09-26") is None
-    for name in ALL_FILES:
-        assert (manager.cache_dir / name).read_text() == "new"
     assert_only_the_cache(manager)
 
 
@@ -102,9 +83,6 @@ def test_complete_download_replaces_the_cache(manager):
         ({"rules": []}, "USDM validation rules (version 4-0)"),
         ({"packages": RuntimeError("down")}, "CT package index"),
         ({"packages": []}, "CT package index"),
-        ({"not_found": [JSONATA]}, f"JSONata custom function files ({JSONATA})"),
-        ({"not_found": [USDM_SCHEMA]}, f"XSD schema files ({USDM_SCHEMA})"),
-        ({"not_found": [XHTML_SCHEMA]}, f"XSD schema files ({XHTML_SCHEMA})"),
     ],
 )
 def test_incomplete_download_leaves_the_cache_as_it_was(manager, received, missing):
@@ -196,4 +174,3 @@ def test_tool_without_force_downloads_only_what_is_missing(manager, monkeypatch)
         assert run_tool(monkeypatch, manager) == 0
     library.get_all_ct_packages.assert_not_called()
     assert manager.load_cached_rules("usdm", "4-0") == RULES
-    assert (manager.cache_dir / JSONATA).read_text() == "old"

@@ -1,29 +1,16 @@
 """Tests for CoreCacheManager, CacheStatus, and default_cache_dir."""
 
-import os
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from usdm4.core.core_cache_manager import (
-    _JSONATA_FILES,
-    _XSD_FILES,
     CacheStatus,
     CoreCacheManager,
     default_cache_dir,
 )
-
-RESOURCE_FILES = _JSONATA_FILES + _XSD_FILES
-URLRETRIEVE = "usdm4.core.core_cache_manager.urllib.request.urlretrieve"
-
-
-def add_resource_files(manager):
-    """Every JSONata and XSD file, as a complete download leaves them."""
-    for name in RESOURCE_FILES:
-        path = manager.cache_dir / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("content")
+from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME, CDISCLibraryError
 
 
 @pytest.fixture
@@ -72,7 +59,6 @@ class TestCacheStatus:
     def test_default_values(self):
         status = CacheStatus()
         assert status.ready is False
-        assert status.has_resources is False
         assert status.has_rules is False
         assert status.has_ct_index is False
         assert status.cache_dir == ""
@@ -81,7 +67,6 @@ class TestCacheStatus:
     def test_ready_when_all_true(self):
         status = CacheStatus(
             ready=True,
-            has_resources=True,
             has_rules=True,
             has_ct_index=True,
             cache_dir="/some/dir",
@@ -112,14 +97,11 @@ class TestCoreCacheManager:
         mgr = CoreCacheManager(cache_dir)
         assert mgr.cache_dir == Path(cache_dir)
 
-    def test_resources_dir(self, manager):
-        assert manager.resources_dir == manager.cache_dir / "resources"
-
-    def test_jsonata_dir(self, manager):
-        assert manager.jsonata_dir == manager.resources_dir / "jsonata"
-
-    def test_schema_dir(self, manager):
-        assert manager.schema_dir == manager.resources_dir / "schema" / "xml"
+    def test_relative_cache_dir_survives_a_change_of_folder(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.chdir(tmp_path)
+        assert CoreCacheManager("cache").cache_dir == tmp_path / "cache"
 
     def test_cache_and_load_rules(self, manager):
         rules = [
@@ -182,7 +164,6 @@ class TestIsPopulated:
     def test_empty_cache_returns_not_ready(self, manager):
         status = manager.is_populated()
         assert status.ready is False
-        assert status.has_resources is False
         assert status.has_rules is False
         assert status.has_ct_index is False
         assert len(status.details) > 0
@@ -191,29 +172,13 @@ class TestIsPopulated:
         status = manager.is_populated()
         assert status.cache_dir == cache_dir
 
-    def test_partial_population_resources_only(self, manager):
-        """Populate JSONata and XSD but not rules or CT."""
-        add_resource_files(manager)
-
-        status = manager.is_populated()
-        assert status.has_resources is True
-        assert status.has_rules is False
-        assert status.has_ct_index is False
-        assert status.ready is False
-
     def test_fully_populated(self, manager):
-        """Simulate a fully populated cache."""
-        add_resource_files(manager)
-
-        # Rules
         manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-001"}])
+        assert manager.is_populated("4-0").details == ["CT package index"]
 
-        # CT index
         manager.cache_ct_packages(["sdtmct-2025-09-26"])
-
         status = manager.is_populated("4-0")
         assert status.ready is True
-        assert status.has_resources is True
         assert status.has_rules is True
         assert status.has_ct_index is True
         assert status.details == []
@@ -223,171 +188,6 @@ class TestIsPopulated:
         manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-001"}])
         assert manager._has_rules("4-0") is True
         assert manager._has_rules("3-0") is False
-
-
-# ------------------------------------------------------------------
-# prepare (mocked — no network)
-# ------------------------------------------------------------------
-
-
-class TestPrepare:
-    def test_returns_immediately_when_populated(self, manager):
-        """If already populated, prepare() should not download anything."""
-        add_resource_files(manager)
-
-        manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-001"}])
-        manager.cache_ct_packages(["sdtmct-2025-09-26"])
-
-        with patch.object(manager, "_download") as download:
-            status = manager.prepare("4-0", api_key="fake-key")
-
-        download.assert_not_called()
-        assert status.ready is True
-
-    def test_downloads_resources_when_missing(self, manager):
-        """If resources are missing, prepare() should attempt download."""
-        # No resources at all — but also no API key, so only GitHub downloads attempted
-        with patch.object(manager, "_download") as download:
-            manager.prepare("4-0")
-
-        assert [call.args[0] for call in download.call_args_list] == RESOURCE_FILES
-
-    def test_warns_without_api_key(self, manager, caplog):
-        """Without an API key, prepare() should log a warning about rules/CT."""
-        import logging
-
-        add_resource_files(manager)
-
-        # Remove any env var
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if k not in ("CDISC_LIBRARY_API_KEY", "CDISC_API_KEY")
-        }
-
-        with (
-            patch.dict(os.environ, env, clear=True),
-            caplog.at_level(logging.WARNING, logger="usdm4.core.core_cache_manager"),
-        ):
-            manager.prepare("4-0")
-
-        assert any("API key" in msg for msg in caplog.messages)
-
-
-class TestCoreValidationResult:
-    """Tests for CoreValidationResult data class."""
-
-    def test_result_without_findings_is_valid(self):
-        from usdm4.core.core_validation_result import CoreValidationResult
-
-        result = CoreValidationResult(rules_executed=1)
-        assert result.is_valid is True
-        assert result.finding_count == 0
-
-    def test_result_with_findings_is_not_valid(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test",
-                    message="Something wrong",
-                    errors=[{"value": "bad"}],
-                )
-            ]
-        )
-        assert result.is_valid is False
-        assert result.finding_count == 1
-
-    def test_format_text_passed(self):
-        from usdm4.core.core_validation_result import CoreValidationResult
-
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            version="4-0",
-            rules_executed=100,
-        )
-        text = result.format_text()
-        assert "Validation PASSED" in text
-        assert "study.json" in text
-
-    def test_format_text_with_findings(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test rule",
-                    message="Error message",
-                    errors=[{"value": "bad"}, {"value": "also bad"}],
-                )
-            ],
-            rules_executed=50,
-        )
-        text = result.format_text()
-        assert "2 validation issue(s)" in text
-        assert "CORE-001" in text
-
-    def test_to_dict(self):
-        from usdm4.core.core_validation_result import CoreValidationResult
-
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            version="4-0",
-            rules_executed=10,
-        )
-        d = result.to_dict()
-        assert d["file"] == "/test/study.json"
-        assert d["is_valid"] is True
-        assert d["rules_executed"] == 10
-
-    def test_to_errors_empty(self):
-        from usdm4.core.core_validation_result import CoreValidationResult
-
-        result = CoreValidationResult(rules_executed=1)
-        errors = result.to_errors()
-        assert errors.count() == 0
-
-    def test_to_errors_with_findings(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test rule",
-                    message="Something wrong",
-                    errors=[{"value": "bad"}, {"value": "also bad"}],
-                ),
-                CoreRuleFinding(
-                    rule_id="CORE-002",
-                    description="Another rule",
-                    message="",
-                    errors=[{"value": "issue"}],
-                ),
-            ],
-            rules_executed=2,
-        )
-        errors = result.to_errors()
-        assert errors.count() == 3
-        assert errors.error_count() == 3
-        items = errors.to_dict()
-        assert items[0]["type"] == "CORE-001"
-        assert "Something wrong" in items[0]["message"]
-        assert items[2]["type"] == "CORE-002"
-        assert "Another rule" in items[2]["message"]
 
 
 # ------------------------------------------------------------------
@@ -421,285 +221,110 @@ class TestCoreCacheManagerCorruptFiles:
 
 
 # ------------------------------------------------------------------
-# CoreCacheManager — ensure_resources
+# From the cache, or else from the CDISC Library
 # ------------------------------------------------------------------
 
 
-class TestEnsureResources:
-    def test_downloads_nothing_when_all_present(self, manager):
-        add_resource_files(manager)
-        with patch(URLRETRIEVE) as download:
-            manager.ensure_resources()
-        download.assert_not_called()
-
-    @pytest.mark.parametrize("name", [RESOURCE_FILES[1], RESOURCE_FILES[-1]])
-    def test_downloads_a_single_missing_file(self, manager, name):
-        """One file present used to count as all of them, so a first download
-        that stopped part way was never completed (GitHub 120)."""
-        add_resource_files(manager)
-        (manager.cache_dir / name).unlink()
-        status = manager.is_populated()
-        assert status.has_resources is False
-        assert name in status.details[0]
-
-        def download(url, path):
-            assert url.endswith(name)
-            Path(path).write_text("new")
-
-        with patch(URLRETRIEVE, side_effect=download) as retrieve:
-            manager.ensure_resources()
-        retrieve.assert_called_once()
-        assert (manager.cache_dir / name).read_text() == "new"
-        assert manager.is_populated().has_resources is True
-
-    def test_failed_download_is_logged_and_tried_again(self, manager, caplog):
-        """Logged, not raised, and nothing of the file is left behind."""
-
-        def stopped(url, path):
-            Path(path).write_text("half")
-            raise OSError("network error")
-
-        for _ in range(2):
-            caplog.clear()
-            with patch(URLRETRIEVE, side_effect=stopped):
-                manager.ensure_resources()
-            assert len(caplog.messages) == len(RESOURCE_FILES)
-        assert [p for p in manager.resources_dir.rglob("*") if p.is_file()] == []
+@pytest.fixture
+def library(monkeypatch):
+    """The CDISC Library, answering with one rule and one CT package."""
+    monkeypatch.setenv(KEY_NAME, "key")
+    monkeypatch.delenv(OLD_KEY_NAME, raising=False)
+    library = MagicMock()
+    library.get_rules_by_catalog.return_value = {"rules": [{"core_id": "CORE-001"}]}
+    library.get_all_ct_packages.return_value = [{"href": "/mdr/ct/packages/ddfct-1"}]
+    library.get_codelist_terms_map.return_value = {"C1": {"code": "M"}}
+    with patch(
+        "cdisc_rules_engine.services.cdisc_library_service.CDISCLibraryService",
+        return_value=library,
+    ) as service:
+        library.service = service
+        yield library
 
 
-# ------------------------------------------------------------------
-# CoreValidationResult — additional format_text branches
-# ------------------------------------------------------------------
+FETCHES = [
+    (
+        lambda manager, key=None: manager.rules("4-0", key),
+        "get_rules_by_catalog",
+        "rules for USDM 4-0",
+        [{"core_id": "CORE-001"}],
+    ),
+    (
+        lambda manager, key=None: manager.ct_packages(key),
+        "get_all_ct_packages",
+        "CT package list",
+        ["ddfct-1"],
+    ),
+    (
+        lambda manager, key=None: manager.ct_package_data("ddfct-1", key),
+        "get_codelist_terms_map",
+        "ddfct-1",
+        {"C1": {"code": "M"}},
+    ),
+]
 
 
-class TestCoreValidationResultFormatBranches:
-    def test_format_text_valid_with_execution_errors(self):
-        from usdm4.core.core_validation_result import CoreValidationResult
+@pytest.mark.parametrize(
+    "fetch, request_name, name, answer", FETCHES, ids=["rules", "ct list", "ct"]
+)
+class TestFetch:
+    def test_downloaded_once_and_kept(
+        self, manager, library, fetch, request_name, name, answer
+    ):
+        assert fetch(manager, "given") == answer
+        assert library.service.call_args.args[0] == "given"
+        assert fetch(manager) == answer
+        getattr(library, request_name).assert_called_once()
 
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            version="4-0",
-            rules_executed=50,
-            execution_errors=[{"rule_id": "CORE-X", "error": "crashed"}],
-        )
-        text = result.format_text()
-        assert "Validation PASSED" in text
-        assert "rule execution errors" in text
+    @pytest.mark.parametrize(
+        "received, reason",
+        [
+            (RuntimeError("down"), "RuntimeError('down')"),
+            ({"rules": []}, "the CDISC Library returned nothing"),
+        ],
+    )
+    def test_not_received(
+        self,
+        manager,
+        library,
+        fetch,
+        request_name,
+        name,
+        answer,
+        received,
+        reason,
+    ):
+        if request_name != "get_rules_by_catalog" and isinstance(received, dict):
+            received = []
+        getattr(library, request_name).side_effect = [received]
+        with pytest.raises(CDISCLibraryError) as error:
+            fetch(manager)
+        assert str(error.value) == f"{name}: {reason}"
 
-    def test_format_text_findings_with_execution_errors(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test",
-                    message="Bad",
-                    errors=[{"value": "x"}],
-                )
-            ],
-            execution_errors=[{"rule_id": "CORE-X", "error": "crashed"}],
-            rules_executed=50,
-        )
-        text = result.format_text()
-        assert "1 validation issue(s)" in text
-        assert "1 rule execution errors" in text
-
-    def test_format_text_more_than_10_errors(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            file_path="/test/study.json",
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test",
-                    message="Bad",
-                    errors=[{"value": f"err{i}"} for i in range(15)],
-                )
-            ],
-            rules_executed=50,
-        )
-        text = result.format_text()
-        assert "and 5 more" in text
-
-    def test_to_errors_non_dict_error(self):
-        from usdm4.core.core_validation_result import (
-            CoreRuleFinding,
-            CoreValidationResult,
-        )
-
-        result = CoreValidationResult(
-            findings=[
-                CoreRuleFinding(
-                    rule_id="CORE-001",
-                    description="Test",
-                    message="Bad",
-                    errors=["plain string error"],
-                )
-            ],
-            rules_executed=1,
-        )
-        errors = result.to_errors()
-        assert errors.count() == 1
-        items = errors.to_dict()
-        assert "plain string error" in items[0]["message"]
+    def test_no_key(
+        self, manager, library, monkeypatch, fetch, request_name, name, answer
+    ):
+        monkeypatch.delenv(KEY_NAME)
+        with pytest.raises(CDISCLibraryError, match="no CDISC Library API key"):
+            fetch(manager)
+        library.service.assert_not_called()
 
 
-# ------------------------------------------------------------------
-# CoreValidator — mocked integration tests
-# ------------------------------------------------------------------
+class TestPrepare:
+    def test_downloads_only_what_is_missing(self, manager, library):
+        manager.cache_rules("usdm", "4-0", [{"core_id": "CORE-002"}])
+        assert manager.prepare().ready is True
+        library.get_rules_by_catalog.assert_not_called()
 
+        library.get_all_ct_packages.reset_mock()
+        assert manager.prepare().ready is True
+        library.get_all_ct_packages.assert_not_called()
 
-class TestCoreValidatorInit:
-    """Tests for CoreValidator initialisation."""
-
-    def test_init_with_cache_dir(self, cache_dir):
-        from usdm4.core.core_validator import CoreValidator
-
-        validator = CoreValidator(cache_dir=cache_dir)
-        assert validator.cache_manager.cache_dir == Path(cache_dir)
-
-    def test_init_with_api_key(self, cache_dir):
-        from usdm4.core.core_validator import CoreValidator
-
-        validator = CoreValidator(cache_dir=cache_dir, api_key="test-key")
-        assert validator._api_key == "test-key"
-
-    def test_init_reads_env_var(self, cache_dir):
-        from usdm4.core.core_validator import CoreValidator
-
-        with patch.dict(os.environ, {"CDISC_LIBRARY_API_KEY": "env-key"}, clear=False):
-            validator = CoreValidator(cache_dir=cache_dir)
-            assert validator._api_key == "env-key"
-
-    def test_cache_manager_property(self, cache_dir):
-        from usdm4.core.core_validator import CoreValidator
-
-        validator = CoreValidator(cache_dir=cache_dir)
-        assert isinstance(validator.cache_manager, CoreCacheManager)
-
-
-class TestCoreValidatorValidateFile:
-    """Tests for CoreValidator._validate_file."""
-
-    def test_file_not_found(self, cache_dir, tmp_path):
-        from usdm4.core.core_validator import CoreValidator
-
-        validator = CoreValidator(cache_dir=cache_dir)
-        with pytest.raises(FileNotFoundError):
-            validator._validate_file(str(tmp_path / "nonexistent.json"))
-
-    def test_not_json_extension(self, cache_dir, tmp_path):
-        from usdm4.core.core_validator import CoreValidator
-
-        txt_file = tmp_path / "study.txt"
-        txt_file.write_text("hello")
-        validator = CoreValidator(cache_dir=cache_dir)
-        with pytest.raises(ValueError, match="Expected a JSON file"):
-            validator._validate_file(str(txt_file))
-
-    def test_missing_study_key(self, cache_dir, tmp_path):
-        from usdm4.core.core_validator import CoreValidator
-
-        json_file = tmp_path / "bad.json"
-        json_file.write_text('{"notStudy": true}')
-        validator = CoreValidator(cache_dir=cache_dir)
-        with pytest.raises(ValueError, match="missing 'study' key"):
-            validator._validate_file(str(json_file))
-
-    def test_valid_file_passes(self, cache_dir, tmp_path):
-        from usdm4.core.core_validator import CoreValidator
-
-        json_file = tmp_path / "good.json"
-        json_file.write_text('{"study": {}}')
-        validator = CoreValidator(cache_dir=cache_dir)
-        validator._validate_file(str(json_file))  # should not raise
-
-
-class TestCoreValidatorClassifyErrors:
-    """Tests for the static _classify_errors method."""
-
-    def test_empty_results(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        real, exec_ = CoreValidator._classify_errors(None)
-        assert real == []
-        assert exec_ == []
-
-    def test_separates_real_from_execution_errors(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        results = {
-            "dataset1": {
-                "errors": [
-                    {"value": "bad_data", "dataset": "X"},
-                    {"error": "Column not found in data", "dataset": "Y"},
-                    {
-                        "error": "Error occurred during dataset preprocessing",
-                        "dataset": "Z",
-                    },
-                ]
-            }
-        }
-        real, exec_ = CoreValidator._classify_errors(results)
-        assert len(real) == 1
-        assert real[0]["value"] == "bad_data"
-        assert len(exec_) == 2
-
-    def test_handles_list_values(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        results = {
-            "dataset1": [
-                {"errors": [{"value": "issue1"}]},
-                {"errors": [{"error": "Column not found in data"}]},
-            ]
-        }
-        real, exec_ = CoreValidator._classify_errors(results)
-        assert len(real) == 1
-        assert len(exec_) == 1
-
-
-class TestCoreValidatorExtractCTVersions:
-    """Tests for the static _extract_ct_versions method."""
-
-    def test_extracts_versions(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        data = {
-            "study": {
-                "versions": [
-                    {
-                        "codes": [
-                            {"codeSystemVersion": "2025-09-26"},
-                            {"codeSystemVersion": "2024-03-29"},
-                        ]
-                    }
-                ]
-            }
-        }
-        versions = CoreValidator._extract_ct_versions(data)
-        assert versions == {"2025-09-26", "2024-03-29"}
-
-    def test_empty_data(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        assert CoreValidator._extract_ct_versions({}) == set()
-
-    def test_deduplicates(self):
-        from usdm4.core.core_validator import CoreValidator
-
-        data = {
-            "a": {"codeSystemVersion": "2025-09-26"},
-            "b": {"codeSystemVersion": "2025-09-26"},
-        }
-        versions = CoreValidator._extract_ct_versions(data)
-        assert len(versions) == 1
+    def test_failure_is_logged_and_the_rest_is_downloaded(
+        self, manager, library, caplog
+    ):
+        library.get_rules_by_catalog.side_effect = RuntimeError("down")
+        status = manager.prepare()
+        assert status.details == ["USDM validation rules (version 4-0)"]
+        assert status.has_ct_index is True
+        assert "rules for USDM 4-0: RuntimeError('down')" in caplog.text

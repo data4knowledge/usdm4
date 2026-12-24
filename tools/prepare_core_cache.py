@@ -1,9 +1,8 @@
 """
 Populate (or force-refresh) the CDISC CORE validation cache on this machine.
 
-Runs USDM4.prepare_core(), which downloads rule definitions, CT packages,
-JSONata files and XSD schemas from CDISC Library into the local cache dir.
-Once populated, the cached rule YAMLs can be inspected on disk.
+Runs USDM4.prepare_core(), which downloads the rules and the CT package index
+from the CDISC Library into the local cache dir. Once populated, the rules can be inspected on disk.
 
 By default this only downloads what is *missing* — if the cache is already
 complete, prepare_core() returns immediately and nothing is re-downloaded.

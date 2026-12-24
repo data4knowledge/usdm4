@@ -5,7 +5,8 @@ text across six classes) both need to check that narrative text is valid
 per the USDM-XHTML 1.0 schema. The schema is the CDISC-flavoured XHTML
 1.1 with `<usdm:ref>` and `<usdm:tag>` extension elements — the same
 schema the CDISC CORE engine validates against, bundled at
-`src/usdm4/rules/library/schema/xml/` from the CORE cache.
+`src/usdm4/rules/library/schema/xml/` from cdisc-rules-engine v1.0.0.
+The CORE engine is given the same files (`core/engine_environment.py`).
 
 Narrative text in USDM is a fragment (sequence of block elements), not a
 complete document. We wrap the fragment in a minimal valid XHTML

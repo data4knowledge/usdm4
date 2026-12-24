@@ -165,19 +165,21 @@ result = validator.validate("study.json", version="4-0")
 - `cache_dir` — The root cache directory path.
 - `clear()` — Remove all cached resources; they will re-download on next use.
 - `refresh(version="4-0", api_key=None)` — Download everything again and replace the cache. If anything is not received the cache is left as it was, and the returned status is not ready, with `details` naming what is missing.
-- `ensure_resources()` — Download JSONata and XSD schema files if not already cached.
+- `rules(version)`, `ct_packages()`, `ct_package_data(package)` — The rules, the names of the CT packages and the codelists of one package: from the cache, or else downloaded and cached. `CDISCLibraryError` if not received.
 
 #### CORE validation cache
 
-The module uses a three-level caching strategy: persistent disk cache, an in-memory cache used by the engine within a single process, and remote download from the CDISC Library on cache miss.
+The rules and the CT are downloaded from the CDISC Library when first needed and kept on disk.
 
 | Resource | Location | Source on first run |
 |----------|----------|---------------------|
 | Validation rules | `{cache_dir}/rules/usdm/4-0.json` | CDISC Library API |
 | CT package list | `{cache_dir}/ct/published_packages.json` | CDISC Library API |
 | CT codelist data | `{cache_dir}/ct/data/{package}.json` | CDISC Library API |
-| JSONata functions | `{cache_dir}/resources/jsonata/` | GitHub (cdisc-rules-engine repo) |
-| XSD schemas | `{cache_dir}/resources/schema/xml/` | GitHub (cdisc-rules-engine repo) |
+
+The JSONata functions and XSD schemas that the engine also needs are part of this package.
+
+The engine reads its files from the working directory, so each run changes to a temporary folder and back. The working directory belongs to the whole process: a second `validate_core` in another thread waits for the first, and other threads should not use relative paths during a run.
 
 The default `cache_dir` is platform-appropriate, resolved via `platformdirs`:
 
@@ -195,7 +197,7 @@ status = CoreValidator().cache_manager.refresh()
 #### Troubleshooting CORE validation
 
 - **"No CDISC API key"** — Set `CDISC_LIBRARY_API_KEY` in the environment.
-- **Slow first run** — The first validation downloads rules, CT packages, and schema files. Subsequent runs use the cache.
+- **Slow first run** — The first validation downloads rules and CT packages. Subsequent runs use the cache.
 - **CT validation failures** — Check that `codeSystemVersion` values in your USDM JSON correspond to published CT packages. `result.ct_packages_loaded` shows which packages were loaded.
 - **A rule that fails or gives an odd result** — Run with `verbose=True` (or `validate/core.py --verbose`) to see the engine's own output.
 - **Stale cache** — If rules or CT packages have been updated upstream, replace the cache with `validator.cache_manager.refresh()`.

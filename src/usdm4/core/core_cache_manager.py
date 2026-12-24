@@ -1,9 +1,9 @@
 """
 Cache manager for CDISC CORE validation resources.
 
-Manages a configurable cache directory for storing downloaded resources
-(JSONata files, XSD schemas, rules, CT packages) so they persist across
-validation runs and package upgrades.
+Manages a configurable cache directory for what CORE validation needs from the
+CDISC Library (rules, CT packages), so it persists across validation runs and
+package upgrades. Nothing else in ``usdm4.core`` downloads.
 
 The default cache location is platform-appropriate:
 - macOS:   ~/Library/Caches/usdm4/core/
@@ -13,99 +13,20 @@ The default cache location is platform-appropriate:
 
 import json
 import logging
-import os
 import shutil
-import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Any, Callable, Optional
 
 from platformdirs import user_cache_dir
 
-from usdm4.utility.cdisc_library import cdisc_api_key, require_api_key
+from usdm4.utility.cdisc_library import (
+    CDISCLibraryError,
+    cdisc_api_key,
+    require_api_key,
+)
 
 logger = logging.getLogger(__name__)
-
-# GitHub URLs for resources not included in the cdisc-rules-engine pip package
-_GITHUB_RAW_BASE = "https://raw.githubusercontent.com/cdisc-org/cdisc-rules-engine/main"
-
-_JSONATA_FILES = [
-    "resources/jsonata/parse_refs.jsonata",
-    "resources/jsonata/sift_tree.jsonata",
-]
-
-_USDM_XHTML_SCHEMA_FILES = [
-    "resources/schema/xml/cdisc-usdm-xhtml-1.0/usdm-xhtml-1.0.xsd",
-    "resources/schema/xml/cdisc-usdm-xhtml-1.0/usdm-xhtml-extension.xsd",
-    "resources/schema/xml/cdisc-usdm-xhtml-1.0/usdm-xhtml-ns.xsd",
-]
-
-_XHTML_SCHEMA_FILES = [
-    "resources/schema/xml/xhtml-1.1/aria-attributes-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xframes-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-access-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-applet-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-attribs-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-base-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic-form-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic-table-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-bdo-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-blkphras-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-blkpres-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-blkstruct-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-charent-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-csismap-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-datatypes-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-edit-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-events-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-form-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-frames-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-framework-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-hypertext-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-iframe-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-image-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-inlphras-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-inlpres-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-inlstruct-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-inlstyle-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-inputmode-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-legacy-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-link-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-list-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-meta-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-metaAttributes-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-misc-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-nameident-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-notations-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-object-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-param-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-pres-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-print-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-ruby-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-script-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-ssismap-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-struct-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-style-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-table-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-target-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-text-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml11-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml11-modules-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml11.xsd",
-    "resources/schema/xml/xhtml-1.1/xml.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic10-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic10-modules-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic10.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic11-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic11-modules-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-basic11.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-rdfa-model-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-rdfa-modules-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-rdfa-1.xsd",
-    "resources/schema/xml/xhtml-1.1/xhtml-role-attrib-1.xsd",
-]
-
-_XSD_FILES = _USDM_XHTML_SCHEMA_FILES + _XHTML_SCHEMA_FILES
 
 
 def default_cache_dir() -> Path:
@@ -124,7 +45,6 @@ class CacheStatus:
 
     Attributes:
         ready: ``True`` when all pre-fetchable resources are present.
-        has_resources: JSONata and XSD schema files are present.
         has_rules: Validation rules for the requested version are cached.
         has_ct_index: The CT package index is cached.
         cache_dir: The resolved cache directory path.
@@ -132,7 +52,6 @@ class CacheStatus:
     """
 
     ready: bool = False
-    has_resources: bool = False
     has_rules: bool = False
     has_ct_index: bool = False
     cache_dir: str = ""
@@ -143,12 +62,10 @@ class CoreCacheManager:
     """
     Manages the local cache directory for CDISC CORE validation resources.
 
-    Resources cached include:
+    Resources cached, all from the CDISC Library API (API key required):
 
-    - JSONata custom function files (from GitHub, no API key needed)
-    - XSD schema files — USDM XHTML + XHTML 1.1 (from GitHub, no API key needed)
-    - Validation rules (from CDISC Library API, API key required)
-    - CT package index and codelist data (from CDISC Library API, API key required)
+    - Validation rules
+    - CT package index and codelist data
 
     The cache directory is configurable.  The default location is
     platform-appropriate (see :func:`default_cache_dir`).
@@ -160,7 +77,8 @@ class CoreCacheManager:
 
     def __init__(self, cache_dir: Optional[str] = None):
         if cache_dir is not None:
-            self._cache_dir = Path(cache_dir)
+            # Absolute, because the working directory changes during a run
+            self._cache_dir = Path(cache_dir).absolute()
         else:
             self._cache_dir = default_cache_dir()
         self._cache_dir.mkdir(parents=True, exist_ok=True)
@@ -173,19 +91,6 @@ class CoreCacheManager:
     def cache_dir(self) -> Path:
         """The root cache directory path."""
         return self._cache_dir
-
-    @property
-    def resources_dir(self) -> Path:
-        """The resources directory within the cache (mirrors site-packages layout)."""
-        return self._cache_dir / "resources"
-
-    @property
-    def jsonata_dir(self) -> Path:
-        return self.resources_dir / "jsonata"
-
-    @property
-    def schema_dir(self) -> Path:
-        return self.resources_dir / "schema" / "xml"
 
     # ------------------------------------------------------------------
     # Readiness check
@@ -207,17 +112,6 @@ class CoreCacheManager:
         """
         missing: list[str] = []
 
-        for name, files in (
-            ("JSONata custom function files", _JSONATA_FILES),
-            ("XSD schema files", _XSD_FILES),
-        ):
-            absent = self._missing_files(files)
-            if len(absent) == len(files):
-                missing.append(name)
-            elif absent:
-                missing.append(f"{name} ({', '.join(absent)})")
-        has_resources = not missing
-
         has_rules = self._has_rules(version)
         if not has_rules:
             missing.append(f"USDM validation rules (version {version})")
@@ -228,19 +122,11 @@ class CoreCacheManager:
 
         return CacheStatus(
             ready=len(missing) == 0,
-            has_resources=has_resources,
             has_rules=has_rules,
             has_ct_index=has_ct_index,
             cache_dir=str(self._cache_dir),
             details=missing,
         )
-
-    def _missing_files(self, resource_paths: list[str]) -> list[str]:
-        """The files not in the cache, which has the layout of the GitHub
-        repository they come from."""
-        return [
-            path for path in resource_paths if not (self._cache_dir / path).exists()
-        ]
 
     def _has_rules(self, version: str) -> bool:
         return bool(self.load_cached_rules("usdm", version))
@@ -257,14 +143,10 @@ class CoreCacheManager:
         version: str = "4-0",
         api_key: Optional[str] = None,
     ) -> CacheStatus:
-        """Download all resources needed for USDM CORE validation.
+        """Download the rules and the CT package index.
 
         Returns immediately if the cache is already fully populated.
-        Otherwise downloads only the missing pieces:
-
-        1. JSONata and XSD files are fetched from GitHub (no API key).
-        2. USDM validation rules and the CT package index are fetched
-           from the CDISC Library API (requires *api_key*).
+        Otherwise downloads only what is missing.
 
         CT codelist data for specific ``codeSystemVersion`` values used
         in a file is *not* pre-fetched here — it is downloaded on demand
@@ -284,25 +166,14 @@ class CoreCacheManager:
             logger.info("CORE cache is already populated at %s", self._cache_dir)
             return status
 
-        # Resolve the API key
-        resolved_key = cdisc_api_key(api_key) or ""
-
-        # --- GitHub resources (no API key needed) -------------------------
-        if not status.has_resources:
-            logger.info("Downloading resource files from GitHub ...")
-            self.ensure_resources()
-
-        # --- CDISC Library resources (API key needed) ---------------------
-        if not status.has_rules or not status.has_ct_index:
-            if not resolved_key:
-                logger.warning(
-                    "CDISC Library API key not available. Set the "
-                    "CDISC_LIBRARY_API_KEY environment variable or pass "
-                    "api_key to download rules and CT data."
-                )
-            else:
-                self._prepare_api_resources(version, resolved_key)
-
+        for fetch in (
+            lambda: self.rules(version, api_key),
+            lambda: self.ct_packages(api_key),
+        ):
+            try:
+                fetch()
+            except CDISCLibraryError as e:
+                logger.warning("CORE cache: %s", e)
         return self.is_populated(version)
 
     def refresh(
@@ -338,9 +209,7 @@ class CoreCacheManager:
         shutil.rmtree(new_dir, ignore_errors=True)
         try:
             new = CoreCacheManager(str(new_dir))
-            new.ensure_resources()
-            new._prepare_api_resources(version, key)
-            status = new.is_populated(version)
+            status = new.prepare(version, key)
             status.cache_dir = str(self._cache_dir)
             if status.ready:
                 self._swap(current, new_dir)
@@ -361,83 +230,85 @@ class CoreCacheManager:
             raise
         shutil.rmtree(old_dir, ignore_errors=True)
 
-    def _prepare_api_resources(self, version: str, api_key: str) -> None:
-        """Download rules and CT index from the CDISC Library API."""
+    # ------------------------------------------------------------------
+    # From the cache, or else from the CDISC Library
+    # ------------------------------------------------------------------
+
+    def rules(self, version: str = "4-0", api_key: Optional[str] = None) -> list[dict]:
+        """
+        The CORE rules for a USDM version.
+
+        Raises:
+            CDISCLibraryError: If they are not in the cache and not received.
+        """
+        if cached := self.load_cached_rules("usdm", version):
+            return cached
+        rules = self._fetch(
+            f"rules for USDM {version}",
+            lambda library: library.get_rules_by_catalog("usdm", version)["rules"],
+            api_key,
+        )
+        self.cache_rules("usdm", version, rules)
+        return rules
+
+    def ct_packages(self, api_key: Optional[str] = None) -> list[str]:
+        """
+        The names of the published CT packages.
+
+        Raises:
+            CDISCLibraryError: If they are not in the cache and not received.
+        """
+        if cached := self.load_cached_ct_packages():
+            return cached
+        packages = self._fetch(
+            "CT package list",
+            lambda library: [
+                package["href"].split("/")[-1]
+                for package in library.get_all_ct_packages()
+            ],
+            api_key,
+        )
+        self.cache_ct_packages(packages)
+        return packages
+
+    def ct_package_data(self, package: str, api_key: Optional[str] = None) -> dict:
+        """
+        The codelists of a CT package, such as ``sdtmct-2025-09-26``.
+
+        Raises:
+            CDISCLibraryError: If they are not in the cache and not received.
+        """
+        if cached := self.load_cached_ct_package_data(package):
+            return cached
+        data = self._fetch(
+            package, lambda library: library.get_codelist_terms_map(package), api_key
+        )
+        self.cache_ct_package_data(package, data)
+        return data
+
+    @staticmethod
+    def _fetch(name: str, ask: Callable[[Any], Any], api_key: Optional[str]) -> Any:
+        """What the CDISC Library answers, through the engine's client. It is
+        never empty: that, and any failure, is a ``CDISCLibraryError``."""
         # Deferred import to avoid import-time side effects
         from cdisc_rules_engine.config import config
         from cdisc_rules_engine.services.cache import CacheServiceFactory
         from cdisc_rules_engine.services.cdisc_library_service import (
             CDISCLibraryService,
         )
-        from cdisc_rules_engine.constants.cache_constants import PUBLISHED_CT_PACKAGES
 
-        # Ensure the env var is set for the library service
-        if "CDISC_LIBRARY_API_KEY" not in os.environ:
-            os.environ["CDISC_LIBRARY_API_KEY"] = api_key
-
-        cache = CacheServiceFactory(config).get_cache_service()
-        library_service = CDISCLibraryService(api_key, cache)
-
-        # --- Rules ---
-        if not self._has_rules(version):
-            logger.info("Downloading USDM validation rules (version %s) ...", version)
-            try:
-                result = library_service.get_rules_by_catalog("usdm", version)
-                rules = result.get("rules", []) if isinstance(result, dict) else result
-                if rules:
-                    self.cache_rules("usdm", version, rules)
-                    logger.info("Cached %d rules", len(rules))
-                else:
-                    logger.warning("No rules received for version %s", version)
-            except Exception as e:
-                logger.warning("Failed to download rules: %s", e)
-
-        # --- CT package index ---
-        if not self._has_ct_index():
-            logger.info("Downloading CT package index ...")
-            try:
-                packages = library_service.get_all_ct_packages()
-                ct_packages = [
-                    package.get("href", "").split("/")[-1] for package in packages
-                ]
-                if ct_packages:
-                    cache.add(PUBLISHED_CT_PACKAGES, ct_packages)
-                    self.cache_ct_packages(ct_packages)
-                    logger.info("Cached %d CT package names", len(ct_packages))
-                else:
-                    logger.warning("No CT packages received")
-            except Exception as e:
-                logger.warning("Failed to download CT package index: %s", e)
-
-    # ------------------------------------------------------------------
-    # Resource downloads (GitHub — no API key)
-    # ------------------------------------------------------------------
-
-    def ensure_resources(self) -> None:
-        """
-        Download the JSONata and XSD files that are not already present.
-
-        This is called automatically during validation but can also be
-        called independently.  No API key is required — the files are
-        fetched from GitHub.  A file that cannot be downloaded is logged and
-        tried again on the next call.
-        """
-        for resource_path in self._missing_files(_JSONATA_FILES + _XSD_FILES):
-            self._download(resource_path)
-
-    def _download(self, resource_path: str) -> None:
-        """Download one file, put in place only when it is complete."""
-        filepath = self._cache_dir / resource_path
-        partial = filepath.with_name(f"{filepath.name}.partial")
-        url = f"{_GITHUB_RAW_BASE}/{resource_path}"
+        logger.info("Downloading %s ...", name)
         try:
-            logger.info("Downloading %s", url)
-            filepath.parent.mkdir(parents=True, exist_ok=True)
-            urllib.request.urlretrieve(url, partial)
-            partial.replace(filepath)
+            key = cdisc_api_key(api_key)
+            require_api_key(key)
+            cache = CacheServiceFactory(config).get_cache_service()
+            answer = ask(CDISCLibraryService(key, cache))
         except Exception as e:
-            logger.warning("Failed to download %s: %s", url, e)
-            partial.unlink(missing_ok=True)
+            reason = e if isinstance(e, CDISCLibraryError) else repr(e)
+            raise CDISCLibraryError(f"{name}: {reason}") from e
+        if not answer:
+            raise CDISCLibraryError(f"{name}: the CDISC Library returned nothing")
+        return answer
 
     # ------------------------------------------------------------------
     # Clear

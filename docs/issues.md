@@ -15,8 +15,7 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.8, N24.11, below) | package |
-| N24.8 | CORE wrapper mutates global and installed state, duplicates the cache manager | CORE |
+| N24 | Structural tidy-up (N24.11, below) | package |
 | N24.11 | Packaging, coverage-gate artefacts | package |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
@@ -57,15 +56,6 @@ guards, copies and workarounds added session by session. Sub-issues are closed o
 (delete the row and section); N24 closes when the last one does. Order is set in
 `next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
 `FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.8 — CORE wrapper mutates global and installed state, duplicates the cache manager
-
-`core_validator.py` changes the working directory, `sys.stdout`/`sys.stderr`, logging and
-`os.environ`, and copies files into the installed `cdisc_rules_engine` package (skipped if
-present, so `--force` never reaches them; fails on a read-only install). It downloads rules and
-CT itself, duplicating `core_cache_manager.py`. Cache resources come from GitHub `main`,
-unpinned. Needed: the validator reads only from the cache manager; side effects in one context
-manager, or the engine in a subprocess.
 
 ### N24.11 — Packaging, coverage-gate artefacts
 

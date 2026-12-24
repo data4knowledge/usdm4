@@ -83,8 +83,7 @@ class USDM4:
         """
         Pre-populate the CDISC CORE validation cache.
 
-        Downloads rules, CT index, JSONata files, and XSD schemas that are
-        not already cached. Returns immediately if everything is present.
+        Downloads the rules and the CT index if they are not already cached. Returns immediately if everything is present.
         Call this at application startup (e.g. in a web server's ``on_startup``
         hook) to avoid first-request latency.
 
