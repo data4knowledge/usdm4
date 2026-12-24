@@ -260,7 +260,7 @@ class TestStudy:
 
         self.study.documentedBy = [protocol_doc]
 
-        # Test non-existent template name - this covers line 19
+        # Test non-existent template name
         result = self.study.document_by_template_name("NONEXISTENT")
         assert result is None
 
@@ -328,7 +328,7 @@ class TestStudy:
 
         self.study.versions = [version1, version2]
 
-        # Test that first version is returned - this covers line 26
+        # Test that first version is returned
         result = self.study.first_version()
         assert result is not None
         assert result.versionIdentifier == "v1.0"
@@ -336,7 +336,6 @@ class TestStudy:
 
     def test_first_version_empty_list(self):
         """Test first_version when no versions exist."""
-        # Empty versions list - this covers lines 27-28 (exception handling)
         self.study.versions = []
         result = self.study.first_version()
         assert result is None

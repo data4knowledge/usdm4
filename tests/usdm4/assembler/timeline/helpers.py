@@ -6,8 +6,6 @@ validated ``ScheduleTimelineInput``. The other helpers give the dicts that
 """
 
 import json
-import os
-import pathlib
 
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
@@ -15,11 +13,6 @@ from usdm4.assembler.schema.schedule_timeline_schema import (
 )
 from tests.usdm4.assembler.timeline.structure import convert_column
 from tests.usdm4.helpers.files import read_json_file
-
-
-def root_path() -> str:
-    base = pathlib.Path(__file__).parent.parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 def saved_timelines(case: str) -> list[ScheduleTimelineInput]:

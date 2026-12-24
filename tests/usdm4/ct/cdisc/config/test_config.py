@@ -23,7 +23,7 @@ CONFIG_DIR = os.path.join(
 
 
 def test_required_code_lists_returns_list():
-    """Covers Config.required_code_lists — line 15."""
+    """Covers Config.required_code_lists."""
     cfg = Config(CONFIG_DIR)
     code_lists = cfg.required_code_lists()
     assert isinstance(code_lists, list)

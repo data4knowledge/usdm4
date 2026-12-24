@@ -11,6 +11,7 @@ import pytest
 from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ColumnInput,
     ScheduleTimelineInput,
@@ -20,14 +21,13 @@ from usdm4.builder.builder import Builder
 from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,
-    root_path,
     timeline,
 )
 
 
 @pytest.fixture(scope="module")
 def builder():
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 def _assemble(builder, soa: list[ScheduleTimelineInput]):

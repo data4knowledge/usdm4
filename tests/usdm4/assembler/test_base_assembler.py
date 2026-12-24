@@ -1,21 +1,14 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.builder.builder import Builder
-
-
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture(scope="module")

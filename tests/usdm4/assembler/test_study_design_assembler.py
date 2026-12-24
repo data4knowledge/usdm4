@@ -1,21 +1,20 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.duration import Duration
+from usdm4.api.study_arm import StudyArm
+from usdm4.api.study_cell import StudyCell
+from usdm4.api.study_element import StudyElement
 from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.study_intervention import StudyIntervention
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-
-
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 def _data(**values) -> StudyDesignInput:
@@ -30,10 +29,18 @@ def _data(**values) -> StudyDesignInput:
     )
 
 
+ARM = {"name": "Active", "type": "Experimental"}
+CELL = {"arm": "Active", "epoch": "Treatment"}
+
+
+def _warnings(errors: Errors) -> str:
+    return str(errors.to_dict(Errors.WARNING))
+
+
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture
@@ -293,6 +300,14 @@ def timeline_with_epochs(builder, errors):
     assembler._encounters = []
     assembler._activities = []
     assembler._timelines = []
+    return assembler
+
+
+@pytest.fixture
+def timeline_with_epoch(builder, errors):
+    """Timeline assembler with one epoch, "Treatment"."""
+    assembler = TimelineAssembler(builder, errors)
+    assembler._epochs = [_make_epoch(builder, "Treatment")]
     return assembler
 
 
@@ -603,3 +618,230 @@ class TestStudyDesignAssemblerModelProvenance:
         assert study_design.elements == []
         assert study_design.studyInterventionIds == []
         assert study_design_assembler.study_interventions == []
+
+
+class TestReferences:
+    """A reference to something that is not there is warned and left out."""
+
+    def test_element_names_an_unknown_intervention(
+        self, study_design_assembler, population_assembler, timeline_with_epoch, errors
+    ):
+        data = _data(
+            interventions=[{"name": "DrugX"}],
+            elements=[{"name": "ElemX", "intervention_names": ["DrugX", "Phantom"]}],
+        )
+        study_design_assembler.execute(data, population_assembler, timeline_with_epoch)
+        assert study_design_assembler.study_design.elements[0].studyInterventionIds == [
+            study_design_assembler.study_interventions[0].id
+        ]
+        assert (
+            "Element 'ElemX' references intervention 'Phantom', which was not built; "
+            "skipping reference."
+        ) in _warnings(errors)
+
+    @pytest.mark.parametrize(
+        "cell, message",
+        [
+            (
+                {"arm": "Phantom", "epoch": "Treatment"},
+                "Cell references unknown arm 'Phantom'; skipping.",
+            ),
+            (
+                {"arm": "Active", "epoch": "Phantom"},
+                "Cell (Active, Phantom) references unknown epoch 'Phantom'; skipping.",
+            ),
+        ],
+    )
+    def test_cell_names_an_unknown_arm_or_epoch(
+        self,
+        study_design_assembler,
+        population_assembler,
+        timeline_with_epoch,
+        errors,
+        cell,
+        message,
+    ):
+        data = _data(arms=[ARM], cells=[CELL, cell])
+        study_design_assembler.execute(data, population_assembler, timeline_with_epoch)
+        cells = study_design_assembler.study_design.studyCells
+        assert len(cells) == 1
+        assert cells[0].armId == study_design_assembler.study_design.arms[0].id
+        assert message in _warnings(errors)
+
+    def test_cell_names_an_element_that_was_not_built(
+        self,
+        study_design_assembler,
+        population_assembler,
+        timeline_with_epoch,
+        builder,
+        errors,
+    ):
+        data = _data(
+            arms=[ARM],
+            elements=[{"name": "Built"}, {"name": "Failed"}],
+            cells=[{**CELL, "elements": ["Built", "Failed"]}],
+        )
+        with create_fails(builder, StudyElement, "FAILED", raises=False):
+            study_design_assembler.execute(
+                data, population_assembler, timeline_with_epoch
+            )
+        design = study_design_assembler.study_design
+        assert design.studyCells[0].elementIds == [design.elements[0].id]
+        assert (
+            "Cell (Active, Treatment) references element 'Failed', which was not "
+            "built; skipping reference."
+        ) in _warnings(errors)
+
+    def test_cohort_names_an_unknown_arm(
+        self, study_design_assembler, builder, errors, timeline_with_epoch
+    ):
+        pa = PopulationAssembler(builder, errors)
+        pa.execute(
+            PopulationInput(
+                label="Pop",
+                cohorts=[{"name": "CohortA", "arm_names": ["Active", "Phantom"]}],
+            )
+        )
+        study_design_assembler.execute(_data(arms=[ARM]), pa, timeline_with_epoch)
+        assert study_design_assembler.study_design.arms[0].populationIds == [
+            pa.cohorts[0].id
+        ]
+        assert (
+            "Cohort 'CohortA' references unknown arm 'Phantom'; skipping reference."
+        ) in _warnings(errors)
+
+    def test_cohort_that_was_not_built_is_skipped(
+        self, study_design_assembler, builder, errors, timeline_with_epoch
+    ):
+        """No cohort is built for an empty name."""
+        pa = PopulationAssembler(builder, errors)
+        pa.execute(
+            PopulationInput(
+                label="Pop",
+                cohorts=[
+                    {"name": "", "arm_names": ["Active"]},
+                    {"name": "Real", "arm_names": ["Active"]},
+                ],
+            )
+        )
+        study_design_assembler.execute(_data(arms=[ARM]), pa, timeline_with_epoch)
+        assert [c.name for c in pa.cohorts] == ["REAL"]
+        assert study_design_assembler.study_design.arms[0].populationIds == [
+            pa.cohorts[0].id
+        ]
+
+
+class TestFlatAdministration:
+    """dose / route / frequency on the intervention make one administration."""
+
+    def test_dose_route_and_frequency(
+        self, study_design_assembler, population_assembler, timeline_with_epoch
+    ):
+        intervention = {
+            "name": "DrugX",
+            "dose": "10 mg",
+            "route": "Oral",
+            "frequency": "Daily",
+        }
+        study_design_assembler.execute(
+            _data(interventions=[intervention]),
+            population_assembler,
+            timeline_with_epoch,
+        )
+        (administration,) = study_design_assembler.study_interventions[
+            0
+        ].administrations
+        assert administration.dose.value == 10
+        assert administration.route is not None
+        assert administration.frequency is not None
+        assert administration.duration is not None
+
+    def test_route_only(
+        self, study_design_assembler, population_assembler, timeline_with_epoch
+    ):
+        study_design_assembler.execute(
+            _data(interventions=[{"name": "DrugX", "route": "Oral"}]),
+            population_assembler,
+            timeline_with_epoch,
+        )
+        (administration,) = study_design_assembler.study_interventions[
+            0
+        ].administrations
+        assert administration.dose is None
+        assert administration.route is not None
+        assert administration.frequency is None
+
+    def test_failure_logged(
+        self,
+        study_design_assembler,
+        population_assembler,
+        timeline_with_epoch,
+        builder,
+        errors,
+    ):
+        with create_fails(builder, Duration):
+            study_design_assembler.execute(
+                _data(interventions=[{"name": "DrugX", "route": "Oral"}]),
+                population_assembler,
+                timeline_with_epoch,
+            )
+        assert study_design_assembler.study_interventions[0].administrations == []
+        assert "forced" in str(errors.to_dict(Errors.ERROR))
+
+
+@pytest.mark.parametrize(
+    "klass, values, attribute, message",
+    [
+        (
+            StudyIntervention,
+            {"interventions": [{"name": "DrugX"}]},
+            "studyInterventionIds",
+            "Failed during creation of intervention 'DrugX'",
+        ),
+        (
+            StudyElement,
+            {"elements": [{"name": "El1"}]},
+            "elements",
+            "Failed during creation of element 'El1'",
+        ),
+        (
+            StudyArm,
+            {"arms": [ARM]},
+            "arms",
+            "Failed during creation of arm 'Active'",
+        ),
+        (
+            StudyCell,
+            {"arms": [ARM], "cells": [CELL]},
+            "studyCells",
+            "Failed during creation of cell (Active, Treatment)",
+        ),
+    ],
+)
+def test_object_that_fails_is_logged_and_left_out(
+    study_design_assembler,
+    population_assembler,
+    timeline_with_epoch,
+    builder,
+    errors,
+    klass,
+    values,
+    attribute,
+    message,
+):
+    with create_fails(builder, klass):
+        study_design_assembler.execute(
+            _data(**values), population_assembler, timeline_with_epoch
+        )
+    assert getattr(study_design_assembler.study_design, attribute) == []
+    assert any(e["message"].startswith(message) for e in errors.to_dict(Errors.ERROR))
+
+
+def test_a_default_cell_that_fails_is_left_out(
+    study_design_assembler, population_assembler, timeline_with_epoch, builder
+):
+    with create_fails(builder, StudyCell, raises=False):
+        study_design_assembler.execute(
+            _data(arms=[ARM]), population_assembler, timeline_with_epoch
+        )
+    assert study_design_assembler.study_design.studyCells == []

@@ -27,7 +27,7 @@ def test_clear_resets_counters():
 
 
 def test_add_id_bumps_counter_when_higher():
-    """Covers the `self._id_index[klass_name] = instance` branch (line 23):
+    """Covers the `self._id_index[klass_name] = instance` branch:
     an existing id with a higher instance number must advance the counter."""
     mgr = IdManager(["DummyKlass"])
     mgr.build_id("DummyKlass")  # counter now 1

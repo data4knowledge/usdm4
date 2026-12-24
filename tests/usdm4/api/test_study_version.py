@@ -1,4 +1,3 @@
-import warnings
 from datetime import date
 from usdm4.api.study_version import StudyVersion
 from usdm4.api.code import Code
@@ -635,30 +634,6 @@ class TestStudyVersion:
         title = study_version.acronym()
         assert title is None
 
-    def test_sponsor(self):
-        """Test getting sponsor organization."""
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            sponsor = self.study_version.sponsor()
-        assert sponsor is not None
-        assert sponsor.name == "Test Sponsor"
-
-    def test_sponsor_none(self):
-        """Test getting sponsor when none exists."""
-        study_version = StudyVersion(
-            id="study_version_10",
-            versionIdentifier="v1.0",
-            rationale="Test study version",
-            studyIdentifiers=[self.nct_identifier],  # Only NCT identifier
-            titles=[self.official_title],
-            organizations=[self.non_sponsor_org],  # Only non-sponsor org
-            instanceType="StudyVersion",
-        )
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            sponsor = study_version.sponsor()
-        assert sponsor is None
-
     def test_sponsor_identifier_text(self):
         """Test getting sponsor identifier text."""
         text = self.study_version.sponsor_identifier_text()
@@ -716,53 +691,8 @@ class TestStudyVersion:
         address = study_version.sponsor_address()
         assert address == ""
 
-    def test_protocol_date(self):
-        """Test getting protocol date."""
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            date_obj = self.study_version.protocol_date()
-        assert date_obj is not None
-        assert date_obj.dateValue == date(2024, 1, 15)
-
-    def test_protocol_date_empty(self):
-        """Test getting protocol date when none exists."""
-        # Create a date with a different code that won't match C71476
-        other_date_code = Code(
-            id="other_date_code",
-            code="C99999",
-            codeSystem="CDISC",
-            codeSystemVersion="1.0",
-            decode="Other Date Type",
-            instanceType="Code",
-        )
-        other_date = GovernanceDate(
-            id="other_date",
-            name="Other Date",
-            label="Other Date",
-            description="Some other date",
-            type=other_date_code,
-            dateValue=date(2024, 1, 10),
-            geographicScopes=[],
-            instanceType="GovernanceDate",
-        )
-        study_version = StudyVersion(
-            id="study_version_15",
-            versionIdentifier="v1.0",
-            rationale="Test study version",
-            studyIdentifiers=[self.sponsor_identifier],
-            titles=[self.official_title],
-            dateValues=[other_date],  # Only a non-matching date
-            instanceType="StudyVersion",
-        )
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            date_obj = study_version.protocol_date()
-        assert date_obj == ""
-
     def test_approval_date(self):
         """Test getting approval date."""
-        # Note: Both protocol_date() and approval_date() methods use the same code C71476
-        # so they return the first matching date in the dateValues list
         date_obj = self.study_version.approval_date()
         assert date_obj is not None
         assert date_obj.dateValue == date(2024, 1, 15)
@@ -800,52 +730,8 @@ class TestStudyVersion:
         date_obj = study_version.approval_date()
         assert date_obj is None
 
-    def test_protocol_date_value(self):
-        """Test getting protocol date value."""
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            date_value = self.study_version.protocol_date_value()
-        assert date_value == date(2024, 1, 15)
-
-    def test_protocol_date_value_empty(self):
-        """Test getting protocol date value when none exists."""
-        # Create a date with a different code that won't match C71476
-        other_date_code = Code(
-            id="other_date_code",
-            code="C99999",
-            codeSystem="CDISC",
-            codeSystemVersion="1.0",
-            decode="Other Date Type",
-            instanceType="Code",
-        )
-        other_date = GovernanceDate(
-            id="other_date",
-            name="Other Date",
-            label="Other Date",
-            description="Some other date",
-            type=other_date_code,
-            dateValue=date(2024, 1, 10),
-            geographicScopes=[],
-            instanceType="GovernanceDate",
-        )
-        study_version = StudyVersion(
-            id="study_version_17",
-            versionIdentifier="v1.0",
-            rationale="Test study version",
-            studyIdentifiers=[self.sponsor_identifier],
-            titles=[self.official_title],
-            dateValues=[other_date],  # Only a non-matching date
-            instanceType="StudyVersion",
-        )
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            date_value = study_version.protocol_date_value()
-        assert date_value == ""
-
     def test_approval_date_value(self):
         """Test getting approval date value."""
-        # Note: Both protocol_date_value() and approval_date_value() methods use the same code C71476
-        # so they return the first matching date in the dateValues list
         date_value = self.study_version.approval_date_value()
         assert date_value == date(2024, 1, 15)
 
@@ -1539,7 +1425,7 @@ class TestStudyVersion:
         assert statement == ""
 
     # =====================================================
-    # Tests for original_version method (lines 73-75)
+    # Tests for original_version method
     # =====================================================
 
     def test_original_version_true(self):
@@ -1601,7 +1487,7 @@ class TestStudyVersion:
         assert result is False
 
     # =====================================================
-    # Tests for first_amendment method (lines 77-85)
+    # Tests for first_amendment method
     # =====================================================
 
     def _create_amendment(
@@ -1734,7 +1620,7 @@ class TestStudyVersion:
         assert result.id in ["amend1", "amend2"]
 
     # =====================================================
-    # Tests for ema_identifier method (line 219-220)
+    # Tests for ema_identifier method
     # =====================================================
 
     def test_ema_identifier_found(self):
@@ -1774,7 +1660,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for eligibility_critieria_item_map method (line 271-272)
+    # Tests for eligibility_critieria_item_map method
     # =====================================================
 
     def test_eligibility_critieria_item_map(self):
@@ -1851,7 +1737,7 @@ class TestStudyVersion:
         assert item_map["crit_3"].name == "Criterion 3"
 
     # =====================================================
-    # Tests for co_sponsor_organization method (line 139)
+    # Tests for co_sponsor_organization method
     # =====================================================
 
     def test_co_sponsor_organization_found(self):
@@ -1910,7 +1796,7 @@ class TestStudyVersion:
         assert org is None
 
     # =====================================================
-    # Tests for local_sponsor_organization method (line 142)
+    # Tests for local_sponsor_organization method
     # =====================================================
 
     def test_local_sponsor_organization_found(self):
@@ -1969,7 +1855,7 @@ class TestStudyVersion:
         assert org is None
 
     # =====================================================
-    # Tests for manufacturer_organization method (line 145)
+    # Tests for manufacturer_organization method
     # =====================================================
 
     def test_manufacturer_organization_found(self):
@@ -2087,7 +1973,7 @@ class TestStudyVersion:
         assert version.device_manufacturer_organization().id == "org_2"
 
     # =====================================================
-    # Tests for device_manufacturer_organization method (lines 148-149)
+    # Tests for device_manufacturer_organization method
     # =====================================================
 
     def test_device_manufacturer_organization_found(self):
@@ -2205,7 +2091,7 @@ class TestStudyVersion:
         assert org is None
 
     # =====================================================
-    # Tests for approval_date_text method (lines 274-277)
+    # Tests for approval_date_text method
     # =====================================================
 
     def test_approval_date_text_found(self):
@@ -2264,7 +2150,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for role_map method (line 288)
+    # Tests for role_map method
     # =====================================================
 
     def test_role_map_with_roles(self):
@@ -2419,7 +2305,7 @@ class TestStudyVersion:
 
     # =====================================================
     # Tests for co_sponsor_name, co_sponsor_label,
-    # co_sponsor_label_name, co_sponsor_address (lines 147-162)
+    # co_sponsor_label_name, co_sponsor_address
     # =====================================================
 
     def test_co_sponsor_name_found(self):
@@ -2506,7 +2392,7 @@ class TestStudyVersion:
 
     # =====================================================
     # Tests for local_sponsor_name, local_sponsor_label,
-    # local_sponsor_label_name, local_sponsor_address (lines 168-183)
+    # local_sponsor_label_name, local_sponsor_address
     # =====================================================
 
     def test_local_sponsor_name_found(self):
@@ -2593,7 +2479,7 @@ class TestStudyVersion:
 
     # =====================================================
     # Tests for device_manufacturer_name, device_manufacturer_label,
-    # device_manufacturer_label_name, device_manufacturer_address (lines 193-208)
+    # device_manufacturer_label_name, device_manufacturer_address
     # =====================================================
 
     def _create_device_manufacturer_study_version(self, sv_id, org=None):
@@ -2723,7 +2609,7 @@ class TestStudyVersion:
         assert sv.device_manufacturer_address() == ""
 
     # =====================================================
-    # Tests for sponsor_approval_location (lines 339-340)
+    # Tests for sponsor_approval_location
     # =====================================================
 
     def test_sponsor_approval_location_with_extension(self):
@@ -2750,7 +2636,7 @@ class TestStudyVersion:
         assert self.study_version.sponsor_approval_location() == ""
 
     # =====================================================
-    # Tests for compound_codes (lines 360-361)
+    # Tests for compound_codes
     # =====================================================
 
     def test_compound_codes_with_extension(self):
@@ -2777,7 +2663,7 @@ class TestStudyVersion:
         assert self.study_version.compound_codes() == ""
 
     # =====================================================
-    # Tests for compound_names (lines 364-365)
+    # Tests for compound_names
     # =====================================================
 
     def test_compound_names_with_extension(self):
@@ -2804,7 +2690,7 @@ class TestStudyVersion:
         assert self.study_version.compound_names() == ""
 
     # =====================================================
-    # Tests for medical_expert (lines 368-369)
+    # Tests for medical_expert
     # =====================================================
 
     def test_medical_expert_with_extension(self):
@@ -2924,7 +2810,7 @@ class TestStudyVersion:
         assert self.study_version.prior_amendments_location() is None
 
     # =====================================================
-    # Tests for to_html (lines 351-357)
+    # Tests for to_html
     # =====================================================
 
     def test_to_html_matching_template(self):
@@ -3323,7 +3209,7 @@ class TestStudyVersion:
         )
 
     # =====================================================
-    # Tests for nct_identifier method (line 210-211)
+    # Tests for nct_identifier method
     # =====================================================
 
     def test_nct_identifier_found(self):
@@ -3364,7 +3250,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for nmpa_identifier method (line 213-214)
+    # Tests for nmpa_identifier method
     # =====================================================
 
     def test_nmpa_identifier_found(self):
@@ -3404,7 +3290,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for who_identifier method (line 216-217)
+    # Tests for who_identifier method
     # =====================================================
 
     def test_who_identifier_found(self):
@@ -3445,7 +3331,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for fda_ind_identifier method (line 222-223)
+    # Tests for fda_ind_identifier method
     # =====================================================
 
     def test_fda_ind_identifier_by_type_found(self):
@@ -3486,7 +3372,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for fda_ide_identifier method (line 225-226)
+    # Tests for fda_ide_identifier method
     # =====================================================
 
     def test_fda_ide_identifier_found(self):
@@ -3526,7 +3412,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for jrct_identifier method (line 228-229)
+    # Tests for jrct_identifier method
     # =====================================================
 
     def test_jrct_identifier_found(self):
@@ -3566,7 +3452,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for other_identifiers method (line 231-239)
+    # Tests for other_identifiers method
     # =====================================================
 
     def test_other_identifiers_found(self):
@@ -3720,7 +3606,7 @@ class TestStudyVersion:
         assert sv.other_identifiers() == []
 
     # =====================================================
-    # Tests for _identifier_of_type private method (line 241-242)
+    # Tests for _identifier_of_type private method
     # =====================================================
 
     def test_identifier_of_type_multiple_matches_returns_first(self):
@@ -4018,7 +3904,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for StudyIdentifier.of_type (identifier.py line 30)
+    # Tests for StudyIdentifier.of_type
     # =====================================================
 
     def test_identifier_of_type_with_extension(self):
@@ -4054,7 +3940,7 @@ class TestStudyVersion:
         assert result is None
 
     # =====================================================
-    # Tests for AssignedPerson.contact_details (line 15-16)
+    # Tests for AssignedPerson.contact_details
     # =====================================================
 
     def test_assigned_person_contact_details_with_extension(self):

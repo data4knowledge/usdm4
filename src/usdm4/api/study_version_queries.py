@@ -1,9 +1,5 @@
 """The questions that can be asked of a study version."""
 
-from datetime import date
-
-from typing_extensions import deprecated
-
 from usdm4.ct import codes
 
 from .api_base_model import ApiBaseModelWithId
@@ -24,7 +20,7 @@ from .extensions_d4k import (
     SERT_EXT_URL,
     SSL_EXT_URL,
 )
-from .governance_date import GovernanceDate, HasApprovalDate
+from .governance_date import HasApprovalDate
 from .identifier import StudyIdentifier
 from .narrative_content import NarrativeContentItem
 from .organization import Organization
@@ -107,14 +103,6 @@ class StudyVersionQueries(HasApprovalDate, ApiBaseModelWithId):
 
     # ---- dates --------------------------------------------------------------
 
-    @deprecated("Use the method relating to the document")
-    def protocol_date(self) -> GovernanceDate | str:
-        return self.approval_date() or ""
-
-    @deprecated("Use the method relating to the document")
-    def protocol_date_value(self) -> date | str:
-        return self.approval_date_value() or ""
-
     # ---- organizations ------------------------------------------------------
 
     def sponsor_organization(self) -> Organization | None:
@@ -130,14 +118,6 @@ class StudyVersionQueries(HasApprovalDate, ApiBaseModelWithId):
                 None,
             )
         return org
-
-    @deprecated("Use sponsor_organization method")
-    def sponsor(self) -> Organization | None:
-        map = self.organization_map()
-        for x in self.studyIdentifiers:
-            if x.is_sponsor(map):
-                return map[x.scopeId]
-        return None
 
     def sponsor_name(self) -> str:
         return self._name(self.sponsor_organization())

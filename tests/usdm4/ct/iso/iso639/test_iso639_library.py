@@ -1,17 +1,11 @@
-import os
-import pathlib
 import pytest
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.ct.iso.iso639.library import Library
-
-
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 @pytest.fixture(scope="module")
 def library():
-    library = Library(root_path())
+    library = Library(PACKAGE_ROOT)
     library.load()
     return library
 

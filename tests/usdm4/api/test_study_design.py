@@ -678,7 +678,7 @@ class TestStudyDesign:
         assert activities[0].id == "broken_activity"
 
     # =====================================================
-    # Tests for activity_parent method (lines 75-83, specifically 79-81)
+    # Tests for activity_parent method
     # =====================================================
 
     def test_activity_parent_with_children(self):
@@ -802,7 +802,7 @@ class TestStudyDesign:
         assert parent_map == {}
 
     # =====================================================
-    # Tests for inclusion_criteria method (lines 100-101)
+    # Tests for inclusion_criteria method
     # =====================================================
 
     def test_inclusion_criteria(self):
@@ -879,7 +879,7 @@ class TestStudyDesign:
         assert result == []
 
     # =====================================================
-    # Tests for exclusion_criteria method (lines 103-104)
+    # Tests for exclusion_criteria method
     # =====================================================
 
     def test_exclusion_criteria(self):
@@ -956,7 +956,7 @@ class TestStudyDesign:
         assert result == []
 
     # =====================================================
-    # Tests for _criteria method (lines 106-116)
+    # Tests for _criteria method
     # =====================================================
 
     def test_criteria_mixed_categories(self):

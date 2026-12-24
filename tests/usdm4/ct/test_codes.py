@@ -1,19 +1,12 @@
 """Every C-code that usdm4 sets is in the packaged controlled terminology."""
 
-import os
-import pathlib
-
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler import m11_phase_aliases
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-
-
-def _root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 def _named(kind: type) -> dict:
@@ -51,7 +44,7 @@ CODES = (
 
 @pytest.fixture(scope="module")
 def builder():
-    return Builder(_root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.mark.parametrize("name, code", CODES)

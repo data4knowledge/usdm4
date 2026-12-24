@@ -1,7 +1,6 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.schema.document_schema import (
     DocumentInput,
@@ -14,16 +13,10 @@ from usdm4.api.study_definition_document_version import (
 )
 
 
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture(scope="module")
@@ -1148,7 +1141,7 @@ class TestDocumentAssemblerErrorHandling:
 
 
 class TestDocumentAssemblerAdditionalCoverage:
-    """Additional test cases to improve coverage."""
+    """More cases."""
 
     def test_initialization_with_invalid_parameters(self, builder, errors):
         """Test DocumentAssembler initialization with invalid parameters."""

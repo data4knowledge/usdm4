@@ -10,12 +10,10 @@ The M11 9.2 reporting table is in test_study_assembler_safety_event_reporting.py
 and a study with several designs in test_assembler_study_designs.py.
 """
 
-import os
-import pathlib
-
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.extensions_d4k import OV_EXT_URL
@@ -35,15 +33,10 @@ from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.builder.builder import Builder
 
 
-def _root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def shared_builder():
     # Module-scoped: first CT lookup on a fresh Builder is expensive.
-    return Builder(_root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture

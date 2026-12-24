@@ -17,13 +17,13 @@ can build, and the one that is validated.
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 from collections.abc import Callable
 
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4 import USDM4
 from usdm4.assembler.assembler import Assembler
 
@@ -31,12 +31,6 @@ from usdm4.assembler.assembler import Assembler
 # ---------------------------------------------------------------------------
 # Path helpers
 # ---------------------------------------------------------------------------
-
-
-def _root_path() -> str:
-    """Repository-relative path to ``src/usdm4`` (matches conftest.py)."""
-    base = pathlib.Path(__file__).resolve().parents[3]
-    return os.path.join(base, "src/usdm4")
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +155,7 @@ def assemble() -> Callable[[dict], Assembler]:
 
     def run(source: dict) -> Assembler:
         errors = Errors()
-        assembler = Assembler(_root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         assembler.execute(source)
         assert assembler.study is not None, (
             f"Assembler produced no Study. Errors:\n{errors.dump(level=Errors.ERROR)}"

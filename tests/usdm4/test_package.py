@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from tests.usdm4.helpers.files import file_path
 from usdm4 import USDM4
 from simple_error_log.errors import Errors
 from tests.usdm4.helpers.files import write_json_file, read_json_file
@@ -15,19 +16,19 @@ def dump_validation_result(result):
 
 
 def test_validate(tmp_path):
-    result = USDM4().validate("tests/usdm4/test_files/test_validate.json")
+    result = USDM4().validate(file_path("", "test_validate.json"))
     dump_validation_result(result)
     assert result.passed_or_not_implemented()
 
 
 def test_validate_error():
-    result = USDM4().validate("tests/usdm4/test_files/test_validate_error.json")
+    result = USDM4().validate(file_path("", "test_validate_error.json"))
     dump_validation_result(result)
     assert not result.passed_or_not_implemented()
 
 
 def test_example_1():
-    test_file = "tests/usdm4/test_files/package/example_1.json"
+    test_file = file_path("package", "example_1.json")
     result = USDM4().validate(test_file)
     assert not result.passed_or_not_implemented()
 
@@ -40,7 +41,7 @@ def test_example_1():
     strict=True,
 )
 def test_example_2():
-    test_file = "tests/usdm4/test_files/package/example_2.json"
+    test_file = file_path("package", "example_2.json")
     result = USDM4().validate(test_file)
     dump_validation_result(result)
     assert result.passed_or_not_implemented()
@@ -51,8 +52,8 @@ def test_minimum():
     result = USDM4().minimum("Test Study", "SPONSOR-1234", "1", errors)
     result.study.id = "FAKE-UUID"
     if SAVE:
-        write_json_file(None, "test_minimum_expected.json", result.to_json())
-    expected = read_json_file(None, "test_minimum_expected.json")
+        write_json_file("", "test_minimum_expected.json", result.to_json())
+    expected = read_json_file("", "test_minimum_expected.json")
     assert result.to_json() == expected
 
 
@@ -63,7 +64,7 @@ def test_loadd_success():
     errors = Errors()
 
     # Read valid data from test file and parse as JSON
-    with open("tests/usdm4/test_files/test_validate.json", "r") as f:
+    with open(file_path("", "test_validate.json"), "r") as f:
         data = json.load(f)
 
     result = USDM4().loadd(data, errors)
@@ -104,7 +105,7 @@ def test_load_success():
     """Test load method with valid JSON file."""
     errors = Errors()
 
-    result = USDM4().load("tests/usdm4/test_files/test_validate.json", errors)
+    result = USDM4().load(file_path("", "test_validate.json"), errors)
 
     # Check that either it succeeded or failed with errors logged
     if result is None:
@@ -118,14 +119,12 @@ def test_load_file_not_found():
     """Test load method with non-existent file."""
     errors = Errors()
 
-    result = USDM4().load("tests/usdm4/test_files/nonexistent_file.json", errors)
+    path = file_path("", "nonexistent_file.json")
+    result = USDM4().load(path, errors)
 
     assert result is None
     assert len(errors._items) > 0
-    assert (
-        "Failed to load file 'tests/usdm4/test_files/nonexistent_file.json' into USDM"
-        in errors.to_dict()[0]["message"]
-    )
+    assert f"Failed to load file '{path}' into USDM" in errors.to_dict()[0]["message"]
 
 
 def test_load_invalid_json():

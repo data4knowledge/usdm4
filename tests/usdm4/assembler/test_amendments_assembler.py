@@ -1,7 +1,6 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
@@ -15,16 +14,10 @@ from usdm4.assembler.schema.amendments_schema import (
 from usdm4.builder.builder import Builder
 
 
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture(scope="module")
@@ -737,10 +730,10 @@ class TestAmendmentsAssemblerStateManagement:
 
 
 class TestAmendmentsAssemblerScopeCreation:
-    """Test AmendmentsAssembler scope creation methods for coverage of lines 101-143, 168-176, 188."""
+    """Test AmendmentsAssembler scope creation methods."""
 
     def test_create_scopes_with_global_scope(self, amendments_assembler, document):
-        """Test _create_scopes with GLOBAL scope (covers lines 106-107)."""
+        """Test _create_scopes with GLOBAL scope."""
         data = {
             "identifier": "1",
             "summary": "Test with global scope",
@@ -798,7 +791,7 @@ class TestAmendmentsAssemblerScopeCreation:
     def test_create_scopes_with_not_global_country(
         self, amendments_assembler, document
     ):
-        """Test _create_scopes with country in countries array (covers lines 108-122)."""
+        """Test _create_scopes with country in countries array."""
         data = {
             "identifier": "1",
             "summary": "Test with not global country scope",
@@ -824,7 +817,7 @@ class TestAmendmentsAssemblerScopeCreation:
         assert amendment.geographicScopes is not None
 
     def test_create_scopes_with_local_country(self, amendments_assembler, document):
-        """Test _create_scopes with LOCAL country code (covers lines 108-122)."""
+        """Test _create_scopes with LOCAL country code."""
         data = {
             "identifier": "1",
             "summary": "Test with local country scope",
@@ -852,7 +845,7 @@ class TestAmendmentsAssemblerScopeCreation:
     def test_create_scopes_with_multiple_countries(
         self, amendments_assembler, document
     ):
-        """Test _create_scopes with multiple country codes (covers lines 114-122)."""
+        """Test _create_scopes with multiple country codes."""
         data = {
             "identifier": "1",
             "summary": "Test with multiple country scopes",
@@ -878,7 +871,7 @@ class TestAmendmentsAssemblerScopeCreation:
         assert amendment.geographicScopes is not None
 
     def test_create_scopes_with_region_code(self, amendments_assembler, document):
-        """Test _create_scopes with region code (covers lines 124-129)."""
+        """Test _create_scopes with region code."""
         data = {
             "identifier": "1",
             "summary": "Test with region scope",
@@ -978,10 +971,10 @@ class TestAmendmentsAssemblerCreateScopeMethod:
 
 
 class TestAmendmentsAssemblerExceptionHandling:
-    """Test exception handling in execute method (covers lines 29-31)."""
+    """Test exception handling in execute method."""
 
     def test_execute_exception_logged(self, amendments_assembler, document, errors):
-        """Test that exceptions in execute are properly caught and logged (covers lines 29-31)."""
+        """Test that exceptions in execute are properly caught and logged."""
         # Force an exception by passing data that will cause _create_amendment to fail
         # We need data that passes the initial check but fails during processing
         initial_error_count = errors.error_count()
@@ -1016,7 +1009,7 @@ class TestAmendmentsAssemblerExceptionHandling:
 
 
 class TestAmendmentsAssemblerAdditionalCoverage:
-    """Additional test cases to improve coverage."""
+    """More cases."""
 
     def test_execute_with_complex_mixed_data(self, amendments_assembler, document):
         """Test execute with complex mixed valid and invalid data."""
@@ -1090,7 +1083,7 @@ class TestAmendmentsAssemblerChanges:
     def test_create_changes_with_valid_section_data(
         self, amendments_assembler, document
     ):
-        """Test _create_changes with valid section data (covers lines 125-133)."""
+        """Test _create_changes with valid section data."""
         data = {
             "identifier": "1",
             "summary": "Test with changes",
@@ -1219,7 +1212,7 @@ class TestAmendmentsAssemblerChanges:
     def test_extract_section_with_invalid_format(
         self, amendments_assembler, document, errors
     ):
-        """Test _extract_section_number_and_title with invalid section format (covers line 150-151)."""
+        """Test _extract_section_number_and_title with invalid section format."""
         initial_error_count = errors.error_count()
         data = {
             "identifier": "1",
@@ -1298,7 +1291,7 @@ class TestAmendmentsAssemblerChanges:
 
 
 class TestAmendmentsAssemblerRegionScope:
-    """Test region scope creation specifically (covers lines 282-283)."""
+    """Test region scope creation specifically."""
 
     def test_region_given_as_a_code(self, amendments_assembler):
         """A region read back from FHIR arrives as its code (GitHub 101)."""
@@ -1308,7 +1301,7 @@ class TestAmendmentsAssemblerRegionScope:
     def test_execute_with_region_scope_in_amendment(
         self, amendments_assembler, document
     ):
-        """Test full amendment creation with region scope (covers lines 282-283)."""
+        """Test full amendment creation with region scope."""
         data = {
             "identifier": "1",
             "summary": "Test with Europe region",
@@ -1375,12 +1368,12 @@ class TestAmendmentsAssemblerEnrollmentValue:
 
 
 class TestAmendmentsAssemblerUnknownScopeResolution:
-    """Test unknown scope resolution to country/region codes (covers lines 319, 323-324, 329-330, 344)."""
+    """Test unknown scope resolution to country/region codes."""
 
     def test_create_scopes_unknown_empty_string_skipped(
         self, amendments_assembler, document
     ):
-        """Test that empty strings in unknown array are skipped (covers line 318-319)."""
+        """Test that empty strings in unknown array are skipped."""
         data = {
             "identifier": "1",
             "summary": "Test with empty unknown",
@@ -1406,7 +1399,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
     def test_create_scopes_unknown_resolved_as_country(
         self, amendments_assembler, document
     ):
-        """Test unknown item resolved as country code (covers lines 321-324)."""
+        """Test unknown item resolved as country code."""
         data = {
             "identifier": "1",
             "summary": "Test unknown as country",
@@ -1435,7 +1428,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
     def test_create_scopes_unknown_resolved_as_region(
         self, amendments_assembler, document
     ):
-        """Test unknown item resolved as region code (covers lines 327-330)."""
+        """Test unknown item resolved as region code."""
         data = {
             "identifier": "1",
             "summary": "Test unknown as region",
@@ -1461,7 +1454,7 @@ class TestAmendmentsAssemblerUnknownScopeResolution:
         assert len(amendment.geographicScopes) >= 1
 
     def test_create_scopes_with_sites_array(self, amendments_assembler, document):
-        """Test scope with sites array creates site scope extensions (covers line 344)."""
+        """Test scope with sites array creates site scope extensions."""
         data = {
             "identifier": "1",
             "summary": "Test with sites",
@@ -1816,7 +1809,7 @@ def test_country_scope_on_a_fresh_builder():
     """The ISO 3166 library loads on first access, so the assembler resolves
     a country before anything else has used the builder (GitHub 107)."""
     errors = Errors()
-    assembler = AmendmentsAssembler(Builder(root_path(), errors), errors)
+    assembler = AmendmentsAssembler(Builder(PACKAGE_ROOT, errors), errors)
     scope = assembler._enrollment_geographic_scope(AmendmentScope(countries=["France"]))
     assert scope.code.standardCode.code == "FRA"
 

@@ -1,9 +1,8 @@
 """M11 9.2 reporting table on the StudyVersion (GitHub 109)."""
 
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api import extensions_d4k as d4k
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
@@ -11,11 +10,6 @@ from usdm4.api.study_version import StudyVersion
 from usdm4.assembler.schema.study_schema import SafetyEventReportingInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.builder.builder import Builder
-
-
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 TEXT = {
@@ -30,7 +24,7 @@ TEXT = {
 
 @pytest.fixture(scope="module")
 def shared_builder():
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture

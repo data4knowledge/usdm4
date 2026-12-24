@@ -15,8 +15,6 @@ row.
 |----|-------|------|
 | N5 | `test_example_2` xfail — 243 findings on `example_2.json` | rules / fixtures |
 | N7 | Upstream CRE bugs not yet raised with the CRE team | CORE |
-| N24 | Structural tidy-up (N24.11, below) | package |
-| N24.11 | Packaging, coverage-gate artefacts | package |
 | N32 | "Signed By" extra code to be dropped when CDISC publishes a signatory role term | ct |
 | N33 | Section 9.2 reporting extensions to be replaced when USDM v4.1 has the class | api / assembler |
 
@@ -48,27 +46,6 @@ xfail turns XPASS and the run fails — the signal to remove the marker.
 ## N7 — Upstream CRE bugs not yet raised
 
 Seven of the ten numbered issues in `cre_issues.md` are still in engine 1.0.0: 1, 2, 3, 4, 8, 9 and 10 (retested 2026-12-23). Each carries a *Suggested fix* for the CRE team, none is recorded as raised, and each needs a workaround here. Issues 5, 6 and 7 are resolved.
-
-## N24 — Structural tidy-up
-
-From a structure and design review on 2026-09-27. The design holds; the problems are layers of
-guards, copies and workarounds added session by session. Sub-issues are closed one at a time
-(delete the row and section); N24 closes when the last one does. Order is set in
-`next_steps.md`. Leave alone: the `timeline/` split, `Naming`, `IdManager`, `TagResolver`,
-`FileCache`, the `RuleTemplate` contract and `RuleOutcome`.
-
-### N24.11 — Packaging, coverage-gate artefacts
-
-- `setup.py`: no `python_requires` (the engine needs 3.12+); `python-dateutil` pinned exactly;
-  `typing_extensions` imported but not declared; `tests_require` deprecated;
-  `requirements.txt` repeats every runtime dependency.
-- `--cov-fail-under=100` with no `pragma: no cover`: 7 `*_branches.py` test files and ~21
-  test docstrings citing source line numbers that go stale on every edit; deprecated methods
-  (`USDM4.from_json`, `StudyVersion.sponsor`) kept alive by their tests. Needed: allow
-  `pragma: no cover` on defensive branches, drop the line-number docstrings, remove deprecated
-  methods with their tests.
-- Tests use paths relative to the working directory; ~20 files each define their own
-  `"src/usdm4"` root helper. One `conftest` fixture based on `__file__`.
 
 ## N32 — "Signed By" extra code is a stand-in
 

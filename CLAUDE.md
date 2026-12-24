@@ -27,21 +27,24 @@ USDM4 is a self-contained Python package for the CDISC TransCelerate Unified Stu
 - `validate/` — standalone CLIs to run the two engines, samples, and the corpus baseline (see `validate/README.md`)
 - `tools/` — developer utilities (CORE cache populator, CT/BC cache refresh)
 - `setup.py` — package metadata and dependencies
-- `requirements.txt` — development dependencies
+- `requirements.txt` — the package itself (`-e .`) and the development tools
 
 ## Key dependencies
+
+Runtime dependencies are listed in `setup.py` only. Python 3.12 or later.
 
 - `pydantic>=2.0` — model validation and serialisation
 - `cdisc-rules-engine>=1.0.0` — CDISC CORE validation engine
 - `pandas>=3.0.0,<4` — used by the CORE engine only; limited because the engine uses options pandas 4 removes
 - `platformdirs>=3.0` — platform-appropriate cache directory resolution
 - `simple_error_log>=0.8.0` — error collection and reporting
-- `python-dateutil==2.9.0.post0` — date parsing
+- `python-dateutil>=2.9.0` — date parsing
 - `jsonschema>=4.18` — the schema rules (DDF00081, 82, 125, 126)
 - `lxml>=4.9` — XHTML well-formedness checks (DDF00187, DDF00247)
 - `beautifulsoup4>=4.13.1` — XHTML handling in `TagResolver` (4.12.x warns "looks like a filename" on any text containing `/`; 4.13.0 was yanked)
 - `pyyaml>=6.0` — alignment YAML I/O
 - `requests>=2.31` — CDISC Library API access
+- `typing_extensions>=4.5` — marks deprecated methods
 
 ## CORE validation cache
 
@@ -114,6 +117,10 @@ The CT and BC caches are committed `library_cache_*.yaml` files under `src/usdm4
 ## Testing
 
 **Important:** Tests must be run in VSCode (or a local terminal), NOT in Cowork. The test suite depends on installed packages (`cdisc-rules-engine`, `lxml`, etc.) and the project's virtual environment, which are not available in the Cowork sandbox. When writing or modifying tests, create the files but do not attempt to execute them in Cowork.
+
+Coverage stays at 100%. A test covers behaviour, so do not write one only to reach a line: a defensive branch that no real input can reach takes `# pragma: no cover` and a reason. Do not put source line numbers in tests.
+
+Test file and package paths come from `tests/usdm4/helpers/files.py` (`file_path`, `PACKAGE_ROOT`).
 
 ## Validation CLI tools (`validate/`)
 

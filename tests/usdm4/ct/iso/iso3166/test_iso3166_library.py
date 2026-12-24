@@ -1,17 +1,11 @@
-import os
-import pathlib
 import pytest
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.ct.iso.iso3166.library import Library
-
-
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 @pytest.fixture(scope="module")
 def library():
-    lib = Library(root_path())
+    lib = Library(PACKAGE_ROOT)
     lib.db = [
         {
             "alpha-2": "US",
@@ -266,6 +260,6 @@ def test_load_method(library):
     """Test that the load method exists and can be called."""
     # Mock the open function to avoid actual file operations
     try:
-        Library(root_path()).load()
+        Library(PACKAGE_ROOT).load()
     except Exception as e:
         pytest.fail(f"load() method raised {e} unexpectedly!")

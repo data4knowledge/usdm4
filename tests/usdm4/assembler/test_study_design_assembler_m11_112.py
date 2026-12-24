@@ -5,18 +5,12 @@ m11_mapping.xlsx names (and the usdm4_protocol 1.1.2 view reads).
 """
 
 import copy
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.builder.builder import Builder
-
-
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 BASE = {
@@ -90,7 +84,7 @@ SPONSOR_IDENTIFIER = {
 
 def assemble(design: dict, soa: list | None = None, sponsor: bool = False):
     errors = Errors()
-    assembler = Assembler(root_path(), errors)
+    assembler = Assembler(PACKAGE_ROOT, errors)
     data = copy.deepcopy(BASE)
     if sponsor:
         data["identification"]["identifiers"].append(copy.deepcopy(SPONSOR_IDENTIFIER))
@@ -485,7 +479,7 @@ class TestParticipationDuration:
 
 @pytest.fixture(scope="module")
 def encoder():
-    return Encoder(Builder(root_path(), Errors()), Errors())
+    return Encoder(Builder(PACKAGE_ROOT, Errors()), Errors())
 
 
 class TestEncoderNormalisation:

@@ -11,6 +11,7 @@ Issue 65 (R4, timing without cycles) fixed the timing ones.
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.activity import Activity
 from usdm4.api.biomedical_concept_surrogate import BiomedicalConceptSurrogate
@@ -33,7 +34,6 @@ from usdm4.expander.timepoint import Timepoint
 from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,
-    root_path,
     simple,
     timeline,
     value,
@@ -42,7 +42,7 @@ from tests.usdm4.assembler.timeline.helpers import (
 
 @pytest.fixture(scope="module")
 def builder():
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture

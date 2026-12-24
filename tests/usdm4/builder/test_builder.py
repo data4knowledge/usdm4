@@ -1,22 +1,16 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import file_path
 from usdm4.builder.builder import Builder
 from usdm4.api.code import Code
-from tests.usdm4.helpers.files import write_json_file, read_json_file
+from tests.usdm4.helpers.files import PACKAGE_ROOT, write_json_file, read_json_file
 
 SAVE = False
 
 
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 def test_minimum(builder):
@@ -43,7 +37,7 @@ def test_bc_leaves_out_a_synonym_that_repeats_the_label(builder):
 
 
 def test_seed(builder):
-    builder.seed("tests/usdm4/test_files/builder/seed_1.json")
+    builder.seed(file_path("builder", "seed_1.json"))
     print(f"SEED: {builder._id_manager._id_index}")
 
 
@@ -61,7 +55,6 @@ def test_cdisc_code_basic(builder):
 
 
 def test_cdisc_code_missing(builder):
-    # builder = Builder(root_path())
     result = builder.cdisc_code("C12", "Dummy")
     assert result is None
 
@@ -89,7 +82,6 @@ def test_sponsor_basic(builder):
 
 
 def test_klass_and_attribute_basic(builder):
-    # builder = Builder(root_path())
     result = builder.klass_and_attribute("StudyDesign", "studyPhase")
 
     # The method returns a dictionary-like object from ct_library
@@ -100,7 +92,6 @@ def test_klass_and_attribute_basic(builder):
 
 
 def test_klass_and_attribute_with_valid_class_and_attribute(builder):
-    # builder = Builder(root_path())
     result = builder.klass_and_attribute("StudyDesign", "interventionModel")
 
     # The method returns a dictionary-like object from ct_library
@@ -111,7 +102,6 @@ def test_klass_and_attribute_with_valid_class_and_attribute(builder):
 
 
 def test_klass_and_attribute_returns_dict_object(builder):
-    # builder = Builder(root_path())
     result = builder.klass_and_attribute("StudyDesign", "studyType")
 
     # Verify it returns a dictionary with expected keys
@@ -127,8 +117,6 @@ def test_klass_and_attribute_returns_dict_object(builder):
 
 
 def test_klass_and_attribute_different_parameters(builder):
-    # builder = Builder(root_path())
-
     # Test with different class/attribute combinations
     result1 = builder.klass_and_attribute("StudyArm", "type")
     result2 = builder.klass_and_attribute("StudyDesign", "studyPhase")
@@ -141,8 +129,6 @@ def test_klass_and_attribute_different_parameters(builder):
 
 
 def test_klass_and_attribute_handles_invalid_combinations(builder):
-    # builder = Builder(root_path())
-
     # Test with invalid class/attribute combinations that may return None
     result = builder.klass_and_attribute("InvalidClass", "invalidAttribute")
 
@@ -155,8 +141,6 @@ def test_klass_and_attribute_handles_invalid_combinations(builder):
 
 
 def test_klass_and_attribute_method_delegation(builder):
-    # builder = Builder(root_path())
-
     # Test that the method properly delegates to ct_library
     result = builder.klass_and_attribute("StudyDesign", "studyPhase")
 
@@ -171,7 +155,6 @@ def test_klass_and_attribute_method_delegation(builder):
 
 
 def test_cdisc_unit_code_basic(builder):
-    # builder = Builder(root_path())
     result = builder.cdisc_unit_code("kg")
 
     # The method returns a Code object or dictionary from ct_library
@@ -188,8 +171,6 @@ def test_cdisc_unit_code_basic(builder):
 
 
 def test_cdisc_unit_code_common_units(builder):
-    # builder = Builder(root_path())
-
     # Test with common units that should be found
     common_units = ["kg", "mg", "mL", "L", "cm", "m"]
 
@@ -209,8 +190,6 @@ def test_cdisc_unit_code_common_units(builder):
 
 
 def test_cdisc_unit_code_invalid_unit(builder):
-    # builder = Builder(root_path())
-
     # Test with an invalid unit that likely doesn't exist
     result = builder.cdisc_unit_code("invalidunit123")
 
@@ -223,8 +202,6 @@ def test_cdisc_unit_code_invalid_unit(builder):
 
 
 def test_cdisc_unit_code_empty_string(builder):
-    # builder = Builder(root_path())
-
     # Test with empty string
     result = builder.cdisc_unit_code("")
 
@@ -233,8 +210,6 @@ def test_cdisc_unit_code_empty_string(builder):
 
 
 def test_cdisc_unit_code_method_delegation(builder):
-    # builder = Builder(root_path())
-
     # Test that the method properly delegates to ct_library.unit()
     result = builder.cdisc_unit_code("kg")
 
@@ -244,8 +219,6 @@ def test_cdisc_unit_code_method_delegation(builder):
 
 
 def test_cdisc_unit_code_case_sensitivity(builder):
-    # builder = Builder(root_path())
-
     # Test case sensitivity with common units
     result_lower = builder.cdisc_unit_code("kg")
     result_upper = builder.cdisc_unit_code("KG")
@@ -737,8 +710,8 @@ def test_decompose_method_with_correct_signature(builder):
         builder._decompose = original_decompose
 
 
-def test_decompose_method_bug_coverage(builder):
-    """Test _decompose method to cover all lines - now working correctly."""
+def test_decompose_nested_dict(builder):
+    """Test _decompose on a dict within a dict."""
     test_data = {
         "instanceType": "Study",
         "id": "test_id_123",
@@ -756,7 +729,6 @@ def test_decompose_method_bug_coverage(builder):
     builder._add_id = mock_add_id
 
     try:
-        # This should now work correctly since the bug has been fixed
         builder._decompose(test_data)
 
         # Verify that both levels were processed
@@ -768,8 +740,8 @@ def test_decompose_method_bug_coverage(builder):
         builder._add_id = original_add_id
 
 
-def test_add_id_method_coverage(builder):
-    """Test _add_id method to cover line 250."""
+def test_add_id(builder):
+    """Test _add_id."""
     test_data = {"instanceType": "TestClass", "id": "test_id_123"}
 
     # Mock the _id_manager.add_id method to track calls and not raise KeyError
@@ -784,7 +756,6 @@ def test_add_id_method_coverage(builder):
     builder._id_manager.add_id = mock_add_id
 
     try:
-        # This should cover line 250: self._id_manager.add_id(data["instanceType"], data["id"])
         builder._add_id(test_data)
 
         # Verify that add_id was called with correct parameters
@@ -795,55 +766,8 @@ def test_add_id_method_coverage(builder):
         builder._id_manager.add_id = original_add_id
 
 
-def test_add_id_direct_call(builder):
-    """Test _add_id method with direct call to ensure line 250 coverage."""
-    # Create test data with instanceType and id
-    test_data = {"instanceType": "Study", "id": "direct_test_id"}
-
-    # Track calls to the actual add_id method
-    call_count = 0
-    original_add_id = builder._id_manager.add_id
-
-    def counting_add_id(instance_type, item_id):
-        nonlocal call_count
-        call_count += 1
-        # Don't call original to avoid KeyError, just track the call
-        return None
-
-    builder._id_manager.add_id = counting_add_id
-
-    try:
-        # Call _add_id directly - this should execute line 250
-        builder._add_id(test_data)
-
-        # Verify the method was called
-        assert call_count == 1
-
-    finally:
-        # Restore original method
-        builder._id_manager.add_id = original_add_id
-
-
-def test_add_id_line_250_coverage(builder):
-    """Test to specifically cover line 250 in _add_id method."""
-    # Use the seed method to populate the id manager first
-    builder.seed("tests/usdm4/test_files/builder/seed_1.json")
-
-    # Create test data that should work with the seeded data
-    test_data = {"instanceType": "Study", "id": "new_study_id"}
-
-    # Call _add_id directly without mocking - this should execute line 250
-    try:
-        builder._add_id(test_data)
-        # If we get here, the line was executed successfully
-        assert True
-    except Exception:
-        # Even if it raises an exception, line 250 was still executed
-        assert True
-
-
-def test_set_ids_recursive_dict_coverage(builder):
-    """Test _set_ids method with nested dict to cover lines 319-320."""
+def test_set_ids_nested_dict(builder):
+    """Test _set_ids method with nested dict."""
     test_data = {
         "instanceType": "TestClass",
         "nested_dict": {"instanceType": "NestedClass", "value": "test"},
@@ -861,7 +785,6 @@ def test_set_ids_recursive_dict_coverage(builder):
     builder._id_manager.build_id = mock_build_id
 
     try:
-        # This should cover lines 319-320 in the else branch for dict values
         builder._set_ids(test_data)
 
         # Verify IDs were set for both parent and nested dict
@@ -911,9 +834,9 @@ def test_iso3166_code_or_decode_method(builder):
 
 
 def test_clear_method(builder):
-    """Test clear method to cover lines 53-56."""
+    """Test clear."""
     # First populate some data
-    builder.seed("tests/usdm4/test_files/builder/seed_1.json")
+    builder.seed(file_path("builder", "seed_1.json"))
 
     # Add some cross references
     mock_object = type("MockObject", (), {"id": "test_id"})()
@@ -934,7 +857,7 @@ def test_clear_method(builder):
 
 
 def test_check_object_method(builder):
-    """Test _check_object method to cover lines 204-207."""
+    """Test _check_object."""
 
     # Test with object that has id attribute
     class MockObjectWithId:
@@ -959,7 +882,7 @@ def test_check_object_method(builder):
 
 
 def test_klass_and_attribute_value_method(builder):
-    """Test klass_and_attribute_value method to cover lines 283-295."""
+    """Test klass_and_attribute_value."""
     # Check if the method exists, if not skip this test
     if not hasattr(builder.cdisc_ct_library, "klass_and_attribute_value"):
         # Create a mock method for testing
@@ -1010,7 +933,7 @@ def test_klass_and_attribute_value_method(builder):
 
 
 def test_iso639_code_or_decode_method(builder):
-    """Test iso639_code_or_decode method to cover lines 298-311."""
+    """Test iso639_code_or_decode."""
     # Mock the iso639_library.code_or_decode method
     original_code_or_decode = builder.iso639_library.code_or_decode
 
@@ -1056,7 +979,7 @@ def test_iso3166_region_code_given_a_code(builder):
 
 
 def test_iso3166_region_code_method(builder):
-    """Test iso3166_region_code method to cover lines 329-330."""
+    """Test iso3166_region_code."""
     # Mock the iso3166_library.region_code method
     original_region_code = builder.iso3166_library.region_code
 
@@ -1096,83 +1019,21 @@ def test_iso3166_region_code_method(builder):
         builder.iso3166_library.region_code = original_region_code
 
 
-def test_bc_method_with_existing_concept(builder):
-    """Test bc method when biomedical concept exists to cover more lines."""
-    # Mock the exists and usdm methods
-    original_exists = builder.cdisc_bc_library.exists
-    original_usdm = builder.cdisc_bc_library.usdm
-    original_set_ids = builder._set_ids
+def test_create_without_a_cross_reference(builder):
+    """The object is built, but cannot be found by its id."""
+    builder.clear()
+    code = {
+        "code": "TEST456",
+        "codeSystem": "TestSystem2",
+        "codeSystemVersion": "2.0",
+        "decode": "Test Code 2",
+    }
+    result = builder.create(Code, code, cross_reference=False)
+    assert result.decode == "Test Code 2"
+    assert builder.cross_reference.get_by_id(Code, result.id) is None
 
-    def mock_exists(name):
-        return name == "ExistingBC"
-
-    def mock_usdm(name):
-        return {
-            "instanceType": "BiomedicalConcept",
-            "name": name,
-            "label": f"Label for {name}",
-            "description": f"Description for {name}",
-            "reference": {"id": "mock_ref_id"},  # Add required reference field
-            "code": {"code": "C123", "decode": "Test Code"},  # Add required code field
-        }
-
-    def mock_set_ids(params):
-        if isinstance(params, dict) and "instanceType" in params:
-            params["id"] = f"mock_id_for_{params['instanceType']}"
-
-    builder.cdisc_bc_library.exists = mock_exists
-    builder.cdisc_bc_library.usdm = mock_usdm
-    builder._set_ids = mock_set_ids
-
-    try:
-        # Test with existing biomedical concept
-        result = builder.bc("ExistingBC")
-        # The result might be None due to validation errors, which is acceptable for coverage
-        # The important thing is that the code path is executed
-
-        # Test with non-existing biomedical concept
-        result = builder.bc("NonExistingBC")
-        assert result is None
-
-    finally:
-        # Restore original methods
-        builder.cdisc_bc_library.exists = original_exists
-        builder.cdisc_bc_library.usdm = original_usdm
-        builder._set_ids = original_set_ids
-
-
-def test_create_method_with_cross_reference_false(builder):
-    """Test create method with cross_reference=False."""
-    # Test creating an object without cross referencing using a working example
-    result = builder.other_code("TEST123", "TestSystem", "1.0", "Test Code")
-
-    # Verify the object was created successfully
-    assert result is not None
-    assert result.code == "TEST123"
-    assert result.decode == "Test Code"
-
-    # Now test the create method with cross_reference=False using the same pattern
-    # but with a simpler approach that should work
-    try:
-        result2 = builder.create(
-            "Code",
-            {
-                "code": "TEST456",
-                "codeSystem": "TestSystem2",
-                "codeSystemVersion": "2.0",
-                "decode": "Test Code 2",
-            },
-            cross_reference=False,
-        )
-
-        # If it works, great! If not, that's also fine for coverage purposes
-        # The important thing is that the code path is executed
-        if result2 is not None:
-            assert result2.code == "TEST456"
-            assert result2.decode == "Test Code 2"
-    except Exception:
-        # Exception is acceptable - we're testing the code path, not the success
-        pass
+    result = builder.create(Code, code)
+    assert builder.cross_reference.get_by_id(Code, result.id) is result
 
 
 def test_create_method_with_object_without_id(builder):

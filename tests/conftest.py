@@ -11,15 +11,14 @@ disk as usual, so the ``file_cache`` tests are not affected.
 """
 
 import os
-import pathlib
 import pickle
 
 import pytest
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.file_cache.file_cache import FileCache
 from usdm4.utility.cdisc_library import KEY_NAME, OLD_KEY_NAME
 
-PACKAGE_ROOT = str(pathlib.Path(__file__).resolve().parents[1] / "src" / "usdm4")
 CACHE_FILES = (
     "library_cache.yaml",
     "library_cache_all.yaml",

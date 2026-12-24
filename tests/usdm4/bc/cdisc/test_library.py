@@ -1,9 +1,9 @@
 """Tests for the BC (Biomedical Concepts) Library loader.
 
 Covers:
-- load() cache-miss path → _get_bcs() → cache.save() (lines 26-27)
-- catalogue() (line 34)
-- _get_bcs (line 43)
+- load() cache-miss path → _get_bcs() → cache.save()
+- catalogue()
+- _get_bcs
 """
 
 from unittest.mock import MagicMock, patch
@@ -55,7 +55,7 @@ def test_load_cache_hit_reads_from_cache(mock_cache_cls, mock_api_cls, tmp_path)
 def test_load_cache_miss_fetches_from_api_and_saves(
     mock_cache_cls, mock_api_cls, mock_ct_cls, tmp_path
 ):
-    """Covers lines 26-27 (cache miss branch) and 43 (_get_bcs)."""
+    """No cache file: the BCs are downloaded and saved."""
     mock_cache = MagicMock()
     mock_cache.exists.return_value = False
     mock_cache_cls.return_value = mock_cache
@@ -96,7 +96,7 @@ def test_exists_uses_bc_index_case_insensitively(
 @patch("usdm4.bc.cdisc.library.LibraryAPI")
 @patch("usdm4.bc.cdisc.library.LibraryCache")
 def test_catalogue_returns_top_level_keys(mock_cache_cls, mock_api_cls, tmp_path):
-    """Covers Library.catalogue — line 34."""
+    """Covers Library.catalogue."""
     mock_cache = MagicMock()
     mock_cache.exists.return_value = True
     mock_cache.read.return_value = _sample_bcs()

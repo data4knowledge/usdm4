@@ -1,8 +1,7 @@
 import copy
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.address import Address as UsdmAddress
 from usdm4.api.assigned_person import AssignedPerson
@@ -41,16 +40,10 @@ SPONSOR_IDENTIFIER_WITH_ADDRESS = {
 }
 
 
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture(scope="module")
@@ -1021,7 +1014,7 @@ class TestIdentificationAssemblerErrorHandling:
 
 
 class TestIdentificationAssemblerAdditionalCoverage:
-    """Additional test cases to improve coverage."""
+    """More cases."""
 
     def test_initialization_invalid_builder_and_errors(self, builder, errors):
         """Test IdentificationAssembler initialization with invalid parameters."""
@@ -1666,10 +1659,10 @@ class TestIdentificationAssemblerRoles:
 
 
 class TestIdentificationAssemblerRolesProcessing:
-    """Test roles processing loop (covers lines 326-347)."""
+    """Test roles processing loop."""
 
     def test_execute_with_co_sponsor_role(self, identification_assembler):
-        """Test execute with co_sponsor role data (covers lines 326-336)."""
+        """Test execute with co_sponsor role data."""
         data = {
             "roles": {
                 "co_sponsor": {
@@ -1718,7 +1711,7 @@ class TestIdentificationAssemblerRolesProcessing:
         assert "Device Maker Inc" in org_labels
 
     def test_execute_with_role_and_address(self, identification_assembler):
-        """Test execute with role that includes an address (covers line 332)."""
+        """Test execute with role that includes an address."""
         data = {
             "roles": {
                 "co_sponsor": {
@@ -1740,7 +1733,7 @@ class TestIdentificationAssemblerRolesProcessing:
         assert len(identification_assembler.organizations) >= 1
 
     def test_execute_with_none_role_info_skips(self, identification_assembler):
-        """Test execute with None role info skips processing (covers lines 327-328)."""
+        """Test execute with None role info skips processing."""
         data = {
             "roles": {
                 "co_sponsor": None,
@@ -1823,7 +1816,7 @@ class TestIdentificationAssemblerTemplates:
 
 
 class TestIdentificationAssemblerOtherData:
-    """Test 'other' data processing (covers lines 348-352)."""
+    """Test 'other' data processing."""
 
     def test_execute_with_other_data(self, identification_assembler):
         """Test execute with 'other' data sets sponsor_signatory etc."""
@@ -2039,7 +2032,7 @@ class TestIdentificationAssemblerCoverageGaps:
     """Tests targeting specific uncovered lines."""
 
     def test_role_org_creation_failure_logs_error(self, builder, errors):
-        """Test that failed organization creation during role processing logs an error (line 443)."""
+        """Test that failed organization creation during role processing logs an error."""
         assembler = IdentificationAssembler(builder, errors)
         builder.clear()
         initial_error_count = errors.error_count()
@@ -2066,7 +2059,7 @@ class TestIdentificationAssemblerCoverageGaps:
         assert errors.error_count() > initial_error_count
 
     def test_medical_expert_with_reference(self, identification_assembler):
-        """Test medical expert with reference key sets contact details location (line 465)."""
+        """Test medical expert with reference key sets contact details location."""
         data = {
             "other": {
                 "sponsor_signatory": None,
@@ -2087,7 +2080,7 @@ class TestIdentificationAssemblerCoverageGaps:
         assert len(identification_assembler.roles) == 0
 
     def test_identifier_type_unknown_scope_uses_other(self, identification_assembler):
-        """Test _identifier_type with unknown scope falls back to 'other' codes (lines 588-589)."""
+        """Test _identifier_type with unknown scope falls back to 'other' codes."""
         result = identification_assembler._identifier_type("unknown_scope")
 
         assert result is not None

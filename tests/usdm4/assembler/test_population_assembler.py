@@ -1,14 +1,16 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import (
     InclusionExclusion,
     PopulationInput,
 )
 from usdm4.builder.builder import Builder
-from usdm4.api.population_definition import StudyDesignPopulation
+from tests.usdm4.helpers.create_fails import create_fails
+from usdm4.api.characteristic import Characteristic
+from usdm4.api.population_definition import StudyCohort, StudyDesignPopulation
+from usdm4.api.quantity_range import Quantity
 from usdm4.api.eligibility_criterion import (
     EligibilityCriterion,
     EligibilityCriterionItem,
@@ -16,19 +18,13 @@ from usdm4.api.eligibility_criterion import (
 from usdm4.api.code import Code
 
 
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     """Create a Builder instance for testing."""
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def errors():
     """Create an Errors instance for testing."""
     return Errors()
@@ -837,3 +833,149 @@ class TestCohortCriteria:
         # Population inclusion chain untouched by cohort criteria.
         pop_inc = by_id[pa.population.criterionIds[0]]
         assert pop_inc.nextId is None
+
+
+def _population(**overrides) -> PopulationInput:
+    return PopulationInput.model_validate({"label": "Study Population", **overrides})
+
+
+def _problems(population_assembler) -> list[str]:
+    """The warnings and errors logged, without the informational entries."""
+    return [
+        e["message"] for e in population_assembler._errors.to_dict(level=Errors.WARNING)
+    ]
+
+
+def test_execute_failure_is_logged(population_assembler):
+    """A population whose create raises is logged at the execute() boundary."""
+    with create_fails(population_assembler._builder, StudyDesignPopulation):
+        population_assembler.execute(_population())
+
+    assert population_assembler.population is None
+    [message] = _problems(population_assembler)
+    assert message.startswith("Failed during creation of population")
+
+
+def test_criterion_failure_is_logged(population_assembler):
+    """A criterion that fails to build is logged and the rest still build."""
+    with create_fails(population_assembler._builder, EligibilityCriterion, "INC1"):
+        population_assembler.execute(
+            _population(inclusion_exclusion={"inclusion": ["A", "B"]})
+        )
+
+    assert [c.name for c in population_assembler.criteria] == ["INC2"]
+    assert population_assembler.population.criterionIds == [
+        population_assembler.criteria[0].id
+    ]
+    [message] = _problems(population_assembler)
+    assert message.startswith("Failed during creation of criterion 'A'")
+
+
+def test_partial_age_range_min_only_logs_warning(population_assembler):
+    data = _population(demographics={"age_min": 18, "age_unit": "Years"})
+    population_assembler.execute(data)
+    assert population_assembler.population is not None
+    assert population_assembler._errors.count() >= 1
+    # Range is present; missing max is open-ended (200 years)
+    age_range = population_assembler.population.plannedAge
+    assert age_range is not None
+    assert age_range.minValue.value == 18.0
+    assert age_range.maxValue.value == 200.0
+    assert age_range.maxValue.unit.standardCode.decode == "Year"
+
+
+def test_partial_age_range_max_only_logs_warning(population_assembler):
+    data = _population(demographics={"age_max": 65, "age_unit": "Years"})
+    population_assembler.execute(data)
+    assert population_assembler.population is not None
+    assert population_assembler._errors.count() >= 1
+    # Range is present; missing min is open-ended (0 years)
+    age_range = population_assembler.population.plannedAge
+    assert age_range is not None
+    assert age_range.minValue.value == 0.0
+    assert age_range.maxValue.value == 65.0
+    assert age_range.minValue.unit.standardCode.decode == "Year"
+
+
+def test_no_age_range_returns_none(population_assembler):
+    data = _population(demographics={"sex": "ALL"})
+    population_assembler.execute(data)
+    assert population_assembler.population is not None
+    assert population_assembler.population.plannedAge is None
+
+
+def test_all_cohorts_without_enrollment_results_in_none(population_assembler):
+    """When cohorts exist but none supply planned_enrollment there is no total."""
+    data = _population(cohorts=[{"name": "A"}, {"name": "B"}])
+    population_assembler.execute(data)
+    assert population_assembler.population is not None
+    assert population_assembler.population.plannedEnrollmentNumber is None
+
+
+def test_cohort_with_empty_name_is_skipped_with_warning(population_assembler):
+    population_assembler.execute(_population(cohorts=[{"name": "Valid"}, {"name": ""}]))
+    assert population_assembler.population is not None
+    assert [c.name for c in population_assembler.cohorts] == ["VALID"]
+    [message] = _problems(population_assembler)
+    assert message.startswith("Cohort is missing 'name'")
+
+
+def test_planned_age_returns_none_when_quantity_builder_fails(population_assembler):
+    """_build_planned_age returns None when the builder can't create its
+    Quantity objects."""
+    with create_fails(population_assembler._builder, Quantity, raises=False):
+        population_assembler.execute(
+            _population(demographics={"age_min": 18, "age_max": 65})
+        )
+
+    assert population_assembler.population is not None
+    assert population_assembler.population.plannedAge is None
+
+
+def test_cohort_failure_is_logged(population_assembler):
+    """A cohort that fails is logged and the rest are still built."""
+    with create_fails(population_assembler._builder, StudyCohort, "BAD"):
+        population_assembler.execute(
+            _population(cohorts=[{"name": "Bad"}, {"name": "Good"}])
+        )
+    assert [c.name for c in population_assembler.cohorts] == ["GOOD"]
+    [message] = _problems(population_assembler)
+    assert message.startswith("Failed during creation of cohort 'Bad'")
+
+
+def test_cohort_not_built_is_left_out(population_assembler):
+    with create_fails(population_assembler._builder, StudyCohort, "BAD", raises=False):
+        population_assembler.execute(
+            _population(cohorts=[{"name": "Bad"}, {"name": "Good"}])
+        )
+    assert [c.name for c in population_assembler.cohorts] == ["GOOD"]
+
+
+def test_characteristic_not_built_is_left_out(population_assembler):
+    cohorts = [{"name": "A", "characteristics": ["c1", "c2"]}]
+    with create_fails(
+        population_assembler._builder, Characteristic, "A-CHAR-1", raises=False
+    ):
+        population_assembler.execute(_population(cohorts=cohorts))
+    assert [c.text for c in population_assembler.cohorts[0].characteristics] == ["c2"]
+
+
+@pytest.mark.parametrize(
+    "klass, name, items",
+    [
+        # The text is kept: another design may share it.
+        (EligibilityCriterion, "INC1", ["A", "B"]),
+        # A criterion is nothing without its item.
+        (EligibilityCriterionItem, "INC-I1", ["B"]),
+    ],
+)
+def test_criterion_not_built_is_left_out(population_assembler, klass, name, items):
+    with create_fails(population_assembler._builder, klass, name, raises=False):
+        population_assembler.execute(
+            _population(inclusion_exclusion={"inclusion": ["A", "B"]})
+        )
+    assert [c.name for c in population_assembler.criteria] == ["INC2"]
+    assert [i.text for i in population_assembler.criteria_items] == items
+    assert population_assembler.population.criterionIds == [
+        population_assembler.criteria[0].id
+    ]

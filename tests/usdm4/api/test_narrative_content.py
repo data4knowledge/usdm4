@@ -5,7 +5,7 @@ class TestNarrativeContentLevel:
     """Test NarrativeContent.level() method."""
 
     def test_level_none_section_number(self):
-        """Test level returns 1 when sectionNumber is None (covers line 32)."""
+        """Test level returns 1 when sectionNumber is None."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -17,7 +17,7 @@ class TestNarrativeContentLevel:
         assert nc.level() == 1
 
     def test_level_appendix_section_number(self):
-        """Test level returns 1 when sectionNumber starts with 'appendix' (covers line 34)."""
+        """Test level returns 1 when sectionNumber starts with 'appendix'."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -93,7 +93,7 @@ class TestNarrativeContentFormatHeading:
     """Test NarrativeContent.format_heading() method."""
 
     def test_format_heading_zero_section_number(self):
-        """Test format_heading returns empty string when number is '0' (covers line 47)."""
+        """Test format_heading returns empty string when number is '0'."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -106,7 +106,7 @@ class TestNarrativeContentFormatHeading:
         assert nc.format_heading() == ""
 
     def test_format_heading_number_only(self):
-        """Test format_heading with number but no title (covers lines 50-51)."""
+        """Test format_heading with number but no title."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -119,7 +119,7 @@ class TestNarrativeContentFormatHeading:
         assert nc.format_heading() == "<h1>3</h1>"
 
     def test_format_heading_title_only(self):
-        """Test format_heading with title but no number (covers lines 52-53)."""
+        """Test format_heading with title but no number."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -132,7 +132,7 @@ class TestNarrativeContentFormatHeading:
         assert nc.format_heading() == "<h1>Introduction</h1>"
 
     def test_format_heading_neither_number_nor_title(self):
-        """Test format_heading with no number or title (covers lines 54-55)."""
+        """Test format_heading with no number or title."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",
@@ -171,7 +171,7 @@ class TestNarrativeContentFormatHeading:
         assert nc.format_heading() == "<h2>2.3 Sub-section</h2>"
 
     def test_format_heading_number_only_nested(self):
-        """Test format_heading number-only with nested level (covers lines 50-51)."""
+        """Test format_heading number-only with nested level."""
         nc = NarrativeContent(
             id="nc1",
             name="Test",

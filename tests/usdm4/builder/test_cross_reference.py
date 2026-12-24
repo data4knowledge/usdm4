@@ -123,7 +123,7 @@ def test_get_by_path():
 
 
 def test_get_by_path_single_part():
-    """Covers the single-attribute path branch (line 57): when the path has
+    """The single-attribute path: when the path has
     exactly one part, the start instance is returned with the stripped attribute."""
     cross_references = CrossReference()
     item = CRTest(id="1234", name="only")
@@ -221,7 +221,7 @@ def test_add_without_name_and_nameless_object():
 
 
 def test_duplicate_error():
-    """Test that DuplicateError is raised when adding duplicate keys (line 34)"""
+    """Test that DuplicateError is raised when adding duplicate keys"""
     cross_references = CrossReference()
     item1 = CRTest(id="1234", name="name")
     item2 = CRTest(id="5678", name="name")  # Same name, different id
@@ -237,7 +237,7 @@ def test_duplicate_error():
 
 
 def test_get_by_name_not_found():
-    """Test that None is returned when key not found (line 57)"""
+    """Test that None is returned when key not found"""
     cross_references = CrossReference()
     item = CRTest(id="1234", name="name")
     cross_references.add(item, "name")
@@ -248,7 +248,7 @@ def test_get_by_name_not_found():
 
 
 def test_get_by_id_not_found():
-    """Test that None is returned when ID not found (line 57)"""
+    """Test that None is returned when ID not found"""
     cross_references = CrossReference()
     item = CRTest(id="1234", name="name")
     cross_references.add(item, "name")
@@ -259,7 +259,7 @@ def test_get_by_id_not_found():
 
 
 def test_get_by_path_with_new_instance():
-    """Test path resolution that adds new instance to cross reference (line 73)"""
+    """Test path resolution that adds new instance to cross reference"""
     cross_references = CrossReference()
     item1 = CRTest(id="1234", name="name1")
     item2 = CRTest2(id="1235", name="name2", instance=item1)
@@ -325,7 +325,7 @@ def test_get_by_path_none_instance_error():
 
 
 def test_get_by_path_none_attribute_error():
-    """Test PathError when path is not found (line 76)"""
+    """Test PathError when path is not found"""
     cross_references = CrossReference()
 
     # Create a test class that will result in None instance during traversal
@@ -345,22 +345,19 @@ def test_get_by_path_none_attribute_error():
     item = CRTestParent(id="1234", name="name")
     cross_references.add(item, "name")
 
-    # This path will traverse to child (which is CRTestWithNoneChild), then try to access its child (which is None)
-    # This should result in instance=None and attribute="value", triggering line 76
+    # The child of the child is None: a class mismatch
     with pytest.raises(CRPathError) as ex_info:
         cross_references.get_by_path(
             "CRTestParent", "name", "child/CRTestWithNoneChild/child/SomeClass/@value"
         )
+    assert "class mismtach, expecting 'SomeClass'" in str(ex_info.value)
 
-    # This should trigger the class mismatch error, not line 76
-    # Let me try a different approach - create a scenario where we get None instance and empty attribute
-
-    # Actually, let's test with an empty string attribute which should trigger line 76
+    # No attribute after the @
     with pytest.raises(CRPathError) as ex_info:
         cross_references.get_by_path(
             "CRTestParent",
             "name",
-            "child/CRTestWithNoneChild/@",  # Empty attribute after @
+            "child/CRTestWithNoneChild/@",
         )
 
     assert (
@@ -370,7 +367,7 @@ def test_get_by_path_none_attribute_error():
 
 
 def test_get_method_returns_none():
-    """Test that _get method returns None when key not found (line 57)"""
+    """Test that _get method returns None when key not found"""
     cross_references = CrossReference()
 
     # Test with completely empty cross reference

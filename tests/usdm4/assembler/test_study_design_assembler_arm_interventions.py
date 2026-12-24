@@ -14,12 +14,10 @@ cell → element → studyInterventionIds. Covers:
 - Exception / None-return handling in element synthesis
 """
 
-import os
-import pathlib
-
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.extensions_d4k import EPP_EXT_URL
 from usdm4.api.study_arm import StudyArm
@@ -34,15 +32,10 @@ from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 
 
-def _root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     # Module-scoped: first CT lookup on a fresh Builder is expensive.
-    return Builder(_root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture

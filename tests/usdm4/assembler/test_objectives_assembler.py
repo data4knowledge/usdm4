@@ -11,12 +11,10 @@ Covers:
 - An object of each kind that fails to build
 """
 
-import os
-import pathlib
-
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.analysis_population import AnalysisPopulation
 from usdm4.api.endpoint import Endpoint
@@ -34,17 +32,12 @@ from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 
 
-def _root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     # Module-scoped (mirrors test_population_assembler.py): first CT lookup
     # on a fresh Builder is expensive; share one instance and clear
     # cross-references per test via the population_assembler fixture.
-    return Builder(_root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture
@@ -407,7 +400,7 @@ class TestAssemblerObjectivesWiring:
 
     def test_execute_with_objectives(self):
         errors = Errors()
-        assembler = Assembler(_root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         assembler.execute(self._data())
         study_design = assembler._study_design_assembler.study_design
         assert len(study_design.objectives) == 1
@@ -417,7 +410,7 @@ class TestAssemblerObjectivesWiring:
 
     def test_execute_without_objectives_leaves_empty_lists(self):
         errors = Errors()
-        assembler = Assembler(_root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         data = self._data()
         del data["objectives"]
         assembler.execute(data)

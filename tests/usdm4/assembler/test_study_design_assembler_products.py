@@ -11,12 +11,10 @@ Covers:
 - Exception handlers
 """
 
-import os
-import pathlib
-
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.ingredient import Ingredient
@@ -30,15 +28,10 @@ from usdm4.builder.builder import Builder
 from usdm4.ct import codes
 
 
-def _root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 @pytest.fixture(scope="module")
 def builder():
     # Module-scoped: first CT lookup on a fresh Builder is expensive.
-    return Builder(_root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 @pytest.fixture

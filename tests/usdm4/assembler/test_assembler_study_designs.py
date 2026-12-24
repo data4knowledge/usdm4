@@ -8,21 +8,15 @@ covered, unchanged, by the existing assembler tests.
 """
 
 import copy
-import os
-import pathlib
 
 import pytest
 from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
 from tests.usdm4.helpers.saved_output import assert_study_matches_saved
-
-
-def root_path():
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
 
 
 def timeline() -> list[dict]:
@@ -134,7 +128,7 @@ def two_designs() -> dict:
 @pytest.fixture(scope="module")
 def assembled(two_designs):
     errors = Errors()
-    assembler = Assembler(root_path(), errors)
+    assembler = Assembler(PACKAGE_ROOT, errors)
     assembler.execute(copy.deepcopy(two_designs))
     return assembler, errors
 
@@ -257,7 +251,7 @@ class TestTwoDesigns:
     def test_enrollment_by_cohort_of_a_design(self, two_designs):  # GitHub 124
         data = copy.deepcopy(two_designs)
         data["amendments"]["enrollment"] = {"value": 12, "cohort": "Cohort B"}
-        assembler = Assembler(root_path(), Errors())
+        assembler = Assembler(PACKAGE_ROOT, Errors())
         assembler.execute(data)
         version = assembler.study.versions[0]
         (enrollment,) = version.amendments[0].enrollments
@@ -270,7 +264,7 @@ class TestTwoDesigns:
         data["study_designs"][1]["cohorts"][0]["name"] = "Cohort A"
         data["amendments"]["enrollment"] = {"value": 12, "cohort": "Cohort A"}
         errors = Errors()
-        assembler = Assembler(root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         assembler.execute(data)
         version = assembler.study.versions[0]
         (enrollment,) = version.amendments[0].enrollments

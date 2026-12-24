@@ -1,12 +1,12 @@
 import json
+from pathlib import Path
+
+REPOSITORY = Path(__file__).parents[3]
+PACKAGE_ROOT = str(REPOSITORY / "src" / "usdm4")
 
 
 def file_path(sub_dir: str, filename: str) -> str:
-    return (
-        f"tests/usdm4/test_files/{sub_dir}/{filename}"
-        if sub_dir
-        else f"tests/usdm4/test_files/{filename}"
-    )
+    return str(REPOSITORY / "tests" / "usdm4" / "test_files" / sub_dir / filename)
 
 
 def write_json_file(sub_dir: str, filename: str, result: str):

@@ -1,21 +1,14 @@
-import os
-import pathlib
 import pytest
 from simple_error_log.errors import Errors
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
 from usdm4.__info__ import __model_version__ as usdm_version
 from tests.usdm4.helpers.saved_output import assert_study_matches_saved
 
 
-def root_path():
-    """Get the root path for the usdm4 package."""
-    base = pathlib.Path(__file__).parent.parent.parent.parent.resolve()
-    return os.path.join(base, "src/usdm4")
-
-
 global_errors = Errors()
-global_assembler = Assembler(root_path(), global_errors)
+global_assembler = Assembler(PACKAGE_ROOT, global_errors)
 
 
 def get_global_assembler():
@@ -118,7 +111,7 @@ class TestAssemblerInitialization:
     def test_init_with_valid_parameters(self):
         """Test Assembler initialization with valid parameters."""
         errors = Errors()
-        assembler = Assembler(root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         assert assembler._errors is errors
         assert assembler._builder is not None
         assert assembler.MODULE == "usdm4.assembler.assembler.Assembler"
@@ -440,7 +433,7 @@ class TestAssemblerIntegration:
     def test_multiple_executions_on_same_assembler(self):
         """Test multiple executions on the same assembler instance."""
         errors1 = Errors()
-        assembler1 = Assembler(root_path(), errors1)
+        assembler1 = Assembler(PACKAGE_ROOT, errors1)
 
         data1 = {
             "identification": {"titles": {"brief": "Study 1"}},
@@ -481,7 +474,7 @@ class TestAssemblerIntegration:
 
         # Create new assembler for second execution
         errors2 = Errors()
-        assembler2 = Assembler(root_path(), errors2)
+        assembler2 = Assembler(PACKAGE_ROOT, errors2)
 
         data2 = {
             "identification": {"titles": {"brief": "Study 2"}},
@@ -760,7 +753,7 @@ class TestAssemblerEdgeCases:
         no study is built (GitHub 124)."""
         study = {**minimal_study_data["study"], "compound": "ABC-123"}
         errors = Errors()
-        assembler = Assembler(root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
         assembler.execute({**minimal_study_data, "study": study})
 
         assert assembler.study is None
@@ -982,13 +975,13 @@ class TestAssemblerModuleConstant:
 
 
 class TestAssemblerExecuteExceptionHandling:
-    """Test execute() try/except handler covers lines 138-140."""
+    """A failure within execute() is logged."""
 
     def test_execute_exception_during_assembly_is_logged(self, minimal_study_data):
         """When a sub-assembler raises during assembly, the outer try/except
-        should catch it and log via errors.exception — covering lines 138-140."""
+        catches it and logs it."""
         errors = Errors()
-        assembler = Assembler(root_path(), errors)
+        assembler = Assembler(PACKAGE_ROOT, errors)
 
         # Sabotage the identification sub-assembler to raise. Schema
         # validation of minimal_study_data passes, so we reach the

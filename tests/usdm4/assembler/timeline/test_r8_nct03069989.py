@@ -14,6 +14,7 @@ period 1.
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
 )
@@ -24,7 +25,6 @@ from usdm4.builder.builder import Builder
 from tests.usdm4.assembler.timeline.helpers import (
     activity,
     column,
-    root_path,
     saved_timelines,
     timeline,
     value,
@@ -35,7 +35,7 @@ KEYS = ["scr", "p1dm1", "p1d1", "p1d2", "wash", "p2pet", "p2dm1", "p2d1", "p2d2"
 
 @pytest.fixture(scope="module")
 def builder():
-    return Builder(root_path(), Errors())
+    return Builder(PACKAGE_ROOT, Errors())
 
 
 def _assemble(builder, soa: list[ScheduleTimelineInput]):

@@ -17,7 +17,7 @@ def test_singleton_returns_same_instance():
 
 
 def test_clear_removes_instance_so_next_call_reinitialises():
-    """Covers Singleton._clear — lines 14-16."""
+    """Covers Singleton._clear."""
     a = _S(10)
     Singleton._clear(_S)
     b = _S(20)

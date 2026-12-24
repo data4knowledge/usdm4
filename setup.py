@@ -15,9 +15,11 @@ setuptools.setup(
     description="A python package for using the CDISC TransCelerate USDM, version 4",
     long_description=long_description,
     long_description_content_type="text/markdown",
+    # The CORE engine needs 3.12.
+    python_requires=">=3.12",
     install_requires=[
         "simple_error_log>=0.8.0",
-        "python-dateutil==2.9.0.post0",
+        "python-dateutil>=2.9.0",
         "cdisc-rules-engine>=1.0.0",
         # The CORE engine sets no upper limit but uses options pandas 4 removes.
         "pandas>=3.0.0,<4",
@@ -28,6 +30,7 @@ setuptools.setup(
         "pyyaml>=6.0",
         "requests>=2.31",
         "pydantic>=2.0",
+        "typing_extensions>=4.5",
     ],
     packages=setuptools.find_packages(where="src"),
     package_dir={"": "src"},
@@ -60,7 +63,6 @@ setuptools.setup(
             "rules/library/schema/xml/xhtml-1.1/*.xsd",
         ]
     },
-    tests_require=["pytest", "pytest-cov", "pytest-mock", "python-dotenv"],
     classifiers=[
         "Intended Audience :: Developers",
         "Programming Language :: Python",
