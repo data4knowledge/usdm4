@@ -206,8 +206,21 @@ class TestStudy:
         assert study.label == label
 
     @pytest.mark.parametrize("stated", [{}, {"acronym": ""}, {"acronym": "   "}])
-    def test_no_name_no_study(self, assemble, stated):
-        assert assemble(name=stated) is None
+    def test_named_from_the_label(self, assemble, stated):
+        study = assemble(name=stated, label="My Study")
+        assert study.name == "MYSTUDY"
+        assert study.label == "My Study"
+
+    def test_a_name_is_used_before_the_label(self, assemble):
+        assert assemble(name={"compound_code": "COMP"}, label="My Study").name == "COMP"
+
+    def test_nothing_to_name_it_from(self, assemble, errors):
+        study = assemble(name={})
+        assert study.name == "STUDY"
+        assert study.label is None
+        assert "No label stated; the name 'STUDY' is used" in _messages(
+            errors, Errors.WARNING
+        )
 
     def test_amendments_placed(self, assemble, amendments, document):
         amendments.execute(

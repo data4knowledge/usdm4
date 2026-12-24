@@ -158,7 +158,7 @@ start in this repo must be able to resume from this repo alone.
 
 - Version is defined in `src/usdm4/__info__.py`
 - The `cdisc-rules-engine` requires Python 3.12+ (version 0.15.0 onwards).
-- The CDISC Rules Engine is not thread-safe (mutates `os.getcwd()` and `sys.stdout`). Callers needing async/background execution should manage threading themselves.
+- The CDISC Rules Engine is not thread-safe (it uses the working directory and `sys.stdout`). `core/engine_environment.py` runs one validation at a time; a second one waits. During a run other threads of the process see the changed working directory and output.
 
 ## GitHub Issues
 

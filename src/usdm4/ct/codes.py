@@ -81,7 +81,7 @@ DOCUMENT_STATUS = [
     (["DRAFT", "DFT"], "C85255"),
     (["FINAL"], "C25508"),
     (["OBSOLETE"], "C63553"),
-    (["PENDING", "PRENDING REVIEW"], "C188862"),
+    (["PENDING", "PENDING REVIEW"], "C188862"),
 ]
 # StudyAmendmentReason.code <- M11 amendment reason (C217276)
 AMENDMENT_REASON = [

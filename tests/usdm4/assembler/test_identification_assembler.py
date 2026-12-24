@@ -954,6 +954,26 @@ class TestIdentificationAssemblerErrorHandling:
         assert len(identification_assembler.identifiers) == 0
         assert len(identification_assembler.organizations) == 0
 
+    @pytest.mark.parametrize(
+        "description, warned", [("Makes drugs", True), ("", False)]
+    )
+    def test_organization_description_is_warned(
+        self, identification_assembler, errors, description, warned
+    ):
+        """USDM has no description on an organization."""
+        errors.clear()
+        organization = SPONSOR_IDENTIFIER["scope"]["non_standard"]
+        scope = {"non_standard": {**organization, "description": description}}
+        data = {"identifiers": [{**SPONSOR_IDENTIFIER, "scope": scope}]}
+        identification_assembler.execute(IdentificationInput.model_validate(data))
+        assert len(identification_assembler.organizations) == 1
+        message = (
+            "Organization 'Test Pharma' has a description, which a USDM "
+            "organization cannot hold; not recorded: Makes drugs"
+        )
+        messages = [x["message"] for x in errors.to_dict(Errors.WARNING)]
+        assert (message in messages) is warned
+
     def test_error_handling_with_both_standard_and_non_standard(
         self, identification_assembler, errors
     ):

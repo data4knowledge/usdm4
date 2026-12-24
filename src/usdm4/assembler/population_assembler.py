@@ -67,7 +67,7 @@ class PopulationAssembler(BaseAssembler):
         data: PopulationInput,
         shared: "PopulationAssembler | None" = None,
         design_criteria: InclusionExclusion | None = None,
-        design_prefix: str = "",
+        design_label: str = "",
     ) -> None:
         """
         Processes population data and creates a StudyDesignPopulation object.
@@ -83,8 +83,9 @@ class PopulationAssembler(BaseAssembler):
             design_criteria (InclusionExclusion | None): Criteria for this
                 design only, added after the shared ones in each category's
                 chain.
-            design_prefix (str): Prefix for the names of the design-only
-                criteria, so they cannot collide with the shared ones.
+            design_label (str): The label of the design, put in front of the
+                names of the design-only criteria so that they cannot collide
+                with the shared ones.
 
         Returns:
             None: The created population is stored in ``self._population``;
@@ -97,7 +98,7 @@ class PopulationAssembler(BaseAssembler):
                 reuse=shared.shared_items if shared else None,
                 record=True,
                 extra=design_criteria,
-                extra_prefix=design_prefix,
+                extra_prefix=f"{self._label_to_name(design_label)}-",
             )
 
             demographics = data.demographics

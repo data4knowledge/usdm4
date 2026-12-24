@@ -329,3 +329,52 @@ class TestInput:
     def test_a_repeat_with_no_structure_needs_its_text(self):
         with pytest.raises(ValidationError):
             ColumnInput.model_validate({"id": "c1", "repeat": {"text": ""}})
+
+
+WEEKS_12 = {"text": "12 weeks", "value": 12, "unit": "weeks"}
+DAY_400 = {"text": "Day 400", "value": 400, "unit": "days"}
+
+
+class TestMarkers:
+    """A footnote marker printed on a repeat links to its visits."""
+
+    @pytest.mark.parametrize(
+        "repeat, visits",
+        [
+            ({"text": "Q12W", "markers": ["a"], "period": WEEKS_12}, 1),
+            ({"text": "Q12W", "period": {**WEEKS_12, "markers": ["a"]}}, 1),
+            (
+                {
+                    "text": "Q12W until Day 400",
+                    "period": WEEKS_12,
+                    "end": {**DAY_400, "markers": ["a"]},
+                },
+                1,
+            ),
+            (
+                {
+                    "text": "2-4",
+                    "markers": ["a"],
+                    "visits": {"first": 2, "last": 4},
+                    "period": WEEKS_12,
+                },
+                3,
+            ),
+        ],
+    )
+    def test_linked(self, builder, repeat, visits):
+        soa = [
+            timeline(
+                [
+                    column("c1", visit="V1", timing="Day 1"),
+                    column("c2", visit="V2", timing="Week 12", repeat=repeat),
+                ],
+                [activity("Lab", ["c1", "c2"])],
+                [{"marker": "a", "text": "Fasting."}],
+            )
+        ]
+        assembler, _ = _assemble(builder, soa)
+        (condition,) = assembler.conditions
+        (tl,) = assembler.timelines
+        visited = [i.id for i in _activity_instances(tl) if i.encounterId]
+        assert condition.contextIds == visited[-visits:]

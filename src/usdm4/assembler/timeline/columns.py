@@ -101,16 +101,16 @@ class Column:
     repeat: Repeat | None = None
     repeat_label: str | None = None
     notes: list[HeaderNote] = field(default_factory=list)
-    # Value field name -> footnote markers printed on that value.
+    # Value field name, or "repeat" -> footnote markers printed on that value.
     markers: dict[str, list[str]] = field(default_factory=dict)
     # Value field names whose value the sponsor redacted.
     redacted: set[str] = field(default_factory=set)
 
     @property
     def all_markers(self) -> list[str]:
-        """Every marker on this column's header, each once, in field order,
-        then the markers on its notes (issue 94)."""
-        values = [m for name in VALUE_FIELDS for m in self.markers.get(name, [])]
+        """Every marker on this column's header, each once: those on its values,
+        in field order, on its repeat and on its notes (issue 94)."""
+        values = [m for markers in self.markers.values() for m in markers]
         notes = [m for note in self.notes for m in note.markers]
         return list(dict.fromkeys(values + notes))
 
@@ -298,6 +298,9 @@ def _read_repeat(column: Column, value: RepeatValue, reader: _Reader) -> None:
     sent as text only, or redacted, is carried as its label and not read."""
     column.repeat_label = _text(value) or None
     visits, period, end = value.visits, value.period, value.end
+    markers = [m for part in (value, period, end) if part for m in part.markers]
+    if markers:
+        column.markers["repeat"] = markers
     if value.redacted or (visits is None and period is None):
         reader.text_only("repeat", value)
         return

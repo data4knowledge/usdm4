@@ -443,7 +443,7 @@ class TestEncoderDocumentStatus:
         mock_code = Mock(spec=Code)
         encoder._builder.cdisc_code.return_value = mock_code
 
-        result = encoder.document_status("PRENDING REVIEW")
+        result = encoder.document_status("PENDING REVIEW")
 
         encoder._builder.cdisc_code.assert_called_with("C188862")
         assert result == mock_code

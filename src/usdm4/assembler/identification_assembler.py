@@ -295,6 +295,13 @@ class IdentificationAssembler(BaseAssembler):
                 location,
             )
             return
+        if entry.scope.non_standard and source.description:
+            self._errors.warning(
+                f"Organization '{source.name or source.label}' has a description, "
+                f"which a USDM organization cannot hold; not recorded: "
+                f"{source.description}",
+                location,
+            )
         org = by_name.get(source.name)
         if org is None:
             org = self._create_organization(source)

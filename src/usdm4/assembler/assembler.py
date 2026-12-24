@@ -28,11 +28,18 @@ class Assembler:
     are maintained throughout the assembly process.
 
     The assembly process follows a specific order to handle data dependencies:
-    1. Identification (study IDs and versions)
-    2. Documents (protocols and amendments)
-    3. Populations (subject populations and analysis sets)
-    4. Study Design (arms, epochs, activities, timelines)
-    5. Study (core study information and final assembly)
+    1. Identification (titles, identifiers, organizations and roles)
+    2. Document (the protocol document and its sections)
+    3. Population (criteria and cohorts)
+    4. Amendments, which may refer to a cohort
+    5. Timelines (epochs, encounters, activities and their schedule)
+    6. Study design (arms, cells, interventions), which holds the population
+       and the timelines
+    7. Objectives (endpoints and estimands), which refer to the interventions
+    8. Study (the study version and everything it holds)
+
+    With several designs, steps 3 and 5 to 7 are done for each design, and the
+    amendments follow the last.
     """
 
     MODULE = "usdm4.assembler.assembler.Assembler"
@@ -211,7 +218,6 @@ class Assembler:
         for index, design in enumerate(validated.study_designs):
             assemblers = DesignAssemblers.create(self._builder, self._errors)
             self._designs.append(assemblers)
-            label = design.study_design.label
             cross_reference.scope = f"D{index + 1}"
             try:
                 population = validated.population.model_copy(
@@ -224,7 +230,7 @@ class Assembler:
                     population,
                     shared=shared.population if shared else None,
                     design_criteria=design.eligibility,
-                    design_prefix=f"{assemblers.population._label_to_name(label)}-",
+                    design_label=design.study_design.label,
                 )
                 if design.soa:
                     assemblers.timeline.execute(

@@ -101,8 +101,6 @@ class StudyVersionQueries(HasApprovalDate, ApiBaseModelWithId):
     def acronym_text(self) -> str:
         return self._text(self.acronym())
 
-    # ---- dates --------------------------------------------------------------
-
     # ---- organizations ------------------------------------------------------
 
     def sponsor_organization(self) -> Organization | None:

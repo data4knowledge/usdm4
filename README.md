@@ -216,6 +216,8 @@ Engine bugs and workarounds are catalogued in `docs/cre_issues.md`.
 Use the builder for programmatic study creation with access to controlled terminology:
 
 ```python
+from usdm4.api.study_title import StudyTitle
+
 errors = Errors()
 builder = USDM4().builder(errors)
 
@@ -229,8 +231,8 @@ language = builder.iso639_code("en")
 # Create organizations
 sponsor = builder.sponsor("My Pharma Corp")
 
-# Create any USDM4 class
-study_version = builder.create("StudyVersion", {"versionNumber": "1.0"})
+# Create any USDM4 class; None, with the reason in errors, when it is not valid
+title = builder.create(StudyTitle, {"text": "My Study", "type": code})
 ```
 
 ### Assembling Studies
@@ -497,7 +499,7 @@ Study design structure and trial phase.
 
 **Notes:**
 
-- All fields are required.
+- No field is required. With no `trial_phase`, or one that is not known, the phase is Not Applicable, with a warning.
 - Valid `trial_phase` values: `0`, `PRE-CLINICAL`, `1`, `I`, `1-2`, `1/2`, `1/2/3`, `1/3`, `1A`, `IA`, `1B`, `IB`, `2`, `II`, `2-3`, `II-III`, `2A`, `IIA`, `2B`, `IIB`, `3`, `III`, `3A`, `IIIA`, `3B`, `IIIB`, `4`, `IV`, `5`, `V`, `2/3/4`. Prefixes `PHASE` or `TRIAL` are automatically stripped.
 - Default intervention model is Parallel Study (CDISC code C82639).
 - `products` and `devices` (optional) declare administrable products and medical devices by name. A device's `embedded_product` names a product the device holds (a drug/device combination product, e.g. a pre-filled inhaler). An administration names its product with `product_name` and its device with `device_name`. When the device embeds the administration's product, the product is reached through the device only (DDF00205). Devices are placed on `StudyVersion.medicalDevices`.
@@ -669,9 +671,8 @@ Core study information and metadata.
 
 **Notes:**
 
-- `name` is required. At least one of `identifier`, `acronym`, or `compound_code` must be non-empty. Priority order: `identifier` > `acronym` > `compound_code`. The name is auto-generated (uppercased, non-alphanumeric characters removed).
-- `version` and `rationale` are required.
-- `label` is optional; used as fallback if name generation produces an empty string.
+- The study is named from the first of `identifier`, `acronym`, `compound_code` and `label` that is stated: uppercased, non-alphanumeric characters removed. With none of them the name is `STUDY`, with a warning.
+- `version` and `rationale` are empty in the study when not given.
 - `sponsor_approval_date`, `confidentiality`, and `original_protocol` are all optional.
 - `original_protocol` is converted to boolean: `"true"`, `"1"`, `"yes"`, `"y"` map to `true` (case-insensitive).
 - `sponsor_approval_date` should be in ISO format (e.g. `2024-01-15`).

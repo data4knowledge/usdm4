@@ -731,6 +731,34 @@ class TestReferences:
         ]
 
 
+class TestArmEnrollment:
+    """USDM has no enrollment on an arm."""
+
+    WARNING = (
+        "Arm 'Active' states a planned enrollment of 50, which a USDM arm cannot "
+        "hold; not recorded. State it on the arm's cohort."
+    )
+
+    @pytest.mark.parametrize(
+        "stated, warned", [({"planned_enrollment": 50}, True), ({}, False)]
+    )
+    def test_warned_when_stated(
+        self,
+        study_design_assembler,
+        population_assembler,
+        timeline_with_epoch,
+        errors,
+        stated,
+        warned,
+    ):
+        errors.clear()
+        study_design_assembler.execute(
+            _data(arms=[{**ARM, **stated}]), population_assembler, timeline_with_epoch
+        )
+        assert len(study_design_assembler.study_design.arms) == 1
+        assert (self.WARNING in _warnings(errors)) is warned
+
+
 class TestFlatAdministration:
     """dose / route / frequency on the intervention make one administration."""
 

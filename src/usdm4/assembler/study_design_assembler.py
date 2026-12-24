@@ -564,6 +564,13 @@ class StudyDesignAssembler(BaseAssembler):
                 obj = self._builder.create(StudyArm, params)
                 if obj is not None:
                     result[item.name] = obj
+                if item.planned_enrollment is not None:
+                    self._errors.warning(
+                        f"Arm '{item.name}' states a planned enrollment of "
+                        f"{item.planned_enrollment}, which a USDM arm cannot hold; "
+                        f"not recorded. State it on the arm's cohort.",
+                        KlassMethodLocation(self.MODULE, "_build_arms"),
+                    )
         return result
 
     # ------------------------------------------------------------------

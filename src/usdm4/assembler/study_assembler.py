@@ -11,7 +11,6 @@ from usdm4.assembler.parsing import to_boolean
 from usdm4.assembler.schema.study_schema import (
     SafetyEventReportingInput,
     StudyInput,
-    StudyName,
 )
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
@@ -122,13 +121,11 @@ class StudyAssembler(BaseAssembler):
             if study_version is None:
                 return
             self._apply_roles(study_version, designs)
-            study_name, study_label = self._get_study_name_label(data.name)
             self._study = self._builder.create(
                 Study,
                 {
                     "id": uuid4(),
-                    "name": study_name,
-                    "label": study_label,
+                    **self._study_name_and_label(data),
                     "description": "The top-level study container",
                     "versions": [study_version],
                     "documentedBy": [document_assembler.document]
@@ -334,15 +331,23 @@ class StudyAssembler(BaseAssembler):
             roles.append(role)
         return roles
 
-    def _get_study_name_label(self, data: StudyName) -> tuple[str, str]:
-        """The name and label of the study, from the first of its identifier,
-        acronym and compound code that is stated."""
-        label = data.identifier or data.acronym or data.compound_code
-        if not label:
-            return "", ""
-        name = re.sub(r"[\W_]+", "", label.upper())
+    def _study_name_and_label(self, data: StudyInput) -> dict[str, str | None]:
+        """The ``name`` and ``label`` of the study, from the first of its
+        identifier, acronym, compound code and label that has a letter or a
+        digit. A name is required, so with none of them it is ``STUDY``, which
+        is warned."""
+        stated = (
+            data.name.identifier,
+            data.name.acronym,
+            data.name.compound_code,
+            data.label,
+        )
+        names = ((re.sub(r"[\W_]+", "", text.upper()), text) for text in stated)
+        name, label = next(((name, text) for name, text in names if name), ("", ""))
+        if not name:
+            return self._name_and_label("", "STUDY")
         self._errors.info(
             f"Study name set to '{name}'",
-            location=KlassMethodLocation(self.MODULE, "_get_study_name_label"),
+            location=KlassMethodLocation(self.MODULE, "_study_name_and_label"),
         )
-        return name, label
+        return {"name": name, "label": label}
