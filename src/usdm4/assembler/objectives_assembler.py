@@ -1,5 +1,14 @@
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.analysis_population import AnalysisPopulation
+from usdm4.api.endpoint import Endpoint
+from usdm4.api.estimand import Estimand
+from usdm4.api.intercurrent_event import IntercurrentEvent
+from usdm4.api.objective import Objective
+from usdm4.api.population_definition import PopulationDefinition, StudyDesignPopulation
+from usdm4.api.study_design import InterventionalStudyDesign
+from usdm4.api.study_intervention import StudyIntervention
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.schema.objectives_schema import (
     EndpointInput,
@@ -9,14 +18,6 @@ from usdm4.assembler.schema.objectives_schema import (
     ObjectivesInput,
 )
 from usdm4.builder.builder import Builder
-from usdm4.api.objective import Objective
-from usdm4.api.endpoint import Endpoint
-from usdm4.api.estimand import Estimand
-from usdm4.api.intercurrent_event import IntercurrentEvent
-from usdm4.api.analysis_population import AnalysisPopulation
-from usdm4.api.population_definition import PopulationDefinition, StudyDesignPopulation
-from usdm4.api.study_design import InterventionalStudyDesign
-from usdm4.api.study_intervention import StudyIntervention
 
 
 class ObjectivesAssembler(BaseAssembler):

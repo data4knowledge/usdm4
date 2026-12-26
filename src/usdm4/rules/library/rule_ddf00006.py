@@ -1,6 +1,5 @@
 from usdm4.rules.rule_template import RuleTemplate
 
-
 WINDOW = ["windowLabel", "windowLower", "windowUpper"]
 
 

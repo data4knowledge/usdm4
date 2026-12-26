@@ -14,8 +14,8 @@ Covers:
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.medical_device import MedicalDevice
 from usdm4.assembler.population_assembler import PopulationAssembler
@@ -117,7 +117,7 @@ class TestDevices:
             products=PRODUCTS,
             devices=DEVICES,
         )
-        product = next(p for p in a.administrable_products if p.label == "Ace Powder")
+        product = next(p for p in a.administrable_products if p.name == "ACE-POWDER")
         assert a.medical_devices[0].embeddedProductId == product.id
 
     def test_embedded_product_not_built_warned(
@@ -198,7 +198,7 @@ class TestAdministrationDeviceLink:
             ),
         )
         admin = a.study_interventions[0].administrations[0]
-        other = next(p for p in a.administrable_products if p.label == "Other Powder")
+        other = next(p for p in a.administrable_products if p.name == "OTHER-POWDER")
         assert admin.medicalDeviceId == a.medical_devices[0].id
         assert admin.administrableProductId == other.id
 

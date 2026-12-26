@@ -1,13 +1,13 @@
+from usdm4.api.code import Code
+from usdm4.api.duration import Duration
 from usdm4.api.schedule_timeline import ScheduleTimeline
+from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.scheduled_instance import (
+    ConditionAssignment,
     ScheduledActivityInstance,
     ScheduledDecisionInstance,
-    ConditionAssignment,
 )
-from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.timing import Timing
-from usdm4.api.duration import Duration
-from usdm4.api.code import Code
 
 
 class TestScheduleTimeline:

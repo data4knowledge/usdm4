@@ -8,7 +8,6 @@ import pytest
 from usdm4.ct.cdisc.library import MissingCodelistError
 from usdm4.rules.rule_template import RuleTemplate, ValidationLocation
 
-
 # ---------------------------------------------------------------------------
 # ValidationLocation
 # ---------------------------------------------------------------------------

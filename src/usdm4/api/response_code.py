@@ -1,4 +1,5 @@
 from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameAndLabel
 from .code import Code
 

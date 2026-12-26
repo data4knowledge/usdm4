@@ -1,10 +1,11 @@
 import pytest
 from pydantic import ValidationError
+
 from usdm4.assembler.schema.identification_schema import (
+    Address,
     IdentificationInput,
     StudyIdentifier,
     Titles,
-    Address,
 )
 
 

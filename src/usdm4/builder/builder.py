@@ -1,32 +1,34 @@
 from uuid import uuid4
-from simple_error_log.errors import Errors
+
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.api.wrapper import Wrapper
-from usdm4.api.code import Code
+from simple_error_log.errors import Errors
+
+from usdm4.__info__ import __model_version__, __package_version__
+from usdm4.api import __all__ as v4_classes
 from usdm4.api.alias_code import AliasCode
+from usdm4.api.api_base_model import ApiBaseModelWithId
+from usdm4.api.biomedical_concept import BiomedicalConcept
+from usdm4.api.code import Code
 from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.identifier import StudyIdentifier
 from usdm4.api.organization import Organization
 from usdm4.api.study import Study
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import StudyDefinitionDocumentVersion
-from usdm4.api.identifier import StudyIdentifier
 from usdm4.api.study_title import StudyTitle
 from usdm4.api.study_version import StudyVersion
-from usdm4.api.biomedical_concept import BiomedicalConcept
-from usdm4.api import __all__ as v4_classes
-from usdm4.__info__ import __model_version__, __package_version__
-from usdm4.base.id_manager import IdManager
+from usdm4.api.wrapper import Wrapper
 from usdm4.base.api_instance import APIInstance
+from usdm4.base.id_manager import IdManager
+from usdm4.bc.cdisc.library import Library as CdiscBCLibrary
+from usdm4.builder.cross_reference import CrossReference
+from usdm4.builder.other_ct_version_manager import OtherCTVersionManager
 from usdm4.ct import codes
 from usdm4.ct.cdisc.library import Library as CdiscCTLibrary
-from usdm4.bc.cdisc.library import Library as CdiscBCLibrary
-from usdm4.data_store.data_store import DataStore
-from usdm4.ct.iso.iso3166.library import Library as Iso3166Library
 from usdm4.ct.iso.iso639.library import Library as Iso639Library
-from usdm4.builder.cross_reference import CrossReference
-from usdm4.api.api_base_model import ApiBaseModelWithId
-from usdm4.builder.other_ct_version_manager import OtherCTVersionManager
+from usdm4.ct.iso.iso3166.library import Library as Iso3166Library
+from usdm4.data_store.data_store import DataStore
 
 
 class Builder:
@@ -149,7 +151,7 @@ class Builder:
         return self.create(klass, params, cross_reference=False)
 
     def _check_object(self, object) -> bool:
-        return True if object and hasattr(object, "id") else False
+        return bool(object and hasattr(object, "id"))
 
     def _set_name(self, object, params: dict) -> str | None:
         if hasattr(object, "name"):
@@ -481,12 +483,12 @@ class Builder:
             if idx == 0:
                 setattr(item, prev_attribute, None)
             else:
-                the_id = getattr(items[idx - 1], "id")
+                the_id = items[idx - 1].id
                 setattr(item, prev_attribute, the_id)
             if idx == len(items) - 1:
                 setattr(item, next_attribute, None)
             else:
-                the_id = getattr(items[idx + 1], "id")
+                the_id = items[idx + 1].id
                 setattr(item, next_attribute, the_id)
 
     def load(self, data: dict):
@@ -495,7 +497,7 @@ class Builder:
     def _decompose(self, data) -> None:
         if isinstance(data, dict):
             self._add_id(data)
-            for _, value in data.items():
+            for value in data.values():
                 if isinstance(value, dict):
                     self._decompose(value)
                 elif isinstance(value, list):
@@ -515,7 +517,7 @@ class Builder:
         if not isinstance(parent, dict) or "instanceType" not in parent:
             return
         parent["id"] = self._id_manager.build_id(parent["instanceType"])
-        for _, value in parent.items():
+        for value in parent.values():
             if isinstance(value, list):
                 for child in value:
                     self._set_ids(child)

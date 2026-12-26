@@ -1,51 +1,51 @@
-from typing import List, Literal, Union
+from typing import Literal
 
 from usdm4.ct import codes
 
 from .activity import Activity
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .alias_code import AliasCode
-from .chain import first_in_chain, in_chain_order
-from .biospecimen_retention import BiospecimenRetention
-from .code import Code
-from .encounter import Encounter
-from .study_cell import StudyCell
-from .indication import Indication
-from .study_arm import StudyArm
-from .study_epoch import StudyEpoch
-from .study_element import StudyElement
-from .population_definition import StudyDesignPopulation
-from .eligibility_criterion import EligibilityCriterion, EligibilityCriterionItem
 from .analysis_population import AnalysisPopulation
-from .objective import Objective
-from .schedule_timeline import ScheduleTimeline
-from .estimand import Estimand
+from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
+from .biospecimen_retention import BiospecimenRetention
+from .chain import first_in_chain, in_chain_order
+from .code import Code
 from .comment_annotation import CommentAnnotation
+from .eligibility_criterion import EligibilityCriterion, EligibilityCriterionItem
+from .encounter import Encounter
+from .estimand import Estimand
+from .indication import Indication
+from .objective import Objective
+from .population_definition import StudyDesignPopulation
+from .schedule_timeline import ScheduleTimeline
+from .study_arm import StudyArm
+from .study_cell import StudyCell
+from .study_element import StudyElement
+from .study_epoch import StudyEpoch
 
 
 class StudyDesign(ApiBaseModelWithIdNameLabelAndDesc):
-    studyType: Union[Code, None] = None
-    studyPhase: Union[AliasCode, None] = None
-    therapeuticAreas: List[Code] = []
-    characteristics: List[Code] = []
-    encounters: List[Encounter] = []
-    activities: List[Activity] = []
-    arms: List[StudyArm]
-    studyCells: List[StudyCell]
+    studyType: Code | None = None
+    studyPhase: AliasCode | None = None
+    therapeuticAreas: list[Code] = []
+    characteristics: list[Code] = []
+    encounters: list[Encounter] = []
+    activities: list[Activity] = []
+    arms: list[StudyArm]
+    studyCells: list[StudyCell]
     rationale: str
-    epochs: List[StudyEpoch]
-    elements: List[StudyElement] = []
-    estimands: List[Estimand] = []
-    indications: List[Indication] = []
-    studyInterventionIds: List[str] = []
-    objectives: List[Objective] = []
+    epochs: list[StudyEpoch]
+    elements: list[StudyElement] = []
+    estimands: list[Estimand] = []
+    indications: list[Indication] = []
+    studyInterventionIds: list[str] = []
+    objectives: list[Objective] = []
     population: StudyDesignPopulation
-    scheduleTimelines: List[ScheduleTimeline] = []
-    biospecimenRetentions: List[BiospecimenRetention] = []
-    documentVersionIds: List[str] = []
-    eligibilityCriteria: List[EligibilityCriterion] = []
-    analysisPopulations: List[AnalysisPopulation] = []
-    notes: List[CommentAnnotation] = []
+    scheduleTimelines: list[ScheduleTimeline] = []
+    biospecimenRetentions: list[BiospecimenRetention] = []
+    documentVersionIds: list[str] = []
+    eligibilityCriteria: list[EligibilityCriterion] = []
+    analysisPopulations: list[AnalysisPopulation] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["StudyDesign"]
 
     def main_timeline(self):
@@ -124,16 +124,16 @@ class StudyDesign(ApiBaseModelWithIdNameLabelAndDesc):
 
 
 class InterventionalStudyDesign(StudyDesign):
-    subTypes: List[Code] = []
+    subTypes: list[Code] = []
     model: Code
-    intentTypes: List[Code] = []
-    blindingSchema: Union[AliasCode, None] = None
+    intentTypes: list[Code] = []
+    blindingSchema: AliasCode | None = None
     instanceType: Literal["InterventionalStudyDesign"]
 
 
 class ObservationalStudyDesign(StudyDesign):
-    subTypes: List[Code] = []
+    subTypes: list[Code] = []
     model: Code
     timePerspective: Code
-    samplingMethod: Union[Code, None] = None
+    samplingMethod: Code | None = None
     instanceType: Literal["ObservationalStudyDesign"]

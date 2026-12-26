@@ -1,7 +1,9 @@
-import pytest
 from unittest.mock import Mock
+
+import pytest
 from bs4 import BeautifulSoup
 from simple_error_log.errors import Errors
+
 from usdm4.utility.tag_resolver import TagResolver
 
 

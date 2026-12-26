@@ -7,7 +7,6 @@ import re
 
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = [
     "EligibilityCriterionItem",
     "Characteristic",

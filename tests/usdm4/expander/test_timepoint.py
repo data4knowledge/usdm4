@@ -1,14 +1,15 @@
-from usdm4.expander.timepoint import Timepoint
-from usdm4.api.study_design import StudyDesign
+from simple_error_log import Errors
+
+from usdm4.api.activity import Activity
+from usdm4.api.code import Code
+from usdm4.api.encounter import Encounter
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.procedure import Procedure
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
+from usdm4.api.study_design import StudyDesign
 from usdm4.api.timing import Timing
-from usdm4.api.code import Code
-from usdm4.api.activity import Activity
-from usdm4.api.encounter import Encounter
-from usdm4.api.procedure import Procedure
-from usdm4.api.population_definition import StudyDesignPopulation
-from simple_error_log import Errors
+from usdm4.expander.timepoint import Timepoint
 
 
 class TestTimepoint:

@@ -4,7 +4,6 @@ from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 from usdm4.rules.timing import is_fixed_reference
 
-
 START_TO_START_CODE = "C201355"
 
 

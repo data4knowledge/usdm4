@@ -8,6 +8,7 @@ assembly; ``TimelineAssembler.clear`` makes a fresh one.
 
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import yaml
 
@@ -17,7 +18,7 @@ _HOUSE_NAMES_PATH = Path(__file__).parent.parent / "data" / "house_names.yaml"
 class Naming:
     _house_names: dict | None = None
 
-    _ACT_STOPWORDS = {
+    _ACT_STOPWORDS: ClassVar[set] = {
         "of", "the", "and", "or", "a", "an", "for", "to", "in", "at", "by",
         "with", "per", "on", "from", "if",
     }  # fmt: skip
@@ -28,7 +29,7 @@ class Naming:
         (re.compile(r"^cycle\s*(\d+)[ ,]*day\s*(-?\d+)$", re.IGNORECASE), "C{}D{}"),
     )
 
-    _UNIT_PREFIXES = {
+    _UNIT_PREFIXES: ClassVar[dict] = {
         "day": "D",
         "d": "D",
         "week": "W",

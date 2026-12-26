@@ -1,7 +1,7 @@
 # The reference is either a fixed value, with no <usdm:ref> tag in it, or one
 # well-formed tag and nothing else (CORE-000833).
-from usdm4.rules.usdm_ref import is_mixed, malformed_references
 from usdm4.rules.rule_template import RuleTemplate
+from usdm4.rules.usdm_ref import is_mixed, malformed_references
 
 
 class RuleDDF00137(RuleTemplate):

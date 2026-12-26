@@ -1,11 +1,12 @@
-from typing import List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .code import Code
 from .comment_annotation import CommentAnnotation
 
 
 class Indication(ApiBaseModelWithIdNameLabelAndDesc):
-    codes: List[Code] = []
+    codes: list[Code] = []
     isRareDisease: bool
-    notes: List[CommentAnnotation] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["Indication"]

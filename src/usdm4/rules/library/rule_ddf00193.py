@@ -6,7 +6,6 @@
 from usdm4.rules.primitives import blinding_code, children, masked_roles
 from usdm4.rules.rule_template import RuleTemplate
 
-
 OPEN_LABEL_CODE = "C49659"
 DOUBLE_BLIND_CODE = "C15228"
 

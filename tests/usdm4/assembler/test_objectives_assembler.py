@@ -14,8 +14,8 @@ Covers:
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.analysis_population import AnalysisPopulation
 from usdm4.api.endpoint import Endpoint
 from usdm4.api.estimand import Estimand

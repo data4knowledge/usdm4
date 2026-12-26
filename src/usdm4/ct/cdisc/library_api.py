@@ -1,5 +1,7 @@
 import re
+
 import requests
+
 from usdm4.utility.cdisc_library import (
     CDISCLibraryError,
     cdisc_api_key,

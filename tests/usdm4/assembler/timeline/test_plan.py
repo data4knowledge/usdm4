@@ -8,9 +8,12 @@ ranges (U4-4, U4-20). Issue 73 (U4-35): Day 0 comes from the
 timeline's ``day_zero`` flag; ``≤N`` is the caller's to structure.
 """
 
+from typing import ClassVar
+
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.assembler.timeline.helpers import column, timeline, value
 from usdm4.assembler.timeline.columns import parse_timeline
 from usdm4.assembler.timeline.plan import (
     AFTER,
@@ -26,7 +29,6 @@ from usdm4.assembler.timeline.plan import (
     Planner,
 )
 from usdm4.assembler.timeline.values import quantity_text
-from tests.usdm4.assembler.timeline.helpers import column, timeline, value
 
 
 def _plan(timings: list, errors: Errors | None = None, **extra):
@@ -168,8 +170,10 @@ class TestIntervals:
         plan = _plan([anchor, point], errors)
         assert _summary(plan)[1] == (AFTER, *expected)
         assert _messages(errors) == [
-            f"Timeline 1, column 'c2': {point} cannot be measured from the "
-            f"anchor, {anchor}; using {quantity_text(*expected)}"
+            (
+                f"Timeline 1, column 'c2': {point} cannot be measured from the "
+                f"anchor, {anchor}; using {quantity_text(*expected)}"
+            )
         ]
 
     def test_a_column_with_no_parsed_timing_is_zero(self):
@@ -721,7 +725,7 @@ class TestNct02107703Headers:
     window, ``2-3`` → cycles 2 to 3, ``4 and Beyond`` → cycle 4 open-ended,
     the bare ``28`` → 28 days from the row label."""
 
-    ROWS = {
+    ROWS: ClassVar[dict] = {
         "cycle": "Cycle",
         "cycle_length": "Approximate Duration (days)",
         "timing": "Relative day within a cycle",

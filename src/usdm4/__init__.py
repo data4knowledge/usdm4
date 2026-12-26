@@ -1,28 +1,29 @@
 import json
 import pathlib
-from typing import Optional
-from typing_extensions import deprecated
-from simple_error_log.errors import Errors
+
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.rules.rules_validation import RulesValidation4
-from usdm4.rules.results import RulesValidationResults
+from simple_error_log.errors import Errors
+from typing_extensions import deprecated
+
 from usdm4.api.wrapper import Wrapper
-from usdm4.builder.builder import Builder
 from usdm4.assembler.assembler import Assembler
-from usdm4.core.core_validator import CoreValidator
+from usdm4.builder.builder import Builder
+from usdm4.core.core_cache_manager import CacheStatus, CoreCacheManager
 from usdm4.core.core_validation_result import CoreValidationResult
-from usdm4.core.core_cache_manager import CoreCacheManager, CacheStatus
-from usdm4.data_store.data_store import DataStore
-from usdm4.utility.tag_resolver import TagResolver
+from usdm4.core.core_validator import CoreValidator
 from usdm4.ct.cdisc.library import Library as CTLibrary
-from usdm4.fixer.fixer import Fixer
+from usdm4.data_store.data_store import DataStore
 from usdm4.fixer.fix_result import FixResult
+from usdm4.fixer.fixer import Fixer
+from usdm4.rules.results import RulesValidationResults
+from usdm4.rules.rules_validation import RulesValidation4
+from usdm4.utility.tag_resolver import TagResolver
 
 
 class USDM4:
     MODULE = "usdm4.USDM4"
 
-    def __init__(self, cache_dir: Optional[str] = None):
+    def __init__(self, cache_dir: str | None = None):
         """
         Initialise the USDM4 facade.
 
@@ -36,8 +37,8 @@ class USDM4:
         self.root = self._root_path()
         self.validator = RulesValidation4(self.root)
         self._cache_dir = cache_dir
-        self._core_validator: Optional[CoreValidator] = None
-        self._ct_library: Optional[CTLibrary] = None
+        self._core_validator: CoreValidator | None = None
+        self._ct_library: CTLibrary | None = None
 
     def validate(self, file_path: str) -> RulesValidationResults:
         return self.validator.validate(file_path)
@@ -46,8 +47,8 @@ class USDM4:
         self,
         file_path: str,
         version: str = "4-0",
-        cache_dir: Optional[str] = None,
-        api_key: Optional[str] = None,
+        cache_dir: str | None = None,
+        api_key: str | None = None,
         verbose: bool = False,
     ) -> "CoreValidationResult":
         """
@@ -78,7 +79,7 @@ class USDM4:
     def prepare_core(
         self,
         version: str = "4-0",
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
     ) -> CacheStatus:
         """
         Pre-populate the CDISC CORE validation cache.
@@ -113,7 +114,7 @@ class USDM4:
         return cache_manager.is_populated(version=version)
 
     def _get_core_validator(
-        self, cache_dir: Optional[str] = None, api_key: Optional[str] = None
+        self, cache_dir: str | None = None, api_key: str | None = None
     ) -> CoreValidator:
         """Get or create the CoreValidator instance."""
         effective_cache_dir = cache_dir or self._cache_dir

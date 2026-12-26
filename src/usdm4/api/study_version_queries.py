@@ -68,6 +68,19 @@ class StudyVersionQueries(HasApprovalDate, ApiBaseModelWithId):
     def compound_names(self) -> str | None:
         return self._extension_text(CN_EXT_URL, "")
 
+    def proprietary_names(self) -> list[str]:
+        """The proprietary names of the investigational medicinal products:
+        their labels, each once (M11 C71898, GitHub 126)."""
+        return list(
+            dict.fromkeys(
+                product.label
+                for product in self.administrableProducts
+                if product.label
+                and product.productDesignation.code
+                == codes.INVESTIGATIONAL_MEDICINAL_PRODUCT
+            )
+        )
+
     def phases(self) -> str:
         """Distinct study design phases as text, first-occurrence order
         preserved. Deduplicated: a six-design study where every design

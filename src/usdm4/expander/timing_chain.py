@@ -46,7 +46,7 @@ def time_from_anchor(
 def _ticks(timing: Timing, errors: Errors | None) -> int:
     try:
         return Tick(duration=timing.value).tick
-    except Exception as e:  # noqa: BLE001 - Tick raises a bare Exception
+    except Exception as e:
         if errors is not None:
             errors.error(
                 f"Failed to decode duration '{timing.value}', {e}",

@@ -11,6 +11,7 @@ conditions, timeline.
 """
 
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from simple_error_log.error_location import KlassMethodLocation
 from simple_error_log.errors import Errors
@@ -112,7 +113,7 @@ class TimelineBuild:
 
     # #77. Every timeline is entered on its printed entry condition; with
     # none printed, the default for its type. One entry per ``TimelineType``.
-    ENTRY_CONDITIONS = {
+    ENTRY_CONDITIONS: ClassVar[dict] = {
         "main": "Subject identified",
         "extension_study": "Entered extension study",
         "continued_access": "Eligible for continued access",

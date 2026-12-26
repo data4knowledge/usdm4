@@ -5,7 +5,6 @@
 from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 PRIMARY_ENDPOINT_CODE = "C94496"
 PRIMARY_OBJECTIVE_CODE = "C85826"
 

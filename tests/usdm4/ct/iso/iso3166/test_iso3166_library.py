@@ -1,4 +1,5 @@
 import pytest
+
 from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.ct.iso.iso3166.common_names import _COMMON_NAMES
 from usdm4.ct.iso.iso3166.library import Library
@@ -184,8 +185,8 @@ def test_region_code_intermediate_region(library):
 
 def test_load_method_with_actual_file(library):
     """Test load method with actual file operations."""
-    import tempfile
     import json
+    import tempfile
 
     # Create a temporary JSON file
     test_data = [

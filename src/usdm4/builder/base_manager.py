@@ -13,7 +13,7 @@ class BaseManager:
 
     def get(self, name: str) -> str:
         u_name = name.upper()
-        return self._items[u_name] if u_name in self._items else ""
+        return self._items.get(u_name, "")
 
     def includes(self, name) -> bool:
         u_name = name.upper()

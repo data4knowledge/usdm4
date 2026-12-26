@@ -15,6 +15,7 @@ import pytest
 from simple_error_log import Errors
 
 from tests.usdm4.helpers.files import read_json_file
+from usdm4 import expander as expander_package
 from usdm4.api.population_definition import StudyDesignPopulation
 from usdm4.api.study_design import InterventionalStudyDesign
 from usdm4.expander.expander import Expander
@@ -354,10 +355,10 @@ class TestGuards:
         assert time_from_anchor(design.scheduleTimelines[0], "B") == (0, "A")
 
     def test_star_import(self):
-        names = {}
-        exec("from usdm4.expander import *", names)
-        assert names["Expander"] is Expander
-        assert names["Timepoint"] is Timepoint
+        names = {
+            name: getattr(expander_package, name) for name in expander_package.__all__
+        }
+        assert names == {"Expander": Expander, "Timepoint": Timepoint}
 
     @pytest.mark.parametrize("text", [None, "", "cycle exit condition", "≥ days"])
     def test_no_minimum(self, text):

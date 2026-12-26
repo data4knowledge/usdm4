@@ -1,29 +1,31 @@
-from typing import Union, List, Literal, Annotated
+from typing import Annotated, Literal
+
 from annotated_types import Len
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .code import Code
-from .quantity_range import Quantity, Range
 from .characteristic import Characteristic
+from .code import Code
 from .comment_annotation import CommentAnnotation
+from .quantity_range import Quantity, Range
 
 
 class PopulationDefinition(ApiBaseModelWithIdNameLabelAndDesc):
     includesHealthySubjects: bool
-    plannedEnrollmentNumber: Union[Quantity, Range, None] = None
-    plannedCompletionNumber: Union[Quantity, Range, None] = None
-    plannedSex: Annotated[List[Code], Len(min_length=0, max_length=2)] = []
-    criterionIds: List[str] = []
-    plannedAge: Union[Range, None] = None
-    notes: List[CommentAnnotation] = []
+    plannedEnrollmentNumber: Quantity | Range | None = None
+    plannedCompletionNumber: Quantity | Range | None = None
+    plannedSex: Annotated[list[Code], Len(min_length=0, max_length=2)] = []
+    criterionIds: list[str] = []
+    plannedAge: Range | None = None
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["PopulationDefinition"]
 
 
 class StudyCohort(PopulationDefinition):
-    characteristics: List[Characteristic] = []
-    indicationIds: List[str] = []
+    characteristics: list[Characteristic] = []
+    indicationIds: list[str] = []
     instanceType: Literal["StudyCohort"]
 
 
 class StudyDesignPopulation(PopulationDefinition):
-    cohorts: List[StudyCohort] = []
+    cohorts: list[StudyCohort] = []
     instanceType: Literal["StudyDesignPopulation"]

@@ -1,10 +1,11 @@
 import copy
 import os
-from usdm4.ct.cdisc.library_api import LibraryAPI
+
 from usdm4.ct.cdisc.config.config import Config
+from usdm4.ct.cdisc.library_api import LibraryAPI
+from usdm4.ct.cdisc.library_cache.library_cache import LibraryCache
 from usdm4.ct.cdisc.missing.missing import Missing
 from usdm4.ct.cdisc.releases import RELEASES
-from usdm4.ct.cdisc.library_cache.library_cache import LibraryCache
 from usdm4.utility.cdisc_library import CDISCLibraryError
 
 
@@ -358,7 +359,9 @@ class Library:
     def _usdm(self) -> bool:
         return self._type == self.USDM
 
-    def _find_in_collection(self, concepts: list, key: str, value: str, cl: str = None):
+    def _find_in_collection(
+        self, concepts: list, key: str, value: str, cl: str | None = None
+    ):
         if len(concepts) == 0:
             return None
         elif len(concepts) == 1:

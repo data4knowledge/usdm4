@@ -1,18 +1,19 @@
-from typing import List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
+from .chain import first_in_chain, in_chain_order
 from .code import Code
+from .comment_annotation import CommentAnnotation
 from .governance_date import GovernanceDate, HasApprovalDate
 from .narrative_content import NarrativeContent, NarrativeContentItem
-from .comment_annotation import CommentAnnotation
-from .chain import first_in_chain, in_chain_order
 
 
 class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
     version: str
     status: Code
-    dateValues: List[GovernanceDate] = []
-    contents: List[NarrativeContent] = []
-    notes: List[CommentAnnotation] = []
+    dateValues: list[GovernanceDate] = []
+    contents: list[NarrativeContent] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["StudyDefinitionDocumentVersion"]
 
     def narrative_content_in_order(self) -> list[NarrativeContent]:
@@ -20,7 +21,7 @@ class StudyDefinitionDocumentVersion(HasApprovalDate, ApiBaseModelWithId):
 
     def find_narrative_content(self, id: str) -> NarrativeContent | None:
         map = self.narrative_content_map()
-        return map[id] if id in map else None
+        return map.get(id, None)
 
     def find_narrative_content_by_number(
         self, section_number: str

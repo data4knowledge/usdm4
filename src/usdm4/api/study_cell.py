@@ -1,9 +1,10 @@
-from typing import List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
 
 
 class StudyCell(ApiBaseModelWithId):
     armId: str
     epochId: str
-    elementIds: List[str]
+    elementIds: list[str]
     instanceType: Literal["StudyCell"]

@@ -1,11 +1,10 @@
 import json
 
-
-from tests.usdm4.helpers.files import file_path
-from usdm4 import USDM4
 from simple_error_log.errors import Errors
-from tests.usdm4.helpers.files import write_json_file, read_json_file
+
+from tests.usdm4.helpers.files import file_path, read_json_file, write_json_file
 from tests.usdm4.rules.study_file import find, study
+from usdm4 import USDM4
 
 SAVE = False
 
@@ -108,8 +107,8 @@ def test_load_file_not_found():
 
 def test_load_invalid_json():
     """Test load method with invalid JSON file."""
-    import tempfile
     import os
+    import tempfile
 
     errors = Errors()
 
@@ -130,9 +129,9 @@ def test_load_invalid_json():
 
 def test_load_invalid_wrapper_data():
     """Test load method with valid JSON but invalid Wrapper data."""
-    import tempfile
-    import os
     import json
+    import os
+    import tempfile
 
     errors = Errors()
 

@@ -1,4 +1,5 @@
-from typing import List, Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdAndName
 
 
@@ -8,14 +9,14 @@ class NarrativeContentItem(ApiBaseModelWithIdAndName):
 
 
 class NarrativeContent(ApiBaseModelWithIdAndName):
-    sectionNumber: Union[str, None] = None
-    sectionTitle: Union[str, None] = None
+    sectionNumber: str | None = None
+    sectionTitle: str | None = None
     displaySectionNumber: bool
     displaySectionTitle: bool
-    childIds: List[str] = []
-    previousId: Union[str, None] = None
-    nextId: Union[str, None] = None
-    contentItemId: Union[str, None] = None
+    childIds: list[str] = []
+    previousId: str | None = None
+    nextId: str | None = None
+    contentItemId: str | None = None
     instanceType: Literal["NarrativeContent"]
 
     def content(self, narrative_content_item_map: dict) -> str | None:
@@ -25,23 +26,15 @@ class NarrativeContent(ApiBaseModelWithIdAndName):
     def content_item(
         self, narrative_content_item_map: dict
     ) -> NarrativeContentItem | None:
-        return (
-            narrative_content_item_map[self.contentItemId]
-            if self.contentItemId in narrative_content_item_map
-            else None
-        )
+        return narrative_content_item_map.get(self.contentItemId, None)
 
     def level(self) -> int:
-        if self.sectionNumber is None:
-            result = 1
-        elif self.sectionNumber.lower().startswith("appendix"):
+        if self.sectionNumber is None or self.sectionNumber.lower().startswith(
+            "appendix"
+        ):
             result = 1
         else:
-            text = (
-                self.sectionNumber[:-1]
-                if self.sectionNumber.endswith(".")
-                else self.sectionNumber
-            )
+            text = self.sectionNumber.removesuffix(".")
             result = len(text.split("."))
         return result
 

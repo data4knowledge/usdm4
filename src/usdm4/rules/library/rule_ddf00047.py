@@ -2,7 +2,6 @@
 # under the same StudyDesign as the StudyCell.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 STUDY_DESIGN_KLASSES = [
     "StudyDesign",
     "InterventionalStudyDesign",

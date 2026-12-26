@@ -6,7 +6,6 @@ import pytest
 
 from usdm4.ct.cdisc.config.config import Config
 
-
 CONFIG_DIR = os.path.join(
     os.path.dirname(__file__),
     "..",

@@ -3,7 +3,6 @@
 # `previous` relationship per the YAML entity list).
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = [
     "StudyEpoch",
     "Encounter",

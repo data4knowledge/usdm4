@@ -1,9 +1,10 @@
 import pytest
+
 from usdm4.builder.cross_reference import (
     CrossReference,
-    PathError as CRPathError,
     DuplicateError,
 )
+from usdm4.builder.cross_reference import PathError as CRPathError
 
 
 class CRTest:
@@ -143,7 +144,7 @@ def test_get_by_path_errors():
     cross_references.add(item2, item2.name)
     cross_references.add(item3, item3.name)
     with pytest.raises(CRPathError) as ex_info:
-        instance, attribute = cross_references.get_by_path(
+        cross_references.get_by_path(
             "CRTest4", "name3", "child/CRTest2/@child/CRTest/@value"
         )
     assert (
@@ -152,7 +153,7 @@ def test_get_by_path_errors():
     )
 
     with pytest.raises(CRPathError) as ex_info:
-        instance, attribute = cross_references.get_by_path(
+        cross_references.get_by_path(
             "CRTest3", "name3", "child/CRTest4/@child/CRTest/@value"
         )
     assert (
@@ -161,7 +162,7 @@ def test_get_by_path_errors():
     )
 
     with pytest.raises(CRPathError) as ex_info:
-        instance, attribute = cross_references.get_by_path(
+        cross_references.get_by_path(
             "CRTest3", "name3", "child/CRTest2/@childXXX/CRTest/@value"
         )
     assert (
@@ -170,18 +171,14 @@ def test_get_by_path_errors():
     )
 
     with pytest.raises(CRPathError) as ex_info:
-        instance, attribute = cross_references.get_by_path(
-            "CRTest3", "name3", "child/CRTest2//CRTest/@value"
-        )
+        cross_references.get_by_path("CRTest3", "name3", "child/CRTest2//CRTest/@value")
     assert (
         str(ex_info.value)
         == "Failed to translate reference path 'child/CRTest2//CRTest/@value', attribute '' was not found"
     )
 
     with pytest.raises(CRPathError) as ex_info:
-        instance, attribute = cross_references.get_by_path(
-            "CRTest3", "name3", "child/CRTest2/child/CRTest"
-        )
+        cross_references.get_by_path("CRTest3", "name3", "child/CRTest2/child/CRTest")
     assert (
         str(ex_info.value)
         == "Failed to translate reference path 'child/CRTest2/child/CRTest', format error"

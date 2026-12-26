@@ -114,9 +114,9 @@ class CoreRuleFinding:
             formatted["value"] = CoreRuleFinding._sanitise_value(value)
 
         # Any top-level error message from the engine
-        if "error" in error and error["error"]:
+        if error.get("error"):
             formatted["error"] = error["error"]
-        if "message" in error and error["message"]:
+        if error.get("message"):
             formatted["message"] = error["message"]
 
         return formatted if formatted else {"raw": error}

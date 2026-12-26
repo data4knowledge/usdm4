@@ -1,4 +1,5 @@
 import os
+
 from usdm4.bc.cdisc.library_api import LibraryAPI
 from usdm4.bc.cdisc.library_cache.library_cache import LibraryCache
 from usdm4.ct.cdisc.library import Library as CtLibrary
@@ -39,7 +40,7 @@ class Library:
         self._create_bc_index()
 
     def exists(self, name: str) -> bool:
-        return True if name.upper() in self._bc_index else False
+        return name.upper() in self._bc_index
 
     def catalogue(self) -> list:
         return list(self._bcs.keys())

@@ -1,10 +1,13 @@
-import pytest
+from typing import ClassVar
 from unittest.mock import Mock
+
+import pytest
 from simple_error_log.errors import Errors
-from usdm4.builder.builder import Builder
-from usdm4.assembler.encoder import Encoder
+
 from usdm4.api.alias_code import AliasCode
 from usdm4.api.code import Code
+from usdm4.assembler.encoder import Encoder
+from usdm4.builder.builder import Builder
 from usdm4.ct import codes
 
 
@@ -1386,7 +1389,7 @@ class TestEncoderFrequency:
 
 
 class TestEncoderCtTerm:  # GitHub 96
-    TERMS = {
+    TERMS: ClassVar[dict] = {
         "terms": [
             {
                 "conceptId": "C87541",

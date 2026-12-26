@@ -7,11 +7,11 @@ then CommentAnnotation, BiospecimenRetention and ConditionAssignment) —
 this test makes the next omission a test failure, not a runtime crash.
 """
 
-import re
 import glob
 import os
+import re
 
-import usdm4.api as api
+from usdm4 import api
 
 # Base / abstract classes never instantiated via the builder.
 NON_CONCRETE = {
@@ -43,7 +43,7 @@ def test_all_covers_every_concrete_api_class():
         if os.path.basename(path) == "__init__.py":
             continue
         with open(path) as f:
-            defined.update(re.findall(r"^class (\w+)\(", f.read(), re.M))
+            defined.update(re.findall(r"^class (\w+)\(", f.read(), re.MULTILINE))
     missing = sorted(defined - NON_CONCRETE - set(api.__all__))
     assert missing == [], (
         f"Concrete API classes missing from usdm4.api.__all__ (builder "

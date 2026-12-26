@@ -6,7 +6,6 @@ from collections import defaultdict
 from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 GLOBAL_CODE = "C68846"
 
 

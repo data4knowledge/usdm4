@@ -22,7 +22,6 @@
 from usdm4.rules.rule_template import RuleTemplate
 from usdm4.rules.timing import is_fixed_reference
 
-
 # (attribute name on Timing, message text) pairs that the rule checks.
 _WINDOW_ATTRIBUTES = (
     ("windowLabel", "Window label defined for anchor timing"),

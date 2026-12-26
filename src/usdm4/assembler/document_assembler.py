@@ -1,17 +1,18 @@
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.builder.builder import Builder
-from usdm4.ct import codes
+from simple_error_log.errors import Errors
+
 from usdm4.api.code import Code
+from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import StudyDefinitionDocumentVersion
-from usdm4.api.governance_date import GovernanceDate
+from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.schema.document_schema import (
     DocumentInput,
     Section,
 )
+from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 
 
 class DocumentAssembler(BaseAssembler):

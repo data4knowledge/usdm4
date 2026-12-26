@@ -6,7 +6,6 @@
 from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 FIXED_REFERENCE_CODE = "C201358"
 
 

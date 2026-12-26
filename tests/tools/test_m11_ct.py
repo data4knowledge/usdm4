@@ -5,8 +5,8 @@ ICH M11 Terminology sheet. One test reads the real terminology file from the
 sibling m11_specification repo and is skipped when it is absent.
 """
 
-import yaml
 import pytest
+import yaml
 
 from tools import m11_ct
 
@@ -276,7 +276,7 @@ class TestReadExtra:
     def test_not_a_list_raises(self, tmp_path):
         path = tmp_path / "extra.yaml"
         path.write_text("extends: C215480\n")
-        with pytest.raises(ValueError, match="expected a list"):
+        with pytest.raises(TypeError, match="expected a list"):
             m11_ct.read_extra(path)
 
     def test_entry_without_extends_raises(self, tmp_path):

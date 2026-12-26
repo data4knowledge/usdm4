@@ -1,15 +1,16 @@
-from typing import List, Literal
+from typing import Literal
+
 from .alias_code import AliasCode
 from .api_base_model import ApiBaseModelWithIdNameAndLabel
-from .response_code import ResponseCode
 from .comment_annotation import CommentAnnotation
+from .response_code import ResponseCode
 
 
 class BiomedicalConceptProperty(ApiBaseModelWithIdNameAndLabel):
     isRequired: bool
     isEnabled: bool
     datatype: str
-    responseCodes: List[ResponseCode] = []
+    responseCodes: list[ResponseCode] = []
     code: AliasCode
-    notes: List[CommentAnnotation] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["BiomedicalConceptProperty"]

@@ -1,6 +1,7 @@
 from typing import Literal
-from .syntax_template import SyntaxTemplate
+
 from .code import Code
+from .syntax_template import SyntaxTemplate
 
 
 class Endpoint(SyntaxTemplate):

@@ -14,8 +14,8 @@ Covers:
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.ingredient import Ingredient
 from usdm4.api.substance import Substance
@@ -91,6 +91,19 @@ class TestProducts:
         assert product.label == "Drug A 10 mg Tablet"
         assert product.administrableDoseForm.standardCode.code == "C42998"
         assert product.productDesignation.code == "C202579"
+
+    def test_no_label_stays_without_one(
+        self, assembler, population_assembler, timeline_assembler
+    ):  # GitHub 126: the label is the proprietary name
+        a = _execute(
+            assembler,
+            population_assembler,
+            timeline_assembler,
+            products=[{"name": "Placebo", "substances": [{"name": "Lactose"}]}],
+        )
+        product = a.administrable_products[0]
+        assert (product.name, product.label) == ("PLACEBO", None)
+        assert product.ingredients[0].substance.label == "Lactose"
 
     def test_dose_form_preferred_term_without_suffix(
         self, assembler, population_assembler, timeline_assembler

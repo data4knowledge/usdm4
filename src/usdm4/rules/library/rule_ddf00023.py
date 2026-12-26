@@ -1,6 +1,5 @@
 from usdm4.rules.rule_template import RuleTemplate
 
-
 KLASSES = [
     "Activity",
     "EligibilityCriterion",

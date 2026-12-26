@@ -1,5 +1,5 @@
-from usdm4.rules.usdm_ref import malformed_references
 from usdm4.rules.rule_template import RuleTemplate
+from usdm4.rules.usdm_ref import malformed_references
 
 
 class RuleDDF00162(RuleTemplate):

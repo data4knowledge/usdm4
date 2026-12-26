@@ -1,4 +1,5 @@
 import os
+
 import yaml
 
 # The C (libyaml) safe loader when PyYAML was built with it, else the pure
@@ -31,7 +32,7 @@ class FileCache:
         except Exception as e:
             if os.path.isfile(partial):
                 os.remove(partial)
-            raise Exception(f"Failed to save file '{self._full_filepath()}', {str(e)}")
+            raise OSError(f"Failed to save file '{self._full_filepath()}', {e!s}")
 
     def read(self) -> dict:
         try:
@@ -39,11 +40,11 @@ class FileCache:
                 with open(self._full_filepath(), encoding="utf-8") as f:
                     return yaml.load(f, Loader=_LOADER)
             else:
-                raise Exception(
+                raise FileNotFoundError(
                     f"Failed to read file '{self._full_filepath()}', does not exist"
                 )
         except Exception as e:
-            raise Exception(f"Failed to read file '{self._full_filepath()}', {str(e)}")
+            raise OSError(f"Failed to read file '{self._full_filepath()}', {e!s}")
 
     def _file_exists(self) -> bool:
         return os.path.isfile(self._full_filepath())

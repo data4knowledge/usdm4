@@ -14,9 +14,9 @@ Usage:
 """
 
 import json
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator, Optional
 
 from simple_error_log.errors import Errors
 
@@ -97,8 +97,8 @@ class CoreValidator:
 
     def __init__(
         self,
-        cache_dir: Optional[str] = None,
-        api_key: Optional[str] = None,
+        cache_dir: str | None = None,
+        api_key: str | None = None,
     ):
         self._cache_manager = CoreCacheManager(cache_dir)
         self._api_key = api_key

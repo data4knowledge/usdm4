@@ -10,7 +10,6 @@
 from usdm4.rules.primitives import is_specified
 from usdm4.rules.rule_template import RuleTemplate
 
-
 ADDRESS_ATTRS = [
     "text",
     "lines",

@@ -1,11 +1,12 @@
-from typing import Union, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdAndName
-from .quantity_range import Quantity
 from .code import Code
+from .quantity_range import Quantity
 
 
 class AdministrableProductProperty(ApiBaseModelWithIdAndName):
     text: str
     type: Code
-    quantity: Union[Quantity, None] = None
+    quantity: Quantity | None = None
     instanceType: Literal["AdministrableProductProperty"]

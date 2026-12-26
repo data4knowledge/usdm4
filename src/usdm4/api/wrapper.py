@@ -1,16 +1,15 @@
-from typing import Union
 from .api_base_model import ApiBaseModel
 from .study import Study
-from .study_version import StudyVersion
-from .study_design import StudyDesign
 from .study_definition_document_version import StudyDefinitionDocumentVersion
+from .study_design import StudyDesign
+from .study_version import StudyVersion
 
 
 class Wrapper(ApiBaseModel):
     study: Study
     usdmVersion: str
-    systemName: Union[str, None] = None
-    systemVersion: Union[str, None] = None
+    systemName: str | None = None
+    systemVersion: str | None = None
 
     def first_version(self) -> StudyVersion | None:
         return self.study.first_version() if self.study else None

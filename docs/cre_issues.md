@@ -188,6 +188,7 @@ continue to use the data from the first file.
 
 ```python
 from cdisc_rules_engine.services.data_services import USDMDataService
+
 USDMDataService._instance = None
 ```
 

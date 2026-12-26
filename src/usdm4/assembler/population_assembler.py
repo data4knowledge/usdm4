@@ -1,5 +1,16 @@
-from simple_error_log.errors import Errors
+from typing import ClassVar
+
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.characteristic import Characteristic
+from usdm4.api.code import Code
+from usdm4.api.eligibility_criterion import (
+    EligibilityCriterion,
+    EligibilityCriterionItem,
+)
+from usdm4.api.population_definition import StudyCohort, StudyDesignPopulation
+from usdm4.api.quantity_range import Quantity, Range
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.schema.population_schema import (
     CohortInput,
@@ -12,14 +23,6 @@ from usdm4.assembler.schema.population_schema import (
 )
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-from usdm4.api.population_definition import StudyDesignPopulation, StudyCohort
-from usdm4.api.eligibility_criterion import (
-    EligibilityCriterion,
-    EligibilityCriterionItem,
-)
-from usdm4.api.quantity_range import Quantity, Range
-from usdm4.api.characteristic import Characteristic
-from usdm4.api.code import Code
 
 
 class PopulationAssembler(BaseAssembler):
@@ -34,7 +37,7 @@ class PopulationAssembler(BaseAssembler):
     AGE_MIN_DEFAULT = 0
     AGE_MAX_DEFAULT = 200
     # ``plannedSex`` entries for each ``DemographicsInput.sex`` value.
-    PLANNED_SEX = {
+    PLANNED_SEX: ClassVar[dict] = {
         "ALL": ("FEMALE", "MALE"),
         "MALE": ("MALE",),
         "FEMALE": ("FEMALE",),

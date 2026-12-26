@@ -8,8 +8,8 @@ from unittest.mock import patch
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.indication import Indication

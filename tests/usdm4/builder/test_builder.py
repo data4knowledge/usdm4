@@ -1,9 +1,14 @@
 import pytest
 from simple_error_log.errors import Errors
-from tests.usdm4.helpers.files import file_path
-from usdm4.builder.builder import Builder
+
+from tests.usdm4.helpers.files import (
+    PACKAGE_ROOT,
+    file_path,
+    read_json_file,
+    write_json_file,
+)
 from usdm4.api.code import Code
-from tests.usdm4.helpers.files import PACKAGE_ROOT, write_json_file, read_json_file
+from usdm4.builder.builder import Builder
 
 SAVE = False
 
@@ -258,7 +263,7 @@ def test_iso3166_code_valid(builder):
     original_iso3166_code = builder.iso3166_code
 
     def mock_iso3166_code(code):
-        alpha3, name = builder.iso3166_library.decode(code)
+        _alpha3, name = builder.iso3166_library.decode(code)
         return builder.create(
             Code,
             {
@@ -298,7 +303,7 @@ def test_iso3166_code_invalid(builder):
     original_iso3166_code = builder.iso3166_code
 
     def mock_iso3166_code(code):
-        alpha3, name = builder.iso3166_library.decode(code)
+        _alpha3, name = builder.iso3166_library.decode(code)
         return builder.create(
             Code,
             {
@@ -447,8 +452,8 @@ def test_double_link_single_item(builder):
 
     builder.double_link(items, "prev_id", "next_id")
 
-    assert getattr(item, "prev_id") is None
-    assert getattr(item, "next_id") is None
+    assert item.prev_id is None
+    assert item.next_id is None
 
 
 def test_double_link_multiple_items(builder):
@@ -466,38 +471,27 @@ def test_double_link_multiple_items(builder):
     builder.double_link(items, "prev_id", "next_id")
 
     # First item
-    assert getattr(item1, "prev_id") is None
-    assert getattr(item1, "next_id") == "id2"
+    assert item1.prev_id is None
+    assert item1.next_id == "id2"
 
     # Middle item
-    assert getattr(item2, "prev_id") == "id1"
-    assert getattr(item2, "next_id") == "id3"
+    assert item2.prev_id == "id1"
+    assert item2.next_id == "id3"
 
     # Last item
-    assert getattr(item3, "prev_id") == "id2"
-    assert getattr(item3, "next_id") is None
+    assert item3.prev_id == "id2"
+    assert item3.next_id is None
 
 
-def test_load_method_exception_handling(builder):
-    """Test load method with exception handling."""
-    # Mock the _decompose method to raise an exception
-    original_decompose = builder._decompose
+def test_load_method_exception_handling(builder, monkeypatch):
+    """An exception met while loading reaches the caller."""
 
-    def mock_decompose_exception(data):
+    def fail(data):
         raise ValueError("Test exception in decompose")
 
-    builder._decompose = mock_decompose_exception
-
-    try:
-        # This should not crash even if _decompose raises an exception
+    monkeypatch.setattr(builder, "_decompose", fail)
+    with pytest.raises(ValueError, match="Test exception in decompose"):
         builder.load({"instanceType": "Study", "id": "test_id"})
-
-    except Exception:
-        # If an exception is raised, that's expected behavior
-        pass
-    finally:
-        # Restore original method
-        builder._decompose = original_decompose
 
 
 def test_decompose_bug_with_recursive_calls(builder):
@@ -516,7 +510,6 @@ def test_decompose_bug_with_recursive_calls(builder):
     def mock_add_id(instance_type, item_id):
         added_ids.append((instance_type, item_id))
         # Don't call original to avoid KeyError
-        return None
 
     builder._id_manager.add_id = mock_add_id
 
@@ -545,7 +538,6 @@ def test_load_method_calls_decompose(builder):
     def mock_decompose(*args):
         decompose_calls.append(args)
         # Don't call original to avoid the bug
-        return None
 
     builder._decompose = mock_decompose
 
@@ -574,7 +566,6 @@ def test_add_id_method(builder):
     def mock_add_id(instance_type, item_id):
         added_ids.append((instance_type, item_id))
         # Don't call original to avoid KeyError
-        return None
 
     builder._id_manager.add_id = mock_add_id
 
@@ -751,7 +742,6 @@ def test_add_id(builder):
     def mock_add_id(instance_type, item_id):
         added_ids.append((instance_type, item_id))
         # Don't call original to avoid KeyError
-        return None
 
     builder._id_manager.add_id = mock_add_id
 
@@ -802,9 +792,7 @@ def test_iso3166_code_or_decode_method(builder):
     original_code_or_decode = builder.iso3166_library.code_or_decode
 
     def mock_code_or_decode(text):
-        if text == "US":
-            return ("US", "United States")
-        elif text == "United States":
+        if text == "US" or text == "United States":
             return ("US", "United States")
         else:
             return (None, None)

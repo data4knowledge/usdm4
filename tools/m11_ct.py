@@ -230,13 +230,14 @@ def compute_extensions(
 def read_extra(path: pathlib.Path) -> list[dict]:
     """The extra codes in ``path`` (``tools/extra_ct.yaml``): a list of
     ``{extends, terms: [{conceptId, preferredTerm, definition}]}``. An absent
-    or empty file gives none. A malformed entry raises ``ValueError``."""
+    or empty file gives none. A malformed entry raises
+    ``ValueError``, a file that is not a list ``TypeError``."""
     if not path.exists():
         return []
     with open(path, encoding="utf-8") as f:
         extra = yaml.safe_load(f) or []
     if not isinstance(extra, list):
-        raise ValueError(f"{path}: expected a list of entries")
+        raise TypeError(f"{path}: expected a list of entries")
     for entry in extra:
         if not isinstance(entry, dict) or not entry.get("extends"):
             raise ValueError(f"{path}: entry without 'extends': {entry!r}")

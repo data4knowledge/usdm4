@@ -1,12 +1,15 @@
+from uuid import UUID, uuid4
+
 import pytest
-from uuid import uuid4, UUID
+from pydantic import ValidationError
+
+from usdm4.api.code import Code
 from usdm4.api.study import Study
-from usdm4.api.study_version import StudyVersion
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from usdm4.api.code import Code
+from usdm4.api.study_version import StudyVersion
 
 
 class TestStudy:
@@ -61,7 +64,7 @@ class TestStudy:
         assert study.name == "A"
 
         # Invalid empty name should raise validation error
-        with pytest.raises(Exception):  # Pydantic validation error
+        with pytest.raises(ValidationError):
             Study(name="", instanceType="Study")
 
     def test_with_versions_and_documents(self):

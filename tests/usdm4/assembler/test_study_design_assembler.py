@@ -1,18 +1,18 @@
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.duration import Duration
 from usdm4.api.study_arm import StudyArm
 from usdm4.api.study_cell import StudyCell
 from usdm4.api.study_element import StudyElement
 from usdm4.api.study_epoch import StudyEpoch
 from usdm4.api.study_intervention import StudyIntervention
-from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import PopulationInput
 from usdm4.assembler.schema.study_design_schema import StudyDesignInput
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 

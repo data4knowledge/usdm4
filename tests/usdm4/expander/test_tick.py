@@ -1,5 +1,6 @@
-from usdm4.expander.tick import Tick
 import pytest
+
+from usdm4.expander.tick import Tick
 
 
 class TestTick:

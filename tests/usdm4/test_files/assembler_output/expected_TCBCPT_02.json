@@ -5180,7 +5180,7 @@
             "id": "AdministrableProduct_1",
             "extensionAttributes": [],
             "name": "ACE-DRUG",
-            "label": "Ace Drug",
+            "label": null,
             "description": "",
             "pharmacologicClass": null,
             "administrableDoseForm": {

@@ -2,7 +2,6 @@
 # itself as its own defaultConditionId.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = ["ScheduledActivityInstance", "ScheduledDecisionInstance"]
 
 

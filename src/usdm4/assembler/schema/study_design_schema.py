@@ -1,4 +1,5 @@
-from typing import Annotated, Optional
+from typing import Annotated
+
 from pydantic import BeforeValidator, model_validator
 
 from usdm4.assembler.schema.input_model import InputModel, as_list
@@ -22,6 +23,9 @@ class SubstanceInput(InputModel):
 
 class ProductInput(InputModel):
     """Maps to usdm4.api.administrable_product.AdministrableProduct.
+
+    ``label`` is the proprietary name (M11 C71898), left empty when there is
+    none (GitHub 126).
 
     ``dose_form`` (e.g. "Tablet", "Injection") and
     ``product_designation`` ("IMP" / "NIMP") resolve against CDISC CT;
@@ -73,7 +77,7 @@ class AdministrationDurationInput(InputModel):
     description: str = ""
     will_vary: bool = False
     will_vary_reason: str = ""
-    quantity: Optional[str] = None
+    quantity: str | None = None
 
 
 class AdministrationInput(InputModel):
@@ -90,10 +94,10 @@ class AdministrationInput(InputModel):
     name: str = ""
     label: str = ""
     description: str = ""
-    dose: Optional[str] = None
-    route: Optional[str] = None
-    frequency: Optional[str] = None
-    duration: Optional[AdministrationDurationInput] = None
+    dose: str | None = None
+    route: str | None = None
+    frequency: str | None = None
+    duration: AdministrationDurationInput | None = None
     # Label-based reference into ``StudyDesignInput.products``; resolved to
     # ``administrableProductId`` at assembly time.
     product_name: str = ""
@@ -125,9 +129,9 @@ class InterventionInput(InputModel):
     description: str = ""
     type: str = ""
     role: str = ""
-    dose: Optional[str] = None
-    route: Optional[str] = None
-    frequency: Optional[str] = None
+    dose: str | None = None
+    route: str | None = None
+    frequency: str | None = None
     administrations: list[AdministrationInput] = []
 
     @model_validator(mode="after")
@@ -153,7 +157,7 @@ class ArmInput(InputModel):
     description: str = ""
     type: str = ""
     intervention_names: list[str] = []
-    planned_enrollment: Optional[int] = None
+    planned_enrollment: int | None = None
 
 
 class ElementInput(InputModel):
@@ -193,7 +197,7 @@ class StudyDesignInput(InputModel):
     # label the encoder cannot decode. Both still reach a C99076 term, because
     # ``model`` is required on InterventionalStudyDesign; the assembler records
     # which of the two it was on the design itself.
-    intervention_model: Optional[str] = None
+    intervention_model: str | None = None
     arms: list[ArmInput] = []
     interventions: list[InterventionInput] = []
     cells: list[CellInput] = []
@@ -210,27 +214,27 @@ class StudyDesignInput(InputModel):
     indications: list[str] = []
     # Site Distribution / Site Geographic Scope / Intervention Assignment
     # Method -> StudyDesign.characteristics (C207416).
-    site_distribution: Optional[str] = None
-    site_geographic_scope: Optional[str] = None
-    intervention_assignment_method: Optional[str] = None
+    site_distribution: str | None = None
+    site_geographic_scope: str | None = None
+    intervention_assignment_method: str | None = None
     # Intervention Assignment Method (C217280), Randomisation Type, Other
     # Intervention Assignment Method and Stratification Indicator -> one
     # StudyDesign extension attribute, url IA_EXT_URL, holding a child for each
     # stated value (GitHub 98). Randomisation type is kept only when the method
     # is Randomisation, other method only when it is Other. "Stratified
     # Randomisation" as the method means stratified when ``stratified`` is None.
-    randomisation_type: Optional[str] = None
-    other_assignment_method: Optional[str] = None
-    stratified: Optional[bool] = None
+    randomisation_type: str | None = None
+    other_assignment_method: str | None = None
+    stratified: bool | None = None
     # Adaptive Trial Design Indicator (C218706): True -> StudyDesign
     # characteristic C98704 Adaptive Design (GitHub 90). False / None add
     # nothing; no characteristic is No.
-    adaptive_design: Optional[bool] = None
+    adaptive_design: bool | None = None
     # Control Type (C217279) -> one StudyDesign extension attribute, url
     # CT_EXT_URL, valueCode (GitHub 86). M11 cardinality is One to one.
-    control_type: Optional[str] = None
+    control_type: str | None = None
     # Trial Blind Schema -> InterventionalStudyDesign.blindingSchema (C66735).
-    blinding_schema: Optional[str] = None
+    blinding_schema: str | None = None
     # Blinded Roles -> StudyRole (C215480) with masking.isMasked = True. A
     # role the identification input already created (e.g. Sponsor) gets the
     # masking rather than a second role.
@@ -243,7 +247,7 @@ class StudyDesignInput(InputModel):
     # Planned duration of trial participation -> plannedDuration on the main
     # ScheduleTimeline. ``will_vary`` + ``will_vary_reason`` carry M11's
     # alternate description. Warned and dropped when there is no timeline.
-    participation_duration: Optional[AdministrationDurationInput] = None
+    participation_duration: AdministrationDurationInput | None = None
 
     @model_validator(mode="after")
     def _check_administration_product_references(self) -> "StudyDesignInput":

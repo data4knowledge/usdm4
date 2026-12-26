@@ -1,5 +1,5 @@
 class Tick:
-    def __init__(self, duration: str = None, value: int = None):
+    def __init__(self, duration: str | None = None, value: int | None = None):
         if duration:
             self._tick = self._duration_to_ticks(duration)
         elif value:
@@ -27,7 +27,7 @@ class Tick:
                 seconds -= value * count
                 if value == 1:
                     name = name.rstrip("s")
-                result.append("{} {}".format(value, name))
+                result.append(f"{value} {name}")
         return ", ".join(result)
 
     def _duration_to_ticks(self, duration: str) -> int:
@@ -39,7 +39,7 @@ class Tick:
             elif duration.endswith("S"):
                 return int(duration[2:-1])
             else:
-                raise Exception(f"Failed to decode duration '{duration}")
+                raise ValueError(f"Failed to decode duration '{duration}")
         else:
             if duration.endswith("Y"):
                 return int(duration[1:-1]) * 365 * 24 * 60 * 60
@@ -50,4 +50,4 @@ class Tick:
             elif duration.endswith("D"):
                 return int(duration[1:-1]) * 24 * 60 * 60
             else:
-                raise Exception(f"Failed to decode duration '{duration}")
+                raise ValueError(f"Failed to decode duration '{duration}")

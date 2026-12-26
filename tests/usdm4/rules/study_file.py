@@ -11,7 +11,7 @@ reference can point into the other design.
 import json
 from pathlib import Path
 
-import usdm4.api as api
+from usdm4 import api
 from usdm4.api.api_base_model import ApiBaseModel
 from usdm4.data_store.data_store import DataStore
 

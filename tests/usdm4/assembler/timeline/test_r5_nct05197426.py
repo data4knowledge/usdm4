@@ -16,14 +16,14 @@ cycle has a pad.
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.assembler.timeline.helpers import saved_timelines
+from tests.usdm4.assembler.timeline.structure import convert_column
 from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
 )
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.assembler.timeline.helpers import saved_timelines
-from tests.usdm4.assembler.timeline.structure import convert_column
 
 
 @pytest.fixture(scope="module")
@@ -329,5 +329,5 @@ class TestOtherShapes:
                 ("Week 3", "Cycle 2+", "4 weeks"),
             ],
         )
-        pad = [i for i in tl.instances if i.name == "C2+PAD"][0]
+        pad = next(i for i in tl.instances if i.name == "C2+PAD")
         assert _timing_of(tl, pad).value == "P4W"

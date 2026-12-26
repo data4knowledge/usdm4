@@ -3,7 +3,6 @@
 # relationship; in USDM JSON this is stored as `previousId`.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = [
     "StudyEpoch",
     "Encounter",

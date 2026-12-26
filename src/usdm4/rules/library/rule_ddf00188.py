@@ -5,7 +5,6 @@
 from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 MALE_CODE = "C20197"
 FEMALE_CODE = "C16576"
 ALLOWED_CODES = {MALE_CODE, FEMALE_CODE}

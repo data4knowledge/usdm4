@@ -1,12 +1,13 @@
-from typing import Union, List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .transition_rule import TransitionRule
 from .comment_annotation import CommentAnnotation
+from .transition_rule import TransitionRule
 
 
 class StudyElement(ApiBaseModelWithIdNameLabelAndDesc):
-    transitionStartRule: Union[TransitionRule, None] = None
-    transitionEndRule: Union[TransitionRule, None] = None
-    studyInterventionIds: List[str] = []
-    notes: List[CommentAnnotation] = []
+    transitionStartRule: TransitionRule | None = None
+    transitionEndRule: TransitionRule | None = None
+    studyInterventionIds: list[str] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["StudyElement"]

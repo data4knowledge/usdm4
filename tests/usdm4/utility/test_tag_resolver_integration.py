@@ -2,6 +2,7 @@
 public access routes: USDM4.tag_resolver() and Builder.data_store."""
 
 from simple_error_log.errors import Errors
+
 from tests.usdm4.helpers.files import SAMPLES
 from usdm4 import USDM4, TagResolver
 

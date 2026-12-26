@@ -1,11 +1,11 @@
 import pytest
 from simple_error_log.errors import Errors
+
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from tests.usdm4.helpers.saved_output import assert_study_matches_saved
+from usdm4.__info__ import __model_version__ as usdm_version
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
-from usdm4.__info__ import __model_version__ as usdm_version
-from tests.usdm4.helpers.saved_output import assert_study_matches_saved
-
 
 global_errors = Errors()
 global_assembler = Assembler(PACKAGE_ROOT, global_errors)
@@ -182,10 +182,7 @@ class TestAssemblerExecution:
         assembler = get_global_assembler()
         initial_error_count = global_errors.error_count()
 
-        try:
-            assembler.execute({})
-        except Exception:
-            pass
+        assembler.execute({})
 
         # Should have logged errors
         assert global_errors.error_count() > initial_error_count
@@ -200,10 +197,7 @@ class TestAssemblerExecution:
             # Missing other required keys
         }
 
-        try:
-            assembler.execute(incomplete_data)
-        except Exception:
-            pass
+        assembler.execute(incomplete_data)
 
         # Should have logged errors
         assert global_errors.error_count() > initial_error_count
@@ -222,10 +216,7 @@ class TestAssemblerExecution:
             "study": {"name": "missing structure"},
         }
 
-        try:
-            assembler.execute(malformed_data)
-        except Exception:
-            pass
+        assembler.execute(malformed_data)
 
         # Should have logged errors
         assert global_errors.error_count() > initial_error_count
@@ -244,10 +235,7 @@ class TestAssemblerExecution:
             "study": None,
         }
 
-        try:
-            assembler.execute(data_with_nones)
-        except Exception:
-            pass
+        assembler.execute(data_with_nones)
 
         # Should have logged errors
         assert global_errors.error_count() > initial_error_count
@@ -796,10 +784,7 @@ class TestAssemblerEdgeCases:
             "study": {"name": None},
         }
 
-        try:
-            assembler.execute(data)
-        except Exception:
-            pass
+        assembler.execute(data)
 
         # Should have logged errors
         assert global_errors.error_count() > initial_error_count
@@ -814,10 +799,7 @@ class TestAssemblerErrorHandling:
         initial_error_count = global_errors.error_count()
 
         # Cause an exception by passing invalid data
-        try:
-            assembler.execute(None)
-        except Exception:
-            pass
+        assembler.execute(None)
 
         # Should have logged the exception
         assert global_errors.error_count() > initial_error_count
@@ -857,10 +839,7 @@ class TestAssemblerErrorHandling:
             # Missing other required sections
         }
 
-        try:
-            assembler.execute(partial_data)
-        except Exception:
-            pass
+        assembler.execute(partial_data)
 
         # Should have logged errors for missing data
         assert global_errors.error_count() > initial_error_count

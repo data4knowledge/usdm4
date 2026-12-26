@@ -98,12 +98,14 @@ def test_get_packages_parses_response(api):
 
 
 def test_get_packages_raises_on_non_200(api):
-    with patch(
-        "usdm4.ct.cdisc.library_api.requests.get",
-        return_value=_make_response(500, {}),
+    with (
+        patch(
+            "usdm4.ct.cdisc.library_api.requests.get",
+            return_value=_make_response(500, {}),
+        ),
+        pytest.raises(CDISCLibraryError, match="HTTP status 500"),
     ):
-        with pytest.raises(CDISCLibraryError, match="HTTP status 500"):
-            api._get_packages()
+        api._get_packages()
 
 
 def test_refresh_populates_packages(api):

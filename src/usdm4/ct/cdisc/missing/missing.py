@@ -15,7 +15,7 @@ and emit useful errors when an entry is in the wrong file.
 """
 
 import os
-from typing import Iterator
+from collections.abc import Iterator
 
 import yaml
 
@@ -44,5 +44,4 @@ class Missing:
 
     def code_lists(self) -> Iterator[tuple[dict, str]]:
         """Yield ``(entry, source_filename)`` for each entry across both files."""
-        for entry, source_file in self._entries:
-            yield entry, source_file
+        yield from self._entries

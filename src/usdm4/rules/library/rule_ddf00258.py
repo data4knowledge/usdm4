@@ -4,7 +4,6 @@
 from usdm4.rules.primitives import children, code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = ["InterventionalStudyDesign", "ObservationalStudyDesign"]
 RANDOMIZATION_CODES = {"C46079", "C25689", "C147145"}
 

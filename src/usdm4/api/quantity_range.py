@@ -1,6 +1,7 @@
-from typing import Literal, Union
-from .api_base_model import ApiBaseModelWithId
+from typing import Literal
+
 from .alias_code import AliasCode
+from .api_base_model import ApiBaseModelWithId
 
 
 class QuantityRange(ApiBaseModelWithId):
@@ -9,7 +10,7 @@ class QuantityRange(ApiBaseModelWithId):
 
 class Quantity(QuantityRange):
     value: float
-    unit: Union[AliasCode, None] = None
+    unit: AliasCode | None = None
     instanceType: Literal["Quantity"]
 
 

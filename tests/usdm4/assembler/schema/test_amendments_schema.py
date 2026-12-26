@@ -1,10 +1,11 @@
 import pytest
 from pydantic import ValidationError
+
 from usdm4.assembler.schema.amendments_schema import (
-    AmendmentsInput,
-    AmendmentScope,
-    AmendmentImpact,
     AmendmentEnrollment,
+    AmendmentImpact,
+    AmendmentScope,
+    AmendmentsInput,
 )
 
 

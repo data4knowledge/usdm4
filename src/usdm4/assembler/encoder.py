@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from simple_error_log.error_location import KlassMethodLocation
 from simple_error_log.errors import Errors
 
@@ -21,7 +23,7 @@ class Encoder:
     ROUTE_MAP = codes.ROUTE
 
     # Values that mean "nothing stated" for every 1.1.2 lookup.
-    NOT_APPLICABLE = ["NOT APPLICABLE", "N/A", "NA", "NONE"]
+    NOT_APPLICABLE: ClassVar[list] = ["NOT APPLICABLE", "N/A", "NA", "NONE"]
 
     def __init__(self, builder: Builder, errors: Errors):
         self._builder: Builder = builder

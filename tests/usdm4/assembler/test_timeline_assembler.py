@@ -8,11 +8,20 @@ Today's defects that later rules fix are pinned as they are, and say so.
 Issue 65 (R4, timing without cycles) fixed the timing ones.
 """
 
+from typing import ClassVar
+
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
+from tests.usdm4.assembler.timeline.helpers import (
+    activity,
+    column,
+    simple,
+    timeline,
+    value,
+)
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.activity import Activity
 from usdm4.api.biomedical_concept_surrogate import BiomedicalConceptSurrogate
 from usdm4.api.encounter import Encounter
@@ -26,18 +35,11 @@ from usdm4.api.extensions_d4k import (
 from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
 from usdm4.api.study_epoch import StudyEpoch
-from usdm4.assembler.schema.schedule_timeline_schema import FAMILY
 from usdm4.assembler import timeline_assembler as timeline_assembler_module
+from usdm4.assembler.schema.schedule_timeline_schema import FAMILY
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 from usdm4.expander.timepoint import Timepoint
-from tests.usdm4.assembler.timeline.helpers import (
-    activity,
-    column,
-    simple,
-    timeline,
-    value,
-)
 
 
 @pytest.fixture(scope="module")
@@ -159,9 +161,11 @@ class TestDispatch:
         assert any("creation of timeline 1" in m for m in messages(errors))
 
     def test_an_epoch_or_encounter_not_built_is_left_out(self, assembler, builder):
-        with create_fails(builder, StudyEpoch, raises=False):
-            with create_fails(builder, Encounter, raises=False):
-                assembler.execute([simple()])
+        with (
+            create_fails(builder, StudyEpoch, raises=False),
+            create_fails(builder, Encounter, raises=False),
+        ):
+            assembler.execute([simple()])
         (tl,) = assembler.timelines
         assert assembler.epochs == assembler.encounters == []
         assert [(i.epochId, i.encounterId) for i in tl.instances] == [(None, None)] * 2
@@ -246,7 +250,7 @@ class TestEntryConditions:
     else on the default for its type. The default is warned, except for
     ``main``."""
 
-    DEFAULTS = [
+    DEFAULTS: ClassVar[list] = [
         ("main", "Subject identified"),
         ("extension_study", "Entered extension study"),
         ("continued_access", "Eligible for continued access"),
@@ -744,7 +748,7 @@ class TestProfileAttachedAtInstances:
         main = self._main(activity("ECG", ["c2"]))
         u = self._profile([("t", "h1")], rows=("ECG",), id="u")
         assembler.execute([main, host, u])
-        _, prof_t, prof_u = assembler.timelines
+        _, prof_t, _prof_u = assembler.timelines
         assert prof_t.instances[0].timelineId is None
         assert self._messages(errors) == [
             (
@@ -1528,7 +1532,7 @@ class TestActivities:
         assert child.childIds == []
 
     def test_its_marks_land_on_the_child(self, assembler):
-        group, child, other = self._own_group(assembler)
+        _group, child, other = self._own_group(assembler)
         first, second = assembler.timelines[0].instances
         assert first.activityIds == [child.id]
         assert second.activityIds == [other.id]

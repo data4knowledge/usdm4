@@ -46,8 +46,10 @@ _OLD_CT = (
 ENGINE_DIFFERENCES: dict[str, tuple[str, set[str]]] = {
     "D4K00001": ("The check of the wrapper's version is not a CDISC rule.", {"7"}),
     "DDF00075": (
-        "CDISC's v4.0 rules have DDF00075. CORE has DDF00263 in its place, which "
-        "a child activity or a timeline satisfies too.",
+        (
+            "CDISC's v4.0 rules have DDF00075. CORE has DDF00263 in its place, which "
+            "a child activity or a timeline satisfies too."
+        ),
         {"2", "3", "4", "5", "8"},
     ),
     "DDF00084": (

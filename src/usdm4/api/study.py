@@ -1,20 +1,22 @@
-from typing import List, Literal, Union
+from typing import Literal
+from uuid import UUID
+
 from pydantic import Field
+
 from .api_base_model import ApiBaseModel
 from .extension import ExtensionAttribute
 from .study_definition_document import DocumentMap, StudyDefinitionDocument
 from .study_version import StudyVersion
-from uuid import UUID
 
 
 class Study(ApiBaseModel):
-    id: Union[UUID, None] = None
-    extensionAttributes: List[ExtensionAttribute] = []
+    id: UUID | None = None
+    extensionAttributes: list[ExtensionAttribute] = []
     name: str = Field(min_length=1)
-    description: Union[str, None] = None
-    label: Union[str, None] = None
-    versions: List[StudyVersion] = []
-    documentedBy: List[StudyDefinitionDocument] = []
+    description: str | None = None
+    label: str | None = None
+    versions: list[StudyVersion] = []
+    documentedBy: list[StudyDefinitionDocument] = []
     instanceType: Literal["Study"]
 
     def document_by_template_name(self, name: str) -> StudyDefinitionDocument | None:

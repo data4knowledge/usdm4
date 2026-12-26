@@ -17,8 +17,8 @@ cell → element → studyInterventionIds. Covers:
 import pytest
 from simple_error_log.errors import Errors
 
-from tests.usdm4.helpers.files import PACKAGE_ROOT
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.extensions_d4k import EPP_EXT_URL
 from usdm4.api.study_arm import StudyArm
 from usdm4.api.study_element import StudyElement
@@ -146,9 +146,9 @@ class TestArmInterventionWiring:
         data = _base_data()
         data.arms[0].intervention_names = ["Drug A", "Placebo"]
         assembler.execute(data, population_assembler, timeline_with_epoch)
-        element = [
+        element = next(
             e for e in assembler.study_design.elements if e.name == "EL-ACTIVE-ARM"
-        ][0]
+        )
         assert element.studyInterventionIds == [
             i.id for i in assembler.study_interventions
         ]

@@ -1,10 +1,35 @@
 from collections.abc import Iterator
-from simple_error_log.errors import Errors
+
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.administrable_product import AdministrableProduct
+from usdm4.api.code import Code
+from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.extensions_d4k import (
+    CT_EXT_URL,
+    EPP_EXT_URL,
+    IA_EXT_URL,
+    IAM_EXT_URL,
+    IAO_EXT_URL,
+    IAR_EXT_URL,
+    IAS_EXT_URL,
+    IMP_EXT_URL,
+)
+from usdm4.api.indication import Indication
+from usdm4.api.masking import Masking
+from usdm4.api.medical_device import MedicalDevice
+from usdm4.api.schedule_timeline import ScheduleTimeline
+from usdm4.api.study_arm import StudyArm
+from usdm4.api.study_cell import StudyCell
+from usdm4.api.study_design import InterventionalStudyDesign
+from usdm4.api.study_element import StudyElement
+from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.study_intervention import StudyIntervention
+from usdm4.api.study_role import StudyRole
 from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.population_assembler import PopulationAssembler
-from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.assembler.intervention_assembler import InterventionAssembler
+from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.product_assembler import ProductAssembler
 from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.assembler.schema.study_design_schema import (
@@ -14,32 +39,9 @@ from usdm4.assembler.schema.study_design_schema import (
     ElementInput,
     StudyDesignInput,
 )
+from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-from usdm4.api.code import Code
-from usdm4.api.schedule_timeline import ScheduleTimeline
-from usdm4.api.study_design import InterventionalStudyDesign
-from usdm4.api.study_arm import StudyArm
-from usdm4.api.study_cell import StudyCell
-from usdm4.api.study_element import StudyElement
-from usdm4.api.study_epoch import StudyEpoch
-from usdm4.api.study_intervention import StudyIntervention
-from usdm4.api.administrable_product import AdministrableProduct
-from usdm4.api.medical_device import MedicalDevice
-from usdm4.api.extension import ExtensionAttribute
-from usdm4.api.indication import Indication
-from usdm4.api.study_role import StudyRole
-from usdm4.api.masking import Masking
-from usdm4.api.extensions_d4k import (
-    IMP_EXT_URL,
-    EPP_EXT_URL,
-    CT_EXT_URL,
-    IA_EXT_URL,
-    IAM_EXT_URL,
-    IAS_EXT_URL,
-    IAO_EXT_URL,
-    IAR_EXT_URL,
-)
 
 
 class StudyDesignAssembler(BaseAssembler):

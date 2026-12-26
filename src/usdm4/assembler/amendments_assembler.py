@@ -7,8 +7,22 @@ objects including reasons, enrollment information, and geographic scopes.
 
 import re
 from collections.abc import Sequence
-from simple_error_log.errors import Errors
+from typing import ClassVar
+
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.document_content_reference import DocumentContentReference
+from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.population_definition import StudyCohort
+from usdm4.api.quantity_range import Quantity
+from usdm4.api.study_amendment import SI_EXT_URL, StudyAmendment
+from usdm4.api.study_amendment_impact import StudyAmendmentImpact
+from usdm4.api.study_amendment_reason import StudyAmendmentReason
+from usdm4.api.study_change import StudyChange
+from usdm4.api.study_definition_document import StudyDefinitionDocument
+from usdm4.api.subject_enrollment import SubjectEnrollment
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.schema.amendments_schema import (
     AmendmentChange,
@@ -22,17 +36,6 @@ from usdm4.assembler.schema.amendments_schema import (
 )
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-from usdm4.api.quantity_range import Quantity
-from usdm4.api.population_definition import StudyCohort
-from usdm4.api.geographic_scope import GeographicScope
-from usdm4.api.subject_enrollment import SubjectEnrollment
-from usdm4.api.study_amendment_reason import StudyAmendmentReason
-from usdm4.api.study_amendment import StudyAmendment, SI_EXT_URL
-from usdm4.api.study_amendment_impact import StudyAmendmentImpact
-from usdm4.api.study_change import StudyChange
-from usdm4.api.document_content_reference import DocumentContentReference
-from usdm4.api.study_definition_document import StudyDefinitionDocument
-from usdm4.api.extension import ExtensionAttribute
 
 
 class AmendmentsAssembler(BaseAssembler):
@@ -263,7 +266,7 @@ class AmendmentsAssembler(BaseAssembler):
     # amendment change may legitimately point at either, so recognise
     # them by name and store them with an empty sectionNumber rather
     # than discarding the reference.
-    NAMED_SECTIONS = {
+    NAMED_SECTIONS: ClassVar[dict] = {
         "title page": "Title Page",
         "amendment details": "Amendment Details",
     }
@@ -531,9 +534,7 @@ class AmendmentsAssembler(BaseAssembler):
         return self._global_scope()
 
     @staticmethod
-    def _enrollment_value(
-        item: int | float | str, percentage: bool
-    ) -> int | float | None:
+    def _enrollment_value(item: float | str, percentage: bool) -> int | float | None:
         """The enrollment as a number (GitHub 115): M11 gives an integer for a
         number and one decimal place for a percentage. A whole number is an
         int; a percentage keeps its decimal. None for no value, text that is

@@ -1,14 +1,12 @@
-from typing import Optional
-
 from usdm4.assembler.schema.input_model import InputModel
+from usdm4.assembler.schema.objectives_schema import ObjectivesInput
 from usdm4.assembler.schema.population_schema import (
     CohortInput,
     InclusionExclusion,
     PlannedEnrollment,
 )
-from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 from usdm4.assembler.schema.schedule_timeline_schema import ScheduleTimelineInput
-from usdm4.assembler.schema.objectives_schema import ObjectivesInput
+from usdm4.assembler.schema.study_design_schema import StudyDesignInput
 
 
 class DesignInput(InputModel):
@@ -35,4 +33,4 @@ class DesignInput(InputModel):
     objectives: ObjectivesInput | None = None
     cohorts: list[CohortInput] = []
     eligibility: InclusionExclusion | None = None
-    planned_enrollment: Optional[PlannedEnrollment] = None
+    planned_enrollment: PlannedEnrollment | None = None

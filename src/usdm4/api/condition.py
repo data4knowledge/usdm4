@@ -1,8 +1,9 @@
-from typing import List, Literal
+from typing import Literal
+
 from .syntax_template import SyntaxTemplate
 
 
 class Condition(SyntaxTemplate):
-    contextIds: List[str] = []
-    appliesToIds: List[str] = []
+    contextIds: list[str] = []
+    appliesToIds: list[str] = []
     instanceType: Literal["Condition"]

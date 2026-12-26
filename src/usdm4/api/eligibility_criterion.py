@@ -1,17 +1,18 @@
-from typing import Literal, Union, List
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .syntax_template import SyntaxTemplate
-from .comment_annotation import CommentAnnotation
 from .code import Code
+from .comment_annotation import CommentAnnotation
+from .syntax_template import SyntaxTemplate
 
 
 class EligibilityCriterion(ApiBaseModelWithIdNameLabelAndDesc):
     category: Code
     identifier: str
     criterionItemId: str
-    nextId: Union[str, None] = None
-    previousId: Union[str, None] = None
-    notes: List[CommentAnnotation] = []
+    nextId: str | None = None
+    previousId: str | None = None
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["EligibilityCriterion"]
 
 

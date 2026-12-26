@@ -1,7 +1,9 @@
-import pytest
 from unittest.mock import patch
+
+import pytest
 from bs4 import BeautifulSoup
 from simple_error_log.errors import Errors
+
 from usdm4.utility.soup import get_soup
 
 

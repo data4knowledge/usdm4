@@ -87,6 +87,7 @@ rule definitions on first use:
 
 ```python
 import os
+
 os.environ["CDISC_LIBRARY_API_KEY"] = "your-api-key-here"
 
 result = USDM4().validate_core("study.json")
@@ -191,6 +192,7 @@ For web-server deployments, pass an explicit `cache_dir` to `USDM4(cache_dir=...
 
 ```python
 from usdm4.core import CoreValidator
+
 status = CoreValidator().cache_manager.refresh()
 ```
 
@@ -243,14 +245,16 @@ For structured assembly of complete studies from domain-organized input:
 errors = Errors()
 assembler = USDM4().assembler(errors)
 
-assembler.execute({
-    "identification": {...},
-    "document": {...},
-    "population": {...},
-    "study_design": {...},
-    "amendments": {...},
-    "study": {...}
-})
+assembler.execute(
+    {
+        "identification": {...},
+        "document": {...},
+        "population": {...},
+        "study_design": {...},
+        "amendments": {...},
+        "study": {...},
+    }
+)
 
 wrapper = assembler.wrapper("MySystem", "1.0")
 ```

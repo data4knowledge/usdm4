@@ -4,10 +4,10 @@ import io
 import logging
 import shutil
 import threading
+from collections.abc import Iterator
 from contextlib import chdir, contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Iterator
 
 # The version of cdisc-rules-engine that the files in ``_PACKAGE_FILES`` come
 # from. Its pip package does not have them.

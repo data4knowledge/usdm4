@@ -1,10 +1,12 @@
-from usdm4.api.study_design import StudyDesign
+from simple_error_log import Errors
+
+from usdm4.api.code import Code
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
-from usdm4.api.code import Code
+from usdm4.api.study_design import StudyDesign
+
 from .tick import Tick
 from .timing_chain import time_from_anchor
-from simple_error_log import Errors
 
 
 class Timepoint:

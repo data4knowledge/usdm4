@@ -13,7 +13,6 @@ from usdm4.core.core_validation_result import (
 )
 from usdm4.rules.results import RulesValidationResults
 
-
 # ---------------------------------------------------------------------------
 # CoreRuleFinding._sanitise_value — covers each type branch
 # ---------------------------------------------------------------------------

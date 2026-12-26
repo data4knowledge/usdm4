@@ -593,7 +593,9 @@ Several rules are shaped "every X must be referenced from some Y". Build
 the set of referenced ids in one pass, then check each X:
 
 ```python
-referenced = {sai.get("epochId") for sai in data.instances_by_klass("SAI") if sai.get("epochId")}
+referenced = {
+    sai.get("epochId") for sai in data.instances_by_klass("SAI") if sai.get("epochId")
+}
 for epoch in data.instances_by_klass("StudyEpoch"):
     if epoch["id"] not in referenced:
         self._add_failure(...)
@@ -674,8 +676,11 @@ says "HTML formatted" but a practical check is **is it parseable as
 XML once we declare the ambient namespaces?**
 
 ```python
-WRAPPER_OPEN = '<root xmlns="http://www.w3.org/1999/xhtml" xmlns:usdm="http://example.com/usdm">'
+WRAPPER_OPEN = (
+    '<root xmlns="http://www.w3.org/1999/xhtml" xmlns:usdm="http://example.com/usdm">'
+)
 WRAPPER_CLOSE = "</root>"
+
 
 def _is_well_formed(text):
     try:
@@ -744,8 +749,10 @@ for ref in refs:
     title_to_nums[(applies, ref["sectionTitle"])].add(ref["sectionNumber"])
 
 for ref in refs:
-    if len(num_to_titles[(applies, ref["sectionNumber"])]) > 1 \
-       or len(title_to_nums[(applies, ref["sectionTitle"])]) > 1:
+    if (
+        len(num_to_titles[(applies, ref["sectionNumber"])]) > 1
+        or len(title_to_nums[(applies, ref["sectionTitle"])]) > 1
+    ):
         fail(ref)
 ```
 
@@ -766,10 +773,14 @@ input through a uniform "is specified" helper, count, and flag when
 
 ```python
 def _is_specified(value):
-    if value is None:                 return False
-    if isinstance(value, str):        return value.strip() != ""
-    if isinstance(value, (list, dict)): return bool(value)
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return value.strip() != ""
+    if isinstance(value, (list, dict)):
+        return bool(value)
     return True
+
 
 specified = [attr for attr in WINDOW_ATTRS if _is_specified(timing.get(attr))]
 if specified and len(specified) < len(WINDOW_ATTRS):
@@ -831,7 +842,13 @@ DDF00160: an Activity with `childIds` populated must not populate any
 of five leaf-reference attributes. Same helper as §16.1 applies:
 
 ```python
-LEAF_REF_ATTRS = ["biomedicalConceptIds", "bcCategoryIds", "bcSurrogateIds", "timelineId", "definedProcedures"]
+LEAF_REF_ATTRS = [
+    "biomedicalConceptIds",
+    "bcCategoryIds",
+    "bcSurrogateIds",
+    "timelineId",
+    "definedProcedures",
+]
 if activity.get("childIds"):
     populated = [a for a in LEAF_REF_ATTRS if _is_populated(activity.get(a))]
     if populated:
@@ -879,6 +896,7 @@ def _find_malformed(text: str):
         idx = start + len("<usdm:ref")
         # ...parse, decide, yield or fallthrough...
 
+
 for tag, reason in _find_malformed(nci.get("text", "")):
     self._add_failure(f"... {reason} — {tag[:80]}", ...)
 ```
@@ -915,8 +933,14 @@ administrableProductId. Build both sets from a StudyVersion in one
 pass, check each AP for membership:
 
 ```python
-embedded_ids = {d["embeddedProductId"] for d in sv["medicalDevices"] if d.get("embeddedProductId")}
-administered_ids = {a["administrableProductId"] for i in sv["studyInterventions"] for a in i.get("administrations", [])}
+embedded_ids = {
+    d["embeddedProductId"] for d in sv["medicalDevices"] if d.get("embeddedProductId")
+}
+administered_ids = {
+    a["administrableProductId"]
+    for i in sv["studyInterventions"]
+    for a in i.get("administrations", [])
+}
 
 for ap in sv["administrableProducts"]:
     if ap["id"] in embedded_ids and ap["id"] not in administered_ids:
@@ -1009,6 +1033,7 @@ def _date_key(date):
         if isinstance(s, dict) and isinstance(s.get("type"), dict)
     )
     return (type_code, scope_codes)
+
 
 groups = defaultdict(list)
 for date in parent.get("dateValues", []):
@@ -1187,6 +1212,7 @@ def _walk_chain(by_id, head_id, next_attr):
         node = by_id.get(cur)
         cur = node.get(next_attr) if isinstance(node, dict) else None
     return order, False
+
 
 def _dedupe_consecutive(seq):
     out = []

@@ -3,7 +3,6 @@
 # the bundled XML Schema (see rule_ddf00187.py for the same rationale).
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = [
     "EligibilityCriterionItem",
     "Characteristic",

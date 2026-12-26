@@ -1,14 +1,14 @@
+import importlib
+import inspect
 import os
 import sys
-import inspect
-import importlib
 import traceback
 from pathlib import Path
-from typing import List, Type
-from usdm4.rules.rule_template import RuleTemplate
-from usdm4.data_store.data_store import DataStore, DecompositionError
+
 from usdm4.ct.cdisc.library import Library as CTLibrary
+from usdm4.data_store.data_store import DataStore, DecompositionError
 from usdm4.rules.results import RulesValidationResults
+from usdm4.rules.rule_template import RuleTemplate
 
 
 class RulesValidationEngine:
@@ -16,7 +16,7 @@ class RulesValidationEngine:
         self.root_path = root_path
         self.library_path = os.path.join(self.root_path, "rules/library")
         self.package_name = package_name
-        self.rules: List[Type[RuleTemplate]] = []
+        self.rules: list[type[RuleTemplate]] = []
         # Rule files that could not be loaded: rule id -> (exception, traceback)
         self.load_failures: dict[str, tuple[Exception, str]] = {}
         self._load_rules()
@@ -59,7 +59,7 @@ class RulesValidationEngine:
                     traceback.format_exc(),
                 )
 
-    def _load_rule_file(self, file: Path) -> List[Type[RuleTemplate]]:
+    def _load_rule_file(self, file: Path) -> list[type[RuleTemplate]]:
         # Create module name from file name, load using absolute path
         module_name = f"{self.package_name}.{file.stem}"
         spec = importlib.util.spec_from_file_location(module_name, str(file))

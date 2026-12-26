@@ -1,20 +1,22 @@
-from usdm4.expander.expander import Expander
-from usdm4.api.study_design import StudyDesign
+import operator
+
+from simple_error_log import Errors
+
+from usdm4.api.activity import Activity
+from usdm4.api.code import Code
+from usdm4.api.encounter import Encounter
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.procedure import Procedure
 from usdm4.api.schedule_timeline import ScheduleTimeline
+from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.scheduled_instance import (
+    ConditionAssignment,
     ScheduledActivityInstance,
     ScheduledDecisionInstance,
-    ConditionAssignment,
 )
-from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
+from usdm4.api.study_design import StudyDesign
 from usdm4.api.timing import Timing
-from usdm4.api.code import Code
-from usdm4.api.activity import Activity
-from usdm4.api.encounter import Encounter
-from usdm4.api.procedure import Procedure
-from usdm4.api.population_definition import StudyDesignPopulation
-from simple_error_log import Errors
-import operator
+from usdm4.expander.expander import Expander
 
 
 class TestExpander:
@@ -108,7 +110,6 @@ class TestExpander:
         )
 
         # Create errors object - fresh for each test
-        pass
 
     def _get_fresh_errors(self):
         """Get a fresh errors object for each test."""

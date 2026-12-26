@@ -55,7 +55,7 @@ def to_date(text: str | None, errors: Errors) -> datetime.datetime | None:
     return None
 
 
-def iso8601_duration(value: int | float, unit: str | None, errors: Errors) -> str:
+def iso8601_duration(value: float, unit: str | None, errors: Errors) -> str:
     """The value and unit as an ISO 8601 duration; zero, with a warning, when
     the unit is not known."""
     if value == 0:

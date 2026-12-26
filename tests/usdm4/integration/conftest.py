@@ -28,7 +28,6 @@ from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4 import USDM4
 from usdm4.assembler.assembler import Assembler
 
-
 # ---------------------------------------------------------------------------
 # Path helpers
 # ---------------------------------------------------------------------------

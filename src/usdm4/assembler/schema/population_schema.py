@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Literal
 
 from usdm4.assembler.schema.input_model import InputModel
 
@@ -41,8 +41,8 @@ class DemographicsInput(InputModel):
     list, ``"MALE"`` / ``"FEMALE"`` yield single-entry lists.
     """
 
-    age_min: Optional[float] = None
-    age_max: Optional[float] = None
+    age_min: float | None = None
+    age_max: float | None = None
     age_unit: str = "Years"
     sex: Literal["ALL", "MALE", "FEMALE"] = "ALL"
     healthy_volunteers: bool = False
@@ -76,13 +76,13 @@ class CohortInput(InputModel):
     name: str
     label: str = ""
     description: str = ""
-    planned_enrollment: Optional[PlannedEnrollment] = None
+    planned_enrollment: PlannedEnrollment | None = None
     characteristics: list[str] = []
     arm_names: list[str] = []
     # Cohort-level eligibility criteria (M11 maps criteria to population OR
     # cohort level). ``None`` means no cohort criteria — the cohort relies
     # on the population-level criteria alone.
-    inclusion_exclusion: Optional[InclusionExclusion] = None
+    inclusion_exclusion: InclusionExclusion | None = None
 
 
 class PopulationInput(InputModel):
@@ -90,4 +90,4 @@ class PopulationInput(InputModel):
     inclusion_exclusion: InclusionExclusion = InclusionExclusion()
     demographics: DemographicsInput = DemographicsInput()
     cohorts: list[CohortInput] = []
-    planned_enrollment: Optional[PlannedEnrollment] = None
+    planned_enrollment: PlannedEnrollment | None = None

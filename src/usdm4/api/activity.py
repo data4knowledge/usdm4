@@ -1,17 +1,18 @@
-from typing import List, Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .procedure import Procedure
 from .comment_annotation import CommentAnnotation
+from .procedure import Procedure
 
 
 class Activity(ApiBaseModelWithIdNameLabelAndDesc):
-    previousId: Union[str, None] = None
-    nextId: Union[str, None] = None
-    childIds: List[str] = []
-    definedProcedures: List[Procedure] = []
-    biomedicalConceptIds: List[str] = []
-    bcCategoryIds: List[str] = []
-    bcSurrogateIds: List[str] = []
-    timelineId: Union[str, None] = None
-    notes: List[CommentAnnotation] = []
+    previousId: str | None = None
+    nextId: str | None = None
+    childIds: list[str] = []
+    definedProcedures: list[Procedure] = []
+    biomedicalConceptIds: list[str] = []
+    bcCategoryIds: list[str] = []
+    bcSurrogateIds: list[str] = []
+    timelineId: str | None = None
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["Activity"]

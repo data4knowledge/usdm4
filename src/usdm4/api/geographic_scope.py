@@ -1,10 +1,11 @@
-from typing import Literal, Union
+from typing import Literal
+
+from .alias_code import AliasCode
 from .api_base_model import ApiBaseModelWithId
 from .code import Code
-from .alias_code import AliasCode
 
 
 class GeographicScope(ApiBaseModelWithId):
     type: Code
-    code: Union[AliasCode, None] = None
+    code: AliasCode | None = None
     instanceType: Literal["GeographicScope"]

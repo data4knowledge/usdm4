@@ -1,6 +1,8 @@
 import json
-from typing import Union, List, Literal
+from typing import Literal, Union
+
 from pydantic import BaseModel, Field
+
 from .serialize import serialize_as_json
 
 
@@ -25,21 +27,21 @@ class BaseCode(BaseDataType):
     codeSystemVersion: str
     decode: str
     instanceType: Literal["Code"]
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
 
 
 class BaseAliasCode(BaseDataType):
     standardCode: BaseCode
-    standardCodeAliases: List[BaseCode] = []
+    standardCodeAliases: list[BaseCode] = []
     instanceType: Literal["AliasCode"]
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
 
 
 class BaseQuantity(BaseDataType):
     value: float
-    unit: Union[BaseAliasCode, None] = None
+    unit: BaseAliasCode | None = None
     instanceType: Literal["Quantity"]
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
 
 
 class BaseRange(BaseDataType):
@@ -47,24 +49,24 @@ class BaseRange(BaseDataType):
     maxValue: BaseQuantity
     isApproximate: bool
     instanceType: Literal["Range"]
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
 
 
 class ExtensionAttribute(Extension):
     # values or extension attributes, never both.
-    valueString: Union[str, None] = None
-    valueBoolean: Union[bool, None] = None
-    valueInteger: Union[int, None] = None
-    valueId: Union[str, None] = None
-    valueQuantity: Union[BaseQuantity, None] = None
-    valueRange: Union[BaseRange, None] = None
-    valueCode: Union[BaseCode, None] = None
-    valueAliasCode: Union[BaseAliasCode, None] = None
+    valueString: str | None = None
+    valueBoolean: bool | None = None
+    valueInteger: int | None = None
+    valueId: str | None = None
+    valueQuantity: BaseQuantity | None = None
+    valueRange: BaseRange | None = None
+    valueCode: BaseCode | None = None
+    valueAliasCode: BaseAliasCode | None = None
     valueExtensionClass: Union["ExtensionClass", None] = None
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
     instanceType: Literal["ExtensionAttribute"]
 
 
 class ExtensionClass(Extension):
-    extensionAttributes: List["ExtensionAttribute"] = []
+    extensionAttributes: list["ExtensionAttribute"] = []
     instanceType: Literal["ExtensionClass"]

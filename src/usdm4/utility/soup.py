@@ -1,7 +1,8 @@
 import warnings
+
 from bs4 import BeautifulSoup
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
 
 
 def get_soup(text: str, errors: Errors) -> BeautifulSoup:

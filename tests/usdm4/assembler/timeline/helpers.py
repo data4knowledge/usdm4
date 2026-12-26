@@ -7,12 +7,12 @@ validated ``ScheduleTimelineInput``. The other helpers give the dicts that
 
 import json
 
+from tests.usdm4.assembler.timeline.structure import convert_column
+from tests.usdm4.helpers.files import read_json_file
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ScheduleTimelineInput,
     check_copies,
 )
-from tests.usdm4.assembler.timeline.structure import convert_column
-from tests.usdm4.helpers.files import read_json_file
 
 
 def saved_timelines(case: str) -> list[ScheduleTimelineInput]:

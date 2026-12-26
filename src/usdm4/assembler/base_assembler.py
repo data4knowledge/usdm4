@@ -4,6 +4,7 @@ from typing import Any
 
 from simple_error_log.error_location import KlassMethodLocation
 from simple_error_log.errors import Errors
+
 from usdm4.api.extension import BaseCode
 from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.governance_date import GovernanceDate

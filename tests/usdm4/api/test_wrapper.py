@@ -1,20 +1,23 @@
-import pytest
 from uuid import uuid4
-from usdm4.api.wrapper import Wrapper
-from usdm4.api.study import Study
-from usdm4.api.study_version import StudyVersion
-from usdm4.api.study_design import InterventionalStudyDesign
+
+import pytest
+from pydantic import ValidationError
+
 from usdm4.api.code import Code
-from usdm4.api.study_title import StudyTitle
 from usdm4.api.identifier import StudyIdentifier
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.study import Study
 from usdm4.api.study_arm import StudyArm
 from usdm4.api.study_cell import StudyCell
-from usdm4.api.study_epoch import StudyEpoch
-from usdm4.api.population_definition import StudyDesignPopulation
 from usdm4.api.study_definition_document import (
     StudyDefinitionDocument,
     StudyDefinitionDocumentVersion,
 )
+from usdm4.api.study_design import InterventionalStudyDesign
+from usdm4.api.study_epoch import StudyEpoch
+from usdm4.api.study_title import StudyTitle
+from usdm4.api.study_version import StudyVersion
+from usdm4.api.wrapper import Wrapper
 
 
 class TestWrapper:
@@ -455,7 +458,7 @@ class TestWrapper:
     def test_wrapper_with_empty_study_name(self):
         """Test that wrapper validation works with study validation."""
         # Study requires name to have min_length=1, so empty string should fail
-        with pytest.raises(Exception):  # Will be a Pydantic ValidationError
+        with pytest.raises(ValidationError):
             study = Study(
                 id=uuid4(),
                 name="",  # Empty string should fail validation
@@ -492,7 +495,9 @@ class TestWrapper:
     # Tests for study_version_and_design method
     # =====================================================
 
-    def _create_study_version_with_design(self, version_id: str, design_id: str = None):
+    def _create_study_version_with_design(
+        self, version_id: str, design_id: str | None = None
+    ):
         """Helper method to create a StudyVersion with optional StudyDesign."""
         title_type = Code(
             id="title_type1",

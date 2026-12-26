@@ -11,6 +11,11 @@ import pytest
 from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
+from tests.usdm4.assembler.timeline.helpers import (
+    activity,
+    column,
+    timeline,
+)
 from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.schema.schedule_timeline_schema import (
     ColumnInput,
@@ -18,11 +23,6 @@ from usdm4.assembler.schema.schedule_timeline_schema import (
 )
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.assembler.timeline.helpers import (
-    activity,
-    column,
-    timeline,
-)
 
 
 @pytest.fixture(scope="module")
@@ -140,7 +140,7 @@ class TestOpenRepeat:
         tl = assembler.timelines[0]
         assert [e.label for e in assembler.encounters] == ["Day 1", "Q12 Wks", "EOS"]
         (decision,) = _decisions(tl)
-        first, entry, repeat, pad = _activity_instances(tl)[:4]
+        _first, entry, repeat, pad = _activity_instances(tl)[:4]
         assert (entry.name, pad.name, decision.name) == (
             "REPEAT1ENTRY",
             "REPEAT1PAD",

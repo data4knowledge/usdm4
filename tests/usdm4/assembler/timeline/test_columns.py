@@ -11,6 +11,7 @@ compact notation, so what is tested is the contract.
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.assembler.timeline.helpers import activity, timeline
 from usdm4.assembler.schema.schedule_timeline_schema import ColumnInput, HeaderNote
 from usdm4.assembler.timeline.columns import parse_column, parse_timeline
 from usdm4.assembler.timeline.values import (
@@ -21,7 +22,6 @@ from usdm4.assembler.timeline.values import (
     render_delay,
     render_window,
 )
-from tests.usdm4.assembler.timeline.helpers import activity, timeline
 
 DAY_1 = {"text": "Day 1", "value": 1, "unit": "days"}
 

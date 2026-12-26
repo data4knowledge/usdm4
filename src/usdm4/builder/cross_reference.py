@@ -28,7 +28,7 @@ class CrossReference:
         self._by_id: dict[str, ApiBaseModelWithId] = {}
         self.scope = ""
 
-    def add(self, object: ApiBaseModelWithId, name: str = None) -> None:
+    def add(self, object: ApiBaseModelWithId, name: str | None = None) -> None:
         name = name if name else getattr(object, "name", None)
         if name:
             self._add_to_collection(name, self._names_in_scope(), object)

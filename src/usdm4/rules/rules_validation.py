@@ -1,5 +1,5 @@
-from usdm4.rules.engine import RulesValidationEngine
 from usdm4.base.singleton import Singleton
+from usdm4.rules.engine import RulesValidationEngine
 
 
 class RulesValidation4(metaclass=Singleton):

@@ -6,7 +6,6 @@
 from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 INTERVENTIONAL_CODE = "C98388"
 MULTI_GROUP_MODEL_CODES = {"C82637", "C82639", "C82638"}
 

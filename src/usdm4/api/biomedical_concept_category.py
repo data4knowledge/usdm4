@@ -1,12 +1,13 @@
-from typing import List, Literal, Union
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
+from typing import Literal
+
 from .alias_code import AliasCode
+from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .comment_annotation import CommentAnnotation
 
 
 class BiomedicalConceptCategory(ApiBaseModelWithIdNameLabelAndDesc):
-    childIds: List[str] = []
-    memberIds: List[str] = []
-    code: Union[AliasCode, None] = None
-    notes: List[CommentAnnotation] = []
+    childIds: list[str] = []
+    memberIds: list[str] = []
+    code: AliasCode | None = None
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["BiomedicalConceptCategory"]

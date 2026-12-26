@@ -5,7 +5,6 @@
 from usdm4.rules.primitives import code_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 NOT_APPLICABLE_CODE = "C48660"
 
 

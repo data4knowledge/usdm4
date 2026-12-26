@@ -1,26 +1,31 @@
+from typing import ClassVar
+
+from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.address import Address
+from usdm4.api.assigned_person import AssignedPerson
+from usdm4.api.extensions_d4k import APCD_EXT_URL
+from usdm4.api.identifier import SIT_EXT_URL, ExtensionAttribute, StudyIdentifier
+from usdm4.api.organization import Organization
+from usdm4.api.person_name import PersonName
+from usdm4.api.study_role import StudyRole
+from usdm4.api.study_title import StudyTitle
 from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.schema.identification_schema import Address as AddressInput
 from usdm4.assembler.schema.identification_schema import (
-    Address as AddressInput,
     IdentificationInput,
     MedicalExpert,
     NonStandardOrganization,
     RoleOrganization,
     SponsorSignatory,
-    StudyIdentifier as StudyIdentifierInput,
     Titles,
+)
+from usdm4.assembler.schema.identification_schema import (
+    StudyIdentifier as StudyIdentifierInput,
 )
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-from usdm4.api.address import Address
-from usdm4.api.organization import Organization
-from usdm4.api.identifier import StudyIdentifier, SIT_EXT_URL, ExtensionAttribute
-from usdm4.api.study_title import StudyTitle
-from usdm4.api.study_role import StudyRole
-from usdm4.api.assigned_person import AssignedPerson
-from usdm4.api.person_name import PersonName
-from usdm4.api.extensions_d4k import APCD_EXT_URL
-from simple_error_log.errors import Errors
-from simple_error_log.error_location import KlassMethodLocation
 
 
 class IdentificationAssembler(BaseAssembler):
@@ -32,7 +37,7 @@ class IdentificationAssembler(BaseAssembler):
 
     MODULE = "usdm4.assembler.identification_assembler.IdentificationAssembler"
 
-    TITLE_TYPES = [
+    TITLE_TYPES: ClassVar[list] = [
         "brief",
         "official",
         "public",
@@ -41,7 +46,7 @@ class IdentificationAssembler(BaseAssembler):
     ]
 
     # Templates: the party's name (as the label) and address are filled in.
-    ROLE_ORGS: dict[str, NonStandardOrganization] = {
+    ROLE_ORGS: ClassVar[dict[str, NonStandardOrganization]] = {
         "co_sponsor": NonStandardOrganization(
             type="pharma",
             role="co-sponsor",
@@ -82,7 +87,7 @@ class IdentificationAssembler(BaseAssembler):
         ),
     )
 
-    STANDARD_ORGS: dict[str, NonStandardOrganization] = {
+    STANDARD_ORGS: ClassVar[dict[str, NonStandardOrganization]] = {
         "nct": NonStandardOrganization(
             type="registry",
             name="CT.GOV",

@@ -1,9 +1,9 @@
-from typing import List, Literal
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from datetime import date
+from typing import Literal
 
 from usdm4.ct import codes
 
+from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .code import Code
 from .geographic_scope import GeographicScope
 
@@ -11,7 +11,7 @@ from .geographic_scope import GeographicScope
 class GovernanceDate(ApiBaseModelWithIdNameLabelAndDesc):
     type: Code
     dateValue: date
-    geographicScopes: List[GeographicScope]
+    geographicScopes: list[GeographicScope]
     instanceType: Literal["GovernanceDate"]
 
 

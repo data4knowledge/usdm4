@@ -1,4 +1,5 @@
-from typing import Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from .code import Code
 
@@ -9,8 +10,8 @@ class Timing(ApiBaseModelWithIdNameLabelAndDesc):
     valueLabel: str
     relativeToFrom: Code
     relativeFromScheduledInstanceId: str
-    relativeToScheduledInstanceId: Union[str, None] = None
-    windowLower: Union[str, None] = None
-    windowUpper: Union[str, None] = None
-    windowLabel: Union[str, None] = None
+    relativeToScheduledInstanceId: str | None = None
+    windowLower: str | None = None
+    windowUpper: str | None = None
+    windowLabel: str | None = None
     instanceType: Literal["Timing"]

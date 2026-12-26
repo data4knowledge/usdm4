@@ -1,6 +1,5 @@
 from usdm4.rules.rule_template import RuleTemplate
 
-
 AGE_UNIT = "C66781"
 KLASSES = ["StudyDesignPopulation", "StudyCohort"]
 

@@ -1,11 +1,12 @@
-from typing import Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
 from .quantity_range import Quantity, Range
 
 
 class Duration(ApiBaseModelWithId):
-    text: Union[str, None] = None
-    quantity: Union[Quantity, Range, None] = None
+    text: str | None = None
+    quantity: Quantity | Range | None = None
     durationWillVary: bool
-    reasonDurationWillVary: Union[str, None] = None
+    reasonDurationWillVary: str | None = None
     instanceType: Literal["Duration"]

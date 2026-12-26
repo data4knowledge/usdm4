@@ -1,4 +1,5 @@
 from typing import Annotated
+
 from pydantic import BeforeValidator, ConfigDict, Field
 
 from usdm4.assembler.schema.input_model import InputModel, as_list

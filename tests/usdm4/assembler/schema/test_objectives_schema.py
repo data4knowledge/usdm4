@@ -10,14 +10,14 @@ Covers:
 import pytest
 from pydantic import ValidationError
 
+from usdm4.assembler.schema.assembler_input import AssemblerInput
 from usdm4.assembler.schema.objectives_schema import (
     EndpointInput,
-    ObjectiveInput,
-    IntercurrentEventInput,
     EstimandInput,
+    IntercurrentEventInput,
+    ObjectiveInput,
     ObjectivesInput,
 )
-from usdm4.assembler.schema.assembler_input import AssemblerInput
 
 
 def _minimal_assembler_data() -> dict:

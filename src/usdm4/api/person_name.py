@@ -1,11 +1,12 @@
-from typing import Union, List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
 
 
 class PersonName(ApiBaseModelWithId):
-    text: Union[str, None] = None
-    familyName: Union[str, None] = None
-    givenNames: List[str] = []
-    prefixes: List[str] = []
-    suffixes: List[str] = []
+    text: str | None = None
+    familyName: str | None = None
+    givenNames: list[str] = []
+    prefixes: list[str] = []
+    suffixes: list[str] = []
     instanceType: Literal["PersonName"]

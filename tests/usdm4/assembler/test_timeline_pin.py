@@ -19,12 +19,12 @@ import json
 import pytest
 from simple_error_log.errors import Errors
 
+from tests.usdm4.assembler.timeline.helpers import saved_timelines
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from tests.usdm4.helpers.saved_output import assert_matches_saved
 from usdm4.api.serialize import serialize_as_json
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
-from tests.usdm4.assembler.timeline.helpers import saved_timelines
-from tests.usdm4.helpers.saved_output import assert_matches_saved
 
 SUB_DIR = "timeline_pin"
 CASES = [

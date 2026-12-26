@@ -1,6 +1,10 @@
 import pytest
 from simple_error_log.errors import Errors
+
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from usdm4.api.study_definition_document_version import (
+    StudyDefinitionDocumentVersion,
+)
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.schema.document_schema import (
     DocumentInput,
@@ -8,9 +12,6 @@ from usdm4.assembler.schema.document_schema import (
     Section,
 )
 from usdm4.builder.builder import Builder
-from usdm4.api.study_definition_document_version import (
-    StudyDefinitionDocumentVersion,
-)
 
 
 @pytest.fixture(scope="module")

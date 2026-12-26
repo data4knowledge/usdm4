@@ -1,5 +1,6 @@
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 from typing import Literal
+
+from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
 
 
 class TransitionRule(ApiBaseModelWithIdNameLabelAndDesc):

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from simple_error_log.errors import Errors
+
 from usdm4.base.validation_result import RuleStatus, ValidationResult
 from usdm4.rules.rule_template import ValidationLocation
 

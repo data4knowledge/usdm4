@@ -3035,7 +3035,7 @@
             "id": "AdministrableProduct_1",
             "extensionAttributes": [],
             "name": "EXAMPLIN-TABLET",
-            "label": "Examplin Tablet",
+            "label": null,
             "description": "Examplin 10 mg film-coated tablet",
             "pharmacologicClass": null,
             "administrableDoseForm": {
@@ -3138,7 +3138,7 @@
             "id": "AdministrableProduct_2",
             "extensionAttributes": [],
             "name": "PLACEBO-TABLET",
-            "label": "Placebo Tablet",
+            "label": null,
             "description": "Matching placebo tablet",
             "pharmacologicClass": null,
             "administrableDoseForm": {

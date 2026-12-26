@@ -1,7 +1,8 @@
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
 from usdm4.data_store.data_store import DataStore
-from usdm4.utility.soup import get_soup, BeautifulSoup
+from usdm4.utility.soup import BeautifulSoup, get_soup
 
 
 class TagResolver:

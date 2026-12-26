@@ -32,7 +32,7 @@ from tests.usdm4.rules.study_file import study
 from usdm4 import USDM4
 from usdm4.fixer.references import SUB_CLASSES
 from usdm4.fixer.walk import instances
-from usdm4.rules.results import RulesValidationResults, RuleStatus
+from usdm4.rules.results import RuleStatus, RulesValidationResults
 
 # Its study design is of the abstract class, and lacks required attributes.
 CANNOT_BE_LOADED = "1"

@@ -30,10 +30,8 @@ from __future__ import annotations
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
 
 from lxml import etree
-
 
 SCHEMA_ENTRY = (
     Path(__file__).parent
@@ -89,7 +87,7 @@ class XhtmlValidator:
         # the wrapper's trailing '>' so both schema-error and parse-error
         # line numbers come out close to the original. See validate().
 
-    def validate(self, text: str) -> List[XhtmlError]:
+    def validate(self, text: str) -> list[XhtmlError]:
         """Validate a narrative fragment. Return list of errors (empty = OK)."""
         if text is None:
             return []
@@ -110,7 +108,7 @@ class XhtmlValidator:
             return [XhtmlError(exc.lineno, str(exc).split("(", 1)[0].strip())]
         if self._schema.validate(doc):
             return []
-        errors: List[XhtmlError] = []
+        errors: list[XhtmlError] = []
         for err in self._schema.error_log:
             errors.append(XhtmlError(err.line, err.message))
         return errors

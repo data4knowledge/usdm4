@@ -1,14 +1,15 @@
-from typing import List, Literal
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .intercurrent_event import IntercurrentEvent
 from .comment_annotation import CommentAnnotation
+from .intercurrent_event import IntercurrentEvent
 
 
 class Estimand(ApiBaseModelWithIdNameLabelAndDesc):
     populationSummary: str
     analysisPopulationId: str
-    interventionIds: List[str]
+    interventionIds: list[str]
     variableOfInterestId: str
-    intercurrentEvents: List[IntercurrentEvent]
-    notes: List[CommentAnnotation] = []
+    intercurrentEvents: list[IntercurrentEvent]
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["Estimand"]

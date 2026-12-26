@@ -1,0 +1,11 @@
+[lint]
+# BLE001 (blind except): a public method catches, logs and returns None, so
+# that one fault never stops a study or a rule run.
+ignore = ["BLE001"]
+
+[lint.per-file-ignores]
+# RUF012 (mutable class default): every class here is a pydantic model, and
+# pydantic gives each instance its own copy of a default. Ruff cannot see that
+# through the base classes in other files.
+"src/usdm4/api/*.py" = ["RUF012"]
+"src/usdm4/assembler/schema/*.py" = ["RUF012"]

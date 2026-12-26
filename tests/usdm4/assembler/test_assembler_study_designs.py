@@ -14,9 +14,9 @@ from pydantic import ValidationError
 from simple_error_log.errors import Errors
 
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from tests.usdm4.helpers.saved_output import assert_study_matches_saved
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.schema import AssemblerInput
-from tests.usdm4.helpers.saved_output import assert_study_matches_saved
 
 
 def timeline() -> list[dict]:

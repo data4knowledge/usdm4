@@ -45,6 +45,13 @@ HELD_BY = {
     "study_design.products[].name": "AdministrableProduct",
 }
 
+# The input fields held as a USDM name ("Ace Drug" as "ACE-DRUG") and not as
+# printed: a product's label is its proprietary name (GitHub 126).
+HELD_AS_NAME = {
+    "study_design.interventions[].administrations[].product_name",
+    "study_design.products[].name",
+}
+
 
 def broken_references(study: dict) -> list[str]:
     """Each reference to an object that is not there, or is of a class the
@@ -105,7 +112,10 @@ def lost_fields(source: dict, study: dict) -> dict[str, list[str]]:
     lost = defaultdict(list)
     for field, value in _values(source):
         where = held.get(HELD_BY[field], "") if field in HELD_BY else anywhere
-        if not re.search(rf"(?<!\w){re.escape(_plain(value))}(?!\w)", where):
+        text = _plain(value)
+        if field in HELD_AS_NAME:
+            text = text.replace(" ", "-")
+        if not re.search(rf"(?<!\w){re.escape(text)}(?!\w)", where):
             lost[field].append(str(value))
     return dict(lost)
 

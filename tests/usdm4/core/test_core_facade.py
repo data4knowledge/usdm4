@@ -3,7 +3,6 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
 from usdm4 import USDM4
 from usdm4.core.core_cache_manager import CacheStatus, CoreCacheManager
 

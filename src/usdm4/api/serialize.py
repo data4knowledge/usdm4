@@ -1,6 +1,7 @@
-import enum
 import datetime
+import enum
 from uuid import UUID
+
 from pydantic import BaseModel
 
 
@@ -12,10 +13,7 @@ def serialize_as_json(obj: BaseModel):
         return obj.isoformat()
     elif isinstance(obj, UUID):
         return str(obj)
-    elif (
-        hasattr(obj, "instanceType")
-        and getattr(obj, "instanceType") == "ExtensionAttribute"
-    ):
+    elif hasattr(obj, "instanceType") and obj.instanceType == "ExtensionAttribute":
         obj_dict: dict = obj.__dict__
         return {k: v for k, v in obj_dict.items() if v is not None}
     else:

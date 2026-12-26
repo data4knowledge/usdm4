@@ -4,7 +4,6 @@
 # shouldn't be flagged.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 LEAF_REF_ATTRS = [
     "definedProcedures",
     "biomedicalConceptIds",

@@ -2,15 +2,15 @@
 
 import pytest
 from simple_error_log.errors import Errors
-from tests.usdm4.helpers.files import PACKAGE_ROOT
+
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api import extensions_d4k as d4k
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.study_version import StudyVersion
 from usdm4.assembler.schema.study_schema import SafetyEventReportingInput
 from usdm4.assembler.study_assembler import StudyAssembler
 from usdm4.builder.builder import Builder
-
 
 TEXT = {
     "situational_scope": "Related to trial intervention",

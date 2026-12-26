@@ -1,5 +1,11 @@
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
+from simple_error_log.errors import Errors
+
+from usdm4.api.administrable_product import AdministrableProduct
+from usdm4.api.administration import Administration
+from usdm4.api.medical_device import MedicalDevice
+from usdm4.api.quantity_range import Quantity
+from usdm4.api.study_intervention import StudyIntervention
 from usdm4.assembler.base_assembler import BaseAssembler
 from usdm4.assembler.quantity_assembler import QuantityAssembler
 from usdm4.assembler.schema.study_design_schema import (
@@ -7,11 +13,6 @@ from usdm4.assembler.schema.study_design_schema import (
     InterventionInput,
 )
 from usdm4.builder.builder import Builder
-from usdm4.api.administrable_product import AdministrableProduct
-from usdm4.api.administration import Administration
-from usdm4.api.medical_device import MedicalDevice
-from usdm4.api.quantity_range import Quantity
-from usdm4.api.study_intervention import StudyIntervention
 
 
 class InterventionAssembler(BaseAssembler):

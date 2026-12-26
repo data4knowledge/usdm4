@@ -1,5 +1,6 @@
 import requests
 from simple_error_log.errors import Errors
+
 from usdm4.ct.cdisc.library import Library as CtLibrary
 from usdm4.utility.cdisc_library import (
     CDISCLibraryError,
@@ -116,9 +117,7 @@ class LibraryAPI:
 
     def _get_sdtm_bcs(self):
         print(f"\n\nSDTM: {len(self._package_items['sdtm'].keys())}")
-        count = 0
-        for name, item in self._package_items["sdtm"].items():
-            count += 1
+        for count, (name, item) in enumerate(self._package_items["sdtm"].items(), 1):
             print(f"[{count}]", end="", flush=True) if count % 10 == 0 else print(
                 ".", end="", flush=True
             )
@@ -142,9 +141,7 @@ class LibraryAPI:
 
     def _get_generic_bcs(self) -> dict:
         print(f"\n\nGeneric: {len(self._package_items['generic'].keys())}")
-        count = 0
-        for name, item in self._package_items["generic"].items():
-            count += 1
+        for count, (name, item) in enumerate(self._package_items["generic"].items(), 1):
             print(f"[{count}]", end="", flush=True) if count % 10 == 0 else print(
                 ".", end="", flush=True
             )
@@ -161,7 +158,7 @@ class LibraryAPI:
 
     def _generic_bc_as_usdm(self, api_bc) -> dict:
         concept_code = self._code_object(api_bc["conceptId"], api_bc["shortName"])
-        synonyms = api_bc["synonyms"] if "synonyms" in api_bc else []
+        synonyms = api_bc.get("synonyms", [])
         return self._biomedical_concept_object(
             api_bc["shortName"],
             api_bc["shortName"],
@@ -223,7 +220,7 @@ class LibraryAPI:
                     concept_code = self._code_object(
                         generic["conceptId"], generic["shortName"]
                     )
-                synonyms = generic["synonyms"] if "synonyms" in generic else []
+                synonyms = generic.get("synonyms", [])
                 synonyms.append(generic["shortName"])
                 return self._biomedical_concept_object(
                     sdtm["shortName"],
@@ -308,9 +305,7 @@ class LibraryAPI:
                 for code in codes:
                     response_code = self._response_code_object(code)
                     responses.append(response_code)
-                datatype = (
-                    sdtm_property["dataType"] if "dataType" in sdtm_property else ""
-                )
+                datatype = sdtm_property.get("dataType", "")
                 return self._biomedical_concept_property_object(
                     sdtm_property["name"],
                     sdtm_property["name"],
@@ -363,7 +358,7 @@ class LibraryAPI:
         return self._code_object(concept_id, value)
 
     def _process_sdtm_bc(self, name):
-        if name in [
+        return name not in [
             "Exclusion Criteria 01",
             "Inclusion Criteria 01",
             "Medical History Prespecified: Alzheimer's Disease",
@@ -387,12 +382,10 @@ class LibraryAPI:
             "Pipe History",
             "Tea Use History",
             "Wine Use History",
-        ]:
-            return False
-        return True
+        ]
 
     def _process_genric_bc(self, name):
-        return True if name.upper() in ["SUBJECT AGE", "RACE", "SEX"] else False
+        return name.upper() in ["SUBJECT AGE", "RACE", "SEX"]
 
     def _process_property(self, name):
         if name[2:] in [
@@ -417,9 +410,7 @@ class LibraryAPI:
             "RLDEV",
         ]:
             return False
-        if name in ["EPOCH"]:
-            return False
-        return True
+        return name not in ["EPOCH"]
 
     def _get_role_variable(self, data):
         try:
@@ -482,7 +473,7 @@ class LibraryAPI:
             raise
 
     def _url(self, relative_url) -> str:
-        return "%s%s" % (self.__class__.API_ROOT, relative_url)
+        return f"{self.__class__.API_ROOT}{relative_url}"
 
     def _code_object(self, code, decode):
         return {

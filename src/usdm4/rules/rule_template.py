@@ -19,7 +19,6 @@ from usdm4.rules.timeline_walk import walk_chain, walk_main_timeline
 from usdm4.rules.usdm_ref import unresolved_references
 from usdm4.rules.xhtml_validation import get_validator
 
-
 # An ISO 8601 duration. Only its last part may have a decimal.
 _NUMBER = r"\d+(?:[.,]\d+)?"
 DURATION = re.compile(

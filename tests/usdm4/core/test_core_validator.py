@@ -219,7 +219,7 @@ class TestClassifyErrorsEdgeCases:
                 {"errors": [{"value": "real"}]},
             ]
         }
-        real, exec_ = CoreValidator._classify_errors(results)
+        real, _ = CoreValidator._classify_errors(results)
         assert len(real) == 1
         assert real[0]["value"] == "real"
 
@@ -252,7 +252,7 @@ class TestClassifyErrorsEdgeCases:
     def test_non_dict_errors_are_real(self):
         """Non-dict error entries should be treated as real errors."""
         results = {"ds": {"errors": ["string error"]}}
-        real, exec_ = CoreValidator._classify_errors(results)
+        real, _ = CoreValidator._classify_errors(results)
         assert len(real) == 1
         assert real[0] == "string error"
 

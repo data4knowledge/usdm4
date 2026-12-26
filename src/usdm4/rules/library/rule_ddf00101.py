@@ -3,7 +3,6 @@
 from usdm4.rules.primitives import children, code_of, ids_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 INTERVENTIONAL_CODE = "C98388"
 
 

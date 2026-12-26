@@ -1,11 +1,12 @@
-from typing import Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
 from .code import Code
 
 
 class StudyAmendmentReason(ApiBaseModelWithId):
     code: Code
-    otherReason: Union[str, None] = None
+    otherReason: str | None = None
     instanceType: Literal["StudyAmendmentReason"]
 
     def reason_as_text(self) -> str:

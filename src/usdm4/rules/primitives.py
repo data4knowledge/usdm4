@@ -10,8 +10,8 @@ share is a method of RuleTemplate.
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Any, Callable, Iterable, Optional
-
+from collections.abc import Callable, Iterable
+from typing import Any
 
 # v4 files hold the two subclasses; StudyDesign itself is found only in v3 files.
 STUDY_DESIGN_KLASSES = [
@@ -27,7 +27,7 @@ def ids_of(instance: dict, attribute: str) -> list[str]:
     return value if isinstance(value, list) else [value]
 
 
-def code_of(code: Optional[dict]) -> Optional[str]:
+def code_of(code: dict | None) -> str | None:
     """The code value of a Code, or None when there is no Code."""
     return (code or {}).get("code")
 
@@ -63,7 +63,7 @@ def children(instance: dict, attr: str) -> list:
     return instance.get(attr) or []
 
 
-def blinding_code(design: dict) -> Optional[str]:
+def blinding_code(design: dict) -> str | None:
     """The code of the blinding schema of a study design, or None without one."""
     return code_of((design.get("blindingSchema") or {}).get("standardCode"))
 

@@ -1,21 +1,22 @@
 from pydantic import ValidationError
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.builder.builder import Builder
-from usdm4.assembler.schema import AmendmentsInput, AssemblerInput
-from usdm4.assembler.identification_assembler import IdentificationAssembler
-from usdm4.assembler.population_assembler import PopulationAssembler
-from usdm4.assembler.document_assembler import DocumentAssembler
-from usdm4.assembler.study_design_assembler import StudyDesignAssembler
-from usdm4.assembler.amendments_assembler import AmendmentsAssembler
-from usdm4.assembler.study_assembler import StudyAssembler
-from usdm4.assembler.timeline_assembler import TimelineAssembler
-from usdm4.assembler.objectives_assembler import ObjectivesAssembler
-from usdm4.assembler.design_assemblers import DesignAssemblers
+from simple_error_log.errors import Errors
+
+from usdm4.__info__ import __model_version__ as usdm_version
 from usdm4.api.population_definition import StudyCohort
 from usdm4.api.study import Study
 from usdm4.api.wrapper import Wrapper
-from usdm4.__info__ import __model_version__ as usdm_version
+from usdm4.assembler.amendments_assembler import AmendmentsAssembler
+from usdm4.assembler.design_assemblers import DesignAssemblers
+from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.assembler.objectives_assembler import ObjectivesAssembler
+from usdm4.assembler.population_assembler import PopulationAssembler
+from usdm4.assembler.schema import AmendmentsInput, AssemblerInput
+from usdm4.assembler.study_assembler import StudyAssembler
+from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.timeline_assembler import TimelineAssembler
+from usdm4.builder.builder import Builder
 
 
 class Assembler:

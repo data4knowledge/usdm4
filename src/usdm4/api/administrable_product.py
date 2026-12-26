@@ -1,20 +1,21 @@
-from typing import List, Union, Literal
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
+from typing import Literal
+
 from .administrable_product_property import AdministrableProductProperty
+from .alias_code import AliasCode
+from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
+from .code import Code
+from .comment_annotation import CommentAnnotation
 from .identifier import AdministrableProductIdentifier
 from .ingredient import Ingredient
-from .code import Code
-from .alias_code import AliasCode
-from .comment_annotation import CommentAnnotation
 
 
 class AdministrableProduct(ApiBaseModelWithIdNameLabelAndDesc):
-    pharmacologicClass: Union[Code, None] = None
+    pharmacologicClass: Code | None = None
     administrableDoseForm: AliasCode
     productDesignation: Code
-    sourcing: Union[Code, None] = None
-    properties: List[AdministrableProductProperty] = []
-    identifiers: List[AdministrableProductIdentifier] = []
-    ingredients: List[Ingredient] = []
-    notes: List[CommentAnnotation] = []
+    sourcing: Code | None = None
+    properties: list[AdministrableProductProperty] = []
+    identifiers: list[AdministrableProductIdentifier] = []
+    ingredients: list[Ingredient] = []
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["AdministrableProduct"]

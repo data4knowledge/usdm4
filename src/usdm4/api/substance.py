@@ -1,11 +1,12 @@
-from typing import List, Literal, Union
+from typing import Literal, Union
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .strength import Strength
 from .code import Code
+from .strength import Strength
 
 
 class Substance(ApiBaseModelWithIdNameLabelAndDesc):
-    codes: List[Code] = []
-    strengths: List[Strength] = []  # Not in API
+    codes: list[Code] = []
+    strengths: list[Strength] = []  # Not in API
     referenceSubstance: Union["Substance", None] = None
     instanceType: Literal["Substance"]

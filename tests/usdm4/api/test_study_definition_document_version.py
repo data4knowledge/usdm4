@@ -1,12 +1,13 @@
 from datetime import date
+
+from usdm4.api.code import Code
+from usdm4.api.comment_annotation import CommentAnnotation
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.narrative_content import NarrativeContent
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from usdm4.api.code import Code
-from usdm4.api.governance_date import GovernanceDate
-from usdm4.api.narrative_content import NarrativeContent
-from usdm4.api.comment_annotation import CommentAnnotation
-from usdm4.api.geographic_scope import GeographicScope
 
 
 class TestStudyDefinitionDocumentVersion:

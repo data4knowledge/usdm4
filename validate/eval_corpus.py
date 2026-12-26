@@ -52,7 +52,6 @@ import time
 import traceback
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Optional
 
 import yaml
 
@@ -62,18 +61,18 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "eval_output"
 
 # usdm4 must import cleanly before we import anything from it.
-from simple_error_log.errors import Errors  # noqa: E402
+from simple_error_log.errors import Errors
 
-import usdm4 as _usdm4_pkg  # noqa: E402
-from usdm4 import USDM4  # noqa: E402
-from usdm4.assembler.assembler import Assembler  # noqa: E402
-from usdm4.base.validation_result import RuleStatus, ValidationResult  # noqa: E402
+import usdm4 as _usdm4_pkg
+from usdm4 import USDM4
+from usdm4.assembler.assembler import Assembler
+from usdm4.base.validation_result import RuleStatus, ValidationResult
 
 # Local: corpus -> AssemblerInput shape adapter.
 # Sibling import — works whether the script is run as ``python validate/eval_corpus.py``
 # (no package context) or as ``python -m validate.eval_corpus``.
 sys.path.insert(0, os.path.dirname(__file__))
-from corpus_adapter import adapt as adapt_corpus  # noqa: E402
+from corpus_adapter import adapt as adapt_corpus
 
 
 def _root_path() -> str:
@@ -90,8 +89,8 @@ class ProtocolResult:
     protocol_id: str
     bucket: str = "ok"
     elapsed_s: float = 0.0
-    error: Optional[str] = None  # short reason for non-ok buckets
-    error_detail: Optional[str] = None  # truncated traceback / dump
+    error: str | None = None  # short reason for non-ok buckets
+    error_detail: str | None = None  # truncated traceback / dump
     assembler_errors: int = 0
     adapter: dict = field(default_factory=dict)  # what the corpus adapter changed
     d4k: dict = field(default_factory=dict)

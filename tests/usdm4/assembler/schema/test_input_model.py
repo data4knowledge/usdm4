@@ -7,7 +7,7 @@ from pkgutil import iter_modules
 import pytest
 from pydantic import BaseModel
 
-import usdm4.assembler.schema as schema
+from usdm4.assembler import schema
 from usdm4.assembler.schema.input_model import InputModel, as_list
 
 

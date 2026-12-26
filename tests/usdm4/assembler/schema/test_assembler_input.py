@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+
 from usdm4.assembler.schema import AssemblerInput
 
 
@@ -110,22 +111,22 @@ class TestAssemblerInputValidation:
 
     def test_validate_strict_warns_on_empty_official_title(self, minimal_valid_dict):
         minimal_valid_dict["identification"]["titles"] = {}
-        result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
+        _result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
         assert any("official" in w for w in warnings)
 
     def test_validate_strict_warns_on_empty_document_version(self, minimal_valid_dict):
         minimal_valid_dict["document"]["document"]["version"] = ""
-        result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
+        _result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
         assert any("document.document.version" in w for w in warnings)
 
     def test_validate_strict_warns_on_empty_study_version(self, minimal_valid_dict):
         minimal_valid_dict["study"]["version"] = ""
-        result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
+        _result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
         assert any("study.version" in w for w in warnings)
 
     def test_validate_strict_no_warnings_when_complete(self, minimal_valid_dict):
         minimal_valid_dict["identification"]["titles"]["official"] = "Full Title"
-        result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
+        _result, warnings = AssemblerInput.validate_strict(minimal_valid_dict)
         assert len(warnings) == 0
 
     def test_none_input_raises(self):

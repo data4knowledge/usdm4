@@ -19,8 +19,7 @@ class IdManager:
 
     def add_id(self, klass_name: str, id: str) -> None:
         if instance := self._find_id_instance(id):
-            if instance > self._id_index[klass_name]:
-                self._id_index[klass_name] = instance
+            self._id_index[klass_name] = max(self._id_index[klass_name], instance)
 
     def _find_id_instance(self, id_text: str) -> int | None:
         pattern = r"^.+_(\d+)$"

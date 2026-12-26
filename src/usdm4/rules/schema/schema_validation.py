@@ -5,10 +5,10 @@ engines hold a file to the same definition.
 """
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator
 
 from jsonschema import Draft202012Validator, ValidationError
 

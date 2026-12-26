@@ -6,11 +6,10 @@ everything local — the Config and Missing loaders do read YAML from disk
 but that's cheap and hermetic.
 """
 
-from unittest.mock import MagicMock, patch
-
 import os
 import pathlib
 from itertools import chain
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -20,7 +19,6 @@ from usdm4.ct.cdisc.library import (
     MissingCodelistError,
 )
 from usdm4.utility.cdisc_library import CDISCLibraryError
-
 
 ROOT = os.path.join(
     pathlib.Path(__file__).parent.parent.parent.parent.parent.resolve(),

@@ -1,20 +1,20 @@
-from usdm4.api.study_design import (
-    StudyDesign,
-    InterventionalStudyDesign,
-    ObservationalStudyDesign,
-)
-from usdm4.api.code import Code
-from usdm4.api.alias_code import AliasCode
 from usdm4.api.activity import Activity
-from usdm4.api.encounter import Encounter
-from usdm4.api.study_epoch import StudyEpoch
-from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.alias_code import AliasCode
+from usdm4.api.analysis_population import AnalysisPopulation
+from usdm4.api.code import Code
 from usdm4.api.eligibility_criterion import (
     EligibilityCriterion,
     EligibilityCriterionItem,
 )
-from usdm4.api.analysis_population import AnalysisPopulation
+from usdm4.api.encounter import Encounter
+from usdm4.api.population_definition import StudyDesignPopulation
 from usdm4.api.schedule_timeline import ScheduleTimeline
+from usdm4.api.study_design import (
+    InterventionalStudyDesign,
+    ObservationalStudyDesign,
+    StudyDesign,
+)
+from usdm4.api.study_epoch import StudyEpoch
 
 
 class TestStudyDesign:

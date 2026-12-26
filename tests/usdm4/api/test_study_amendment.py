@@ -1,8 +1,8 @@
-from usdm4.api.study_amendment import StudyAmendment, SI_EXT_URL
-from usdm4.api.study_amendment_reason import StudyAmendmentReason
-from usdm4.api.geographic_scope import GeographicScope
 from usdm4.api.code import Code
 from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.study_amendment import SI_EXT_URL, StudyAmendment
+from usdm4.api.study_amendment_reason import StudyAmendmentReason
 
 
 class TestStudyAmendment:
@@ -18,7 +18,7 @@ class TestStudyAmendment:
         )
 
     def _create_reason(
-        self, decode: str, reason_id: str = "reason1", other_reason: str = None
+        self, decode: str, reason_id: str = "reason1", other_reason: str | None = None
     ) -> StudyAmendmentReason:
         """Helper method to create a StudyAmendmentReason object."""
         code = self._create_code("REASON", decode, f"{reason_id}_code")
@@ -41,7 +41,7 @@ class TestStudyAmendment:
     def _create_study_amendment(
         self,
         primary_reason: StudyAmendmentReason = None,
-        secondary_reasons: list = None,
+        secondary_reasons: list | None = None,
     ) -> StudyAmendment:
         """Helper method to create a StudyAmendment object."""
         if primary_reason is None:
@@ -407,7 +407,7 @@ class TestStudyAmendmentSiteIdentifierScopes:
         )
 
     def _create_amendment_with_extensions(
-        self, extension_attributes: list[ExtensionAttribute] = None
+        self, extension_attributes: list[ExtensionAttribute] | None = None
     ) -> StudyAmendment:
         """Helper method to create a StudyAmendment with extension attributes."""
         return StudyAmendment(

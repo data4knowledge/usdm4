@@ -49,6 +49,7 @@ This module deliberately does NOT:
 from __future__ import annotations
 
 import copy
+from contextlib import suppress
 from dataclasses import dataclass, field
 
 from usdm4.assembler.identification_assembler import IdentificationAssembler
@@ -73,7 +74,7 @@ _SOA_UNITS = ("day", "week", "month", "year", "hour", "minute")
 
 def _singular(unit) -> str:
     unit = (unit or "").strip().lower()
-    return unit[:-1] if unit.endswith("s") else unit
+    return unit.removesuffix("s")
 
 
 def _as_int(value) -> int | None:
@@ -355,10 +356,8 @@ def adapt(
         # trip ourselves so the assembler sees a fully-defaulted shape.
         # If validation fails, fall through to the raw dict — the harness
         # will then catch the schema rejection in its usual code path.
-        try:
+        with suppress(Exception):
             out = AssemblerInput.model_validate(out).model_dump(by_alias=False)
             report.pydantic_defaults_injected = True
-        except Exception:
-            pass
 
     return out, report

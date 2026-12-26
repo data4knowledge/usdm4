@@ -1,31 +1,31 @@
-from typing import Union, List, Literal
+from typing import Literal
 
 from usdm4.ct import codes
 
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
-from .study_amendment_reason import StudyAmendmentReason
-from .study_change import StudyChange
-from .study_amendment_impact import StudyAmendmentImpact
-from .geographic_scope import GeographicScope
-from .subject_enrollment import SubjectEnrollment
-from .governance_date import GovernanceDate
 from .comment_annotation import CommentAnnotation
 from .extension import ExtensionAttribute
 from .extensions_d4k import SI_EXT_URL
+from .geographic_scope import GeographicScope
+from .governance_date import GovernanceDate
+from .study_amendment_impact import StudyAmendmentImpact
+from .study_amendment_reason import StudyAmendmentReason
+from .study_change import StudyChange
+from .subject_enrollment import SubjectEnrollment
 
 
 class StudyAmendment(ApiBaseModelWithIdNameLabelAndDesc):
     number: str
     summary: str
     primaryReason: StudyAmendmentReason
-    secondaryReasons: List[StudyAmendmentReason] = []
-    changes: List[StudyChange] = []  # Not in API
-    impacts: List[StudyAmendmentImpact] = []
-    geographicScopes: List[GeographicScope]
-    enrollments: List[SubjectEnrollment] = []
-    dateValues: List[GovernanceDate] = []
-    previousId: Union[str, None] = None
-    notes: List[CommentAnnotation] = []
+    secondaryReasons: list[StudyAmendmentReason] = []
+    changes: list[StudyChange] = []  # Not in API
+    impacts: list[StudyAmendmentImpact] = []
+    geographicScopes: list[GeographicScope]
+    enrollments: list[SubjectEnrollment] = []
+    dateValues: list[GovernanceDate] = []
+    previousId: str | None = None
+    notes: list[CommentAnnotation] = []
     instanceType: Literal["StudyAmendment"]
 
     def site_identifier_scopes(self) -> list[str]:

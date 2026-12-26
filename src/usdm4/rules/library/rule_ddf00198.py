@@ -4,7 +4,6 @@
 from usdm4.rules.primitives import ids_of
 from usdm4.rules.rule_template import RuleTemplate
 
-
 REFERRING_CLASSES = [
     "StudyVersion",
     "InterventionalStudyDesign",

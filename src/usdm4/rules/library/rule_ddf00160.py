@@ -6,7 +6,6 @@
 from usdm4.rules.primitives import is_specified
 from usdm4.rules.rule_template import RuleTemplate
 
-
 LEAF_REF_ATTRS = [
     "biomedicalConceptIds",
     "bcCategoryIds",

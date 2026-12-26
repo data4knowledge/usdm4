@@ -1,11 +1,11 @@
+import runpy
+
 import setuptools
 
 with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
-package_info = {}
-with open("src/usdm4/__info__.py", encoding="utf-8") as fp:
-    exec(fp.read(), package_info)
+package_info = runpy.run_path("src/usdm4/__info__.py")
 
 setuptools.setup(
     name="usdm4",

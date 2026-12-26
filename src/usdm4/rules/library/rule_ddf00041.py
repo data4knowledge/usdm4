@@ -7,7 +7,6 @@
 from usdm4.rules.primitives import children, code_of, study_designs
 from usdm4.rules.rule_template import RuleTemplate
 
-
 PRIMARY_ENDPOINT_CODE = "C94496"
 
 

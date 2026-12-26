@@ -1,9 +1,12 @@
 import re
+from typing import ClassVar
+
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
+
 from usdm4.api.duration import Duration
 from usdm4.api.quantity_range import Quantity
+from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
 
 
 class QuantityAssembler(BaseAssembler):
@@ -23,7 +26,7 @@ class QuantityAssembler(BaseAssembler):
     NOT_STATED = "Not stated"
 
     # Spellings the CT unit lookup does not know; normalised before lookup.
-    UNIT_ALIASES = {"mcg": "ug", "\u00b5g": "ug", "\u03bcg": "ug"}
+    UNIT_ALIASES: ClassVar[dict] = {"mcg": "ug", "\u00b5g": "ug", "\u03bcg": "ug"}
 
     def quantity(
         self, text: str | None, label: str, warn_no_match: bool = False

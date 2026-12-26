@@ -1,19 +1,20 @@
-from typing import List, Literal, Union
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc
+from .duration import Duration
 from .schedule_timeline_exit import ScheduleTimelineExit
 from .scheduled_instance import ScheduledActivityInstance, ScheduledDecisionInstance
 from .timing import Timing
-from .duration import Duration
 
 
 class ScheduleTimeline(ApiBaseModelWithIdNameLabelAndDesc):
     mainTimeline: bool
     entryCondition: str
     entryId: str
-    exits: List[ScheduleTimelineExit] = []
-    timings: List[Timing] = []
-    instances: List[Union[ScheduledDecisionInstance, ScheduledActivityInstance]] = []
-    plannedDuration: Union[Duration, None] = None
+    exits: list[ScheduleTimelineExit] = []
+    timings: list[Timing] = []
+    instances: list[ScheduledDecisionInstance | ScheduledActivityInstance] = []
+    plannedDuration: Duration | None = None
     instanceType: Literal["ScheduleTimeline"]
 
     def first_timepoint(self) -> ScheduledActivityInstance:

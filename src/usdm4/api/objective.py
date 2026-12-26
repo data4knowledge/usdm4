@@ -1,10 +1,11 @@
-from typing import List, Literal
-from .syntax_template import SyntaxTemplate
+from typing import Literal
+
 from .code import Code
 from .endpoint import Endpoint
+from .syntax_template import SyntaxTemplate
 
 
 class Objective(SyntaxTemplate):
     level: Code
-    endpoints: List[Endpoint] = []
+    endpoints: list[Endpoint] = []
     instanceType: Literal["Objective"]

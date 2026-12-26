@@ -508,8 +508,8 @@ def test_values_come_from_the_code_list_cdisc_names(api, ct_library):
         {"conceptId": "T2", "preferredTerm": "Urine", "submissionValue": "URN"},
     ]
     api._all_ct = MagicMock()
-    api._all_ct.codelist.side_effect = (
-        lambda id: {"terms": terms} if id == "C1" else None
+    api._all_ct.codelist.side_effect = lambda id: (
+        {"terms": terms} if id == "C1" else None
     )
     ct_library.preferred_term.return_value = {
         "conceptId": "T3",

@@ -1,16 +1,17 @@
-from typing import Literal, Union, List
+from typing import Literal
+
 from .api_base_model import ApiBaseModelWithId
 from .code import Code
 
 
 class Address(ApiBaseModelWithId):
-    text: Union[str, None] = None
-    lines: List[str] = []
-    city: Union[str, None] = None
-    district: Union[str, None] = None
-    state: Union[str, None] = None
-    postalCode: Union[str, None] = None
-    country: Union[Code, None] = None
+    text: str | None = None
+    lines: list[str] = []
+    city: str | None = None
+    district: str | None = None
+    state: str | None = None
+    postalCode: str | None = None
+    country: Code | None = None
     instanceType: Literal["Address"]
 
     def set_text(self) -> None:

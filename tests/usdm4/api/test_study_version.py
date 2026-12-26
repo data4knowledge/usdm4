@@ -1,30 +1,31 @@
 from datetime import date
-from usdm4.api.study_version import StudyVersion
-from usdm4.api.code import Code
-from usdm4.api.study_title import StudyTitle
-from usdm4.api.organization import Organization
-from usdm4.api.identifier import StudyIdentifier
-from usdm4.api.governance_date import GovernanceDate
-from usdm4.api.study_design import (
-    InterventionalStudyDesign,
-    ObservationalStudyDesign,
-)
-from usdm4.api.eligibility_criterion import EligibilityCriterionItem
-from usdm4.api.study_intervention import StudyIntervention
-from usdm4.api.narrative_content import NarrativeContentItem
+
 from usdm4.api.address import Address
-from usdm4.api.population_definition import StudyDesignPopulation
-from usdm4.api.extension import ExtensionAttribute, BaseCode
 from usdm4.api.assigned_person import AssignedPerson
+from usdm4.api.code import Code
+from usdm4.api.eligibility_criterion import EligibilityCriterionItem
+from usdm4.api.extension import BaseCode, ExtensionAttribute
+from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.identifier import StudyIdentifier
+from usdm4.api.narrative_content import NarrativeContentItem
+from usdm4.api.organization import Organization
 from usdm4.api.person_name import PersonName
+from usdm4.api.population_definition import StudyDesignPopulation
+from usdm4.api.study_amendment import StudyAmendment
+from usdm4.api.study_amendment_reason import StudyAmendmentReason
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
-from usdm4.api.study_amendment import StudyAmendment
-from usdm4.api.study_amendment_reason import StudyAmendmentReason
-from usdm4.api.geographic_scope import GeographicScope
+from usdm4.api.study_design import (
+    InterventionalStudyDesign,
+    ObservationalStudyDesign,
+)
+from usdm4.api.study_intervention import StudyIntervention
 from usdm4.api.study_role import StudyRole
+from usdm4.api.study_title import StudyTitle
+from usdm4.api.study_version import StudyVersion
 
 
 class TestStudyVersion:
@@ -1491,7 +1492,7 @@ class TestStudyVersion:
     # =====================================================
 
     def _create_amendment(
-        self, amendment_id: str, previous_id: str = None
+        self, amendment_id: str, previous_id: str | None = None
     ) -> StudyAmendment:
         """Helper method to create a StudyAmendment."""
         reason_code = Code(
@@ -2688,6 +2689,59 @@ class TestStudyVersion:
     def test_compound_names_no_extension(self):
         """Test compound_names returns empty string when no extension."""
         assert self.study_version.compound_names() == ""
+
+    # =====================================================
+    # Tests for proprietary_names
+    # =====================================================
+
+    def test_proprietary_names(self):
+        """The labels of the investigational products, each once."""
+
+        def product(id, label, designation):
+            code = {
+                "codeSystem": "NCI",
+                "codeSystemVersion": "1",
+                "instanceType": "Code",
+            }
+            return {
+                "id": id,
+                "name": id,
+                "label": label,
+                "administrableDoseForm": {
+                    "id": f"{id}_form",
+                    "standardCode": {
+                        "id": f"{id}_form_code",
+                        "code": "C42998",
+                        "decode": "Tablet",
+                        **code,
+                    },
+                    "instanceType": "AliasCode",
+                },
+                "productDesignation": {
+                    "id": f"{id}_designation",
+                    "code": designation,
+                    "decode": "",
+                    **code,
+                },
+                "instanceType": "AdministrableProduct",
+            }
+
+        sv = StudyVersion(
+            id="sv_pn1",
+            versionIdentifier="v1.0",
+            rationale="Test",
+            studyIdentifiers=[self.sponsor_identifier],
+            titles=[self.official_title],
+            administrableProducts=[
+                product("P1", "Brand", "C202579"),
+                product("P2", None, "C202579"),
+                product("P3", "Brand", "C202579"),
+                product("P4", "Auxiliary brand", "C156473"),
+            ],
+            instanceType="StudyVersion",
+        )
+        assert sv.proprietary_names() == ["Brand"]
+        assert self.study_version.proprietary_names() == []
 
     # =====================================================
     # Tests for medical_expert

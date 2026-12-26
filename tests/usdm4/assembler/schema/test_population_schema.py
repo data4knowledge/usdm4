@@ -138,7 +138,7 @@ class TestCohortInput:
 # Structured criteria (issue 45)
 # ----------------------------------------------------------------------
 
-from usdm4.assembler.schema.population_schema import (  # noqa: E402
+from usdm4.assembler.schema.population_schema import (
     CriterionInput,
     InclusionExclusion,
 )

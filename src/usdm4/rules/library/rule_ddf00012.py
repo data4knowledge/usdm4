@@ -5,7 +5,6 @@
 # scheduleTimelines list directly.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 STUDY_DESIGN_CLASSES = [
     "StudyDesign",
     "InterventionalStudyDesign",

@@ -4,7 +4,6 @@
 # any where the instance's own id appears in its own childIds.
 from usdm4.rules.rule_template import RuleTemplate
 
-
 SCOPE_CLASSES = [
     "BiomedicalConceptCategory",
     "StudyProtocolDocumentVersion",

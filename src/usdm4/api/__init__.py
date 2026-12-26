@@ -1,21 +1,23 @@
 from .abbreviation import Abbreviation
 from .activity import Activity
 from .address import Address
-from .duration import Duration
-from .administration import Administration
 from .administrable_product import AdministrableProduct
 from .administrable_product_property import AdministrableProductProperty
+from .administration import Administration
 from .alias_code import AliasCode
 from .analysis_population import AnalysisPopulation
 from .assigned_person import AssignedPerson
+from .biomedical_concept import BiomedicalConcept
 from .biomedical_concept_category import BiomedicalConceptCategory
 from .biomedical_concept_property import BiomedicalConceptProperty
 from .biomedical_concept_surrogate import BiomedicalConceptSurrogate
-from .biomedical_concept import BiomedicalConcept
+from .biospecimen_retention import BiospecimenRetention
 from .characteristic import Characteristic
 from .code import Code
+from .comment_annotation import CommentAnnotation
 from .condition import Condition
 from .document_content_reference import DocumentContentReference
+from .duration import Duration
 from .eligibility_criterion import EligibilityCriterion, EligibilityCriterionItem
 from .encounter import Encounter
 from .endpoint import Endpoint
@@ -23,6 +25,12 @@ from .estimand import Estimand
 from .extension import ExtensionAttribute, ExtensionClass
 from .geographic_scope import GeographicScope
 from .governance_date import GovernanceDate
+from .identifier import (
+    AdministrableProductIdentifier,
+    MedicalDeviceIdentifier,
+    ReferenceIdentifier,
+    StudyIdentifier,
+)
 from .indication import Indication
 from .ingredient import Ingredient
 from .intercurrent_event import IntercurrentEvent
@@ -32,30 +40,29 @@ from .narrative_content import NarrativeContent, NarrativeContentItem
 from .objective import Objective
 from .organization import Organization
 from .person_name import PersonName
-from .population_definition import StudyDesignPopulation, StudyCohort
+from .population_definition import StudyCohort, StudyDesignPopulation
 from .procedure import Procedure
 from .product_organization_role import ProductOrganizationRole
-from .quantity_range import Quantity
-from .quantity_range import Range
+from .quantity_range import Quantity, Range
 from .response_code import ResponseCode
-from .schedule_timeline_exit import ScheduleTimelineExit
 from .schedule_timeline import ScheduleTimeline
+from .schedule_timeline_exit import ScheduleTimelineExit
 from .scheduled_instance import (
-    ScheduledInstance,
+    ConditionAssignment,
     ScheduledActivityInstance,
     ScheduledDecisionInstance,
-    ConditionAssignment,
+    ScheduledInstance,
 )
-from .comment_annotation import CommentAnnotation
-from .biospecimen_retention import BiospecimenRetention
 from .strength import Strength
-from .substance import Substance
+from .study import Study
 from .study_amendment import StudyAmendment
-from .study_amendment_reason import StudyAmendmentReason
 from .study_amendment_impact import StudyAmendmentImpact
-from .study_change import StudyChange
+from .study_amendment_reason import StudyAmendmentReason
 from .study_arm import StudyArm
 from .study_cell import StudyCell
+from .study_change import StudyChange
+from .study_definition_document import StudyDefinitionDocument
+from .study_definition_document_version import StudyDefinitionDocumentVersion
 from .study_design import (
     InterventionalStudyDesign,
     ObservationalStudyDesign,
@@ -63,23 +70,15 @@ from .study_design import (
 )
 from .study_element import StudyElement
 from .study_epoch import StudyEpoch
-from .identifier import (
-    StudyIdentifier,
-    AdministrableProductIdentifier,
-    ReferenceIdentifier,
-    MedicalDeviceIdentifier,
-)
 from .study_intervention import StudyIntervention
-from .study_definition_document_version import StudyDefinitionDocumentVersion
-from .study_definition_document import StudyDefinitionDocument
+from .study_role import StudyRole
 from .study_site import StudySite
 from .study_title import StudyTitle
 from .study_version import StudyVersion
-from .study_role import StudyRole
-from .study import Study
-from .syntax_template import SyntaxTemplate
-from .syntax_template_dictionary import SyntaxTemplateDictionary, ParameterMap
 from .subject_enrollment import SubjectEnrollment
+from .substance import Substance
+from .syntax_template import SyntaxTemplate
+from .syntax_template_dictionary import ParameterMap, SyntaxTemplateDictionary
 from .timing import Timing
 from .transition_rule import TransitionRule
 from .wrapper import Wrapper
@@ -89,23 +88,24 @@ __all__ = [
     "Activity",
     "Address",
     "AdministrableProduct",
+    "AdministrableProductIdentifier",
     "AdministrableProductProperty",
-    "Duration",
     "Administration",
     "AliasCode",
     "AnalysisPopulation",
     "AssignedPerson",
+    "BiomedicalConcept",
     "BiomedicalConceptCategory",
     "BiomedicalConceptProperty",
     "BiomedicalConceptSurrogate",
-    "BiomedicalConcept",
     "BiospecimenRetention",
     "Characteristic",
     "Code",
     "CommentAnnotation",
-    "ConditionAssignment",
     "Condition",
+    "ConditionAssignment",
     "DocumentContentReference",
+    "Duration",
     "EligibilityCriterion",
     "EligibilityCriterionItem",
     "Encounter",
@@ -121,11 +121,13 @@ __all__ = [
     "InterventionalStudyDesign",
     "Masking",
     "MedicalDevice",
+    "MedicalDeviceIdentifier",
     "NarrativeContent",
     "NarrativeContentItem",
     "Objective",
     "ObservationalStudyDesign",
     "Organization",
+    "ParameterMap",
     "PersonName",
     "Procedure",
     "ProductOrganizationRole",
@@ -133,13 +135,13 @@ __all__ = [
     "Range",
     "ReferenceIdentifier",
     "ResponseCode",
-    "ScheduleTimelineExit",
     "ScheduleTimeline",
-    "ScheduledInstance",
+    "ScheduleTimelineExit",
     "ScheduledActivityInstance",
     "ScheduledDecisionInstance",
+    "ScheduledInstance",
     "Strength",
-    "Substance",
+    "Study",
     "StudyAmendment",
     "StudyAmendmentImpact",
     "StudyAmendmentReason",
@@ -147,25 +149,22 @@ __all__ = [
     "StudyCell",
     "StudyChange",
     "StudyCohort",
-    "StudyDesignPopulation",
+    "StudyDefinitionDocument",
+    "StudyDefinitionDocumentVersion",
     "StudyDesign",
+    "StudyDesignPopulation",
     "StudyElement",
     "StudyEpoch",
     "StudyIdentifier",
-    "AdministrableProductIdentifier",
-    "MedicalDeviceIdentifier",
-    "StudyDefinitionDocumentVersion",
-    "StudyDefinitionDocument",
     "StudyIntervention",
     "StudyRole",
     "StudySite",
     "StudyTitle",
     "StudyVersion",
-    "Study",
     "SubjectEnrollment",
+    "Substance",
     "SyntaxTemplate",
     "SyntaxTemplateDictionary",
-    "ParameterMap",
     "Timing",
     "TransitionRule",
     "Wrapper",

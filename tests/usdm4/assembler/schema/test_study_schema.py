@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+
 from usdm4.assembler.schema.study_schema import StudyInput, StudyName
 
 

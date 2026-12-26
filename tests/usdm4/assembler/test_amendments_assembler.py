@@ -1,5 +1,6 @@
 import pytest
 from simple_error_log.errors import Errors
+
 from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler

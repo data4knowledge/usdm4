@@ -1,13 +1,6 @@
-from simple_error_log.errors import Errors
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.quantity_assembler import QuantityAssembler
-from usdm4.assembler.schema.study_design_schema import (
-    DeviceInput,
-    ProductInput,
-    SubstanceInput,
-)
-from usdm4.builder.builder import Builder
+from simple_error_log.errors import Errors
+
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.alias_code import AliasCode
 from usdm4.api.code import Code
@@ -16,6 +9,14 @@ from usdm4.api.medical_device import MedicalDevice
 from usdm4.api.quantity_range import Quantity
 from usdm4.api.strength import Strength
 from usdm4.api.substance import Substance
+from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.quantity_assembler import QuantityAssembler
+from usdm4.assembler.schema.study_design_schema import (
+    DeviceInput,
+    ProductInput,
+    SubstanceInput,
+)
+from usdm4.builder.builder import Builder
 from usdm4.ct import codes
 from usdm4.ct.edqm import library as edqm_dose_forms
 
@@ -52,7 +53,9 @@ class ProductAssembler(BaseAssembler):
         on the API model; unresolvable or empty input degrades to warned
         defaults (Unknown dose form; IMP designation — the sensible
         assumption for a protocol's study interventions). Sourcing has no
-        default (GitHub 96).
+        default (GitHub 96). Nor has the label: it is the product's
+        proprietary name (M11 C71898), so a product without one has no label
+        (GitHub 126).
         """
         result: dict[str, AdministrableProduct] = {}
         for item in items:
@@ -60,7 +63,7 @@ class ProductAssembler(BaseAssembler):
                 params = {
                     "ingredients": self._build_ingredients(item),
                     "name": self._label_to_name(item.name),
-                    "label": item.label or item.name,
+                    "label": item.label or None,
                     "description": item.description,
                     "administrableDoseForm": self._dose_form(item.dose_form, item.name),
                     "productDesignation": self._product_designation(

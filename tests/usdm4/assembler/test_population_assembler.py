@@ -1,21 +1,22 @@
 import pytest
 from simple_error_log.errors import Errors
+
+from tests.usdm4.helpers.create_fails import create_fails
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from usdm4.api.characteristic import Characteristic
+from usdm4.api.code import Code
+from usdm4.api.eligibility_criterion import (
+    EligibilityCriterion,
+    EligibilityCriterionItem,
+)
+from usdm4.api.population_definition import StudyCohort, StudyDesignPopulation
+from usdm4.api.quantity_range import Quantity
 from usdm4.assembler.population_assembler import PopulationAssembler
 from usdm4.assembler.schema.population_schema import (
     InclusionExclusion,
     PopulationInput,
 )
 from usdm4.builder.builder import Builder
-from tests.usdm4.helpers.create_fails import create_fails
-from usdm4.api.characteristic import Characteristic
-from usdm4.api.population_definition import StudyCohort, StudyDesignPopulation
-from usdm4.api.quantity_range import Quantity
-from usdm4.api.eligibility_criterion import (
-    EligibilityCriterion,
-    EligibilityCriterionItem,
-)
-from usdm4.api.code import Code
 
 
 @pytest.fixture(scope="module")

@@ -14,9 +14,10 @@ The default cache location is platform-appropriate:
 import json
 import logging
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 from platformdirs import user_cache_dir
 
@@ -75,7 +76,7 @@ class CoreCacheManager:
             platform default.
     """
 
-    def __init__(self, cache_dir: Optional[str] = None):
+    def __init__(self, cache_dir: str | None = None):
         if cache_dir is not None:
             # Absolute, because the working directory changes during a run
             self._cache_dir = Path(cache_dir).absolute()
@@ -141,7 +142,7 @@ class CoreCacheManager:
     def prepare(
         self,
         version: str = "4-0",
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
     ) -> CacheStatus:
         """Download the rules and the CT package index.
 
@@ -179,7 +180,7 @@ class CoreCacheManager:
     def refresh(
         self,
         version: str = "4-0",
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
     ) -> CacheStatus:
         """Download everything again and replace the cache.
 
@@ -234,7 +235,7 @@ class CoreCacheManager:
     # From the cache, or else from the CDISC Library
     # ------------------------------------------------------------------
 
-    def rules(self, version: str = "4-0", api_key: Optional[str] = None) -> list[dict]:
+    def rules(self, version: str = "4-0", api_key: str | None = None) -> list[dict]:
         """
         The CORE rules for a USDM version.
 
@@ -251,7 +252,7 @@ class CoreCacheManager:
         self.cache_rules("usdm", version, rules)
         return rules
 
-    def ct_packages(self, api_key: Optional[str] = None) -> list[str]:
+    def ct_packages(self, api_key: str | None = None) -> list[str]:
         """
         The names of the published CT packages.
 
@@ -271,7 +272,7 @@ class CoreCacheManager:
         self.cache_ct_packages(packages)
         return packages
 
-    def ct_package_data(self, package: str, api_key: Optional[str] = None) -> dict:
+    def ct_package_data(self, package: str, api_key: str | None = None) -> dict:
         """
         The codelists of a CT package, such as ``sdtmct-2025-09-26``.
 
@@ -287,7 +288,7 @@ class CoreCacheManager:
         return data
 
     @staticmethod
-    def _fetch(name: str, ask: Callable[[Any], Any], api_key: Optional[str]) -> Any:
+    def _fetch(name: str, ask: Callable[[Any], Any], api_key: str | None) -> Any:
         """What the CDISC Library answers, through the engine's client. It is
         never empty: that, and any failure, is a ``CDISCLibraryError``."""
         # Deferred import to avoid import-time side effects
@@ -339,7 +340,7 @@ class CoreCacheManager:
         with open(rules_file, "w", encoding="utf-8") as f:
             json.dump(rules, f)
 
-    def load_cached_rules(self, standard: str, version: str) -> Optional[list]:
+    def load_cached_rules(self, standard: str, version: str) -> list | None:
         """
         Load rules from the disk cache.
 
@@ -376,7 +377,7 @@ class CoreCacheManager:
         with open(ct_file, "w", encoding="utf-8") as f:
             json.dump(packages, f)
 
-    def load_cached_ct_packages(self) -> Optional[list]:
+    def load_cached_ct_packages(self) -> list | None:
         """
         Load the list of published CT packages from disk cache.
 
@@ -408,7 +409,7 @@ class CoreCacheManager:
         with open(ct_file, "w", encoding="utf-8") as f:
             json.dump(data, f)
 
-    def load_cached_ct_package_data(self, package_name: str) -> Optional[dict]:
+    def load_cached_ct_package_data(self, package_name: str) -> dict | None:
         """
         Load CT package codelist data from disk cache.
 

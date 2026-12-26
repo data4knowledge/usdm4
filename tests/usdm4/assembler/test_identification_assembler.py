@@ -1,8 +1,10 @@
 import copy
+
 import pytest
 from simple_error_log.errors import Errors
-from tests.usdm4.helpers.files import PACKAGE_ROOT
+
 from tests.usdm4.helpers.create_fails import create_fails
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.address import Address as UsdmAddress
 from usdm4.api.assigned_person import AssignedPerson
 from usdm4.api.organization import Organization
@@ -14,7 +16,6 @@ from usdm4.assembler.schema.identification_schema import (
 )
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
-
 
 SPONSOR_IDENTIFIER = {
     "identifier": "SPONSOR-001",
@@ -1214,7 +1215,7 @@ class TestIdentificationAssemblerAdditionalCoverage:
         self, identification_assembler
     ):
         """Test execute with each standard organization individually."""
-        for org_key in identification_assembler.STANDARD_ORGS.keys():
+        for org_key in identification_assembler.STANDARD_ORGS:
             # Clear previous data
             identification_assembler._identifiers = []
             identification_assembler._organizations = []

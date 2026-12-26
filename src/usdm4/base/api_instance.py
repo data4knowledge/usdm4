@@ -5,8 +5,6 @@ class APIInstance:
     class APIInstanceError(Exception):
         """Custom exception for create errors"""
 
-        pass
-
     def __init__(self, id_manager: IdManager):
         self._id_manager = id_manager
 

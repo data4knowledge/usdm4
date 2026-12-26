@@ -1,19 +1,20 @@
-import json
-import enum
 import datetime
+import enum
+import json
 from uuid import UUID
-from usdm4.api.serialize import serialize_as_json
+
 from usdm4.api.api_base_model import (
     ApiBaseModel,
-    ApiBaseModelWithIdOnly,
     ApiBaseModelWithId,
     ApiBaseModelWithIdAndDesc,
     ApiBaseModelWithIdAndName,
+    ApiBaseModelWithIdNameAndDesc,
     ApiBaseModelWithIdNameAndLabel,
     ApiBaseModelWithIdNameLabelAndDesc,
-    ApiBaseModelWithIdNameAndDesc,
+    ApiBaseModelWithIdOnly,
 )
-from usdm4.api.extension import Extension, BaseDataType, ExtensionAttribute
+from usdm4.api.extension import BaseDataType, Extension, ExtensionAttribute
+from usdm4.api.serialize import serialize_as_json
 
 
 class SampleEnum(enum.Enum):

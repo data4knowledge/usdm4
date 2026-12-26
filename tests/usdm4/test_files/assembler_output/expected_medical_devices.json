@@ -545,7 +545,7 @@
             "id": "AdministrableProduct_1",
             "extensionAttributes": [],
             "name": "ACE-POWDER",
-            "label": "Ace Powder",
+            "label": null,
             "description": "",
             "pharmacologicClass": null,
             "administrableDoseForm": {

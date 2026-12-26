@@ -155,7 +155,7 @@
     "products": [
       {
         "name": "Ace Drug",
-        "label": "Ace Drug",
+        "label": "",
         "description": "",
         "dose_form": "Tablet",
         "product_designation": "IMP",

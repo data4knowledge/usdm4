@@ -1,5 +1,6 @@
-from typing import List, Literal
-from .api_base_model import ApiBaseModelWithIdNameLabelAndDesc, ApiBaseModelWithId
+from typing import Literal
+
+from .api_base_model import ApiBaseModelWithId, ApiBaseModelWithIdNameLabelAndDesc
 
 
 class ParameterMap(ApiBaseModelWithId):
@@ -9,5 +10,5 @@ class ParameterMap(ApiBaseModelWithId):
 
 
 class SyntaxTemplateDictionary(ApiBaseModelWithIdNameLabelAndDesc):
-    parameterMaps: List[ParameterMap] = []  # Allow for empty list, not in API
+    parameterMaps: list[ParameterMap] = []  # Allow for empty list, not in API
     instanceType: Literal["SyntaxTemplateDictionary"]

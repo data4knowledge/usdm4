@@ -1,23 +1,9 @@
 import re
 from uuid import uuid4
-from simple_error_log.errors import Errors
+
 from simple_error_log.error_location import KlassMethodLocation
-from usdm4.assembler.base_assembler import BaseAssembler
-from usdm4.assembler.identification_assembler import IdentificationAssembler
-from usdm4.assembler.document_assembler import DocumentAssembler
-from usdm4.assembler.amendments_assembler import AmendmentsAssembler
-from usdm4.assembler.design_assemblers import DesignAssemblers
-from usdm4.assembler.parsing import to_boolean
-from usdm4.assembler.schema.study_schema import (
-    SafetyEventReportingInput,
-    StudyInput,
-)
-from usdm4.builder.builder import Builder
-from usdm4.ct import codes
-from usdm4.api.study import Study
-from usdm4.api.study_role import StudyRole
-from usdm4.api.study_version import StudyVersion
-from usdm4.api.governance_date import GovernanceDate
+from simple_error_log.errors import Errors
+
 from usdm4.api.extension import ExtensionAttribute, ExtensionClass
 from usdm4.api.extensions_d4k import (
     CC_EXT_URL,
@@ -33,6 +19,22 @@ from usdm4.api.extensions_d4k import (
     SERT_EXT_URL,
     SSL_EXT_URL,
 )
+from usdm4.api.governance_date import GovernanceDate
+from usdm4.api.study import Study
+from usdm4.api.study_role import StudyRole
+from usdm4.api.study_version import StudyVersion
+from usdm4.assembler.amendments_assembler import AmendmentsAssembler
+from usdm4.assembler.base_assembler import BaseAssembler
+from usdm4.assembler.design_assemblers import DesignAssemblers
+from usdm4.assembler.document_assembler import DocumentAssembler
+from usdm4.assembler.identification_assembler import IdentificationAssembler
+from usdm4.assembler.parsing import to_boolean
+from usdm4.assembler.schema.study_schema import (
+    SafetyEventReportingInput,
+    StudyInput,
+)
+from usdm4.builder.builder import Builder
+from usdm4.ct import codes
 
 
 class StudyAssembler(BaseAssembler):

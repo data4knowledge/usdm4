@@ -1,11 +1,10 @@
 from typing import Literal
 
-
 from .api_base_model import ApiBaseModelWithId
-from .organization import Organization
 from .code import Code
-from .extensions_d4k import SIT_EXT_URL
 from .extension import ExtensionAttribute
+from .extensions_d4k import SIT_EXT_URL
+from .organization import Organization
 
 
 class Identifier(ApiBaseModelWithId):
