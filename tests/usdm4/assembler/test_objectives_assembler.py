@@ -11,6 +11,8 @@ Covers:
 - An object of each kind that fails to build
 """
 
+from types import SimpleNamespace
+
 import pytest
 from simple_error_log.errors import Errors
 
@@ -221,6 +223,20 @@ class TestEstimands:
         assert estimand.interventionIds == [
             study_design_assembler.study_interventions[0].id
         ]
+
+    def test_name_found_before_a_label(self):  # GitHub 126
+        first = SimpleNamespace(name="DRUG", label="Drug")
+        second = SimpleNamespace(name="DRUG-2", label="Drug")
+        other = SimpleNamespace(name="OTHER", label="Other dose")
+        third = SimpleNamespace(name="OTHER-2", label="Other dose")
+        found = ObjectivesAssembler._by_name_and_label([first, second, other, third])
+        assert found == {
+            "DRUG": first,
+            "DRUG-2": second,
+            "OTHER": other,
+            "OTHER-2": third,
+            "OTHER DOSE": other,
+        }
 
     def test_unknown_treatment_skipped_with_warning(self, assemble, errors):
         assembler = assemble(_objectives_data(treatment_names=["Drug X"]))

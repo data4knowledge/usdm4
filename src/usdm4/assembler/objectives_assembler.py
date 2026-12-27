@@ -292,13 +292,13 @@ class ObjectivesAssembler(BaseAssembler):
     def _by_name_and_label(
         objects: list[StudyIntervention] | list[PopulationDefinition],
     ) -> dict[str, StudyIntervention | PopulationDefinition]:
-        """The objects by upper-case name and, where there is one, label."""
-        result = {}
+        """The objects by upper-case name and, where there is one, label. A
+        name is found before a label; of objects with one label, the first."""
+        by_label = {}
         for obj in objects:
-            result[obj.name.upper()] = obj
             if obj.label:
-                result[obj.label.upper()] = obj
-        return result
+                by_label.setdefault(obj.label.upper(), obj)
+        return by_label | {obj.name.upper(): obj for obj in objects}
 
     def _object_name(
         self,
