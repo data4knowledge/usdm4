@@ -386,6 +386,6 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 
 **Corrected in part 13.** Part 12 gave the blank timeline mark the constant name `TLP_EXT_URL`, already the profile timeline's placement (014), so a placement was written as 036. `test_timeline_pin` showed it.
 
-**Figures.** In udp_prism: 1.1.2 round trip 19 known differences to 0 (part 12); app import 0 unexplained. Dave's full pytest after part 13's correction and part 14's order fix was not posted.
+**Figures.** In udp_prism: 1.1.2 round trip 19 known differences to 0 (part 12); app import 0 unexplained. Dave's full pytest passed 2026-12-27.
 
 **Rejected.** An extension for the participation duration: USDM holds it on the main timeline (Dave: "create a blank main timeline").
