@@ -110,3 +110,10 @@ SSL_EXT_URL = "www.d4k.dk/usdm/extensions/034"  # Sponsor signatory location
 # Changes from each prior amendment can be found, when the protocol does not
 # give it in 12.3. One per section, so held once on the study version.
 PADL_EXT_URL = "www.d4k.dk/usdm/extensions/035"  # Prior amendments details location
+
+# Timeline provenance (GitHub 126), set on the blank main timeline the assembler
+# SYNTHESISES when a planned duration of trial participation is stated and the
+# study has no timeline. USDM holds that duration on the main timeline only. The
+# blank timeline has no activity, so it says nothing of the protocol's schedule.
+# Anything that exports timelines must skip a timeline carrying it.
+TLP_EXT_URL = "www.d4k.dk/usdm/extensions/036"  # Timeline provenance

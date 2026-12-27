@@ -10,6 +10,7 @@ import pytest
 from simple_error_log.errors import Errors
 
 from tests.usdm4.helpers.files import PACKAGE_ROOT
+from usdm4.api.extensions_d4k import TLP_EXT_URL
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.builder.builder import Builder
@@ -107,6 +108,25 @@ class TestIndications:
         _, design, _ = assemble({"indications": ["Type 3 VWD", " Thrombosis "]})
         assert [i.label for i in design.indications] == ["Type 3 VWD", "Thrombosis"]
         assert all(i.isRareDisease is False for i in design.indications)
+        assert all(i.codes == [] for i in design.indications)
+
+    def test_condition_with_its_codes(self):  # GitHub 126
+        snomed = {
+            "code": "195967001",
+            "system": "http://snomed.info/sct",
+            "version": "2026-01-01",
+            "decode": "Asthma",
+        }
+        _, design, _ = assemble(
+            {"indications": [{"text": "Asthma in adults", "codes": [snomed]}, "COPD"]}
+        )
+        assert [i.label for i in design.indications] == ["Asthma in adults", "COPD"]
+        [code] = design.indications[0].codes
+        assert code.code == "195967001"
+        assert code.codeSystem == "http://snomed.info/sct"
+        assert code.codeSystemVersion == "2026-01-01"
+        assert code.decode == "Asthma"
+        assert design.indications[1].codes == []
 
     def test_blank_entries_dropped(self):
         _, design, _ = assemble({"indications": ["", "  "]})
@@ -466,16 +486,46 @@ class TestParticipationDuration:
         assert duration.durationWillVary is True
         assert duration.reasonDurationWillVary == reason
 
-    def test_no_timeline_warns(self):
+    def test_no_timeline_makes_a_blank_one(self):  # GitHub 126
         _, design, errors = assemble(
-            {"participation_duration": {"quantity": "26 weeks"}}
+            {
+                "participation_duration": {"quantity": "26 weeks"},
+                "arms": [{"name": "A", "intervention_names": ["Drug"]}],
+                "interventions": [{"name": "Drug"}],
+            }
         )
-        assert design.scheduleTimelines == []
-        assert "no main timeline" in str(errors.dump(0))
+        [timeline] = design.scheduleTimelines
+        assert timeline is design.main_timeline()
+        assert timeline.plannedDuration.quantity.value == 26
+        assert timeline.get_extension(TLP_EXT_URL) is not None
+        [instance] = timeline.instances
+        assert timeline.entryId == instance.id
+        assert instance.activityIds == []
+        assert instance.epochId == design.epochs[0].id
+        assert instance.timelineExitId == timeline.exits[0].id
+        [timing] = timeline.timings
+        assert timing.type.decode == "Fixed Reference Timing Type"
+        assert timing.relativeFromScheduledInstanceId == instance.id
+        assert "synthesised a blank main timeline" in str(errors.dump(0))
+
+    def test_blank_timeline_with_no_epoch(self):
+        _, design, _ = assemble({"participation_duration": {"quantity": "26 weeks"}})
+        assert design.epochs == []
+        assert design.main_timeline().instances[0].epochId is None
+
+    def test_a_stated_timeline_is_not_marked(self):
+        _, design, _ = assemble(
+            {"participation_duration": {"quantity": "26 weeks"}}, soa=SOA
+        )
+        assert design.main_timeline().get_extension(TLP_EXT_URL) is None
 
     def test_not_stated(self):
         _, design, _ = assemble({}, soa=SOA)
         assert design.main_timeline().plannedDuration is None
+
+    def test_not_stated_makes_no_timeline(self):
+        _, design, _ = assemble({})
+        assert design.scheduleTimelines == []
 
 
 @pytest.fixture(scope="module")

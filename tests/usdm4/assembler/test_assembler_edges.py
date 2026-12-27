@@ -3,6 +3,7 @@ reference line, a male-only population, a participation duration with nothing to
 record, and objects that fail to build. An object that fails is left out and
 everything else is still built."""
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -14,10 +15,14 @@ from usdm4.api.extension import ExtensionAttribute
 from usdm4.api.governance_date import GovernanceDate
 from usdm4.api.indication import Indication
 from usdm4.api.narrative_content import NarrativeContent, NarrativeContentItem
+from usdm4.api.schedule_timeline import ScheduleTimeline
+from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
+from usdm4.api.scheduled_instance import ScheduledActivityInstance
 from usdm4.api.study_definition_document import StudyDefinitionDocument
 from usdm4.api.study_definition_document_version import (
     StudyDefinitionDocumentVersion,
 )
+from usdm4.api.timing import Timing
 from usdm4.assembler.amendments_assembler import AmendmentsAssembler
 from usdm4.assembler.document_assembler import DocumentAssembler
 from usdm4.assembler.identification_assembler import IdentificationAssembler
@@ -28,7 +33,10 @@ from usdm4.assembler.schema.identification_schema import IdentificationInput
 from usdm4.assembler.schema.population_schema import DemographicsInput
 from usdm4.assembler.schema.study_design_schema import AdministrationDurationInput
 from usdm4.assembler.study_design_assembler import StudyDesignAssembler
+from usdm4.assembler.timeline.blank import blank_main_timeline
 from usdm4.builder.builder import Builder
+
+WEEKS = AdministrationDurationInput(quantity="26 weeks")
 
 
 @pytest.fixture(scope="module")
@@ -201,10 +209,51 @@ class TestStudyDesign:
             assert assembler._control_type_extensions("Placebo") == []
 
     def test_participation_duration_with_nothing_to_record(self, assembler, errors):
+        design = SimpleNamespace(scheduleTimelines=[])
         assembler._set_participation_duration(
-            AdministrationDurationInput(description="Some text"), []
+            AdministrationDurationInput(description="Some text"), design
         )
+        assert design.scheduleTimelines == []
         assert _messages(errors, Errors.WARNING) == []
+
+    def test_participation_duration_with_no_design(self, assembler, errors):
+        assembler._set_participation_duration(WEEKS, None)
+        assert _messages(errors, Errors.WARNING) == []
+
+    def test_participation_duration_with_no_main_timeline(self, assembler, errors):
+        profile = SimpleNamespace(mainTimeline=False)
+        design = SimpleNamespace(
+            scheduleTimelines=[profile], main_timeline=lambda: None
+        )
+        assembler._set_participation_duration(WEEKS, design)
+        assert design.scheduleTimelines == [profile]
+        assert "no main timeline" in _messages(errors, Errors.WARNING)[0]
+
+    @pytest.mark.parametrize(
+        "klass",
+        [
+            ExtensionAttribute,
+            ScheduleTimelineExit,
+            ScheduledActivityInstance,
+            Timing,
+            ScheduleTimeline,
+        ],
+    )
+    def test_blank_timeline_left_out(self, assembler, builder, errors, klass):
+        design = SimpleNamespace(
+            scheduleTimelines=[], epochs=[], main_timeline=lambda: None
+        )
+        with create_fails(builder, klass, raises=False):
+            assembler._set_participation_duration(WEEKS, design)
+        assert design.scheduleTimelines == []
+        assert "no main timeline" in _messages(errors, Errors.WARNING)[0]
+
+    def test_two_blank_timelines_have_their_own_names(self, assembler, builder):
+        made = [
+            blank_main_timeline(builder, [], assembler._unique_name) for _ in range(2)
+        ]
+        for part in (lambda t: t, lambda t: t.instances[0], lambda t: t.timings[0]):
+            assert part(made[0]).name != part(made[1]).name
 
     def test_model_provenance_left_out(self, assembler, builder):
         with create_fails(builder, ExtensionAttribute, raises=False):

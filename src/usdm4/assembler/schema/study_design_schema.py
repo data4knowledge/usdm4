@@ -189,6 +189,23 @@ class CellInput(InputModel):
     elements: list[str] = []
 
 
+class CodeInput(InputModel):
+    """A code of a terminology that is not CDISC's, as the source gives it."""
+
+    code: str
+    system: str
+    version: str = ""
+    decode: str = ""
+
+
+class IndicationInput(InputModel):
+    """Maps to usdm4.api.indication.Indication: ``text`` is its label, and
+    ``codes`` the SNOMED or MedDRA codes of the condition (GitHub 126)."""
+
+    text: str
+    codes: list[CodeInput] = []
+
+
 class StudyDesignInput(InputModel):
     label: str = ""
     rationale: str = ""
@@ -210,8 +227,8 @@ class StudyDesignInput(InputModel):
     # dropped, never defaulted. "Not applicable" / empty means not stated.
     #
     # Population Diagnosis or Condition -> StudyDesign.indications, one
-    # Indication per entry (label = the text).
-    indications: list[str] = []
+    # Indication per entry (label = the text), a plain string or with codes.
+    indications: list[IndicationInput | str] = []
     # Site Distribution / Site Geographic Scope / Intervention Assignment
     # Method -> StudyDesign.characteristics (C207416).
     site_distribution: str | None = None
@@ -246,7 +263,8 @@ class StudyDesignInput(InputModel):
     other_committees: list[str] = []
     # Planned duration of trial participation -> plannedDuration on the main
     # ScheduleTimeline. ``will_vary`` + ``will_vary_reason`` carry M11's
-    # alternate description. Warned and dropped when there is no timeline.
+    # alternate description. With no timeline a blank main timeline is made to
+    # hold it (GitHub 126).
     participation_duration: AdministrationDurationInput | None = None
 
     @model_validator(mode="after")

@@ -19,7 +19,6 @@ from usdm4.api.extensions_d4k import (
 from usdm4.api.indication import Indication
 from usdm4.api.masking import Masking
 from usdm4.api.medical_device import MedicalDevice
-from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.study_arm import StudyArm
 from usdm4.api.study_cell import StudyCell
 from usdm4.api.study_design import InterventionalStudyDesign
@@ -37,8 +36,10 @@ from usdm4.assembler.schema.study_design_schema import (
     ArmInput,
     CellInput,
     ElementInput,
+    IndicationInput,
     StudyDesignInput,
 )
+from usdm4.assembler.timeline.blank import blank_main_timeline
 from usdm4.assembler.timeline_assembler import TimelineAssembler
 from usdm4.builder.builder import Builder
 from usdm4.ct import codes
@@ -133,7 +134,8 @@ class StudyDesignAssembler(BaseAssembler):
             )
             self._roles = self._build_roles(data)
             self._set_participation_duration(
-                data.participation_duration, timeline_assembler.timelines
+                data.participation_duration,
+                self._study_design,
             )
 
     def _build_interventions(
@@ -183,24 +185,33 @@ class StudyDesignAssembler(BaseAssembler):
     # ------------------------------------------------------------------
     # M11 1.1.2 (Overall Design)
 
-    def _build_indications(self, items: list[str]) -> list[Indication]:
-        """One Indication per stated condition, label = the text.
+    def _build_indications(
+        self, items: list[IndicationInput | str]
+    ) -> list[Indication]:
+        """One Indication per stated condition, label = the text, with its
+        codes when the source gives them (GitHub 126).
 
         ``isRareDisease`` is required on the API model and M11 does not state
         it, so it is False.
         """
         result = []
-        for index, text in enumerate(items):
-            text = text.strip()
+        for index, item in enumerate(items):
+            if isinstance(item, str):
+                item = IndicationInput(text=item)
+            text = item.text.strip()
             if not text:
                 continue
+            codes_ = [
+                self._builder.other_code(c.code, c.system, c.version, c.decode)
+                for c in item.codes
+            ]
             indication = self._builder.create(
                 Indication,
                 {
                     "name": f"INDICATION_{index + 1}",
                     "label": text,
                     "description": "",
-                    "codes": [],
+                    "codes": self._created(codes_),
                     "isRareDisease": False,
                 },
             )
@@ -343,12 +354,24 @@ class StudyDesignAssembler(BaseAssembler):
     def _set_participation_duration(
         self,
         duration: AdministrationDurationInput | None,
-        timelines: list[ScheduleTimeline],
+        design: InterventionalStudyDesign | None,
     ) -> None:
-        """Planned duration of trial participation -> main timeline."""
+        """Planned duration of trial participation -> main timeline, a blank
+        one when the design has no timeline (GitHub 126)."""
         if duration is None or not (duration.quantity or duration.will_vary):
             return
-        main = next((t for t in timelines if t.mainTimeline), None)
+        if design is None:
+            return
+        if not design.scheduleTimelines:
+            blank = blank_main_timeline(self._builder, design.epochs, self._unique_name)
+            if blank:
+                design.scheduleTimelines = [blank]
+                self._errors.info(
+                    "No timeline supplied; synthesised a blank main timeline to "
+                    "hold the planned duration of trial participation",
+                    KlassMethodLocation(self.MODULE, "_set_participation_duration"),
+                )
+        main = design.main_timeline()
         if main is None:
             self._errors.warning(
                 "Planned duration of trial participation supplied but there is no "
