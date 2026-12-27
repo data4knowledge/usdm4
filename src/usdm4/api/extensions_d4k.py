@@ -117,3 +117,9 @@ PADL_EXT_URL = "www.d4k.dk/usdm/extensions/035"  # Prior amendments details loca
 # blank timeline has no activity, so it says nothing of the protocol's schedule.
 # Anything that exports timelines must skip a timeline carrying it.
 BTL_EXT_URL = "www.d4k.dk/usdm/extensions/036"  # Timeline provenance
+
+# Dose form provenance (GitHub 126), set on a product whose required
+# ``administrableDoseForm`` the assembler had to DEFAULT to Unknown: none
+# supplied, or a text in neither code list, which the value then holds. A dose
+# form that was coded, or is held as an EDQM alias code, carries no attribute.
+DFP_EXT_URL = "www.d4k.dk/usdm/extensions/037"  # Dose form provenance

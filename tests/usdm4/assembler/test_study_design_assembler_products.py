@@ -17,6 +17,7 @@ from simple_error_log.errors import Errors
 from tests.usdm4.helpers.create_fails import create_fails
 from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.api.administrable_product import AdministrableProduct
+from usdm4.api.extensions_d4k import DFP_EXT_URL
 from usdm4.api.ingredient import Ingredient
 from usdm4.api.substance import Substance
 from usdm4.assembler.population_assembler import PopulationAssembler
@@ -145,7 +146,9 @@ class TestProducts:
             timeline_assembler,
             products=[{"name": "Ace Inhaler", "dose_form": "Inhalation powder"}],
         )
-        form = a.administrable_products[0].administrableDoseForm
+        product = a.administrable_products[0]
+        form = product.administrableDoseForm
+        assert product.get_extension(DFP_EXT_URL) is None  # GitHub 126
         assert form.standardCode.code == "C17998"
         assert [c.code for c in form.standardCodeAliases] == ["11109000"]
         assert "which has no C66726 term" in str(errors.to_dict(Errors.WARNING))
@@ -159,9 +162,9 @@ class TestProducts:
             timeline_assembler,
             products=[{"name": "Drug", "dose_form": "Tablet"}],
         )
-        assert (
-            a.administrable_products[0].administrableDoseForm.standardCodeAliases == []
-        )
+        product = a.administrable_products[0]
+        assert product.administrableDoseForm.standardCodeAliases == []
+        assert product.extensionAttributes == []
 
     def test_neither_cdisc_nor_edqm_is_unknown(
         self, assembler, population_assembler, timeline_assembler, errors
@@ -172,9 +175,14 @@ class TestProducts:
             timeline_assembler,
             products=[{"name": "Placebo", "dose_form": "Sterile Solution"}],
         )
-        form = a.administrable_products[0].administrableDoseForm
+        product = a.administrable_products[0]
+        form = product.administrableDoseForm
         assert form.standardCode.code == "C17998"
         assert form.standardCodeAliases == []
+        assert (  # GitHub 126
+            product.get_extension(DFP_EXT_URL).valueString
+            == "defaulted: dose form not decoded: Sterile Solution"
+        )
         assert "not decoded; defaulting to 'Unknown'" in str(
             errors.to_dict(Errors.WARNING)
         )
@@ -263,6 +271,10 @@ class TestProducts:
         )
         product = a.administrable_products[0]
         assert product.administrableDoseForm.standardCode.decode == "Unknown"
+        assert (  # GitHub 126
+            product.get_extension(DFP_EXT_URL).valueString
+            == "defaulted: no dose form supplied"
+        )
         assert product.productDesignation.code == "C202579"
 
     def test_no_products_key_yields_empty_list(

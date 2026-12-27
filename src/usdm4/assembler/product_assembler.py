@@ -4,6 +4,8 @@ from simple_error_log.errors import Errors
 from usdm4.api.administrable_product import AdministrableProduct
 from usdm4.api.alias_code import AliasCode
 from usdm4.api.code import Code
+from usdm4.api.extension import ExtensionAttribute
+from usdm4.api.extensions_d4k import DFP_EXT_URL
 from usdm4.api.ingredient import Ingredient
 from usdm4.api.medical_device import MedicalDevice
 from usdm4.api.quantity_range import Quantity
@@ -51,8 +53,9 @@ class ProductAssembler(BaseAssembler):
 
         ``administrableDoseForm`` and ``productDesignation`` are required
         on the API model; unresolvable or empty input degrades to warned
-        defaults (Unknown dose form; IMP designation — the sensible
-        assumption for a protocol's study interventions). Sourcing has no
+        defaults (Unknown dose form, marked with ``DFP_EXT_URL``; IMP
+        designation — the sensible assumption for a protocol's study
+        interventions). Sourcing has no
         default (GitHub 96). Nor has the label: it is the product's
         proprietary name (M11 C71898), so a product without one has no label
         (GitHub 126).
@@ -60,12 +63,15 @@ class ProductAssembler(BaseAssembler):
         result: dict[str, AdministrableProduct] = {}
         for item in items:
             with self._catch(f"product '{item.name}'", "_build_products"):
+                ingredients = self._build_ingredients(item)
+                dose_form, defaulted = self._dose_form(item.dose_form, item.name)
                 params = {
-                    "ingredients": self._build_ingredients(item),
+                    "extensionAttributes": defaulted,
+                    "ingredients": ingredients,
                     "name": self._label_to_name(item.name),
                     "label": item.label or None,
                     "description": item.description,
-                    "administrableDoseForm": self._dose_form(item.dose_form, item.name),
+                    "administrableDoseForm": dose_form,
                     "productDesignation": self._product_designation(
                         item.product_designation, item.name
                     ),
@@ -216,8 +222,15 @@ class ProductAssembler(BaseAssembler):
         ) or self._quantities.unit(right)
         return (numerator, denominator) if denominator else (None, None)
 
-    def _dose_form(self, text: str, product_name: str) -> AliasCode | None:
-        """Dose form label → AliasCode (codelist C66726) with warned default.
+    # Provenance for a defaulted dose form.
+    DOSE_FORM_NOT_SUPPLIED = "defaulted: no dose form supplied"
+    DOSE_FORM_NOT_DECODED = "defaulted: dose form not decoded: "
+
+    def _dose_form(
+        self, text: str, product_name: str
+    ) -> tuple[AliasCode | None, list[ExtensionAttribute]]:
+        """Dose form label → AliasCode (codelist C66726) with warned default,
+        and the extension attribute that marks a default.
 
         M11 allows "IDMP (ISO 11239) or CDISC SDTM Terminology" (GitHub 104).
         A CDISC term is coded as it is; an EDQM (ISO 11239) term keeps the
@@ -225,6 +238,7 @@ class ProductAssembler(BaseAssembler):
         """
         code = self._cdisc_dose_form(text)
         alias = None
+        defaulted = []
         if code is None:
             code, alias = self._edqm_dose_form(text, product_name)
         if code is None:
@@ -234,10 +248,26 @@ class ProductAssembler(BaseAssembler):
                 KlassMethodLocation(self.MODULE, "_dose_form"),
             )
             code = self._unknown_dose_form()
+            defaulted = self._dose_form_defaulted(text)
         alias_code = self._builder.alias_code(code)
         if alias is not None and alias_code is not None:
             alias_code.standardCodeAliases.append(alias)
-        return alias_code
+        return alias_code, defaulted
+
+    def _dose_form_defaulted(self, text: str) -> list[ExtensionAttribute]:
+        """Why the dose form is Unknown: none supplied, or the text that is in
+        neither code list."""
+        text = text.strip()
+        value = (
+            self.DOSE_FORM_NOT_DECODED + text if text else self.DOSE_FORM_NOT_SUPPLIED
+        )
+        return self._created(
+            [
+                self._builder.create(
+                    ExtensionAttribute, {"url": DFP_EXT_URL, "valueString": value}
+                )
+            ]
+        )
 
     def _cdisc_dose_form(self, text: str) -> Code | None:
         """The C66726 term, also given without its suffix: "Lyophilized
