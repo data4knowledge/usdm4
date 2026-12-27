@@ -293,7 +293,8 @@ class Planner:
         nodes: list[InstanceNode] = []
         if columns and columns[0].timing_from == START:
             # Issue 92: the first column is a delay from the timeline's start,
-            # so the start is a node of its own and that column is timed from it.
+            # so the start is a node of its own and that column is timed from it,
+            # as is any later column timed from the start (Dave 2026-12-27).
             nodes.append(self._start_node(periods[0], first))
             if first is not None and first.anchor == columns[0].index:
                 first.anchor = START_KEY

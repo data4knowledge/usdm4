@@ -601,7 +601,8 @@ class TestTimingFrom:
 
 
 class TestTimingFromTheStart:
-    """Issue 92: ``from: start`` names the timeline's start, first column only."""
+    """Issue 92: ``from: start`` names the timeline's start: the first column,
+    and a later column when the first column is timed from it too."""
 
     @staticmethod
     def _delay(value=30):
@@ -619,12 +620,25 @@ class TestTimingFromTheStart:
             == "start"
         )
 
-    def test_only_the_first_column(self):
+    def test_a_later_column_when_the_first_is_from_the_start(self):
+        columns = [
+            {"id": "fu1", "timing": self._delay(29)},
+            {"id": "fu2", "timing": self._delay(140)},
+        ]
+        parsed = ScheduleTimelineInput.model_validate(
+            _timeline(activities=[], columns=columns)
+        )
+        assert [c.timing.from_ for c in parsed.columns] == ["start", "start"]
+        assert [c.timing.value for c in parsed.columns] == [29, 140]
+
+    # must not fire
+
+    def test_a_later_column_when_the_first_is_not(self):
         columns = [
             {"id": "c1", "timing": {"text": "Day 1", "value": 1, "unit": "days"}},
             {"id": "fu", "timing": self._delay()},
         ]
-        with pytest.raises(ValidationError, match="only the first column"):
+        with pytest.raises(ValidationError, match="only when the first column is"):
             ScheduleTimelineInput.model_validate(
                 _timeline(activities=[], columns=columns)
             )

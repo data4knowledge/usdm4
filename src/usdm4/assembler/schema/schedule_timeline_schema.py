@@ -163,6 +163,11 @@ class LabelValue(_Value):
 TIMELINE_START = "start"
 
 
+def _from_start(column: "ColumnInput") -> bool:
+    """The column's timing is a delay from the timeline's start."""
+    return column.timing is not None and column.timing.from_ == TIMELINE_START
+
+
 class TimingValue(_Value):
     """A scheduled time, in printed day (week, hour …) numbers.
 
@@ -173,9 +178,11 @@ class TimingValue(_Value):
     - a delay from another column of the same timeline: ``{value: 30, unit:
       "days", from: "C7"}`` (``30 days after last dose``, the last dose given
       at column ``C7``) — not on the study clock (issue 91);
-    - a delay from the timeline's start, on its first column only: ``{value:
-      30, unit: "days", from: "start"}`` (a follow-up entered when the last
-      dose is taken at home; issue 92).
+    - a delay from the timeline's start: ``{value: 30, unit: "days", from:
+      "start"}`` (a follow-up entered when the last dose is taken at home;
+      issue 92). The first column may use it; a later column only when the
+      first column does too, every such delay counting from the one start
+      (`4 and 20 weeks after surgery`, Dave 2026-12-27).
     """
 
     model_config = ConfigDict(populate_by_name=True)
@@ -524,6 +531,7 @@ class ScheduleTimelineInput(InputModel):
         if duplicates:
             raise ValueError(f"column ids must be unique; repeated: {duplicates}")
         known_columns = set(column_ids)
+        first_from_start = bool(self.columns) and _from_start(self.columns[0])
         for position, column in enumerate(self.columns):
             source = column.timing.from_ if column.timing is not None else None
             if source is None:
@@ -534,10 +542,10 @@ class ScheduleTimelineInput(InputModel):
                         f"column {column.id!r}: timing from {TIMELINE_START!r} is "
                         f"ambiguous, a column has the id {TIMELINE_START!r}"
                     )
-                if position != 0:
+                if position != 0 and not first_from_start:
                     raise ValueError(
-                        f"column {column.id!r}: only the first column may be timed "
-                        f"from the timeline's start"
+                        f"column {column.id!r}: a later column may be timed from "
+                        f"the timeline's start only when the first column is"
                     )
                 continue
             if source == column.id:

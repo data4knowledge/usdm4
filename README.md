@@ -618,7 +618,7 @@ A column has an `id`, unique in its timeline, and any of these:
 | Field | Content |
 |---|---|
 | `epoch`, `visit` | The printed `text`. |
-| `timing` | A point (`value`, `unit`) or a range (`start`, `end`, `unit`). With `from`, a point is a delay after another column, given by its id; the first column may use `"start"`, the start of the timeline. |
+| `timing` | A point (`value`, `unit`) or a range (`start`, `end`, `unit`). With `from`, a point is a delay after another column, given by its id; `"start"` is the start of the timeline: the first column may use it, and a later column when the first column does too. |
 | `window` | `before`, `after` and `unit`. Neither may be negative. |
 | `cycle` | `first` and `last`. The same number twice is one cycle; no `last` is open-ended (`Cycle 3+`). |
 | `cycle_length` | `value` and `unit`. |

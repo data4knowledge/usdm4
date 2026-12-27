@@ -1366,6 +1366,20 @@ class TestTimingFromTheStart:
         )
         assert _links(plan)[2] == (AFTER, 0, 60)
 
+    def test_two_delays_from_the_one_start(self):
+        # `4 and 20 weeks after surgery` (Dave 2026-12-27): both count from
+        # the start, so the second does not drift with the first.
+        plan = self._plan(
+            [
+                column("fu1", timing=self._start(29)),
+                column("fu2", timing=self._start(140)),
+            ]
+        )
+        assert [n.kind for n in plan.nodes].count(START) == 1
+        assert _links(plan)[1] == (AFTER, START_KEY, 29)
+        assert _links(plan)[2] == (AFTER, START_KEY, 140)
+        assert plan.anchor == START_KEY
+
     def test_with_a_timed_column_the_start_is_zero_before_the_anchor(self):
         plan = self._plan(
             [column("fu", timing=self._start(30)), column("d1", timing="Day 1")]
