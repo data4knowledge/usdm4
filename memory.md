@@ -369,3 +369,23 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Figures.** Dave's pytest passed on the Mini, after its CORE engine and cache were brought up to date. udp_prism run 2026-12-24: no figure moved.
 
 **Rejected.** None.
+
+## 2026-12-27 — GitHub 126: final UDP alignment, five parts
+
+**Repos.** usdm4 (this entry), branch `126-final-udp-alignment`. One issue in each of usdm4, usdm4_protocol (GitHub 195) and usdm4_fhir (GitHub 87), a comment and a commit per part with one numbering across the three; parts 6 and 11 to 14 touch this repo. The whole list is in usdm4_fhir `memory.md`, same date.
+
+**What it was.** Values the UDP mapping sheet 04.04 and the demo app carry had no place in the assembler input, or were filled in with something the source did not say.
+
+**What changed.**
+- Part 6 — `assembler/product_assembler.py`: a product's label is its proprietary name (M11 C71898) and nothing else; it is no longer filled from the product name. `api/study_version_queries.py`: `StudyVersion.proprietary_names()`. New `ruff.toml` for ruff 0.17, all findings cleared, output unchanged.
+- Part 11 — `assembler/objectives_assembler.py` `_by_name_and_label`: an intervention is found by its name before any label, so one intervention's label no longer hides another's name and an estimand links to the right one.
+- Part 12 — `assembler/timeline/blank.py` (new): a planned duration of trial participation with no timeline gets a blank main timeline to hold it, marked with extension 036 (`BTL_EXT_URL`). `assembler/schema/study_design_schema.py`: `IndicationInput` and `CodeInput`, so a condition keeps its codes.
+- Part 13 — `assembler/schema/population_schema.py`, `assembler/population_assembler.py`: `age_min_unit` and `age_max_unit`; without one, `age_unit` applies to both as before.
+- Part 14 — `assembler/product_assembler.py`: a dose form the assembler had to default to Unknown is marked with extension 037 (`DFP_EXT_URL`): none supplied, or not decoded with the text given. One coded, or held as an EDQM alias, has no mark.
+- `tests/usdm4/api/test_extensions_d4k.py` (new): no extension name or address is used twice.
+
+**Corrected in part 13.** Part 12 gave the blank timeline mark the constant name `TLP_EXT_URL`, already the profile timeline's placement (014), so a placement was written as 036. `test_timeline_pin` showed it.
+
+**Figures.** In udp_prism: 1.1.2 round trip 19 known differences to 0 (part 12); app import 0 unexplained. Dave's full pytest after part 13's correction and part 14's order fix was not posted.
+
+**Rejected.** An extension for the participation duration: USDM holds it on the main timeline (Dave: "create a blank main timeline").

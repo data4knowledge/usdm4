@@ -1775,3 +1775,11 @@ CORE-000955 and CORE-000956 were left out of every run because an early engine c
 ## A refresh of the CORE cache leaves the tests without terminology (2026-12-24)
 
 `tools/prepare_core_cache.py --force` replaces the cache without the CT codelists, which are fetched on first use. The tests take the API key away, so they cannot fetch them: four CORE tests failed with "CT not loaded". After a refresh, or on a new machine, fetch the packages the tests need once with `CoreCacheManager().ct_package_data(name)`: `ddfct` and `sdtmct` of 2025-09-26 and of the release the package writes (2026-09-25). On an older machine also run `pip install -r requirements.txt`: an engine other than `FILES_VERSION` fails the same tests.
+
+## A constant defined twice says nothing (2026-12-27)
+
+`extensions_d4k.py` held `TLP_EXT_URL` twice, for 014 and 036. Python keeps the last and ruff does not report it, so a profile's placement was written with the other extension's address; a test that compares through the constant passes on the fault (GitHub 126). **How to apply:** search for a name before adding it. `tests/usdm4/api/test_extensions_d4k.py` reads the source, not the module, because the module has already lost the first one.
+
+## The order of `builder.create` calls is part of the output (2026-12-27)
+
+Ids are numbered as objects are made. Making the dose form before the ingredients changed no value but moved five ids in each saved study and failed two tests (GitHub 126). **How to apply:** keep the order when moving a call out of a dict or argument list, and after any assembler change call `tests/usdm4/integration/test_assembler_saved_output.py` and `test_timeline_pin.py`, not only the assembler's own tests.
