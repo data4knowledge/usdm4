@@ -184,6 +184,7 @@ class PopulationAssembler(BaseAssembler):
         lower bound -> 0 years, no upper bound -> 200 years. Copying the
         supplied bound across (the old behaviour) turned "18 or over" into
         "exactly 18". Interim until the model allows an open-ended Range.
+        Each bound takes its own unit, else the one given for the range.
         """
         age_min, age_max = demographics.age_min, demographics.age_max
         if age_min is None and age_max is None:
@@ -195,9 +196,10 @@ class PopulationAssembler(BaseAssembler):
                 f"max={age_max}); missing bound set to {default} years.",
                 KlassMethodLocation(self.MODULE, "_build_planned_age"),
             )
-        unit = demographics.age_unit
-        min_qty = self._age_quantity(age_min, unit, self.AGE_MIN_DEFAULT)
-        max_qty = self._age_quantity(age_max, unit, self.AGE_MAX_DEFAULT)
+        min_unit = demographics.age_min_unit or demographics.age_unit
+        max_unit = demographics.age_max_unit or demographics.age_unit
+        min_qty = self._age_quantity(age_min, min_unit, self.AGE_MIN_DEFAULT)
+        max_qty = self._age_quantity(age_max, max_unit, self.AGE_MAX_DEFAULT)
         if min_qty is None or max_qty is None:
             return None
         return self._builder.create(

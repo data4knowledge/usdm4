@@ -116,4 +116,4 @@ PADL_EXT_URL = "www.d4k.dk/usdm/extensions/035"  # Prior amendments details loca
 # study has no timeline. USDM holds that duration on the main timeline only. The
 # blank timeline has no activity, so it says nothing of the protocol's schedule.
 # Anything that exports timelines must skip a timeline carrying it.
-TLP_EXT_URL = "www.d4k.dk/usdm/extensions/036"  # Timeline provenance
+BTL_EXT_URL = "www.d4k.dk/usdm/extensions/036"  # Timeline provenance

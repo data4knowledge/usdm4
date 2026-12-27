@@ -39,11 +39,16 @@ class DemographicsInput(InputModel):
 
     ``sex`` drives ``plannedSex`` composition: ``"ALL"`` yields the two-entry
     list, ``"MALE"`` / ``"FEMALE"`` yield single-entry lists.
+
+    ``age_min_unit`` / ``age_max_unit`` give a bound a unit of its own;
+    without one, ``age_unit`` applies to it.
     """
 
     age_min: float | None = None
     age_max: float | None = None
     age_unit: str = "Years"
+    age_min_unit: str = ""
+    age_max_unit: str = ""
     sex: Literal["ALL", "MALE", "FEMALE"] = "ALL"
     healthy_volunteers: bool = False
 

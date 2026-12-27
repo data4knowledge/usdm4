@@ -10,7 +10,7 @@ import pytest
 from simple_error_log.errors import Errors
 
 from tests.usdm4.helpers.files import PACKAGE_ROOT
-from usdm4.api.extensions_d4k import TLP_EXT_URL
+from usdm4.api.extensions_d4k import BTL_EXT_URL
 from usdm4.assembler.assembler import Assembler
 from usdm4.assembler.encoder import Encoder
 from usdm4.builder.builder import Builder
@@ -497,7 +497,7 @@ class TestParticipationDuration:
         [timeline] = design.scheduleTimelines
         assert timeline is design.main_timeline()
         assert timeline.plannedDuration.quantity.value == 26
-        assert timeline.get_extension(TLP_EXT_URL) is not None
+        assert timeline.get_extension(BTL_EXT_URL) is not None
         [instance] = timeline.instances
         assert timeline.entryId == instance.id
         assert instance.activityIds == []
@@ -517,7 +517,7 @@ class TestParticipationDuration:
         _, design, _ = assemble(
             {"participation_duration": {"quantity": "26 weeks"}}, soa=SOA
         )
-        assert design.main_timeline().get_extension(TLP_EXT_URL) is None
+        assert design.main_timeline().get_extension(BTL_EXT_URL) is None
 
     def test_not_stated(self):
         _, design, _ = assemble({}, soa=SOA)

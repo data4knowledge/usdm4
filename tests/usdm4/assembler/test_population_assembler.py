@@ -898,6 +898,40 @@ def test_partial_age_range_max_only_logs_warning(population_assembler):
     assert age_range.minValue.unit.standardCode.decode == "Year"
 
 
+def _age_units(population_assembler):
+    age_range = population_assembler.population.plannedAge
+    return [
+        bound.unit.standardCode.decode
+        for bound in (age_range.minValue, age_range.maxValue)
+    ]
+
+
+def test_age_range_with_a_unit_for_each_bound(population_assembler):
+    data = _population(
+        demographics={
+            "age_min": 6,
+            "age_min_unit": "Months",
+            "age_max": 17,
+            "age_max_unit": "Years",
+        }
+    )
+    population_assembler.execute(data)
+    assert _age_units(population_assembler) == ["Month", "Year"]
+
+
+def test_age_bound_without_its_own_unit_takes_the_range_unit(population_assembler):
+    data = _population(
+        demographics={
+            "age_min": 2,
+            "age_min_unit": "Weeks",
+            "age_max": 11,
+            "age_unit": "Months",
+        }
+    )
+    population_assembler.execute(data)
+    assert _age_units(population_assembler) == ["Week", "Month"]
+
+
 def test_no_age_range_returns_none(population_assembler):
     data = _population(demographics={"sex": "ALL"})
     population_assembler.execute(data)

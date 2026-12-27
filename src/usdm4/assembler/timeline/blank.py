@@ -8,7 +8,7 @@ message for one, needs a timeline to hold it."""
 from collections.abc import Callable
 
 from usdm4.api.extension import ExtensionAttribute
-from usdm4.api.extensions_d4k import TLP_EXT_URL
+from usdm4.api.extensions_d4k import BTL_EXT_URL
 from usdm4.api.schedule_timeline import ScheduleTimeline
 from usdm4.api.schedule_timeline_exit import ScheduleTimelineExit
 from usdm4.api.scheduled_instance import ScheduledActivityInstance
@@ -31,10 +31,10 @@ def blank_main_timeline(
     """The least the USDM rules allow: one instance with no activity, in the
     first epoch, as the entry (required) and the way out (DDF00037, DDF00108),
     and the timing that anchors it (DDF00009). None when a part of it is not
-    built. ``TLP_EXT_URL`` marks it. ``unique_name``: a name no other object of
+    built. ``BTL_EXT_URL`` marks it. ``unique_name``: a name no other object of
     the class has; a master protocol can have one of these for each design."""
     extension = builder.create(
-        ExtensionAttribute, {"url": TLP_EXT_URL, "valueString": SYNTHESISED}
+        ExtensionAttribute, {"url": BTL_EXT_URL, "valueString": SYNTHESISED}
     )
     exit = builder.create(ScheduleTimelineExit, {})
     if extension is None or exit is None:
