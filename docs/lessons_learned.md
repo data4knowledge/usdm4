@@ -1783,3 +1783,7 @@ CORE-000955 and CORE-000956 were left out of every run because an early engine c
 ## The order of `builder.create` calls is part of the output (2026-12-27)
 
 Ids are numbered as objects are made. Making the dose form before the ingredients changed no value but moved five ids in each saved study and failed two tests (GitHub 126). **How to apply:** keep the order when moving a call out of a dict or argument list, and after any assembler change call `tests/usdm4/integration/test_assembler_saved_output.py` and `test_timeline_pin.py`, not only the assembler's own tests.
+
+## Compare every lookup when an index changes (2026-12-28)
+
+Letting a concept's name win over a synonym was tested with two made-up concepts, and was right for them. In the real cache it also gave "Adverse Event" to a retired concept (GitHub 127). **How to apply:** after a change to how the CT or BC library finds an entry, or a refresh of its cache, build the old and the new index over the packaged cache, list each lookup that gives another result, and explain every one.

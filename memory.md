@@ -391,3 +391,21 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Rejected.** An extension for the participation duration: USDM holds it on the main timeline (Dave: "create a blank main timeline").
 
 **Closed 2026-12-28.** The branch was checked against main for unused code and support of old versions: none.
+
+## 2026-12-28 — GitHub 127: "Adverse Event" finds the live concept, not the retired one
+
+**Repos.** usdm4 (this entry), branch `127-adverse-event-returns-retired-concept`. Found in the Excel pilot.
+
+**What it was.** The biomedical concept index took every synonym, then every name, so a name always won. CDISC's cache still holds 26 retired entries of 1659, and the name of one, "Adverse Event" (C41331, disposition variables), is also a synonym of live concepts. Where several live concepts share a synonym, the last in the cache won, by accident of file order.
+
+**What changed.**
+- `src/usdm4/bc/cdisc/library.py` — `_create_bc_index`, later entries winning: retired synonyms and names, live synonyms, general synonyms, live names. Retired: the decode of the code ends in `[RETIRED]`. General: a synonym of the live concept named "<synonym> Free Text Format", CDISC's naming for the general one.
+- `tests/usdm4/bc/cdisc/test_library.py` — which concept a name finds is tested on the packaged cache; the mock concepts have a code.
+
+**Figures.** Old and new index compared over the whole cache: the same lookups exist and five give another concept. Adverse Event, Clinical Event, Medical History, Concomitant Medication and Procedure now give their Free Text Format concept. Dave's full pytest passed 2026-12-28. No udp_prism run: its USDM files hold no biomedical concepts.
+
+**Rejected.** An entry in the code for "Adverse Event" alone (Dave: nothing specific to these concepts). The concept with the fewest variables: it changed 83 lookups, some for the worse ("Radiation Therapy" gave the breast cancer one). Putting concepts without a pre-specified flag first: "Medical History" gave one single diagnosis.
+
+**Left as it is.** Over 300 other synonyms shared by several live concepts are still settled by file order.
+
+**Found, not this work.** None.
