@@ -389,3 +389,5 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Figures.** In udp_prism: 1.1.2 round trip 19 known differences to 0 (part 12); app import 0 unexplained. Dave's full pytest passed 2026-12-27.
 
 **Rejected.** An extension for the participation duration: USDM holds it on the main timeline (Dave: "create a blank main timeline").
+
+**Closed 2026-12-28.** The branch was checked against main for unused code and support of old versions: none.
