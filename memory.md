@@ -409,3 +409,25 @@ rules and decisions (U4-n) are in `docs/spec/timeline_assembler.md`.
 **Left as it is.** Over 300 other synonyms shared by several live concepts are still settled by file order.
 
 **Found, not this work.** None.
+
+## 2026-12-28 — 0.31.0 released, with a release skill
+
+**Repos.** usdm4 (this entry). The skills are Dave's, not in the repo.
+
+**What it was.** The work since 0.30.0, GitHub 98 to 127, was built and not released. The plan said 102 to 127, but 98 to 101 also came after the 0.30.0 tag. The repo had a skill for closing an issue and none for a release.
+
+**What changed.**
+- `release-usdm4` skill — the six steps of the raw_docx one: contents, ruff, tests, build and upload, tag, release note. It covers this repo only (Dave deals with the repos that use it).
+- `CLAUDE.md` — a release is made with the skill; `build` is deleted before a build, `dist` keeps the earlier versions, and only the new version's files are uploaded.
+- `README.md` — the build and upload commands, the same way.
+- `docs/next_steps.md` — the release removed.
+
+**Not logged before.** Two pieces of work in this release had no entry:
+- 2026-12-24 (its commit names no GitHub issue): the findings of a review of the whole repo. A date that is not full is left out with a warning (`assembler/parsing.py`); everyday country names are known (`ct/iso/iso3166/common_names.py`), and a country or region that is not known is reported; a repeated administration, endpoint, objective, estimand, intercurrent event or substance name gets a number and is no longer dropped; lists linked by `previousId` and `nextId` are read in one place, and a list of one is no longer empty (`api/chain.py`); the expander stops at a timeline run from itself and at an instance with no timing (`expander/expander.py`, `timing_chain.py`); `Study` has `extensionAttributes`; `twine` 7.
+- 2026-12-27 (its commit names no GitHub issue): a later column may be timed from the timeline's start when the first column is, for follow-up visits such as "4 and 20 weeks after surgery" (`assembler/schema/schedule_timeline_schema.py`, `assembler/timeline/plan.py`).
+
+**Figures.** Ruff 0.17.8 clean on 584 files. Dave's full pytest passed. The wheel and the sdist hold the 479 files of `src/usdm4`, no more and no fewer, each the same. Installed from the wheel on a clean Python 3.12, all 211 d4k rules ran with no exception. The files on PyPI are the ones built. Before the build, `build/lib` held 140 files no longer in the source, DDF00045 among them: the wheel would have shipped them.
+
+**Rejected.** A check in the skill of the other repos that use usdm4 (Dave).
+
+**Found, not this work.** None.

@@ -735,14 +735,16 @@ ruff check
 ### Building the Package
 
 ```bash
-rm -rf build dist && python3 -m build --sdist --wheel
+rm -rf build && python3 -m build --sdist --wheel
 ```
 
 ### Publishing
 
 ```bash
-twine upload dist/*
+twine upload dist/usdm4-X.Y.Z*
 ```
+
+Replace `X.Y.Z` with the new version: `dist/` keeps the files of earlier releases.
 
 ## License
 

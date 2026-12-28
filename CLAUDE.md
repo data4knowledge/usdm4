@@ -111,8 +111,7 @@ The CT and BC caches are committed `library_cache_*.yaml` files under `src/usdm4
 - Format: `ruff format`
 - Lint: `ruff check`
 - Test: `pytest` (run in VSCode, not in Cowork — see Testing note below)
-- Build: `rm -rf build dist && python3 -m build --sdist --wheel`
-- Publish: `twine upload dist/*`
+- Release: the `release-usdm4` skill. Delete `build/` before a build, or files deleted from the source go in the wheel. `dist/` keeps the earlier versions, so upload only the new one's files, never `dist/*`
 
 ## Testing
 
