@@ -36,7 +36,6 @@ class Library:
         """
         self._get_bcs()
         self._cache.replace(self._bcs)
-        self._bc_index = {}
         self._create_bc_index()
 
     def exists(self, name: str) -> bool:
@@ -57,13 +56,45 @@ class Library:
         self._bcs = self._api.refresh(all_ct)
 
     def _create_bc_index(self) -> None:
-        """Every synonym, then every name, so that a name always finds its own
-        concept: many are a synonym of another ("Heart Rate" is one of "Heart
-        Rate Extended")."""
-        for name, item in self._bcs.items():
-            for synonym in item["synonyms"]:
-                self._bc_index[synonym.upper()] = name
-        self._bc_index.update({name: name for name in self._bcs})
+        """Later entries win: a live concept over a retired one, and a name over
+        a synonym, as many names are a synonym of another concept ("Heart Rate"
+        is one of "Heart Rate Extended")."""
+        retired = {n: bc for n, bc in self._bcs.items() if self._is_retired(bc)}
+        live = {n: bc for n, bc in self._bcs.items() if n not in retired}
+        self._bc_index = {
+            **self._synonyms(retired),
+            **self._names(retired),
+            **self._synonyms(live),
+            **self._general_synonyms(live),
+            **self._names(live),
+        }
+
+    @staticmethod
+    def _is_retired(bc: dict) -> bool:
+        return bc["code"]["standardCode"]["decode"].endswith("[RETIRED]")
+
+    @staticmethod
+    def _names(bcs: dict) -> dict:
+        return {name: name for name in bcs}
+
+    @staticmethod
+    def _synonyms(bcs: dict) -> dict:
+        return {
+            synonym.upper(): name
+            for name, bc in bcs.items()
+            for synonym in bc["synonyms"]
+        }
+
+    @staticmethod
+    def _general_synonyms(bcs: dict) -> dict:
+        """The synonyms that belong to the general concept among those sharing
+        them, which CDISC names "<synonym> Free Text Format"."""
+        return {
+            synonym.upper(): name
+            for name, bc in bcs.items()
+            for synonym in bc["synonyms"]
+            if name == f"{synonym.upper()} FREE TEXT FORMAT"
+        }
 
     def _get_bc_data(self, name: str) -> dict:
         return self._bcs[self._bc_index[name.upper()]]

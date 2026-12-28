@@ -4,24 +4,37 @@ Covers:
 - load() cache-miss path → _get_bcs() → cache.save()
 - catalogue()
 - _get_bcs
+- the index: which concept a name or synonym finds, on the packaged cache
 """
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from tests.usdm4.helpers.files import PACKAGE_ROOT
 from usdm4.bc.cdisc.library import Library
+
+
+def _bc(label: str, *synonyms: str) -> dict:
+    return {
+        "code": {"standardCode": {"decode": label}},
+        "synonyms": list(synonyms),
+        "label": label,
+    }
 
 
 def _sample_bcs():
     return {
-        "HEIGHT": {
-            "synonyms": ["Height", "HT"],
-            "label": "Height",
-        },
-        "WEIGHT": {
-            "synonyms": ["Weight", "WT"],
-            "label": "Weight",
-        },
+        "HEIGHT": _bc("Height", "Height", "HT"),
+        "WEIGHT": _bc("Weight", "Weight", "WT"),
     }
+
+
+@pytest.fixture(scope="module")
+def library():
+    library = Library(PACKAGE_ROOT, ct_library=MagicMock())
+    library.load()
+    return library
 
 
 @patch("usdm4.bc.cdisc.library.LibraryAPI")
@@ -125,18 +138,32 @@ def test_usdm_returns_bc_dict_for_known_and_none_for_unknown(
     assert lib.usdm("Unknown") is None
 
 
-@patch("usdm4.bc.cdisc.library.LibraryAPI")
-@patch("usdm4.bc.cdisc.library.LibraryCache")
-def test_a_name_finds_its_own_concept_not_one_it_is_a_synonym_of(
-    mock_cache_cls, mock_api_cls, tmp_path
-):
-    bcs = {
-        "HEART RATE": {"synonyms": ["HR"]},
-        "HEART RATE EXTENDED": {"synonyms": ["Heart Rate", "Pulse"]},
-    }
-    mock_cache_cls.return_value.read.return_value = bcs
-    lib = Library(str(tmp_path), ct_library=MagicMock())
-    lib.load()
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Adverse Event",
+        "Clinical Event",
+        "Concomitant Medication",
+        "Medical History",
+        "Procedure",
+    ],
+)
+def test_a_shared_synonym_finds_the_general_concept(library, name):
+    assert library.usdm(name)["name"] == f"{name} Free Text Format"
 
-    assert lib.usdm("Heart Rate") is bcs["HEART RATE"]
-    assert lib.usdm("Pulse") is bcs["HEART RATE EXTENDED"]
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("Solicited Adverse Event", "Adverse Event Prespecified"),
+        ("Systolic Blood Pressure", "Systolic Blood Pressure"),
+        ("Heart Rate", "Heart Rate"),
+    ],
+)
+def test_a_live_concept_is_found(library, name, expected):
+    assert library.usdm(name)["name"] == expected
+
+
+def test_a_retired_concept_with_no_live_match_is_still_found(library):
+    bc = library.usdm("Lost To Follow Up")
+    assert bc["code"]["standardCode"]["decode"] == "Lost To Follow-Up [RETIRED]"
